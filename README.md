@@ -1,23 +1,78 @@
-# Same Plant
+<p align="center">
+  <a href="https://same-plant.vercel.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/logo.svg">
+      <img src="docs/logo-light.svg" alt="Same Plant" width="300">
+    </picture>
+  </a>
+</p>
 
-**Live demo: https://same-plant.vercel.app** (static snapshot of the app; run it locally for live Relate queries)
+<p align="center"><b>A food recall names one product. The plant behind it may make a hundred others.<br>Same Plant shows you which ones.</b></p>
 
-**When a food product is recalled in Europe, Same Plant shows every other product made in the same plant, under other brands and in other countries: which ones already have their own recall, and which ones to check first.**
+<p align="center">
+  <img alt="Relate 1.5.0" src="https://img.shields.io/badge/Relate-1.5.0-4C7DFF">
+  <img alt="Neo4j hackathon" src="https://img.shields.io/badge/Neo4j-hackathon-018BFF">
+  <img alt="Open data" src="https://img.shields.io/badge/data-open-19E3C1">
+  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-FF2D78">
+</p>
 
-Built for the AI Tinkerers x Neo4j hackathon (Paris, 8 December 2026) and the Relate by Neo4j Hackathon.
+<h3 align="center">Live demo: <a href="https://same-plant.vercel.app">https://same-plant.vercel.app</a></h3>
+<p align="center"><sub>Static snapshot of the app. Run it locally for live Relate queries.</sub></p>
 
-## Use case
+---
 
-Every animal-origin food sold in the EU (meat, fish, milk, cheese, eggs, ready meals) carries an oval **health mark**, for example `FR 25.155.001 CE`, that identifies the plant. The same plant often packs for national brands and supermarket own labels sold in many countries, but that link is printed on no label in plain words. A recall notice names one product. Quality teams at retailers and brands, food safety authorities and journalists cannot easily see the **sister products** made in the same plant.
+## TL;DR
 
-Same Plant links open product data to official recall notices through the plant code, so the question "after this recall, what else should I check?" becomes a 2 to 3 hop graph query.
+- Every animal-origin food sold in the EU carries a small oval mark that identifies the plant it came from (for example `FR 25.155.001 CE`). One plant often packs for many brands, supermarket own labels and countries.
+- Same Plant links **160,710 Open Food Facts products** to **18,959 plants**, and **5,573 official French recalls** (RappelConso) to both, in a single **Relate** file (Neo4j's embedded graph database): about 226,000 nodes and 549,000 relationships.
+- Pick a recall, and you get its **sister products**: same plant, other brands, other countries. Those that already have their own recall show up in red. The rest are the ones to check first.
+- **Same plant does not mean affected.** It means "look here next".
 
-- **Recall blast radius**: from a real recall (Morbier cheese, January 2025, plant FR 25.155.001), 142 sister products from the same plant; 15 already have their own recall notice (red, with the official link), the others are flagged "to check" (grey).
-- **Recall cascade replay**: a real cascade from September 2022 (plant FR 79.299.001: 21 notices, 14 brands, 12 days). On day 0, the graph already pointed at those brands.
-- **Who really makes it?**: plants ranked by how many brand families and countries they supply.
-- **Galaxy**: a WebGL map of the most connected European plants, brand families and countries.
+<p align="center">
+  <img src="docs/demo.gif" alt="Replay of a real recall cascade: the plant FR 79.299.001 sits in the middle of its brand families, and from 9 to 21 September 2022 the recalled brands turn red one by one, then the Galaxy view shows the plants shared by big brands and supermarket labels." width="900">
+</p>
+<p align="center"><sub>A real cascade, replayed: plant FR 79.299.001, September 2022, 21 notices, 14 brands in 12 days. Then the Galaxy.</sub></p>
 
-Same plant does not mean affected: sister products are the ones to check first, not contaminated products. A plant code can also be a repacking site. Always read the lot and dates on each official notice.
+<table>
+  <tr>
+    <td width="33%"><img src="docs/recall-check.png" alt="Recall check for a Morbier cheese recalled on 29 January 2025: 1 product in this recall, 15 sister products already recalled by their own notice, 127 to check."></td>
+    <td width="33%"><img src="docs/who-makes-it.png" alt="Who really makes it: EU approved plants ranked by how many brand families and countries they supply."></td>
+    <td width="33%"><img src="docs/galaxy.png" alt="Galaxy view focused on Nestle: 421 plants make products for both a big brand and a supermarket own label, sold in 76 countries."></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Recall check</sub></td>
+    <td align="center"><sub>Who really makes it?</sub></td>
+    <td align="center"><sub>Galaxy</sub></td>
+  </tr>
+</table>
+
+## Why this exists
+
+<img src="docs/hero-800.webp" alt="Close-up of a sealed pack of cured ham with its oval EU identification mark in sharp focus." width="360" align="right">
+
+On 29 January 2025, a Petit Prix Morbier cheese was recalled in France. The notice names one product, one barcode, one brand.
+
+The notice also gives the oval mark from the pack: plant `FR 25.155.001`. Follow that code into Open Food Facts and it leads to **142 sister products** under other brands and labels. **15 of them** were already recalled by their own notice. The other 127? The notice does not mention them, and that is not its job. The link is printed on every pack, just never in words.
+
+So the people who have to ask "what else should I check?" (quality teams at retailers and brands, food safety inspectors, journalists, curious shoppers) end up doing it by hand, one barcode at a time.
+
+I built Same Plant in an afternoon at the **AI Tinkerers × Neo4j hackathon in Paris (8 December 2026)** to turn that question into a two or three hop graph query. It is also my entry for the **Relate by Neo4j Hackathon**.
+
+<br clear="right">
+
+## What you can do with it
+
+<img src="docs/plant-800.webp" alt="Night aerial view of a food factory with light trails radiating to many roads." width="360" align="right">
+
+- **Recall check.** Start from a real recall. See every sister product from the same plant: red when it already has its own official notice (with the link), grey when it is "to check". The Morbier case gives 142 sister products, 15 already recalled.
+- **Cascade replay.** Replay a real cascade day by day. Plant `FR 79.299.001`, September 2022: 21 notices, 14 brands, 12 days. Press Play and watch the brands go red around the plant.
+- **Who really makes it?** Plants ranked by how many brand families and countries they supply. Spoiler: big brands and supermarket own labels often come out of the same door.
+- **Galaxy.** A WebGL map of the most connected European plants, brand families and countries. 421 plants make products for both a big brand and a supermarket own label, sold in 76 countries.
+- **Ask the agent** *(in progress)*. A Claude Code agent plugged into the same Relate file through Relate's MCP server, so you can ask the graph questions in plain language. I am building this page tonight; it is not in this repository yet.
+
+The web app shows the exact Cypher sent to Relate for each view, and how long it took. No magic, just queries.
+
+<br clear="right">
 
 ## How it uses Relate
 
@@ -33,11 +88,33 @@ Same plant does not mean affected: sister products are the ones to check first, 
 (:Recall)-[:AT_PLANT]->(:Plant)       by health mark
 ```
 
-About 226,000 nodes and 549,000 relationships. Every view of the web app shows the exact Cypher sent to Relate and its run time.
+About 226,000 nodes and 549,000 relationships.
 
-The same file can be served to an AI agent over MCP (`relate serve --database store/sameplant.rl --read-only --mcp stdio`, tools `read_cypher` and `get_schema`).
+Here is the real query behind **Recall check** (from `app.py`). Give it a recall id, it walks to the plant, then back out to every other product made there, and tells you which ones already have their own recall:
 
-## Setup and run
+```cypher
+MATCH (r:Recall {id: $id})-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(other:Product)
+WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(other) }
+OPTIONAL MATCH (other)<-[:RECALLS]-(r2:Recall)
+WITH pl, other, collect(DISTINCT r2.id) AS own_recalls, collect(DISTINCT r2.url) AS own_urls
+OPTIONAL MATCH (other)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
+WITH pl, other, own_recalls, own_urls, collect(DISTINCT f.name) AS brands
+OPTIONAL MATCH (other)-[:SOLD_IN]->(c:Country)
+WITH pl, other, own_recalls, own_urls, brands, collect(DISTINCT c.name) AS sold_in
+RETURN pl.code AS plant, other.code AS code, other.name AS name, other.image AS image, brands, sold_in,
+       own_recalls, own_urls
+ORDER BY size(own_recalls) DESC, size(sold_in) DESC, CASE WHEN other.image = '' THEN 1 ELSE 0 END LIMIT 200
+```
+
+The same file can be served to an AI agent over MCP, read-only:
+
+```bash
+relate serve --database store/sameplant.rl --read-only --mcp stdio
+```
+
+It exposes two tools, `read_cypher` and `get_schema`. That is all the agent needs.
+
+## Run it locally
 
 Prerequisites: Python 3.10 or later.
 
@@ -58,16 +135,42 @@ The Galaxy view is at `http://127.0.0.1:8000/static/galaxy/index.html` (try `#fo
 
 ## Data and licences
 
-See [DATA.md](DATA.md). Open Food Facts (ODbL, product images CC BY-SA) and RappelConso (Licence Ouverte 2.0). Brand names appear as data only.
+See [DATA.md](DATA.md) for sources, extract sizes and how plant codes are normalised. In short: Open Food Facts (ODbL, product images CC BY-SA) and RappelConso (Licence Ouverte 2.0). Brand names appear as data only.
 
-## Status and next steps
+## Limits
 
-Working prototype built in one afternoon. Next: a backtest on all past recalls, one Relate file per recall investigation (including `relate pull` from Neo4j), a browser version on Relate WASM, UK FSA recalls, and a recall-triage agent that asks a human before notifying anyone.
+I would rather you read this section than overclaim on my behalf.
+
+- **Same plant does not mean affected.** A sister product shares the plant, not necessarily the line, the recipe or the batch. It is a list of things to check, not a list of things to throw away.
+- **A plant code can be a repacking site**, not the original maker.
+- **Open Food Facts is contributor data**, and the extract dates from December 2026, not from each recall date. A link in the graph today may not have existed on the day of a past recall.
+- Only French recalls (RappelConso) for now, and only the notices that carry a health mark or a barcode can be linked.
+- Always read the lot numbers and dates on each official notice.
+
+## What's next
+
+- A backtest on all past recalls: how often did the graph point at the next brand before its notice came out?
+- One Relate file per recall investigation, including `relate pull` from a Neo4j database.
+- A browser version on Relate WASM, so the online demo can run live queries too.
+- UK FSA recalls.
+- A recall-triage agent that asks a human before notifying anyone.
 
 ## AI usage
 
 Built with AI coding agents (Claude Code with Claude Opus 5.5) directed by the author; the idea was reviewed by Claude Fable 5.2 and GPT-6.2 Astra. Data and numbers come from the open datasets above, computed by the code in this repository.
 
+The two illustrations in this README (`docs/hero-800.webp`, `docs/plant-800.webp`) were generated with Gemini Nano Banana 2.1; they show no real brand, logo or plant number (the code on the ham pack is fictional). The logo is a hand-drawn SVG. The GIF and screenshots are captures of the app running on the real data; the product photo in the Recall check screenshot comes from Open Food Facts (CC BY-SA).
+
 ## Licence
 
-Code: MIT (see LICENSE). Derived data: ODbL (see DATA.md).
+Code: MIT (see [LICENSE](LICENSE)). Derived data: ODbL (see [DATA.md](DATA.md)).
+
+---
+
+<p align="center">
+  Thanks to the thousands of <a href="https://world.openfoodfacts.org/">Open Food Facts</a> contributors who photograph labels nobody else reads,<br>
+  to the <a href="https://rappel.conso.gouv.fr/">RappelConso</a> team for publishing recalls as open data,<br>
+  and to the Neo4j and AI Tinkerers Paris teams for a very good afternoon.
+</p>
+
+<p align="center"><sub>Made in Paris by Dimitri Foucault, who works on cybersecurity and AI and hosts TsunamIA, a French-language podcast about AI.</sub></p>
