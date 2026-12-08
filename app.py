@@ -403,3 +403,4 @@ RETURN r.id AS recall, p.code AS code, p.name AS name, p.image AS image""", {"id
                              "products": [x for x in prods if x["recall"] == r["id"]]})
         return reply(q, plant=info[0], start=st, families=fams, links=links, timeline=timeline)
     return cached(("cascade", code, start), go)
+from agent_api import router as agent_router; app.include_router(agent_router)  # recall agent (Claude Code + Relate MCP)

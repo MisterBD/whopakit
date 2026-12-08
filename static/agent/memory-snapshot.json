@@ -1,0 +1,92 @@
+{
+ "runs": [
+  {
+   "id": "92617f0214",
+   "question": "In September 2022, which plant triggered the most recall notices, and for which brands?",
+   "at": "2026-12-08T16:41:04+00:00",
+   "n_queries": 4,
+   "seconds": 20.2,
+   "recalls": [
+    "8089",
+    "8099",
+    "8105",
+    "8100",
+    "8109",
+    "8108",
+    "8084",
+    "8113"
+   ],
+   "plants": [
+    "FR-79-299-001"
+   ],
+   "products": [],
+   "stored_queries": 4,
+   "short": "**FR-79-299-001** triggered the most recall notices in September 2022: **21 recalls**, all dated 2022-09-09 to 2022-09-21, all for a **foreign-body (metal) risk**. Brands involved (by products made at that plant): - **Pr"
+  },
+  {
+   "id": "a26e483a8e",
+   "question": "Recall 17265 hit a plant. Which sister products are sold outside France, and which already have their own recall?",
+   "at": "2026-12-08T16:33:00+00:00",
+   "n_queries": 3,
+   "seconds": 13.4,
+   "recalls": [
+    "17265",
+    "17473",
+    "17495"
+   ],
+   "plants": [
+    "FR-25-155-001"
+   ],
+   "products": [
+    "2230080003747",
+    "4056489515876",
+    "3324440454412",
+    "3760074963249",
+    "3250392551063",
+    "20068073"
+   ],
+   "stored_queries": 3,
+   "short": "**Recall 17265** (petit prix Morbier AOP raw milk, 2025-01-29, STEC E. coli) is linked to plant **FR-25-155-001** (142 products, 29 recalls); the recalled product is barcode **3250392551063**. **5 sister products are sol"
+  },
+  {
+   "id": "6811d59128",
+   "question": "Which plants supply both Nestlé and a supermarket own label?",
+   "at": "2026-12-08T16:29:47+00:00",
+   "n_queries": 5,
+   "seconds": 54.4,
+   "recalls": [
+    "3342",
+    "5701",
+    "5703",
+    "5710",
+    "5722",
+    "9426",
+    "9421",
+    "9439",
+    "9444",
+    "9453"
+   ],
+   "plants": [
+    "EMB-29181",
+    "FR-59-165-030",
+    "FR-14-630-010",
+    "FR-47-185-001",
+    "FR-53-054-005"
+   ],
+   "products": [
+    "3023290165362",
+    "3023290055403",
+    "3596710489923",
+    "3560070778157",
+    "3256224242550",
+    "3222476444110",
+    "3023290101957"
+   ],
+   "stored_queries": 5,
+   "short": "**33 plants** in the graph make both Nestlé-family products and at least one supermarket own label. The graph has no own-label flag, so I matched 30 retailer families myself (Carrefour, Auchan, Lidl, Leclerc, U, Casino, "
+  }
+ ],
+ "total": 3,
+ "source": "snapshot",
+ "cypher": "MATCH (a:AgentRun)-[:ABOUT]->(e) RETURN a.question, labels(e), e LIMIT 25"
+}

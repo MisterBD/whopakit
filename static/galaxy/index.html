@@ -6,7 +6,7 @@
 <title>Same Plant Galaxy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="galaxy.css">
 </head>
 <body>
@@ -29,6 +29,7 @@
       <button data-mode="retailers">Retailers</button>
       <button data-mode="big">Big brands</button>
       <button data-mode="countries" class="ghost" id="ctoggle">Countries on</button>
+      <button data-mode="logos" class="tog" id="ltoggle" aria-pressed="true" title="Brand logos from Wikimedia Commons (via Wikidata)">Logos on</button>
     </div>
     <div class="chips showme"><span>Show me</span>
       <button data-focus="nestle">Nestlé</button>
@@ -52,11 +53,13 @@
 <footer class="foot">
   <span class="relate">Powered by <b>Relate</b></span>
   <span>Data: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL), product images CC BY-SA. Plant = EU health mark on the pack.</span>
+  <span class="credit" id="logocredit">Logos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> via <a href="https://www.wikidata.org/wiki/Property:P154" target="_blank" rel="noopener">Wikidata</a>. Trademarks belong to their owners.</span>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/graphology@0.26.0/dist/graphology.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/graphology-library@0.8.0/dist/graphology-library.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sigma@3.0.2/dist/sigma.min.js"></script>
+<script src="../assets/logos/logos.js"></script>
 <script src="galaxy.js"></script>
 </body>
 </html>

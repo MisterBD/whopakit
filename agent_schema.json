@@ -1,0 +1,182 @@
+{
+ "Brand": {
+  "type": "node",
+  "count": 20551,
+  "properties": {
+   "key": {
+    "type": "String"
+   },
+   "name": {
+    "type": "String"
+   }
+  },
+  "relationships": {
+   "IN_FAMILY": {
+    "direction": "out",
+    "labels": [
+     "BrandFamily"
+    ]
+   }
+  }
+ },
+ "BrandFamily": {
+  "type": "node",
+  "count": 20118,
+  "properties": {
+   "key": {
+    "type": "String"
+   },
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "Country": {
+  "type": "node",
+  "count": 128,
+  "properties": {
+   "code": {
+    "type": "String"
+   },
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "Plant": {
+  "type": "node",
+  "count": 18959,
+  "properties": {
+   "code": {
+    "type": "String"
+   },
+   "country": {
+    "type": "String"
+   },
+   "kind": {
+    "type": "String"
+   },
+   "n_brands": {
+    "type": "Integer"
+   },
+   "n_countries": {
+    "type": "Integer"
+   },
+   "n_families": {
+    "type": "Integer"
+   },
+   "n_products": {
+    "type": "Integer"
+   },
+   "n_recalls": {
+    "type": "Integer"
+   }
+  }
+ },
+ "Product": {
+  "type": "node",
+  "count": 160710,
+  "properties": {
+   "category": {
+    "type": "String"
+   },
+   "code": {
+    "type": "String"
+   },
+   "image": {
+    "type": "String"
+   },
+   "name": {
+    "type": "String"
+   },
+   "nutriscore": {
+    "type": "String"
+   }
+  },
+  "relationships": {
+   "HAS_BRAND": {
+    "direction": "out",
+    "labels": [
+     "Brand"
+    ]
+   },
+   "MADE_AT": {
+    "direction": "out",
+    "labels": [
+     "Plant"
+    ]
+   },
+   "SOLD_IN": {
+    "direction": "out",
+    "labels": [
+     "Country"
+    ]
+   }
+  }
+ },
+ "Recall": {
+  "type": "node",
+  "count": 5573,
+  "properties": {
+   "brand": {
+    "type": "String"
+   },
+   "category": {
+    "type": "String"
+   },
+   "date": {
+    "type": "String"
+   },
+   "distributors": {
+    "type": "String"
+   },
+   "health_mark": {
+    "type": "String"
+   },
+   "id": {
+    "type": "String"
+   },
+   "image": {
+    "type": "String"
+   },
+   "n_recalled_products": {
+    "type": "Integer"
+   },
+   "n_sibling_countries": {
+    "type": "Integer"
+   },
+   "n_sibling_families": {
+    "type": "Integer"
+   },
+   "n_siblings": {
+    "type": "Integer"
+   },
+   "reason": {
+    "type": "String"
+   },
+   "risk": {
+    "type": "String"
+   },
+   "title": {
+    "type": "String"
+   },
+   "url": {
+    "type": "String"
+   }
+  },
+  "relationships": {
+   "AT_PLANT": {
+    "direction": "out",
+    "labels": [
+     "Plant"
+    ]
+   },
+   "RECALLS": {
+    "direction": "out",
+    "labels": [
+     "Product"
+    ]
+   }
+  }
+ }
+}

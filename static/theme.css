@@ -1,0 +1,40 @@
+/* Same Plant palette v4 "terroir" (validated 8/12): shared tokens for the app, the agent page, the deck and the Galaxy.
+   Fonts: https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap
+   Titles: font-family:var(--sp-display); font-variation-settings:var(--sp-display-axes); */
+:root{
+  /* page, surfaces, text */
+  --sp-bg:#F7F8F4;            /* chalk white, slightly green */
+  --sp-surface:#EEF2EA;       /* boxes and cards */
+  --sp-border:#D8E0D2;
+  --sp-text:#2F3A2F;
+  --sp-text-2:#5F6B5F;
+  /* roles: flat colour / ink for text and outlines on light backgrounds */
+  --sp-plant:#8FB08F;      --sp-plant-ink:#3F5E45;   /* sage green: plants, buttons, links, main colour */
+  --sp-recall:#C9654C;     --sp-recall-ink:#8E3B28;  /* terracotta: recalls only */
+  --sp-brand:#8FAAC8;      --sp-brand-ink:#3E5F84;   /* linen blue: big brands (manufacturers) */
+  --sp-own:#E3AE62;        --sp-own-ink:#8A5A16;     /* apricot ochre: supermarket own labels (never ochre text on light) */
+  --sp-check:#B3AEA4;      --sp-check-ink:#5F5A52;   /* stone grey: countries, products to check */
+  /* the only dark block: the Cypher terminal */
+  --sp-code-bg:#2F3A2F;    --sp-code-text:#EEF2EA;   --sp-code-kw:#B9D3B4;   --sp-code-muted:#8A978A;
+  /* soft tints (derived, used for hovers and highlighted boxes) */
+  --sp-surface-2:#E4EBDF;  --sp-border-2:#C5D0BE;
+  --sp-plant-soft:#E1EBDD; --sp-recall-soft:#F4E2DC; --sp-brand-soft:#E4ECF4; --sp-check-soft:#ECEEEA;
+  /* type */
+  --sp-display:'Fraunces',Georgia,'Times New Roman',serif;
+  --sp-display-axes:"SOFT" 100,"WONK" 1;
+  --sp-sans:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sp-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  /* shape */
+  --sp-radius:18px;
+  --sp-shadow:0 1px 2px rgba(47,58,47,.05),0 8px 26px -14px rgba(47,58,47,.18);
+  --sp-shadow-lg:0 2px 4px rgba(47,58,47,.05),0 22px 54px -24px rgba(47,58,47,.30);
+
+  /* v3 names kept as aliases, so pages built on v3 keep working */
+  --sp-line:var(--sp-border); --sp-line-2:var(--sp-border-2);
+  --sp-green:var(--sp-plant-ink); --sp-green-ink:var(--sp-plant-ink); --sp-green-soft:var(--sp-plant-soft);
+  --sp-red:var(--sp-recall); --sp-red-ink:var(--sp-recall-ink); --sp-red-soft:var(--sp-recall-soft);
+  --sp-blue:var(--sp-brand); --sp-blue-ink:var(--sp-brand-ink); --sp-blue-soft:var(--sp-brand-soft);
+  --sp-orange:var(--sp-own); --sp-orange-ink:var(--sp-own-ink);
+  --sp-slate:var(--sp-check); --sp-slate-ink:var(--sp-check-ink); --sp-slate-soft:var(--sp-check-soft);
+  --sp-term-bg:var(--sp-code-bg); --sp-term-text:var(--sp-code-text); --sp-term-kw:var(--sp-code-kw); --sp-term-muted:var(--sp-code-muted);
+}

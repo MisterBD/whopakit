@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://same-plant.vercel.app">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/logo.svg">
-      <img src="docs/logo-light.svg" alt="Same Plant" width="300">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+      <img src="docs/logo.svg" alt="Same Plant" width="300">
     </picture>
   </a>
 </p>
@@ -17,7 +17,7 @@
 </p>
 
 <h3 align="center">Live demo: <a href="https://same-plant.vercel.app">https://same-plant.vercel.app</a></h3>
-<p align="center"><sub>Static snapshot of the app. Run it locally for live Relate queries.</sub></p>
+<p align="center"><sub>Static snapshot of the app. Run it locally for live Relate queries and the live agent.</sub></p>
 
 ---
 
@@ -46,9 +46,20 @@
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td width="50%"><img src="docs/agent.png" alt="Ask the agent: a recorded run on recall 17265, with each Cypher query the agent wrote, its row count and run time, the answer citing recall ids, plant codes and barcodes, and the agent memory read back from the graph."></td>
+    <td width="50%"><img src="docs/deck.png" alt="First slide of the pitch deck: Same Plant, every recall has sister products, open European food data in one Relate graph."></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Ask the agent (replay of a real run)</sub></td>
+    <td align="center"><sub>Pitch deck</sub></td>
+  </tr>
+</table>
+
 ## Why this exists
 
-<img src="docs/hero-800.webp" alt="Close-up of a sealed pack of cured ham with its oval EU identification mark in sharp focus." width="360" align="right">
+<img src="docs/hero-800.webp" alt="A wedge of farmhouse cheese on a wooden board next to a card printed with an oval mark reading a fictional plant code." width="360" align="right">
 
 On 29 January 2025, a Petit Prix Morbier cheese was recalled in France. The notice names one product, one barcode, one brand.
 
@@ -62,13 +73,18 @@ I built Same Plant in an afternoon at the **AI Tinkerers × Neo4j hackathon in P
 
 ## What you can do with it
 
-<img src="docs/plant-800.webp" alt="Night aerial view of a food factory with light trails radiating to many roads." width="360" align="right">
+<img src="docs/plant-800.webp" alt="A countryside dairy among green meadows with white vans leaving in several directions." width="360" align="right">
 
 - **Recall check.** Start from a real recall. See every sister product from the same plant: red when it already has its own official notice (with the link), grey when it is "to check". The Morbier case gives 142 sister products, 15 already recalled.
 - **Cascade replay.** Replay a real cascade day by day. Plant `FR 79.299.001`, September 2022: 21 notices, 14 brands, 12 days. Press Play and watch the brands go red around the plant.
 - **Who really makes it?** Plants ranked by how many brand families and countries they supply. Spoiler: big brands and supermarket own labels often come out of the same door.
-- **Galaxy.** A WebGL map of the most connected European plants, brand families and countries. 421 plants make products for both a big brand and a supermarket own label, sold in 76 countries.
-- **Ask the agent** *(in progress)*. A Claude Code agent plugged into the same Relate file through Relate's MCP server, so you can ask the graph questions in plain language. I am building this page tonight; it is not in this repository yet.
+- **Galaxy.** A WebGL map of the most connected European plants, brand families and countries, with brand logos in the bubbles. 421 plants make products for both a big brand and a supermarket own label, sold in 76 countries.
+- **Ask the agent.** Ask the graph a question in plain language ("Recall 17265 hit a plant: which sister products are sold outside France?"). The agent reads the schema, writes its own Cypher, runs it, and answers with recall ids, plant codes and barcodes you can check. You watch every query go by, with its row count and run time. It comes in two flavours:
+  - **Local**: Claude Code, headless, plugged into Relate's MCP server (`read_cypher`, `get_schema`) on a read-only copy of the store. Set `AGENT_PROVIDER=claude`.
+  - **Public**: a small model through OpenRouter (DeepSeek by default) calling the Relate CLI in `--read-only` mode, behind hard limits (write queries refused before they run, 50 rows, 6 tool turns, 2 minutes and a run quota per hour). This is the default.
+
+  In both, the model can only **read** the data, and the agent **remembers in a graph**: after each run, the backend (not the model) writes it back as `(:AgentRun)-[:RAN]->(:AgentQuery)` with `[:ABOUT]` links to the recalls, plants and products it cited (in the app store locally, in a small separate memory store for the public instance), and the next run starts by reading those notes. When no live agent is reachable, the page replays recorded runs. Details in [docs/AGENT-API.md](docs/AGENT-API.md).
+- **Pitch deck.** The story in a few slides, at `/static/deck/index.html`.
 
 The web app shows the exact Cypher sent to Relate for each view, and how long it took. No magic, just queries.
 
@@ -112,7 +128,7 @@ The same file can be served to an AI agent over MCP, read-only:
 relate serve --database store/sameplant.rl --read-only --mcp stdio
 ```
 
-It exposes two tools, `read_cypher` and `get_schema`. That is all the agent needs.
+It exposes two tools, `read_cypher` and `get_schema`. That is all the agent needs: the local agent uses exactly this, and the public one calls the same file through the Relate CLI in `--read-only` mode.
 
 ## Run it locally
 
@@ -126,16 +142,32 @@ python build.py            # builds store/sameplant.rl from data/extract/ (about
 ./run.sh                   # http://127.0.0.1:8000
 ```
 
-The Galaxy view is at `http://127.0.0.1:8000/static/galaxy/index.html` (try `#focus=nestle`).
+The Galaxy view is at `http://127.0.0.1:8000/static/galaxy/index.html` (try `#focus=nestle`), the deck at `/static/deck/index.html`, the agent at `/static/agent/index.html`.
+
+The agent needs the Relate CLI (`relate` on your `PATH`, or point `RELATE_BIN` at it) and, for the default mode, an OpenRouter key:
+
+```bash
+export RELATE_BIN=/path/to/relate               # default: relate
+export OPENROUTER_API_KEY=...                   # or OPENROUTER_API_KEY_FILE=/path/to/key (chmod 600)
+export OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash   # default
+./run.sh                                        # agent with OpenRouter
+
+AGENT_PROVIDER=claude ./run.sh                  # agent with Claude Code + Relate MCP (CLAUDE_BIN, default: claude)
+
+./run_public.sh                                 # public agent API only, http://127.0.0.1:8001/api/agent/
+```
+
+Without a key, the app still runs and the agent page replays recorded runs. Optional: `AGENT_CWD` (Claude Code working folder, a fresh temporary folder by default), `ALLOWED_ORIGINS` (CORS for the public API, empty by default). The full list is in [docs/AGENT-API.md](docs/AGENT-API.md).
 
 ## Where the data lives
 
 - Inputs (committed): `data/extract/off-plants-extract-v2.tsv.gz` (Open Food Facts products with an EU plant code) and `data/extract/rappelconso.json.gz` (French official recall notices).
 - Persistent store: `store/sameplant.rl`, created by `python build.py` (93 MB, not committed yet).
+- Agent stores: `store/agent-ro.rl` and `store/agent-public-ro.rl`, read-only copies made from `store/sameplant.rl` on first start (delete them after a rebuild), and `store/agent-public-memory.rl`, the public agent's memory.
 
 ## Data and licences
 
-See [DATA.md](DATA.md) for sources, extract sizes and how plant codes are normalised. In short: Open Food Facts (ODbL, product images CC BY-SA) and RappelConso (Licence Ouverte 2.0). Brand names appear as data only.
+See [DATA.md](DATA.md) for sources, extract sizes and how plant codes are normalised. In short: Open Food Facts (ODbL, product images CC BY-SA) and RappelConso (Licence Ouverte 2.0). Brand names appear as data only. Brand logos in the Galaxy come from Wikimedia Commons via Wikidata, displayed live and not copied into this repository; trademarks belong to their owners.
 
 ## Limits
 
@@ -159,7 +191,7 @@ I would rather you read this section than overclaim on my behalf.
 
 Built with AI coding agents (Claude Code with Claude Opus 5.5) directed by the author; the idea was reviewed by Claude Fable 5.2 and GPT-6.2 Astra. Data and numbers come from the open datasets above, computed by the code in this repository.
 
-The two illustrations in this README (`docs/hero-800.webp`, `docs/plant-800.webp`) were generated with Gemini Nano Banana 2.1; they show no real brand, logo or plant number (the code on the ham pack is fictional). The logo is a hand-drawn SVG. The GIF and screenshots are captures of the app running on the real data; the product photo in the Recall check screenshot comes from Open Food Facts (CC BY-SA).
+The two illustrations in this README (`docs/hero-800.webp`, `docs/plant-800.webp`) were generated with Gemini Nano Banana 2.1; they show no real brand, logo or plant number (the code on the oval card is fictional). The logo is a hand-drawn SVG. The colour palette is described in [docs/PALETTE-V4.md](docs/PALETTE-V4.md). The GIF and screenshots are captures of the app running on the real data; the product photo in the Recall check screenshot comes from Open Food Facts (CC BY-SA).
 
 ## Licence
 

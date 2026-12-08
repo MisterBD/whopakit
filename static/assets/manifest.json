@@ -1,0 +1,342 @@
+{
+  "project": "Same Plant",
+  "generated": "2026-12-08",
+  "ready": true,
+  "palette": {
+    "name": "v4 terroir (see PALETTE-V4.md)",
+    "background": "#F7F8F4",
+    "surface": "#EEF2EA",
+    "text": "#2F3A2F",
+    "plant": "#8FB08F",
+    "plant_ink": "#3F5E45",
+    "recall": "#C9654C",
+    "recall_ink": "#8E3B28",
+    "national_brand": "#8FAAC8",
+    "national_brand_ink": "#3E5F84",
+    "own_label": "#E3AE62",
+    "own_label_ink": "#8A5A16",
+    "check": "#B3AEA4",
+    "check_ink": "#5F5A52"
+  },
+  "fonts": {
+    "titles": "Fraunces (v4)",
+    "text": "Nunito Sans (v4)",
+    "svg_outlines": "Fraunces SOFT 100 WONK 1 wght 700 (logo.svg), Space Grotesk Bold (oval-mark.svg, logo-mono.svg, *-dark)"
+  },
+  "notes": [
+    "currentColor SVGs render black when used through <img>: inline them, or use them as CSS mask-image with background-color.",
+    "Responsive images: srcset=\"/static/assets/hero-800.webp 800w, /static/assets/hero.webp 1600w\".",
+    "Images contain no real brand, logo or plant number; the hero oval reads the fictional code FR 00.000.000 CE.",
+    "hero/plant/shelf/cascade are the v4 terroir daylight photos (2026-12-08, 17h50). The former dark versions are kept as *-dark.webp and *-dark-800.webp.",
+    "logo.svg, favicon.svg and og-image.png are v4 terroir (light) since 2026-12-08 18h; the v1 dark versions are kept as logo-dark.svg, favicon-dark.svg, og-image-dark.png."
+  ],
+  "files": [
+    {
+      "file": "hero.webp",
+      "path": "/static/assets/hero.webp",
+      "bytes": 48674,
+      "usage": "Home page hero, right-hand framed photo (v4 terroir, daylight). The oval label sits center, cheese on the left: crop from the right if needed.",
+      "alt": "A wedge of farmhouse cheese with a grey-green natural rind on a pale wooden board, next to a white card printed with the oval EU identification mark FR 00.000.000 CE, in soft daylight with sage leaves and a terracotta dish.",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
+    },
+    {
+      "file": "hero-800.webp",
+      "path": "/static/assets/hero-800.webp",
+      "bytes": 18744,
+      "usage": "Mobile / srcset variant of hero.webp.",
+      "alt": "A wedge of farmhouse cheese on a wooden board next to a card printed with the oval mark FR 00.000.000 CE.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
+    },
+    {
+      "file": "plant.webp",
+      "path": "/static/assets/plant.webp",
+      "bytes": 135590,
+      "usage": "Section \"one plant, many destinations\" (v4 terroir, framed photo).",
+      "alt": "Aerial view of a countryside dairy among green meadows in soft morning light, with white vans leaving on roads in several directions.",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
+    },
+    {
+      "file": "plant-800.webp",
+      "path": "/static/assets/plant-800.webp",
+      "bytes": 49402,
+      "usage": "Mobile / srcset variant of plant.webp.",
+      "alt": "A countryside dairy among green meadows with white vans leaving in several directions.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
+    },
+    {
+      "file": "shelf.webp",
+      "path": "/static/assets/shelf.webp",
+      "bytes": 78092,
+      "usage": "Recall scenario section (v4 terroir, framed photo).",
+      "alt": "Bright grocery shelves of pale wood and white metal with unbranded cheeses, jars and sausages; a few carry a terracotta tag (recalled) and others a grey tag (to check).",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
+    },
+    {
+      "file": "shelf-800.webp",
+      "path": "/static/assets/shelf-800.webp",
+      "bytes": 31960,
+      "usage": "Mobile / srcset variant of shelf.webp.",
+      "alt": "Bright grocery shelves with unbranded products, some with terracotta tags and others with grey tags.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
+    },
+    {
+      "file": "cascade.webp",
+      "path": "/static/assets/cascade.webp",
+      "bytes": 50746,
+      "usage": "Sister products / cascade section (v4 terroir, framed photo).",
+      "alt": "A row of small farmhouse cheeses and jars on a pale wooden shelf in daylight, some carrying a small terracotta tag like a chain of falling dominoes.",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
+    },
+    {
+      "file": "cascade-800.webp",
+      "path": "/static/assets/cascade-800.webp",
+      "bytes": 19366,
+      "usage": "Mobile / srcset variant of cascade.webp.",
+      "alt": "A row of farmhouse cheeses and jars on a shelf, some with small terracotta tags.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
+    },
+    {
+      "file": "hero-dark.webp",
+      "path": "/static/assets/hero-dark.webp",
+      "bytes": 57718,
+      "usage": "Previous dark version (v1, night palette), kept as backup.",
+      "alt": "Close-up of a sealed pack of cured ham on a dark surface, its oval EU identification mark in sharp focus, lit with pink and turquoise edge light.",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "hero-dark-800.webp",
+      "path": "/static/assets/hero-dark-800.webp",
+      "bytes": 23276,
+      "usage": "Previous dark version, 800 px.",
+      "alt": "Close-up of a sealed pack of cured ham with its oval EU identification mark in sharp focus.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "plant-dark.webp",
+      "path": "/static/assets/plant-dark.webp",
+      "bytes": 119274,
+      "usage": "Previous dark version (v1), kept as backup.",
+      "alt": "Night aerial view of a food factory with truck light trails in pink and turquoise radiating out to many roads.",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "plant-dark-800.webp",
+      "path": "/static/assets/plant-dark-800.webp",
+      "bytes": 44146,
+      "usage": "Previous dark version, 800 px.",
+      "alt": "Night aerial view of a food factory with light trails radiating to many roads.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "shelf-dark.webp",
+      "path": "/static/assets/shelf-dark.webp",
+      "bytes": 115248,
+      "usage": "Previous dark version (v1), kept as backup.",
+      "alt": "Dark supermarket refrigerated aisle where some packs are circled in red light (recalled) and others in grey (to check).",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "shelf-dark-800.webp",
+      "path": "/static/assets/shelf-dark-800.webp",
+      "bytes": 49902,
+      "usage": "Previous dark version, 800 px.",
+      "alt": "Dark supermarket aisle with some packs circled in red and others in grey.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "cascade-dark.webp",
+      "path": "/static/assets/cascade-dark.webp",
+      "bytes": 22322,
+      "usage": "Previous dark version (v1), kept as backup.",
+      "alt": "A row of food packages on a reflective black floor, turning red one after another like glowing dominoes.",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "cascade-dark-800.webp",
+      "path": "/static/assets/cascade-dark-800.webp",
+      "bytes": 9336,
+      "usage": "Previous dark version, 800 px.",
+      "alt": "A row of food packages turning red one after another like dominoes.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "icon-plant.svg",
+      "path": "/static/assets/icon-plant.svg",
+      "bytes": 363,
+      "usage": "Node type icon: plant (factory). Use with color #4C7DFF.",
+      "alt": "Plant",
+      "color": "currentColor"
+    },
+    {
+      "file": "icon-brand.svg",
+      "path": "/static/assets/icon-brand.svg",
+      "bytes": 340,
+      "usage": "Node type icon: brand (tag). Pink #FF2D78 for retailer brands, turquoise #19E3C1 for national brands.",
+      "alt": "Brand",
+      "color": "currentColor"
+    },
+    {
+      "file": "icon-retailer.svg",
+      "path": "/static/assets/icon-retailer.svg",
+      "bytes": 369,
+      "usage": "Node type icon: retailer (cart).",
+      "alt": "Retailer",
+      "color": "currentColor"
+    },
+    {
+      "file": "icon-country.svg",
+      "path": "/static/assets/icon-country.svg",
+      "bytes": 352,
+      "usage": "Node type icon: country (globe).",
+      "alt": "Country",
+      "color": "currentColor"
+    },
+    {
+      "file": "icon-recall.svg",
+      "path": "/static/assets/icon-recall.svg",
+      "bytes": 346,
+      "usage": "Recall badge / alert. Use with red #FF3B30 only.",
+      "alt": "Recall",
+      "color": "currentColor"
+    },
+    {
+      "file": "icon-product.svg",
+      "path": "/static/assets/icon-product.svg",
+      "bytes": 331,
+      "usage": "Node type icon: product (pack with oval mark).",
+      "alt": "Product",
+      "color": "currentColor"
+    },
+    {
+      "file": "icon-cypher.svg",
+      "path": "/static/assets/icon-cypher.svg",
+      "bytes": 285,
+      "usage": "Button or tab \"show Cypher query\".",
+      "alt": "Cypher query",
+      "color": "currentColor"
+    },
+    {
+      "file": "icon-relate.svg",
+      "path": "/static/assets/icon-relate.svg",
+      "bytes": 379,
+      "usage": "Button or tab \"related products\" / graph view.",
+      "alt": "Related products",
+      "color": "currentColor"
+    },
+    {
+      "file": "oval-mark.svg",
+      "path": "/static/assets/oval-mark.svg",
+      "bytes": 5370,
+      "usage": "Big header mark or decorative element. Text is outlined (no font needed). currentColor: inline it, or use as CSS mask-image with a background color.",
+      "alt": "EU identification mark reading FR 25.155.001 CE",
+      "color": "currentColor"
+    },
+    {
+      "file": "oval-mark-blank.svg",
+      "path": "/static/assets/oval-mark-blank.svg",
+      "bytes": 213,
+      "usage": "Empty oval frame to overlay a live plant code (HTML text on top) or as a loader / decoration. currentColor.",
+      "alt": "",
+      "color": "currentColor"
+    },
+    {
+      "file": "logo.svg",
+      "path": "/static/assets/logo.svg",
+      "bytes": 11601,
+      "usage": "Header logo for light backgrounds (v4 terroir): stamp-like oval in #3F5E45, apricot #E3AE62 and linen blue #8FAAC8 nodes linked in sage #8FB08F, wordmark in Fraunces soft (outlined) #2F3A2F. 273x64, fixed colors, works as <img>.",
+      "alt": "Same Plant",
+      "color": "fixed"
+    },
+    {
+      "file": "logo-mono.svg",
+      "path": "/static/assets/logo-mono.svg",
+      "bytes": 4786,
+      "usage": "Single-color logo in currentColor (inline it). v1 geometry and Space Grotesk wordmark.",
+      "alt": "Same Plant",
+      "color": "currentColor"
+    },
+    {
+      "file": "logo-dark.svg",
+      "path": "/static/assets/logo-dark.svg",
+      "bytes": 4761,
+      "usage": "Previous v1 logo for dark backgrounds (off-white wordmark, pink and turquoise nodes), kept as backup.",
+      "alt": "Same Plant",
+      "color": "fixed"
+    },
+    {
+      "file": "favicon.svg",
+      "path": "/static/assets/favicon.svg",
+      "bytes": 2002,
+      "usage": "<link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/assets/favicon.svg\">. v4: sage-tinted rounded square #EEF2EA, stamp oval #3F5E45, apricot and linen blue nodes; readable at 16 px on light and dark tab bars.",
+      "alt": "",
+      "color": "fixed"
+    },
+    {
+      "file": "favicon-dark.svg",
+      "path": "/static/assets/favicon-dark.svg",
+      "bytes": 422,
+      "usage": "Previous v1 favicon (dark square), kept as backup.",
+      "alt": "",
+      "color": "fixed"
+    },
+    {
+      "file": "og-image.png",
+      "path": "/static/assets/og-image.png",
+      "bytes": 252009,
+      "usage": "Open Graph / Twitter card (v4 terroir, chalk white): <meta property=\"og:image\">, twitter:card summary_large_image.",
+      "alt": "Same Plant logo and the line Every recall has sister products, with 160,710 products, 18,959 plants, one Relate file; on the right, a framed photo of a farmhouse cheese next to an oval mark card.",
+      "width": 1200,
+      "height": 630,
+      "source": "composed (Playwright)"
+    },
+    {
+      "file": "og-image-dark.png",
+      "path": "/static/assets/og-image-dark.png",
+      "bytes": 579241,
+      "usage": "Previous v1 dark Open Graph card, kept as backup.",
+      "alt": "Same Plant. Every recall has sister products. 160,710 products, 18,959 plants.",
+      "width": 1200,
+      "height": 630,
+      "source": "composed (Playwright)"
+    },
+    {
+      "file": "CREDITS.md",
+      "path": "/static/assets/CREDITS.md",
+      "bytes": 2191,
+      "usage": "Credits: AI model and date for images, hand-made SVGs.",
+      "alt": ""
+    }
+  ]
+}

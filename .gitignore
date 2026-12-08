@@ -10,3 +10,5 @@ build.log
 neo4j.env
 data/raw/
 node_modules/
+runs/
+agent-public-runs.jsonl

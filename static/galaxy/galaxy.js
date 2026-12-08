@@ -1,9 +1,16 @@
 /* Same Plant galaxy: sigma.js v3 + graphology, data from galaxy.json (scripts/galaxy/export_galaxy.py). */
 (function () {
   "use strict";
-  const COL = { retail: "#FF2E88", group: "#00E5C0", brand: "#2C8C86", country: "#5B6478", dim: "#141A2B", other: "#8A94AD" };
-  const CC_PALETTE = ["#4D7CFF", "#FFC400", "#FF7A1A", "#9BE22D", "#A970FF", "#FF4545", "#C9D3E8", "#00A3FF"];
-  const CC_NAME = { FR: "France", DE: "Germany", ES: "Spain", IT: "Italy", AT: "Austria", BE: "Belgium", NL: "Netherlands",
+  // palette v4 "terroir" (PALETTE-V4.md): sage plants, apricot own labels, linen blue big brands, stone countries
+  const COL = { plant: "#8FB08F", plantInk: "#3F5E45", retail: "#E3AE62", group: "#8FAAC8", brand: "#C3D3E4", country: "#B3AEA4", dim: "#E3E8DF" };
+  // sigma blends WebGL colors as premultiplied alpha: on a light background a plain rgba() edge adds light (white haze),
+  // so edge colors are premultiplied here to read as thin, semi-transparent tinted lines
+  const EDGE_RGB = { retail: [196, 134, 52], group: [84, 120, 168], brand: [112, 142, 182], country: [138, 132, 122] };
+  const LOGO_KEY = "sp.galaxy.logos";
+  const readPref = () => { try { return localStorage.getItem(LOGO_KEY) !== "off"; } catch (e) { return true; } };
+  const savePref = (on) => { try { localStorage.setItem(LOGO_KEY, on ? "on" : "off"); } catch (e) { /* private mode: not remembered */ } };
+  const pm = (rgb, a) => `rgba(${Math.round(rgb[0] * a)},${Math.round(rgb[1] * a)},${Math.round(rgb[2] * a)},${a})`;
+    const CC_NAME = { FR: "France", DE: "Germany", ES: "Spain", IT: "Italy", AT: "Austria", BE: "Belgium", NL: "Netherlands",
     PL: "Poland", GB: "United Kingdom", PT: "Portugal", CH: "Switzerland", DK: "Denmark", SE: "Sweden", IE: "Ireland",
     CZ: "Czechia", HU: "Hungary", RO: "Romania", GR: "Greece", LU: "Luxembourg", FI: "Finland", SK: "Slovakia", HR: "Croatia" };
   const fmt = (n) => n.toLocaleString("en-US");
@@ -11,8 +18,62 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const prettyCode = (c) => { const p = c.split("-"); return p.length > 1 ? p[0] + " " + p.slice(1).join(".") : c; };
 
+  // Factory pictogram (home-made, Tabler-like): sawtooth roof, chimney, three windows cut out (evenodd).
+  const FACTORY_D = "M2 21.5V10.2l5.2 3.4v-3.4l5.2 3.4v-3.4l4.1 2.7V3.3c0-.5.4-.8.8-.8h2.9c.5 0 .8.4.8.8v18.2z"
+    + "M4.6 15.9h2.3v2.6H4.6zM9.8 15.9h2.3v2.6H9.8zM15 15.9h2.3v2.6H15z";
+  const factorySvg = (fill, px) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"${px ? ` width="${px}" height="${px}"` : ""} aria-hidden="true"><path fill="${fill}" fill-rule="evenodd" d="${FACTORY_D}"/></svg>`;
+  // plant node = one pre-drawn image: sage disc, dark sage contour, white factory (dimmed variant when out of focus)
+  const plantSvg = (fill, ring, picto) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">`
+    + `<circle cx="128" cy="128" r="117" fill="${fill}" stroke="${ring}" stroke-width="20"/>`
+    + `<g transform="translate(128 130) scale(6.3) translate(-11.25 -12)"><path fill="${picto}" fill-rule="evenodd" d="${FACTORY_D}"/></g></svg>`;
+  const svgUrl = (s) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+  const PLANT_IMG = svgUrl(plantSvg(COL.plant, COL.plantInk, "#FFFFFF"));
+  const PLANT_IMG_DIM = svgUrl(plantSvg(COL.dim, "#D3DACE", "#F1F4EE"));
+  const factoryBadge = (color, cls) => `<i class="fac ${cls || ""}" style="background:${color}">${factorySvg("currentColor")}</i>`;
+
   let graph, renderer, data;
-  const state = { hovered: null, selected: null, mode: "all", focus: null, focusSet: null, countries: true };
+  const state = { hovered: null, selected: null, mode: "all", focus: null, focusSet: null, countries: true, logos: readPref() };
+
+  // ---------------------------------------------------------------- logos (Wikidata P154, shown live from Wikimedia Commons)
+  const LOGO = () => (window.SPLogos && window.SPLogos.loaded ? window.SPLogos : null);
+  const logoUrl = (key, name) => { const L = LOGO(); return L && state.logos ? (L.get(key) || (name ? L.get(name) : null)) : null; };
+  const logoImg = (key, name, cls) => { const u = logoUrl(key, name); return u ? `<img class="${cls || "tl"}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""; };
+  // the WebGL atlas needs a CORS-clean bitmap: draw ring + white bubble + logo on a canvas; any failure keeps the plain disc
+  function composeLogo(src, ring) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.decoding = "async";
+      im.onload = () => {
+        try {
+          const S = 256, C = S / 2, RING = 22, c = document.createElement("canvas");
+          c.width = c.height = S;
+          const g = c.getContext("2d");
+          g.fillStyle = ring; g.beginPath(); g.arc(C, C, C, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(C, C, C - RING, 0, Math.PI * 2); g.fill();
+          const a = (im.naturalWidth || 1) / (im.naturalHeight || 1), R = C - RING - 14, k = Math.sqrt(1 + a * a);
+          const w = (2 * R * a) / k, h = (2 * R) / k;  // largest box of the logo's ratio inside the white bubble
+          g.imageSmoothingQuality = "high";
+          g.drawImage(im, C - w / 2, C - h / 2, w, h);
+          resolve(c.toDataURL("image/png"));
+        } catch (e) { resolve(null); }
+      };
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+  }
+  function loadLogos() {
+    const L = LOGO();
+    if (!L) return;
+    graph.forEachNode((id, a) => {
+      if (a.kind !== "family") return;
+      const e = L.entry(id.slice(2));
+      if (!e) return;
+      graph.setNodeAttribute(id, "logoName", e.name);
+      const ring = a.raw.ft === "retailer" ? COL.retail : a.raw.big ? COL.group : COL.brand;
+      composeLogo(e.src || e.url, ring).then((url) => { if (url) graph.setNodeAttribute(id, "logoImg", url); });
+    });
+    refreshPanel();
+  }
 
   fetch("galaxy.json").then((r) => r.json()).then(init).catch((e) => { $("loading").textContent = "Could not load galaxy.json: " + e; });
 
@@ -26,30 +87,27 @@
       [s.plants_2plus_retailers, "plants supply 2+ rival supermarket chains"],
     ].map(([n, l]) => `<div class="kpi"><b>${fmt(n)}</b>${l}</div>`).join("");
 
-    // plant country colors: top countries in the galaxy
-    const ccCount = {};
-    d.nodes.forEach((n) => { if (n.t === "plant") ccCount[n.cc] = (ccCount[n.cc] || 0) + 1; });
-    const topCC = Object.entries(ccCount).sort((a, b) => b[1] - a[1]).slice(0, CC_PALETTE.length).map((e) => e[0]);
-    const ccColor = {}; topCC.forEach((c, i) => (ccColor[c] = CC_PALETTE[i]));
 
     graph = new graphology.Graph({ type: "undirected", multi: false });
     d.nodes.forEach((n) => {
       let color, size, label = n.label, zIndex = 1;
-      if (n.t === "plant") { color = ccColor[n.cc] || COL.other; size = 2.2 + Math.sqrt(n.n) * 0.42; label = prettyCode(n.label); }
+      if (n.t === "plant") { color = COL.plant; size = 3.6 + Math.sqrt(n.n) * 0.42; label = prettyCode(n.label); }
       else if (n.t === "family") {
         if (n.ft === "retailer") { color = COL.retail; size = 4 + Math.sqrt(n.deg) * 0.95; zIndex = 3; }
         else if (n.big) { color = COL.group; size = 4 + Math.sqrt(n.deg) * 0.95; zIndex = 3; }
         else { color = COL.brand; size = 2 + Math.sqrt(n.deg) * 0.45; }
       } else { color = COL.country; size = 2.5 + Math.sqrt(n.deg) * 0.42; zIndex = 0; }
+      const isPlant = n.t === "plant";
       graph.addNode(n.id, { x: n.x * 100, y: -n.y * 100, size, color, baseColor: color, label, zIndex,
+        image: isPlant ? PLANT_IMG : null, logoImg: null,
         kind: n.t, raw: n, forceLabel: n.t === "family" && n.known && n.deg >= 20 });
     });
     d.edges.forEach(([a, b, w]) => {
       if (!graph.hasNode(a) || !graph.hasNode(b) || graph.hasEdge(a, b)) return;
       const t = graph.getNodeAttribute(b, "raw");
-      let color = "rgba(150,160,190,0.10)", quiet = true;
-      if (t.t === "family") { quiet = !t.known; color = t.ft === "retailer" ? "rgba(255,46,136,0.028)" : t.big ? "rgba(0,229,192,0.08)" : "rgba(60,160,150,0.10)"; }
-      graph.addEdge(a, b, { weight: Math.log2(1 + w), size: 0.2 + Math.min(1.2, Math.log2(1 + w) * 0.15), color, baseColor: color, kind: t.t, quiet });
+      let rgb = EDGE_RGB.country, alpha = 0.12, quiet = true;
+      if (t.t === "family") { quiet = !t.known; [rgb, alpha] = t.ft === "retailer" ? [EDGE_RGB.retail, 0.09] : t.big ? [EDGE_RGB.group, 0.14] : [EDGE_RGB.brand, 0.12]; }
+      graph.addEdge(a, b, { weight: Math.log2(1 + w), size: 0.2 + Math.min(1.2, Math.log2(1 + w) * 0.15), color: pm(rgb, alpha), rgb, kind: t.t, quiet });
     });
 
     // ForceAtlas2: precomputed by scripts/galaxy/layout_galaxy.js; fallback computed in the browser
@@ -59,10 +117,18 @@
       gravity: 1, scalingRatio: 4, slowDown: 5, edgeWeightInfluence: 1 });
     if (!precomputed) FA2.assign(graph, { iterations: 400, settings, getEdgeWeight: "weight" });
 
+    // One program for every node (Sigma.rendering.createNodeImageProgram ships inside the sigma 3.0.2 UMD build,
+    // no extra dependency): "background" mode draws the node color disc, and on top the node's image when it has one
+    // (plants: pre-drawn factory badge; brand families: logo bubble composed on a canvas from Wikimedia Commons).
+    const R = Sigma.rendering;
+    const NodeBadgeProgram = R.createNodeImageProgram({ drawingMode: "background", keepWithinCircle: true,
+      correctCentering: false, padding: 0, size: { mode: "force", value: 256 } });
+
     renderer = new Sigma(graph, $("sigma"), {
-      renderEdgeLabels: false, labelColor: { color: "#E8ECF6" }, labelFont: "Inter, sans-serif", labelSize: 12,
-      labelWeight: "600", labelDensity: 0.35, labelGridCellSize: 110, labelRenderedSizeThreshold: 9,
-      zIndex: true, minCameraRatio: 0.03, maxCameraRatio: 3, defaultEdgeColor: "rgba(140,150,180,0.06)",
+      defaultNodeType: "disc", nodeProgramClasses: { disc: NodeBadgeProgram },
+      renderEdgeLabels: false, labelColor: { color: "#2F3A2F" }, labelFont: "'Nunito Sans', sans-serif", labelSize: 12,
+      labelWeight: "700", labelDensity: 0.35, labelGridCellSize: 110, labelRenderedSizeThreshold: 9,
+      zIndex: true, minCameraRatio: 0.03, maxCameraRatio: 3, defaultEdgeColor: pm(EDGE_RGB.country, 0.10),
       defaultDrawNodeHover: drawHover, nodeReducer, edgeReducer, stagePadding: 40,
     });
     setTimeout(afterLayout, 50);
@@ -73,9 +139,10 @@
     renderer.on("clickNode", ({ node }) => select(node, false));
     renderer.on("clickStage", () => { closePanel(); });
 
-    buildLegend(topCC, ccColor);
+    buildLegend();
     buildSearch();
     wireControls();
+    if (window.SPLogos) window.SPLogos.ready.then(loadLogos);
   }
 
   function afterLayout() {
@@ -107,10 +174,19 @@
     const res = Object.assign({}, a);
     const act = activeSet();
     if (!state.countries && a.kind === "country") { res.hidden = true; return res; }
+    let dim = false;
     if (act) {
-      if (!act.has(node)) { res.color = COL.dim; res.label = ""; res.zIndex = 0; res.forceLabel = false; }
+      if (!act.has(node)) { res.color = COL.dim; res.label = ""; res.zIndex = 0; res.forceLabel = false; dim = true; }
       else { res.zIndex = 5; res.forceLabel = (a.kind === "family" && a.raw.known) || node === state.focusId || (a.kind === "plant" && act.size < 40); if (!res.forceLabel && a.kind === "family") res.label = ""; }
-    } else if (!modeAllows(node, a)) { res.color = COL.dim; res.label = ""; res.forceLabel = false; res.zIndex = 0; }
+    } else if (!modeAllows(node, a)) { res.color = COL.dim; res.label = ""; res.forceLabel = false; res.zIndex = 0; dim = true; }
+    // dimmed plants keep a faint factory, barely above the dim disc, so the shape stays but does not compete
+    if (a.kind === "plant" && dim) res.image = PLANT_IMG_DIM;
+    // brand families with a Wikidata logo: small white bubble ringed with their role color, a touch larger than the disc
+    if (a.kind === "family") {
+      if (state.logos && a.logoImg && !dim) { res.image = a.logoImg; res.size = a.size * 1.12 + 2.2; }
+      else res.image = null;
+      if (node === state.focusId) res.size = Math.max(res.size, 15);  // the focused family stays readable
+    }
     if (node === state.hovered || node === state.selected) { res.highlighted = true; res.forceLabel = true; res.zIndex = 6; }
     return res;
   }
@@ -120,21 +196,21 @@
     const center = state.hovered || state.selected;
     if (center) {
       if (s !== center && t !== center) res.hidden = true;
-      else { res.color = a.kind === "country" ? "rgba(190,200,220,0.45)" : a.baseColor.replace(/0\.\d+\)$/, "0.75)"); res.size = a.size * 1.6; }
+      else { res.color = pm(a.rgb, a.kind === "country" ? 0.55 : 0.75); res.size = a.size * 1.6; }
       return res;
     }
     if (!state.countries && a.kind === "country") { res.hidden = true; return res; }
     if (state.focusSet) {
       if (!(state.focusSet.has(s) && state.focusSet.has(t)) || a.kind === "country") res.hidden = true;
-      else if (s === state.focusId || t === state.focusId) res.color = a.baseColor.replace(/0\.\d+\)$/, "0.5)");
+      else if (s === state.focusId || t === state.focusId) res.color = pm(a.rgb, 0.5);
       else if (a.quiet) res.hidden = true;
-      else res.color = a.baseColor.replace(/0\.\d+\)$/, "0.07)");
+      else res.color = pm(a.rgb, 0.07);
       return res;
     }
     if (a.quiet) { res.hidden = true; return res; }
     if (state.mode !== "all") {
       const ok = graph.getNodeAttribute(t, "kind") === "family" && modeAllows(t, graph.getNodeAttributes(t));
-      if (!ok) res.hidden = true; else res.color = a.baseColor.replace(/0\.\d+\)$/, "0.22)");
+      if (!ok) res.hidden = true; else res.color = pm(a.rgb, 0.22);
     }
     return res;
   }
@@ -143,10 +219,12 @@
     ctx.font = `${weight} ${size + 1}px ${font}`;
     const label = d.label || "";
     const w = ctx.measureText(label).width + 14, h = size + 12;
-    ctx.fillStyle = "rgba(7,10,20,0.92)"; ctx.strokeStyle = d.color; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.roundRect(d.x + d.size + 4, d.y - h / 2, w, h, 6); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(d.x, d.y, d.size + 2.5, 0, Math.PI * 2); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#fff"; ctx.fillText(label, d.x + d.size + 11, d.y + size / 3 + 1);
+    ctx.shadowColor = "rgba(47,58,47,0.16)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = d.color; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(d.x + d.size + 4, d.y - h / 2, w, h, 6); ctx.fill();
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.stroke();
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.size + 2.5, 0, Math.PI * 2); ctx.strokeStyle = "#2F3A2F"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#2F3A2F"; ctx.fillText(label, d.x + d.size + 11, d.y + size / 3 + 1);
   }
 
   // ---------------------------------------------------------------- camera
@@ -165,6 +243,10 @@
 
   // ---------------------------------------------------------------- modes and focus
   function setMode(mode) {
+    if (mode === "logos") {
+      state.logos = !state.logos; savePref(state.logos); syncLogoToggle();
+      renderer.refresh({ skipIndexation: true }); refreshPanel(); return;
+    }
     if (mode === "countries") {
       state.countries = !state.countries;
       $("ctoggle").textContent = state.countries ? "Countries on" : "Countries off";
@@ -217,12 +299,26 @@
     renderer && renderer.refresh({ skipIndexation: true });
   }
   function openPanel(html) { $("pbody").innerHTML = html; $("panel").hidden = false; $("panel").scrollTop = 0; }
+  // re-render the open panel (logos loaded or toggled) without moving the camera
+  function refreshPanel() {
+    if ($("panel").hidden) return;
+    const keep = $("panel").scrollTop;
+    const node = state.selected || state.focusId;
+    if (!node || !graph.hasNode(node)) return;
+    const k = graph.getNodeAttribute(node, "kind");
+    if (k === "plant") showPlant(node); else if (k === "family") showFamily(node); else showCountry(node);
+    $("panel").scrollTop = keep;
+  }
+  function syncLogoToggle() {
+    const b = $("ltoggle");
+    if (b) { b.textContent = state.logos ? "Logos on" : "Logos off"; b.classList.toggle("ghost", !state.logos); b.setAttribute("aria-pressed", String(state.logos)); }
+  }
 
   function famTag(f) {
     const [name, type, w, key] = f;
     const big = key && graph.hasNode("f:" + key) && graph.getNodeAttribute("f:" + key, "raw").big;
     const cls = type === "retailer" ? "retailer" : big ? "big" : "";
-    return `<span class="tag ${cls}" ${key ? `data-node="f:${esc(key)}"` : ""}>${esc(name)}<small>${w}</small></span>`;
+    return `<span class="tag ${cls}" ${key ? `data-node="f:${esc(key)}"` : ""}>${logoImg(key, key ? null : name)}${esc(name)}<small>${w}</small></span>`;
   }
   function showPlant(node) {
     const n = graph.getNodeAttribute(node, "raw");
@@ -230,8 +326,9 @@
     const oth = n.fams.filter((f) => f[1] !== "retailer");
     const thumbs = n.imgs.map((i) => `<figure><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.name)}"><figcaption title="${esc(i.brand)} ${esc(i.name)}">${esc(i.brand || i.name)}</figcaption></figure>`).join("");
     openPanel(`<div class="kind">Plant · EU health mark</div>
+      <div class="phead">${factoryBadge(graph.getNodeAttribute(node, "baseColor"), "lg")}<div>
       <h2>${esc(prettyCode(n.label))} CE</h2>
-      <div class="sub">${esc(CC_NAME[n.cc] || n.cc)}</div>
+      <div class="sub">${esc(CC_NAME[n.cc] || n.cc)}</div></div></div>
       <div class="nums"><div><b>${fmt(n.n)}</b><small>products</small></div><div><b>${n.nf}</b><small>brand families</small></div><div><b>${n.nc}</b><small>countries of sale</small></div></div>
       ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
       ${ret.length ? `<h3>Supermarket own labels (${ret.length})</h3><div class="tags">${ret.map(famTag).join("")}</div>` : ""}
@@ -250,10 +347,13 @@
     const topOthers = [...others.entries()].filter(([f]) => graph.getNodeAttribute(f, "raw").known).sort((a, b) => b[1] - a[1]).slice(0, 14);
     const ccs = new Set(plants.map(([, , r]) => r.cc));
     const kind = n.ft === "retailer" ? "Supermarket own label" : n.big ? "Big brand group" : "Brand";
-    openPanel(`<div class="kind">${kind}</div><h2>${esc(n.label)}</h2>
+    const role = n.ft === "retailer" ? "retailer" : n.big ? "big" : "brand";
+    const bubble = logoImg(node.slice(2), null, "");
+    openPanel(`<div class="kind">${kind}</div>
+      <div class="fhead">${bubble ? `<span class="lbub ${role}">${bubble}</span>` : ""}<h2>${esc(n.label)}</h2></div>
       <div class="sub">Made in ${plants.length} of the ${data.stats.galaxy_plants} most connected plants, in ${ccs.size} countries</div>
       <div class="nums"><div><b>${plants.length}</b><small>plants</small></div><div><b>${fmt(n.n)}</b><small>products</small></div><div><b>${others.size}</b><small>other families, same plants</small></div></div>
-      ${topOthers.length ? `<h3>Same factories also make for</h3><div class="tags">${topOthers.map(([f, c]) => { const r = graph.getNodeAttribute(f, "raw"); return `<span class="tag ${r.ft === "retailer" ? "retailer" : r.big ? "big" : ""}" data-node="${esc(f)}">${esc(r.label)}<small>${c}</small></span>`; }).join("")}</div>` : ""}
+      ${topOthers.length ? `<h3>Same factories also make for</h3><div class="tags">${topOthers.map(([f, c]) => { const r = graph.getNodeAttribute(f, "raw"); return `<span class="tag ${r.ft === "retailer" ? "retailer" : r.big ? "big" : ""}" data-node="${esc(f)}">${logoImg(f.slice(2))}${esc(r.label)}<small>${c}</small></span>`; }).join("")}</div>` : ""}
       <h3>Plants</h3><ul class="plist">${plants.slice(0, 40).map(([p, , r]) => `<li data-node="${esc(p)}">${esc(prettyCode(r.label))}<span>${r.nf} families · ${r.nc} countries</span></li>`).join("")}</ul>`);
     wireTags();
   }
@@ -270,12 +370,10 @@
   }
 
   // ---------------------------------------------------------------- legend, search, controls
-  function buildLegend(topCC, ccColor) {
-    let h = `<h4>Brand families</h4><div class="big"><i style="background:${COL.retail}"></i>Supermarket own label</div><div class="big"><i style="background:${COL.group}"></i>Big brand group</div>
-      <div><i style="background:${COL.brand}"></i>Other brand</div><div><i style="background:${COL.country}"></i>Country of sale</div><h4>Plants, by country</h4>`;
-    topCC.forEach((c) => (h += `<div><i style="background:${ccColor[c]}"></i>${esc(CC_NAME[c] || c)}</div>`));
-    h += `<div><i style="background:${COL.other}"></i>Other</div>`;
-    $("legend").innerHTML = h;
+  function buildLegend() {
+    $("legend").innerHTML = `<h4>Plants</h4><div class="lp wide">${factoryBadge(COL.plant)}Food plant (EU health mark), sized by products</div>
+      <h4>Brand families</h4><div class="big"><i style="background:${COL.retail}"></i>Supermarket own label</div><div class="big"><i style="background:${COL.group}"></i>Big brand group</div>
+      <div><i style="background:${COL.brand}"></i>Other brand</div><div><i style="background:${COL.country}"></i>Country of sale</div>`;
   }
   function buildSearch() {
     const opts = [];
@@ -298,6 +396,7 @@
   }
   function wireControls() {
     document.querySelectorAll("#modes button[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    syncLogoToggle();
     document.querySelectorAll(".showme button").forEach((b) => b.addEventListener("click", () => setFocus(b.dataset.focus)));
     $("close").addEventListener("click", closePanel);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePanel(); clearFocus(); } });
