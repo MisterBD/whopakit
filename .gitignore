@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+store/
+server.log
+server.pid
+build.log
+*.auth-token
+.env
+neo4j.env
+data/raw/
+node_modules/

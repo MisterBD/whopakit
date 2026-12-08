@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Plant Galaxy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="galaxy.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">SAME PLANT <span>galaxy</span></div>
+  <h1 id="headline">Loading the hidden food network…</h1>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<main id="stage">
+  <div id="sigma"></div>
+
+  <section class="controls">
+    <div class="search">
+      <input id="q" list="names" type="search" placeholder="Search a brand or a plant code (FR 56.094.004)" autocomplete="off">
+      <datalist id="names"></datalist>
+    </div>
+    <div class="chips" id="modes">
+      <button data-mode="all" class="on">Everything</button>
+      <button data-mode="retailers">Retailers</button>
+      <button data-mode="big">Big brands</button>
+      <button data-mode="countries" class="ghost" id="ctoggle">Countries on</button>
+    </div>
+    <div class="chips showme"><span>Show me</span>
+      <button data-focus="nestle">Nestlé</button>
+      <button data-focus="danone">Danone</button>
+      <button data-focus="lactalis">Lactalis</button>
+      <button data-focus="aldi">Aldi</button>
+      <button data-focus="lidl">Lidl</button>
+    </div>
+  </section>
+
+  <section class="legend" id="legend"></section>
+
+  <aside class="panel" id="panel" hidden>
+    <button class="close" id="close" aria-label="Close">×</button>
+    <div id="pbody"></div>
+  </aside>
+
+  <div class="loading" id="loading">Weaving 40,000 products into a graph…</div>
+</main>
+
+<footer class="foot">
+  <span class="relate">Powered by <b>Relate</b></span>
+  <span>Data: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL), product images CC BY-SA. Plant = EU health mark on the pack.</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/graphology@0.26.0/dist/graphology.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/graphology-library@0.8.0/dist/graphology-library.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sigma@3.0.2/dist/sigma.min.js"></script>
+<script src="galaxy.js"></script>
+</body>
+</html>
