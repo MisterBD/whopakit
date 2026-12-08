@@ -1,5 +1,7 @@
 # Same Plant
 
+**Live demo: https://same-plant.vercel.app** (static snapshot of the app; run it locally for live Relate queries)
+
 **When a food product is recalled in Europe, Same Plant shows every other product made in the same plant, under other brands and in other countries: which ones already have their own recall, and which ones to check first.**
 
 Built for the AI Tinkerers x Neo4j hackathon (Paris, 8 December 2026) and the Relate by Neo4j Hackathon.
