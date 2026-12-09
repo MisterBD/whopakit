@@ -8,7 +8,7 @@ Usage: python scripts/check_dashes.py      Exit code 1 with the list of lines wh
 import os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP_DIRS = ("data/", ".git/", ".venv/", "store/", "node_modules/")
+SKIP_DIRS = ("data/", ".git/", ".venv/", "store/", "node_modules/", "static/play/vendor/")  # vendored third-party code stays byte for byte
 TEXT = (".py", ".md", ".txt", ".html", ".js", ".css", ".json", ".yml", ".yaml", ".sh", ".svg", ".ini", ".toml", ".cfg")
 BAD = (chr(0x2014), chr(0x2013))  # em dash, en dash
 

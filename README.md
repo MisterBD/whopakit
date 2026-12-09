@@ -58,7 +58,8 @@ No install, no account, no key. Each step is one link (on a phone, the app insta
 2. **Open a recall.** [Recall 17265, a Morbier recalled on 29 January 2025](https://whopakit.org/#/recall/17265): **142 sister products**. **7** already had a recall of their own (before), **8** got one in the next three weeks (later), **127** were never named (check first). Switch "as of" to 29 January 2025 to see the list as it stood that day: 7 before, 135 to check.
 3. **Ask why.** [Why is this Morbier on the list?](https://whopakit.org/#/why/17265/3760074963249): the path recall, health mark, plant, product, then its own two notices, kept apart, 21 and 22 days after the first one, with their lot numbers.
 4. **Check a whole range (quality teams).** [Assortment check](https://whopakit.org/#/assortment?recall=17265), then "Load the demo" and "Check my range": 5 barcodes against recall 17265 give 3 recalled, 1 with no notice, 1 not in the graph, with a CSV export. Plain Cypher, no AI.
-5. **Ask with your own AI.** In Claude Code: `claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp`, then ask "Is barcode 3760074963249 recalled, and what else comes out of its plant?". [More below](#mcp-plug-your-own-ai-into-the-graph).
+5. **Run Relate in your browser.** [The playground](https://whopakit.org/static/play/index.html) loads Relate's WebAssembly build (relate-wasm 1.6.0, in a Web Worker) and a 45-plant slice of the graph (about 15,000 nodes) into the tab: six ready Cypher questions, results as a table or a graph, no server involved. The answers match the full store for the first five.
+6. **Ask with your own AI.** In Claude Code: `claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp`, then ask "Is barcode 3760074963249 recalled, and what else comes out of its plant?". [More below](#mcp-plug-your-own-ai-into-the-graph).
 
 The same answers as JSON, each with the Cypher that produced it:
 
@@ -90,6 +91,16 @@ curl -s $API/api/product/3760074963249 | python3 -c "import json,sys; d=json.loa
     <td align="center"><sub>From the recall to its sister products</sub></td>
     <td align="center"><sub>Plant score profile</sub></td>
     <td align="center"><sub>Ask the agent (replay of a real run)</sub></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/product-3760074963249.png"><img src="docs/screenshots/product-3760074963249.png" alt="Product page after a scan: the Lidl Morbier was recalled on 20 February 2025, lots and sale dates, then the plant SA PERRIN VERMOT in Cleron and its sister products."></a></td>
+    <td><a href="docs/screenshots/assortment-17265.png"><img src="docs/screenshots/assortment-17265.png" alt="Assortment check for a quality team: five barcodes checked against recall 17265, each with an action: recalled, same plant as this recall, no notice found, unknown."></a></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Product page after a scan</sub></td>
+    <td align="center"><sub>Assortment check for quality teams</sub></td>
+    <td></td>
   </tr>
 </table>
 

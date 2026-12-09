@@ -27,7 +27,7 @@ with gzip.open(extract, "rt", encoding="utf-8") as f:
     for row in csv.DictReader(f, delimiter="\t"):
         codes.add(row["code"])
 COLS = ["code", "nutriscore_grade", "nutriscore_score", "nova_group", "environmental_score_grade",
-        "environmental_score_score", "allergens", "traces_tags", "additives_n"]
+        "environmental_score_score", "allergens", "traces_tags", "additives_n", "allergens_en"]
 st = {c: collections.Counter() for c in ("nutriscore_grade", "nova_group", "environmental_score_grade")}
 n = kept = 0
 with gzip.open(dump, "rt", encoding="utf-8", errors="replace") as f, gzip.open(out_path, "wt", encoding="utf-8") as out:

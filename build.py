@@ -142,6 +142,12 @@ EU14 = ("milk", "gluten", "eggs", "soybeans", "fish", "nuts", "peanuts", "mustar
         "celery", "crustaceans", "molluscs", "sesame-seeds", "lupin")
 
 
+def eu14_names(field):
+    """English allergen names ("milk", "sesame seeds", "sulphur dioxide and sulphites"...) to EU 14 keys."""
+    names = {re.sub(r"[^a-z]+", "-", n.strip().lower()).strip("-") for n in (field or "").split(",")}
+    return [a for a in EU14 if a in names]
+
+
 def eu14(field):
     tags = {t.strip() for t in (field or "").split(",")}
     return [a for a in EU14 if "en:" + a in tags]
@@ -165,8 +171,11 @@ def merge_scores(products):
             p["nova"] = int(float(nova)) if nova.replace(".", "", 1).isdigit() and 1 <= float(nova) <= 4 else None
             g = (row.get("environmental_score_grade") or "").strip().lower()
             p["greenscore"] = "a+" if g in ("a-plus", "a+") else grade(g, "abcdef")
-            p["allergens"] = eu14(row.get("allergens"))
             p["traces"] = eu14(row.get("traces_tags"))
+            # The dump's "allergens" tag column is often empty while "allergens_en" (English names) is filled;
+            # allergens_en also repeats the traces, so names that are only traces are left out.
+            named = eu14_names(row.get("allergens_en"))
+            p["allergens"] = [a for a in EU14 if a in eu14(row.get("allergens")) or (a in named and a not in p["traces"])]
             p["has_allergen_info"] = bool(p["allergens"] or p["traces"])
     print("scores merged:", n)
 

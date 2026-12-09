@@ -204,7 +204,7 @@ function btSection(j){
 }
 
 /* home: connect your own AI to the graph (public read-only MCP endpoint of the contest VM). Empty URL = no section. */
-const MCP_URL = (window.SAME_PLANT_MCP_URL !== undefined) ? window.SAME_PLANT_MCP_URL : 'https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud/mcp';
+const MCP_URL = (window.SAME_PLANT_MCP_URL !== undefined) ? window.SAME_PLANT_MCP_URL : 'https://mcp.whopakit.org/tools/mcp';
 function mcpSection(){
   if(!MCP_URL) return '';
   const u = esc(MCP_URL);

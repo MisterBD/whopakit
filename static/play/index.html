@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="play.page_title">Relate in your browser · Whopakit</title>
+<meta name="description" content="The Relate graph engine, compiled to WebAssembly, runs a part of the Whopakit graph inside your browser tab. Run Cypher on it with no server and no install.">
+<meta name="theme-color" content="#F7F8F4">
+<link rel="icon" href="/static/assets/favicon.svg?v=5" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../theme.css?v=4">
+<link rel="stylesheet" href="../i18n/i18n.css?v=2">
+<link rel="stylesheet" href="play.css?v=3">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/#/recalls" aria-label="Whopakit home" data-i18n-attr="aria-label:nav.home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 160" width="630" height="160"><g id="symbol" transform="translate(6 6) scale(0.15745)"><g id="box-back" stroke="#2F3A2F" stroke-width="14" stroke-linejoin="round"><path fill="#8FB08F" d="M40.7 474.1L342 383.2L377.4 468.3L113 554ZM647 554L382.6 468.3L418 383.2L719.3 474.1Z"/><path fill="#3F5E45" d="M116.5 554.4L380 469.4L643.5 554.4L380 638.5Z"/></g><g id="antlers"><path fill="none" stroke="#5A3A22" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" d="M326.9 302.3C259.5 235.3 208.1 221.3 100.2 267.9M243.4 246C179 226.5 164.9 189 234.5 117.6M184.2 216.2L175.2 205.5C151.8 177.6 132.3 140.1 135 59M200.5 227.3L187.4 222.5C144.5 206.7 115.8 197.3 58.4 161.9M334.9 316.2C295.4 262.1 287.5 249.1 304.1 193.1M315.5 308.7C288.6 260.1 223.5 240.3 203.8 240.6M433.1 302.3C500.5 235.3 551.9 221.3 659.8 267.9M516.6 246C581 226.5 595.1 189 525.5 117.6M575.8 216.2L584.8 205.5C608.2 177.6 627.7 140.1 625 59M559.5 227.3L572.6 222.5C615.5 206.7 644.2 197.3 701.6 161.9M425.1 316.2C464.6 262.1 472.5 249.1 455.9 193.1M444.5 308.7C471.4 260.1 536.5 240.3 556.2 240.6"/><g stroke="#2F3A2F" stroke-width="14"><circle cx="58.4" cy="161.9" r="28.7" fill="#8FAAC8"/><circle cx="100.2" cy="267.9" r="28.7" fill="#9CC98B"/><circle cx="135" cy="59" r="28.7" fill="#8FB08F"/><circle cx="234.5" cy="117.6" r="28.7" fill="#E3AE62"/><circle cx="304.1" cy="193.1" r="28.7" fill="#8FAAC8"/><circle cx="701.6" cy="161.9" r="28.7" fill="#8FAAC8"/><circle cx="659.8" cy="267.9" r="28.7" fill="#E3AE62"/><circle cx="625" cy="59" r="28.7" fill="#8FB08F"/><circle cx="525.5" cy="117.6" r="28.7" fill="#E3AE62"/><circle cx="455.9" cy="193.1" r="28.7" fill="#8FAAC8"/></g></g><g id="head"><path fill="#9F6D45" d="M305 465L297.5 484.9C299.2 488.5 295.2 506.4 294.4 511C289.7 537.3 279.2 561.7 271.2 587L260.9 619.4L499.1 619.4L488.8 587C480.8 561.7 470.3 537.3 465.6 511C464.8 506.4 460.8 488.5 462.5 484.9L455 465Z"/><path fill="#D9B38C" d="M331.4 527L312.8 576.6L316.7 578.2L316.8 577C315.3 586.2 313.7 595.3 313.2 604.7L313.2 649L446.8 649L446.8 604.7C446.3 595.3 444.7 586.2 443.2 577L443.3 578.2L447.2 576.6L428.6 527Z"/><path fill="#C0966C" d="M321 554.6C336.5 572.2 355.9 586 380 586C404.1 586 423.5 572.2 439 554.6L428.6 527L331.4 527Z"/><path fill="none" stroke="#5A3A22" stroke-width="14" stroke-linejoin="round" d="M305 465L297.5 484.9C299.2 488.5 295.2 506.4 294.4 511C289.7 537.3 279.2 561.7 271.2 587L260.9 619.4M455 465L462.5 484.9C460.8 488.5 464.8 506.4 465.6 511C470.3 537.3 480.8 561.7 488.8 587L499.1 619.4"/><path fill="#9F6D45" d="M380 286.5C354.6 286.5 328.2 292.3 308 308.5C302.1 313.2 297.2 319.2 291.2 323.9C284.9 319 279.9 312.8 273.7 307.7C251.3 289.4 223.2 282.2 194.6 282.2C185 282.2 173.6 282.1 173.6 294.4C173.6 304.5 177.5 315 181.7 324.1C197.3 358.4 223 372.7 260.2 372.7C263.9 372.7 267.2 372.8 270.9 373.5C271.5 378.8 271.2 384 271.2 389.3C271.2 401.7 272.6 413.9 275.6 425.9C283.5 457.1 310.8 523.1 335.8 543C348.5 553 364.1 556.8 380 556.8C395.9 556.8 411.5 553 424.2 543C449.2 523.1 476.5 457.1 484.4 425.9C487.4 413.9 488.8 401.7 488.8 389.3C488.8 384 488.5 378.8 489.1 373.5C492.8 372.8 496.1 372.7 499.8 372.7C537 372.7 562.7 358.4 578.3 324.1C582.5 315 586.4 304.5 586.4 294.4C586.4 282.1 575 282.2 565.4 282.2C536.8 282.2 508.7 289.4 486.3 307.7C480.1 312.8 475.1 319 468.8 323.9C462.8 319.2 457.9 313.2 452 308.5C431.8 292.3 405.4 286.5 380 286.5Z"/><path fill="#D9B38C" d="M179 300L197.5 299.6C258.8 312.1 237.5 320.1 271.4 349.5L264 354.5C258 358.6 234 360.3 220 356.4C210 359 191 343 179 300ZM581 300C569 343 550 359 540 356.4C526 360.3 502 358.6 496 354.5L488.6 349.5C522.5 320.1 501.2 312.1 562.5 299.6L581 300ZM339.5 442.2L342.2 429.9C342.7 425.3 343.2 420.5 343.2 415.9C343.2 393 335.3 357.5 306.2 357.5C290.7 357.5 281.8 371.5 281.8 385.8C281.8 397.1 288.1 415.2 299.6 419.8C306.6 422.6 320 425 332 415.1L339.5 442.2ZM420.5 442.2L428 415.1C440 425 453.4 422.6 460.4 419.8C471.9 415.2 478.2 397.1 478.2 385.8C478.2 371.5 469.3 357.5 453.8 357.5C424.7 357.5 416.8 393 416.8 415.9C416.8 420.5 417.3 425.3 417.8 429.9L420.5 442.2ZM380 441.2C339.4 441.2 318.3 473 318.3 510.9C318.3 536.8 359.3 552.8 380 552.8C400.7 552.8 441.7 536.8 441.7 510.9C441.7 473 420.6 441.2 380 441.2Z"/><path fill="#C0966C" d="M201.2 301.6C211.4 310.8 223.7 316.8 232.2 326C241 335.5 247.3 350.2 259.6 356.1C263.1 357.8 267.4 354.6 271.6 351.6L271.4 349.5C237.5 320.1 258.8 312.1 197.5 299.6ZM562.5 299.6C501.2 312.1 522.5 320.1 488.6 349.5L488.4 351.6C492.6 354.6 496.9 357.8 500.4 356.1C512.7 350.2 519 335.5 527.8 326C536.3 316.8 548.6 310.8 558.8 301.6Z"/><path fill="#5A3A22" d="M197.5 299.6C209.2 295.3 231.1 303.7 240.9 309.2C245.5 311.8 249.9 314.9 253.5 318.8C260.4 326.2 264.5 335.6 271.2 343.1C272.6 344.7 276.4 347.7 276.4 350.1C276.4 351.7 272.9 353.9 271.5 353.9C264.4 353.9 254.4 341.1 251 335.7C235.2 310.7 222.8 311.5 197.5 299.6ZM562.5 299.6C537.2 311.5 524.8 310.7 509 335.7C505.6 341.1 495.6 353.9 488.5 353.9C487.1 353.9 483.6 351.7 483.6 350.1C483.6 347.7 487.4 344.7 488.8 343.1C495.5 335.6 499.6 326.2 506.5 318.8C510.1 314.9 514.5 311.8 519.1 309.2C528.9 303.7 550.8 295.3 562.5 299.6ZM311.9 381.6C328.5 381.6 334.9 409 333.9 421.8C323.1 419.9 322 423.5 313.6 423.5C303 423.5 295.2 414.5 295.2 404.2C295.2 401.2 296 398.1 296.8 395.4L299.4 390.7L293.5 392.5C297 388.4 303.5 381.6 311.9 381.6ZM448.1 381.6C456.5 381.6 463 388.4 466.5 392.5L460.6 390.7L463.2 395.4C464 398.1 464.8 401.2 464.8 404.2C464.8 414.5 457 423.5 446.4 423.5C438 423.5 436.9 419.9 426.1 421.8C425.1 409 431.5 381.6 448.1 381.6ZM380 460.4C365 460.4 347.4 462.5 347.4 475C347.4 482 351.5 488.6 358.6 489.6C360.6 494.6 366.6 499.7 373 499.9L373 515L380 515L387 515L387 499.9C393.4 499.7 399.4 494.6 401.4 489.6C408.5 488.6 412.6 482 412.6 475C412.6 462.5 395 460.4 380 460.4Z"/><path fill="none" stroke="#5A3A22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M343.3 511.6C344 512.3 344.3 513.3 345 514C355.7 524.1 368.1 518.8 380 514.7C391.9 518.8 404.3 524.1 415 514C415.7 513.3 416 512.3 416.7 511.6"/><circle cx="308.6" cy="396.2" r="5" fill="#FFFFFF"/><circle cx="451.4" cy="396.2" r="5" fill="#FFFFFF"/><path fill="none" stroke="#5A3A22" stroke-width="14" stroke-linejoin="round" d="M380 286.5C354.6 286.5 328.2 292.3 308 308.5C302.1 313.2 297.2 319.2 291.2 323.9C284.9 319 279.9 312.8 273.7 307.7C251.3 289.4 223.2 282.2 194.6 282.2C185 282.2 173.6 282.1 173.6 294.4C173.6 304.5 177.5 315 181.7 324.1C197.3 358.4 223 372.7 260.2 372.7C263.9 372.7 267.2 372.8 270.9 373.5C271.5 378.8 271.2 384 271.2 389.3C271.2 401.7 272.6 413.9 275.6 425.9C283.5 457.1 310.8 523.1 335.8 543C348.5 553 364.1 556.8 380 556.8C395.9 556.8 411.5 553 424.2 543C449.2 523.1 476.5 457.1 484.4 425.9C487.4 413.9 488.8 401.7 488.8 389.3C488.8 384 488.5 378.8 489.1 373.5C492.8 372.8 496.1 372.7 499.8 372.7C537 372.7 562.7 358.4 578.3 324.1C582.5 315 586.4 304.5 586.4 294.4C586.4 282.1 575 282.2 565.4 282.2C536.8 282.2 508.7 289.4 486.3 307.7C480.1 312.8 475.1 319 468.8 323.9C462.8 319.2 457.9 313.2 452 308.5C431.8 292.3 405.4 286.5 380 286.5Z"/></g><g id="box-front"><path fill="#5D7F5F" d="M114.2 600.6L114.2 816.9L379.3 909.2L379.3 648.1Z"/><path fill="#3F5E45" d="M380.7 648.1L380.7 909.2L645.8 816.9L645.8 600.6ZM114.2 697.5L312.6 765.4L379.3 671.7L379.3 649L114.2 609Z"/><g stroke="#2F3A2F" stroke-width="14" stroke-linejoin="round"><path fill="none" d="M114.2 600.6L114.2 816.9L379.3 909.2L379.3 648.1ZM380.7 648.1L380.7 909.2L645.8 816.9L645.8 600.6Z"/><path fill="#8FB08F" d="M39.1 640.7L302.1 729.3L379 639.8L112.5 554.7ZM647.5 554.7L381 639.8L457.9 729.3L720.9 640.7Z"/></g></g></g><path id="name" fill="#2F3A2F" d="M175.31 115.92Q171.61 115.92 169.34 114.19Q167.07 112.45 165.69 108.72L146.34 54.86Q144.74 50.35 146.91 47.21Q149.08 44.08 154.47 44.08Q158.23 44.08 160.29 45.83Q162.35 47.58 163.56 51.27L178.32 95.61H173.72L189.6 51.24Q190.97 47.55 193.03 45.81Q195.09 44.08 198.36 44.08Q201.63 44.08 203.65 45.81Q205.68 47.55 206.93 51.34L221.83 95.61H217.91L233.03 51.27Q234.24 47.61 236.27 45.85Q238.3 44.08 241.96 44.08Q246.6 44.08 248.69 47.21Q250.78 50.35 249.12 54.86L229.62 108.82Q228.31 112.45 226.09 114.19Q223.87 115.92 220.11 115.92Q216.42 115.92 214.16 114.19Q211.91 112.45 210.6 108.72L196.62 69.43H199.09L184.79 108.82Q183.41 112.45 181.24 114.19Q179.07 115.92 175.31 115.92ZM272.02 115.92Q267.77 115.92 265.48 113.62Q263.2 111.31 263.2 106.97V53Q263.2 48.65 265.48 46.36Q267.77 44.08 272.02 44.08Q276.26 44.08 278.57 46.36Q280.87 48.65 280.87 53V74.66H279.36Q281.73 70.03 286.16 67.52Q290.58 65.01 296.19 65.01Q302.05 65.01 305.82 67.29Q309.59 69.57 311.48 74.24Q313.37 78.91 313.37 86.11V106.97Q313.37 111.31 311.08 113.62Q308.79 115.92 304.55 115.92Q300.3 115.92 298 113.62Q295.69 111.31 295.69 106.97V86.83Q295.69 82.38 294.16 80.46Q292.63 78.54 289.62 78.54Q285.68 78.54 283.27 81.08Q280.87 83.62 280.87 87.89V106.97Q280.87 115.92 272.02 115.92ZM348.11 116.12Q339.99 116.12 333.93 113.04Q327.86 109.96 324.49 104.19Q321.13 98.42 321.13 90.55Q321.13 84.63 323.03 79.91Q324.92 75.2 328.49 71.84Q332.05 68.49 337.03 66.75Q342.01 65.01 348.11 65.01Q356.29 65.01 362.33 68.09Q368.36 71.17 371.72 76.89Q375.09 82.61 375.09 90.55Q375.09 96.47 373.19 101.2Q371.3 105.93 367.73 109.29Q364.17 112.64 359.19 114.38Q354.21 116.12 348.11 116.12ZM348.11 103.07Q350.83 103.07 352.88 101.76Q354.93 100.45 356.12 97.69Q357.32 94.92 357.32 90.55Q357.32 83.94 354.73 81Q352.15 78.06 348.11 78.06Q345.45 78.06 343.37 79.35Q341.28 80.64 340.09 83.38Q338.9 86.11 338.9 90.55Q338.9 97.12 341.49 100.1Q344.07 103.07 348.11 103.07ZM391.96 133.79Q387.71 133.79 385.43 131.51Q383.14 129.22 383.14 124.88V74.13Q383.14 69.78 385.4 67.49Q387.65 65.21 391.8 65.21Q396.04 65.21 398.3 67.49Q400.55 69.78 400.55 74.13V79.84L399.46 74.96Q400.89 70.53 405.31 67.77Q409.74 65.01 415.39 65.01Q421.68 65.01 426.5 68.09Q431.31 71.17 434.02 76.87Q436.74 82.58 436.74 90.55Q436.74 98.42 434.02 104.19Q431.31 109.96 426.51 113.04Q421.72 116.12 415.39 116.12Q409.9 116.12 405.53 113.5Q401.15 110.89 399.62 106.78H400.82V124.88Q400.82 129.22 398.51 131.51Q396.21 133.79 391.96 133.79ZM409.76 103.07Q412.48 103.07 414.53 101.76Q416.58 100.45 417.77 97.69Q418.96 94.92 418.96 90.55Q418.96 83.94 416.38 81Q413.8 78.06 409.76 78.06Q407.1 78.06 405.02 79.35Q402.93 80.64 401.74 83.38Q400.55 86.11 400.55 90.55Q400.55 97.12 403.14 100.1Q405.72 103.07 409.76 103.07ZM461.7 116.12Q456.06 116.12 451.72 114.02Q447.37 111.92 444.95 108.29Q442.52 104.65 442.52 100.03Q442.52 94.67 445.3 91.57Q448.08 88.48 454.27 87.12Q460.46 85.76 470.67 85.76H476.14V94.12H470.64Q466.77 94.12 464.27 94.68Q461.77 95.24 460.58 96.37Q459.39 97.49 459.39 99.31Q459.39 101.64 461 103.12Q462.62 104.6 465.74 104.6Q468.19 104.6 470.12 103.51Q472.05 102.41 473.23 100.46Q474.4 98.51 474.4 95.92V84.44Q474.4 80.8 472.59 79.35Q470.79 77.89 466.32 77.89Q463.89 77.89 460.94 78.43Q458 78.97 454.26 80.34Q451.61 81.29 449.7 80.61Q447.78 79.93 446.77 78.28Q445.75 76.62 445.78 74.63Q445.81 72.63 447.05 70.81Q448.29 68.99 450.94 68.04Q455.63 66.28 459.69 65.65Q463.75 65.01 467.1 65.01Q475.27 65.01 480.55 67.35Q485.83 69.7 488.46 74.53Q491.1 79.36 491.1 86.88V106.97Q491.1 111.31 489 113.62Q486.91 115.92 482.93 115.92Q478.94 115.92 476.8 113.62Q474.66 111.31 474.66 106.97V104.42L475.26 105.75Q474.76 108.91 472.95 111.22Q471.13 113.53 468.28 114.82Q465.42 116.12 461.7 116.12ZM509.92 115.92Q505.67 115.92 503.38 113.62Q501.1 111.31 501.1 106.97V53Q501.1 48.65 503.38 46.36Q505.67 44.08 509.92 44.08Q514.16 44.08 516.47 46.36Q518.77 48.65 518.77 53V85.77H518.97L531.17 71.09Q533.6 68.09 535.75 66.65Q537.91 65.21 541.57 65.21Q545.23 65.21 547.2 67.02Q549.18 68.84 549.27 71.52Q549.37 74.2 547.14 76.91L534.04 92.39V86.21L548.7 104.7Q550.87 107.47 550.49 110.08Q550.12 112.68 547.97 114.3Q545.81 115.92 542.52 115.92Q538.53 115.92 536.16 114.48Q533.8 113.04 531.43 109.9L518.97 94.62H518.77V106.97Q518.77 115.92 509.92 115.92ZM567.51 115.89Q563.26 115.89 560.97 113.4Q558.69 110.92 558.69 106.28V74.85Q558.69 70.18 560.97 67.71Q563.26 65.24 567.51 65.24Q571.75 65.24 574.06 67.71Q576.36 70.18 576.36 74.85V106.28Q576.36 110.92 574.11 113.4Q571.85 115.89 567.51 115.89ZM567.51 58.23Q562.76 58.23 560.22 56.02Q557.69 53.8 557.69 49.71Q557.69 45.58 560.22 43.39Q562.76 41.19 567.51 41.19Q572.29 41.19 574.81 43.39Q577.33 45.58 577.33 49.71Q577.33 53.8 574.81 56.02Q572.29 58.23 567.51 58.23ZM612.25 116.12Q604.85 116.12 599.99 113.81Q595.13 111.5 592.76 106.9Q590.39 102.3 590.39 95.34V79.14H587.07Q583.86 79.14 582.09 77.46Q580.33 75.77 580.33 72.64Q580.33 69.46 582.09 67.8Q583.86 66.13 587.07 66.13H590.39V59.95Q590.39 55.6 592.7 53.32Q595 51.03 599.25 51.03Q603.49 51.03 605.78 53.32Q608.06 55.6 608.06 59.95V66.13H616.18Q619.45 66.13 621.19 67.8Q622.92 69.46 622.92 72.64Q622.92 75.77 621.19 77.46Q619.45 79.14 616.18 79.14H608.06V94.78Q608.06 98.4 609.8 100.15Q611.54 101.9 615.32 101.9Q616.69 101.9 617.98 101.6Q619.27 101.3 620.39 101.27Q621.96 101.17 622.98 102.23Q623.99 103.3 623.99 106.96Q623.99 109.9 623.09 111.94Q622.2 113.99 619.87 114.9Q618.46 115.42 616.09 115.77Q613.71 116.12 612.25 116.12Z"/></svg></a>
+    <nav class="tabs">
+      <a href="/#/recalls" data-i18n="nav.recalls">Recall check</a>
+      <a href="/static/agent/index.html" data-i18n="nav.agent">Ask the agent</a>
+      <a href="/#/plants" data-i18n="nav.plants">Who really makes it?</a>
+      <a href="/#/cascades" data-i18n="nav.cascades">Cascades</a>
+      <a href="/static/galaxy/index.html" data-i18n="nav.galaxy">Galaxy</a>
+      <a href="/static/map/index.html" data-i18n="nav.map">Map</a>
+      <a href="/static/play/index.html" class="on" aria-current="page" data-i18n="nav.play">In your browser</a>
+      <a href="/static/deck/index.html" data-i18n="nav.deck">Pitch deck</a>
+    </nav>
+    <div class="langhost" data-sp-lang></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div class="intro-text">
+      <p class="eyebrow" data-i18n="play.eyebrow">Zero install</p>
+      <h1 data-i18n="play.title">Relate, running in this tab</h1>
+      <p class="lede" data-i18n="play.lede_html">The Relate graph engine, compiled to WebAssembly, runs in a Web Worker inside your browser. It builds a part of the Whopakit graph in memory, then answers your Cypher. No server, no account, no install.</p>
+    </div>
+    <aside class="boot card" id="boot" aria-live="polite">
+      <div class="local"><span class="ldot" aria-hidden="true"></span><span data-i18n="play.badge">Running in your browser, no server</span></div>
+      <ol class="bsteps">
+        <li id="st-engine"><span class="bi" aria-hidden="true"></span><span class="bl" data-i18n="play.step_engine">Relate engine (WebAssembly)</span><span class="bv mono" id="v-engine"></span></li>
+        <li id="st-data"><span class="bi" aria-hidden="true"></span><span class="bl" data-i18n="play.step_data">Graph subset (compressed JSON)</span><span class="bv mono" id="v-data"></span></li>
+        <li id="st-build"><span class="bi" aria-hidden="true"></span><span class="bl" data-i18n="play.step_build">Build the store in memory</span><span class="bv mono" id="v-build"></span></li>
+      </ol>
+      <div class="bar-p"><i id="pbar"></i></div>
+      <p class="bsum" id="bsum" data-i18n="play.loading">Starting the engine</p>
+      <button type="button" class="btn ghost" id="restart" hidden><span data-i18n="play.restart">Restart the engine</span></button>
+    </aside>
+  </section>
+
+  <div class="grid">
+    <div class="col-side">
+      <section class="card examples" aria-labelledby="ex-h">
+        <div class="card-h"><h2 id="ex-h" data-i18n="play.examples_h">Six questions to start</h2></div>
+        <ol class="exlist" id="exlist"></ol>
+      </section>
+
+      <section class="card schema" aria-labelledby="schema-h">
+        <div class="card-h"><h2 id="schema-h" data-i18n="play.schema_h">Schema</h2><span class="meta mono" id="schema-ms"></span></div>
+        <p class="csub" data-i18n="play.schema_sub_html">Read from the engine in your tab with <code>CALL db.schema.visualization()</code>, counts included.</p>
+        <div class="schema-svg" id="schema-svg" aria-hidden="true"></div>
+        <div class="schema-lists" id="schema-lists"><p class="placeholder" data-i18n="play.waiting">Waiting for the engine</p></div>
+      </section>
+    </div>
+
+    <div class="col-main">
+      <section class="editor" aria-labelledby="ed-h">
+        <div class="ed-top">
+          <h2 id="ed-h" class="sr" data-i18n="play.editor_h">Cypher editor</h2>
+          <span class="ed-title" id="ed-title" data-i18n="play.editor_h">Cypher editor</span>
+          <label class="wtoggle"><input type="checkbox" id="write"><span data-i18n="play.writes">Allow writes (this tab only)</span></label>
+        </div>
+        <div class="codebox">
+          <pre class="hl" id="hl" aria-hidden="true"></pre>
+          <textarea id="cypher" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Cypher query" data-i18n-attr="aria-label:play.editor_h"></textarea>
+        </div>
+        <div class="ed-bot">
+          <span class="hint" data-i18n="play.run_hint">Ctrl + Enter to run</span>
+          <button type="button" class="btn primary" id="run" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+            <span data-i18n="play.run">Run in this tab</span></button>
+        </div>
+      </section>
+
+      <section class="card result" id="result" aria-live="polite" aria-labelledby="res-h">
+        <div class="res-head">
+          <h2 id="res-h" data-i18n="play.result_h">Result</h2>
+          <div class="rtabs" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-view="table" data-i18n="play.tab_table">Table</button>
+            <button type="button" role="tab" aria-selected="false" data-view="graph" data-i18n="play.tab_graph">Graph</button>
+            <button type="button" role="tab" aria-selected="false" data-view="json" data-i18n="play.tab_json">Envelope</button>
+          </div>
+        </div>
+        <div class="timing" id="timing"></div>
+        <div class="rview" id="v-table"><p class="placeholder" data-i18n="play.result_placeholder">Pick a question on the left, or write your own Cypher and run it.</p></div>
+        <div class="rview" id="v-graph" hidden><div class="gbox" id="gbox"></div><p class="gnote" id="gnote"></p><div class="gprops" id="gprops" hidden></div></div>
+        <div class="rview" id="v-json" hidden><pre class="term" id="jsonout"></pre></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card about" aria-labelledby="about-h">
+    <div class="card-h"><h2 id="about-h" data-i18n="play.about_h">What is in this tab</h2></div>
+    <div class="about-grid">
+      <p id="about-sel" data-i18n="play.about_sel_html">The full store holds 226,478 nodes in one 115 MB file, too big for a tab. This subset keeps a story: the plants behind the 40 recalls of the home page and the 40 plants that pack for the most brand families, every product they make, their brands and countries, the recalls that name them, and the whole additive reference.</p>
+      <p data-i18n="play.about_same_html">Questions 1 to 5 return the same rows here as on the full store. Question 6 only sees the plants of the subset. Rebuild the file with <code>scripts/make_wasm_subset.py</code>.</p>
+      <p data-i18n="play.about_how_html">Relate's WebAssembly build cannot open a <code>.rl</code> file yet, so the page rebuilds the store at every load: one transaction of <code>UNWIND</code> statements, timed above. Your queries run read-only unless you allow writes; a reload restores the subset.</p>
+    </div>
+    <p class="credits" data-i18n="play.credits_html">Data: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL), <a href="https://rappel.conso.gouv.fr" target="_blank" rel="noopener">RappelConso</a> (Licence Ouverte 2.0), official lists of approved establishments. Engine: <a href="https://www.npmjs.com/package/@relate/relate-wasm" target="_blank" rel="noopener">@relate/relate-wasm</a> 1.6.0 (Apache-2.0), served from this site.</p>
+  </section>
+</main>
+<script src="../i18n/i18n.js?v=8"></script>
+<script src="play.js?v=4"></script>
+</body>
+</html>

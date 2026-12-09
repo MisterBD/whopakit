@@ -18,7 +18,7 @@ img{display:block}
 .bar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--sp-line)}
 .bar .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .logo{display:flex;align-items:center;text-decoration:none;flex:none}
-.logo svg{height:30px;width:auto;display:block}
+.logo svg{height:36px;width:auto;display:block}
 .tabs{display:flex;gap:2px;flex:1;min-width:0}
 .tabs a{position:relative;text-decoration:none;color:var(--sp-text-2);font:700 14.5px/1 var(--sans);padding:10px 14px;border-radius:999px;white-space:nowrap;transition:color .15s,background .15s}
 .tabs a:hover{color:var(--sp-text);background:var(--sp-surface)}
