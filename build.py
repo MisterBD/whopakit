@@ -25,7 +25,7 @@ META = os.environ.get("SP_META_OUT") or (os.path.splitext(STORE)[0] + "-build-me
                                          else os.path.join(HERE, "store", "build-meta.json"))
 BATCH = 5000
 
-csv.field_size_limit(sys.maxsize)
+csv.field_size_limit(min(sys.maxsize, 2**31 - 1))  # sys.maxsize overflows a C long on Windows
 
 # ---------------------------------------------------------------- normalisation
 SUFFIX = r"(?:ce|ec|eg|ek|ey|es|eu|ue|eb|ez|we|ef|ev|eo|ee|eü)"

@@ -34,12 +34,14 @@ def run_app(args, out_json, timeout, log_name):
     cmd = [exe()] + args + [out_json]
     if sys.platform.startswith("linux") and "--smoke-window" in args:
         cmd = ["xvfb-run", "-a", "-s", "-screen 0 1440x900x24"] + cmd
+    env = dict(os.environ)
+    env.pop("PYTHONUTF8", None)  # the user's environment: the app must not depend on it
     t = time.time()
     with open(os.path.join(LOGS, log_name), "w", encoding="utf-8") as log:
         log.write("$ " + " ".join(cmd) + "\n")
         log.flush()
         try:
-            rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=timeout).returncode
+            rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=timeout, env=env).returncode
         except subprocess.TimeoutExpired:
             rc = "timeout"
         log.write(f"\nexit code {rc} after {time.time() - t:.0f} s\n")
@@ -164,7 +166,10 @@ def cmd_report(target, archive):
     try:
         r = json.load(open(os.path.join(OUT, "smoke.json"), encoding="utf-8"))
         w(f"SMOKE (headless): {'PASSED' if r.get('passed') else 'FAILED'}, graph open in {r.get('startup_seconds')} s, "
-          f"all checks {r.get('total_seconds')} s, store {os.path.basename(r.get('store', ''))}")
+          f"all checks {r.get('total_seconds')} s, store {os.path.basename(r.get('store', ''))}, "
+          f"UTF-8 mode {r.get('utf8_mode')}")
+        if r.get("error"):
+            w(f"  error: {r['error']}")
         for c in r.get("checks", []):
             extra = f" {c['error']}" if c.get("error") else ""
             extra += f" missing {c['missing']}" if c.get("missing") else ""
@@ -225,6 +230,11 @@ def cmd_combine(folder):
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")  # a Windows console cannot print every character of a log
+        except (AttributeError, ValueError):
+            pass
     cmd, rest = sys.argv[1], sys.argv[2:]
     sys.exit({"smoke": cmd_smoke, "window": cmd_window, "package": cmd_package, "report": cmd_report,
               "combine": cmd_combine}[cmd](*rest))

@@ -511,7 +511,7 @@ def window_child(srv, args, log_path, check_out=None):
 def smoke(srv, out):
     t0 = time.time()
     res = {"version": VERSION, "frozen": FROZEN, "platform": sys.platform, "python": sys.version.split()[0],
-           "store": srv.store, "checks": []}
+           "utf8_mode": sys.flags.utf8_mode, "store": srv.store, "checks": []}
     ok_start = srv.wait()
     res["startup_seconds"] = round(time.time() - t0, 1)
     if not ok_start:

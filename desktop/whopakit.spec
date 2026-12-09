@@ -79,7 +79,8 @@ if sys.platform.startswith("linux"):
     a.datas = [d for d in a.datas if _keep(d)]
 pyz = PYZ(a.pure)  # noqa: F821
 exe = EXE(  # noqa: F821
-    pyz, a.scripts, [],
+    pyz, a.scripts,
+    [("X utf8", None, "OPTION")],  # UTF-8 mode: app.py reads its JSON files with open() and no encoding (cp1252 on Windows)
     exclude_binaries=True,
     name=NAME,
     console=False,          # no terminal window; logs go to the app data folder
