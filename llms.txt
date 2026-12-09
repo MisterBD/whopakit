@@ -1,23 +1,28 @@
 # Whopakit
 
-> Whopakit (who packs it?, formerly Same Plant) links ~160,000 food products (Open Food Facts) to the ~19,000 EU plants that packed them, read from the oval health mark printed on packs, and links 5,500+ official French recall notices (RappelConso) to those plants and products. One Relate file (Neo4j's embedded graph database), served by a FastAPI app, the Relate CLI and two MCP servers. Entry for the Relate by Neo4j hackathon, December 2026.
+> Whopakit (who packs it?, formerly Same Plant) links ~160,000 food products (Open Food Facts) to the ~19,000 EU plants that packed them, read from the oval health mark printed on packs, and links 11,500+ official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. One Relate file (Neo4j's embedded graph database), served by a FastAPI app, the Relate CLI, two MCP servers, Relate's WebAssembly build in the browser and a desktop app. Entry for the Relate by Neo4j hackathon, December 2026.
 
 Facts:
-- Mode: a single Relate file, store/sameplant.rl (115 MB, release asset with sha256, or rebuilt by python build.py). A 446 KB cut, examples/morbier.rl, is committed and used by the tests.
-- Graph (store built 8 December 2026, counts change with each rebuild): 226,478 nodes, 707,065 relationships. Labels: Product, Plant, Brand, BrandFamily, Country, Recall, Additive, Source. Relationships: MADE_AT, HAS_BRAND, IN_FAMILY, SOLD_IN, AT_PLANT, RECALLS, CONTAINS, EVIDENCE.
+- Mode: a single Relate file, store/sameplant.rl (117 MB, release asset v1.1.0-hackathon with sha256; its French part rebuilt exactly by python build.py). A 496 KB cut, examples/morbier.rl, is committed and used by the tests.
+- Graph (store v9, built 9 December 2026, counts change with each rebuild): 232,430 nodes, 729,029 relationships. Labels: Product, Plant, Brand, BrandFamily, Country, Recall, Additive, Source. Relationships: MADE_AT, HAS_BRAND, IN_FAMILY, SOLD_IN, AT_PLANT, RECALLS, ISSUED_IN, NAMES_BRAND, LIKELY_PRODUCT, CONTAINS, EVIDENCE.
+- Recall notices: 11,524 from 24 countries (8,206 French); 6,351 tied to a product (barcode) or a plant (health mark), 5,155 only naming a brand family (no product or plant is then said to be concerned). Recall.link says which.
 - Sister products of a recall: other products made at a plant the recall names. Same plant does not mean affected.
 - Demo case: recall 17265 (Morbier, 29 January 2025), plant FR-25-155-001, 142 sister products, 7 recalled before, 8 later, 127 never.
-- Checks: scripts/verify.py (3 Cypher checks), python -m pytest (API on the example store), scripts/crosscheck.py (plain-Python recount without Relate agrees on 4,555 of 4,555 recalls on the full store), daily comparison with the live RappelConso feed.
+- Checks: scripts/verify.py (3 Cypher checks), python -m pytest (130 tests, API on the example store), scripts/crosscheck.py (plain-Python recount without Relate agrees on 4,613 of 4,613 French recalls on the full store), daily comparison with the live RappelConso feed.
+- Cascade backtest (French notices 2021 to 2026): after a first recall at a plant, about 3 in 10 plants get another notice within 90 days, against fewer than 1 in 25 similar plants: x8.3 (95% interval 7.4 to 9.2), and x4.2 against similar plants that also had recalls before. A lead, not a prediction.
+- Allergen backtest: for 80 of 94 undeclared-allergen recalls (85.1%), another product of the same plant already listed the allergen (74.1% for plants of the same size, 46.6% at random).
 - Benchmark: with the graph tools (MCP), GPT-6.2 answers 24 of 25 food questions right; with web search only, 13 of 25 (bench/RESULTS.md).
 - Live app: https://whopakit.org (also https://same-plant.vercel.app). API and MCP host: https://mcp.whopakit.org (/api, /tools/mcp food tools, /mcp Relate's MCP server, read-only).
-- Data licences: Open Food Facts ODbL, RappelConso Licence Ouverte 2.0. Code MIT.
+- MCP food tools (8): check_barcode, recall_sister_products, plant_profile, why_on_list, search, list_recalls, recall_cascade_backtest, allergen_backtest. Relate's MCP server: get_schema, read_cypher.
+- Data licences: Open Food Facts ODbL, RappelConso Licence Ouverte 2.0, other European authorities under their own terms (docs/EUROPE.md). Code MIT.
 
 ## Docs
 
-- [README](README.md): the story, a 15-second walkthrough, try it, how Relate is used, setup, MCP, benchmark, numbers and checks, limits; the judging criteria table is at the end
+- [README](README.md): the story, a 15-second walkthrough, try it, recalls from 24 countries, two backtests, how Relate is used, setup, desktop app, MCP, benchmark, numbers and checks, limits; the judging criteria table is at the end
 - [Judges path](docs/JUDGES.md): commands with expected outputs
 - [AGENTS.md](AGENTS.md): facts and code map for AI assistants
 - [DATA.md](DATA.md): sources, licences, extract dates, rebuild commands
+- [European recalls](docs/EUROPE.md): sources and terms per country, exclusions, link types and their measured precision
 - [Agent API](docs/AGENT-API.md): the in-app agent's routes, limits and settings
 - [Graph schema](agent_schema.json): labels, properties, relationships
 
@@ -26,4 +31,5 @@ Facts:
 - [app.py](app.py): API routes, each answered by Cypher returned with the answer
 - [build.py](build.py): raw extracts to one Relate file
 - [mcp_tools.py](mcp_tools.py): food tools MCP server
+- [brands.py](brands.py): brand pages and recall record; [cascade_backtest.py](cascade_backtest.py): cascade backtest and multi-hop queries
 - [scripts/verify.py](scripts/verify.py), [scripts/crosscheck.py](scripts/crosscheck.py), [tests/](tests): checks

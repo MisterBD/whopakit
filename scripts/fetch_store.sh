@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# Download the full Whopakit graph (one Relate file, 115 MB, 36 MB gzipped) from the GitHub release, check it, unpack it.
+# Download the full Whopakit graph (one Relate file, 117 MB, 53 MB gzipped) from the GitHub release, check it, unpack it.
 #
 # Usage: ./scripts/fetch_store.sh [out.rl]        default: store/sameplant.rl (where app.py looks for it)
-# The same file can be rebuilt from the committed extracts instead: python build.py (about 2 minutes).
+# Its French part can be rebuilt from the committed extracts instead: python build.py (about 2 minutes); the
+# notices of the other European authorities come with the release only (docs/EUROPE.md).
 # Needs curl (or the GitHub CLI, gh, while the repository is private) and gunzip; sha256sum or shasum.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 REPO="${WHOPAKIT_REPO:-MisterBD/whopakit}"
-TAG="${WHOPAKIT_RELEASE:-v1.0.0-hackathon}"
+TAG="${WHOPAKIT_RELEASE:-v1.1.0-hackathon}"
 ASSET="whopakit.rl.gz"
-GZ_SHA256="044301aca934aa69d9db9702d4a8d3d6da4b222bc4e189e614617303266d0352"
-RL_SHA256="549dfbd9fe7dc432edd2a17dc704094c261842f89667815ec0293bd85d8004f1"
+GZ_SHA256="4786c3ebb81c67fb84a05e7dc5d89d32152d9a9f12013324d3b947d872d876f7"
+RL_SHA256="e968902c673244b4d1c1d603a9c463a7d9b30aac5a3d10ac8bf2da61ade5e595"
 OUT="${1:-store/sameplant.rl}"
 BASE="https://github.com/$REPO/releases/download/$TAG"
 
