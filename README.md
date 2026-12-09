@@ -244,7 +244,7 @@ python scripts/crosscheck.py examples/morbier.rl   # 29 of 29 recalls agree with
 
 ## Download the desktop app
 
-Prefer not to set anything up? The desktop app is the same web app with the whole graph inside, in its own window, fully offline (no account, no key, no server): download, unpack, double-click. Builds for macOS (Apple Silicon and Intel), Windows and Linux are on the [desktop release](https://github.com/MisterBD/whopakit/releases/tag/desktop-v1.0.0) (about 100 to 300 MB each).
+Prefer not to set anything up? The desktop app is the same web app with the whole graph inside, in its own window, fully offline (no account, no key, no server): download, unpack, double-click. Builds for macOS (Apple Silicon and Intel), Windows and Linux are on the [desktop release](https://github.com/MisterBD/whopakit/releases/tag/desktop-v1.0.0) (about 90 MB for macOS and Windows, 270 MB for Linux).
 
 - **macOS:** right-click `Whopakit.app` > **Open** (on macOS 15 and later: System Settings > Privacy & Security > **Open Anyway**), or `xattr -dr com.apple.quarantine Whopakit.app`.
 - **Windows:** extract the zip, run `Whopakit.exe`; on "Windows protected your PC", click **More info** > **Run anyway**.
