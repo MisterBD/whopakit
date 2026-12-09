@@ -61,9 +61,11 @@ a = Analysis(  # noqa: F821
 
 if sys.platform.startswith("linux"):
     # The GTK theme plugin would drag the build machine's GTK 3 stack into the bundle (it then clashes with the
-    # user's own GTK); Qt draws its own widgets without it. Chromium UI strings: the app's 8 languages only.
+    # user's own GTK); Qt draws its own widgets without it. libgbm stays the system's (it must match the system's
+    # Mesa drivers, and the build machine's copy wants libwayland-server, which PyInstaller leaves out), as in the
+    # AppImage exclude list. Chromium UI strings: the app's 8 languages only.
     GTK_ONLY = ("libqgtk3.so", "libgtk-3.so", "libgdk-3.so", "libatk-1.0.so", "libatk-bridge-2.0.so", "libatspi.so",
-                "libglycin-2.so", "libgdk_pixbuf-2.0.so", "libcairo-gobject.so", "libepoxy.so")
+                "libglycin-2.so", "libgdk_pixbuf-2.0.so", "libcairo-gobject.so", "libepoxy.so", "libgbm.so")
     LOCALES = ("en-US", "en-GB", "fr", "de", "es", "it", "nl", "pl", "pt-PT", "pt-BR")
 
     def _keep(entry):
