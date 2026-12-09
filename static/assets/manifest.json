@@ -21,14 +21,13 @@
   "fonts": {
     "titles": "Fraunces (v4)",
     "text": "Nunito Sans (v4)",
-    "svg_outlines": "Fraunces SOFT 100 WONK 1 wght 700 (logo.svg), Space Grotesk Bold (oval-mark.svg, logo-mono.svg, *-dark)"
+    "svg_outlines": "Fraunces SOFT 100 WONK 1 wght 700 (logo.svg), Space Grotesk Bold (oval-mark.svg, logo-mono.svg)"
   },
   "notes": [
     "currentColor SVGs render black when used through <img>: inline them, or use them as CSS mask-image with background-color.",
     "Responsive images: srcset=\"/static/assets/hero-800.webp 800w, /static/assets/hero.webp 1600w\".",
     "Images contain no real brand, logo or plant number; the hero oval reads the fictional code FR 00.000.000 CE.",
-    "hero/plant/shelf/cascade are the v4 terroir daylight photos (2026-12-08, 17h50). The former dark versions are kept as *-dark.webp and *-dark-800.webp.",
-    "logo.svg, favicon.svg and og-image.png are v4 terroir (light) since 2026-12-08 18h; the v1 dark versions are kept as logo-dark.svg, favicon-dark.svg, og-image-dark.png."
+    "The former v1 dark series (*-dark files) is not included in this repository."
   ],
   "files": [
     {
@@ -110,86 +109,6 @@
       "width": 800,
       "height": 447,
       "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
-    },
-    {
-      "file": "hero-dark.webp",
-      "path": "/static/assets/hero-dark.webp",
-      "bytes": 57718,
-      "usage": "Previous dark version (v1, night palette), kept as backup.",
-      "alt": "Close-up of a sealed pack of cured ham on a dark surface, its oval EU identification mark in sharp focus, lit with pink and turquoise edge light.",
-      "width": 1600,
-      "height": 893,
-      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
-    },
-    {
-      "file": "hero-dark-800.webp",
-      "path": "/static/assets/hero-dark-800.webp",
-      "bytes": 23276,
-      "usage": "Previous dark version, 800 px.",
-      "alt": "Close-up of a sealed pack of cured ham with its oval EU identification mark in sharp focus.",
-      "width": 800,
-      "height": 447,
-      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
-    },
-    {
-      "file": "plant-dark.webp",
-      "path": "/static/assets/plant-dark.webp",
-      "bytes": 119274,
-      "usage": "Previous dark version (v1), kept as backup.",
-      "alt": "Night aerial view of a food factory with truck light trails in pink and turquoise radiating out to many roads.",
-      "width": 1600,
-      "height": 893,
-      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
-    },
-    {
-      "file": "plant-dark-800.webp",
-      "path": "/static/assets/plant-dark-800.webp",
-      "bytes": 44146,
-      "usage": "Previous dark version, 800 px.",
-      "alt": "Night aerial view of a food factory with light trails radiating to many roads.",
-      "width": 800,
-      "height": 447,
-      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
-    },
-    {
-      "file": "shelf-dark.webp",
-      "path": "/static/assets/shelf-dark.webp",
-      "bytes": 115248,
-      "usage": "Previous dark version (v1), kept as backup.",
-      "alt": "Dark supermarket refrigerated aisle where some packs are circled in red light (recalled) and others in grey (to check).",
-      "width": 1600,
-      "height": 893,
-      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
-    },
-    {
-      "file": "shelf-dark-800.webp",
-      "path": "/static/assets/shelf-dark-800.webp",
-      "bytes": 49902,
-      "usage": "Previous dark version, 800 px.",
-      "alt": "Dark supermarket aisle with some packs circled in red and others in grey.",
-      "width": 800,
-      "height": 447,
-      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
-    },
-    {
-      "file": "cascade-dark.webp",
-      "path": "/static/assets/cascade-dark.webp",
-      "bytes": 22322,
-      "usage": "Previous dark version (v1), kept as backup.",
-      "alt": "A row of food packages on a reflective black floor, turning red one after another like glowing dominoes.",
-      "width": 1600,
-      "height": 893,
-      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
-    },
-    {
-      "file": "cascade-dark-800.webp",
-      "path": "/static/assets/cascade-dark-800.webp",
-      "bytes": 9336,
-      "usage": "Previous dark version, 800 px.",
-      "alt": "A row of food packages turning red one after another like dominoes.",
-      "width": 800,
-      "height": 447,
-      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
     },
     {
       "file": "icon-plant.svg",
@@ -288,26 +207,10 @@
       "color": "currentColor"
     },
     {
-      "file": "logo-dark.svg",
-      "path": "/static/assets/logo-dark.svg",
-      "bytes": 4761,
-      "usage": "Previous v1 logo for dark backgrounds (off-white wordmark, pink and turquoise nodes), kept as backup.",
-      "alt": "Same Plant",
-      "color": "fixed"
-    },
-    {
       "file": "favicon.svg",
       "path": "/static/assets/favicon.svg",
       "bytes": 2002,
       "usage": "<link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/assets/favicon.svg\">. v4: sage-tinted rounded square #EEF2EA, stamp oval #3F5E45, apricot and linen blue nodes; readable at 16 px on light and dark tab bars.",
-      "alt": "",
-      "color": "fixed"
-    },
-    {
-      "file": "favicon-dark.svg",
-      "path": "/static/assets/favicon-dark.svg",
-      "bytes": 422,
-      "usage": "Previous v1 favicon (dark square), kept as backup.",
       "alt": "",
       "color": "fixed"
     },
@@ -317,16 +220,6 @@
       "bytes": 252009,
       "usage": "Open Graph / Twitter card (v4 terroir, chalk white): <meta property=\"og:image\">, twitter:card summary_large_image.",
       "alt": "Same Plant logo and the line Every recall has sister products, with 160,710 products, 18,959 plants, one Relate file; on the right, a framed photo of a farmhouse cheese next to an oval mark card.",
-      "width": 1200,
-      "height": 630,
-      "source": "composed (Playwright)"
-    },
-    {
-      "file": "og-image-dark.png",
-      "path": "/static/assets/og-image-dark.png",
-      "bytes": 579241,
-      "usage": "Previous v1 dark Open Graph card, kept as backup.",
-      "alt": "Same Plant. Every recall has sister products. 160,710 products, 18,959 plants.",
       "width": 1200,
       "height": 630,
       "source": "composed (Playwright)"

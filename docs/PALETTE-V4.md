@@ -1,37 +1,47 @@
-# Same Plant : palette v4 « terroir » (VALIDÉE par Dimitri, 8/12 17h40 : « top »)
+# Same Plant design note: palette v4 "terroir"
 
-Remplace la v3. Mêmes rôles de couleurs, en pastel, esprit rustique, authentique, produit du terroir. On GARDE tous les assets (images, icônes, logo).
+The look of a small grocery and a farmhouse label: soft pastel colours, rounded shapes, the oval EU health mark as the main motif. Every colour has one job, so a screen can be read before it is understood. The tokens live in [`static/theme.css`](../static/theme.css) and are shared by the app, the agent page, the Galaxy and the deck.
 
-## Couleurs (aplat / texte ou contour sur fond clair)
-| Rôle | Aplat | Texte, contour |
+## Colour roles
+
+Each role has a flat colour (fills, dots, bubbles) and an ink (text and outlines on a light background).
+
+| Role | Flat | Ink | Token |
+|---|---|---|---|
+| Plants, buttons, links (main colour, sage green) | `#8FB08F` | `#3F5E45` | `--sp-plant`, `--sp-plant-ink` |
+| Recalls, and nothing else (terracotta) | `#C9654C` | `#8E3B28` | `--sp-recall`, `--sp-recall-ink` |
+| Big brands, manufacturers (linen blue) | `#8FAAC8` | `#3E5F84` | `--sp-brand`, `--sp-brand-ink` |
+| Supermarket own labels (apricot ochre) | `#E3AE62` | `#8A5A16` | `--sp-own`, `--sp-own-ink` |
+| Countries, products to check (stone grey) | `#B3AEA4` | `#5F5A52` | `--sp-check`, `--sp-check-ink` |
+
+Page and text:
+
+| Use | Value | Token |
 |---|---|---|
-| Vert sauge : usines, boutons, liens, couleur principale | #8FB08F | #3F5E45 |
-| Terre cuite : RAPPELS SEULEMENT | #C9654C | #8E3B28 |
-| Bleu lin : grandes marques (manufacturer brands) | #8FAAC8 | #3E5F84 |
-| Ocre abricot : marques de distributeurs (own labels) | #E3AE62 | #8A5A16 (jamais de texte ocre sur fond clair) |
-| Gris pierre : pays, produits « to check » | #B3AEA4 | #5F5A52 |
+| Page background (chalk white, slightly green) | `#F7F8F4` | `--sp-bg` |
+| Cards and boxes | `#EEF2EA` | `--sp-surface` |
+| Borders | `#D8E0D2` | `--sp-border` |
+| Main text | `#2F3A2F` | `--sp-text` |
+| Secondary text | `#5F6B5F` | `--sp-text-2` |
+| Cypher terminal, the only dark block | `#2F3A2F` background, `#EEF2EA` text, `#B9D3B4` keywords | `--sp-code-bg`, `--sp-code-text`, `--sp-code-kw` |
 
-- Fond de page **blanc craie #F7F8F4** (légèrement vert ; JAMAIS crème, beige, kraft ni jaune pâle, règle permanente de Dimitri).
-- Encadrés et cartes **#EEF2EA**, bordures **#D8E0D2**, texte principal **#2F3A2F**, texte secondaire #5F6B5F.
-- Le bloc Cypher reste le seul bloc sombre : fond **#2F3A2F**, texte #EEF2EA, mots-clés en vert sauge clair #B9D3B4.
-- Boutons pleins : fond #3F5E45 (vert sauge foncé) avec texte blanc, ou fond #8FB08F avec texte #2F3A2F. Pas de texte blanc sur un pastel clair (contraste).
+Rules:
 
-## Esprit
-- Coins très arrondis (12 à 20 px), ombres très douces.
-- Pictos façon tampon ou étiquette d'épicerie : l'ovale de la marque sanitaire comme motif (contour épais, un peu irrégulier ok), étiquettes à coins arrondis, petits filets pointillés.
-- Logos des marques dans de **petites bulles rondes** blanches bordées de la couleur de leur rôle (ocre abricot pour un distributeur, bleu lin pour une grande marque).
-- Les photos sombres (hero, plant, shelf, cascade) sont des photos encadrées (bord blanc, coins arrondis, ombre douce), jamais en fond de page.
+- The background stays a cool, slightly green white: never cream, beige, kraft or pale yellow.
+- Filled buttons are dark sage (`#3F5E45`) with white text, or sage (`#8FB08F`) with dark text. No white text on a light pastel, and no ochre text on a light background (contrast).
+- Terracotta means "recall". It is never used as decoration.
 
-## Typo
-- Titres : **Fraunces** version douce (axe SOFT à 100, WONK à 1), graisses 600 à 800.
-- Texte et interface : **Nunito Sans** (400, 600, 700). Code : **JetBrains Mono**.
-- Google Fonts (vérifié, répond 200) : `https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap`
-- En CSS : `font-variation-settings: "SOFT" 100, "WONK" 1;` sur les titres.
+## Type
 
-## Variables (à mettre dans static/theme.css, préfixe --sp-)
---sp-bg #F7F8F4 ; --sp-surface #EEF2EA ; --sp-border #D8E0D2 ; --sp-text #2F3A2F ; --sp-text-2 #5F6B5F ;
---sp-plant #8FB08F ; --sp-plant-ink #3F5E45 ; --sp-recall #C9654C ; --sp-recall-ink #8E3B28 ;
---sp-brand #8FAAC8 ; --sp-brand-ink #3E5F84 ; --sp-own #E3AE62 ; --sp-own-ink #8A5A16 ;
---sp-check #B3AEA4 ; --sp-check-ink #5F5A52 ; --sp-code-bg #2F3A2F ; --sp-code-kw #B9D3B4.
+- Titles: [Fraunces](https://fonts.google.com/specimen/Fraunces), soft variant (`font-variation-settings: "SOFT" 100, "WONK" 1`), weights 600 to 800.
+- Text and interface: [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans), 400 to 800.
+- Code and plant codes: [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono), 400 and 600.
+- All three come from Google Fonts. The logo wordmark is converted to outlines, so it needs no web font.
 
-## Aucun tiret cadratin ni demi-cadratin dans les textes.
+## Shapes and spirit
+
+- Generous radii (12 to 20 px) and very soft shadows.
+- Icons drawn like a stamp or a grocery tag; the oval health mark is the recurring motif. In illustrations, the mark always reads the fictional code `FR 00.000.000 CE`.
+- Brand logos sit in small white round bubbles outlined with their role colour (apricot for an own label, linen blue for a big brand).
+- Photos are framed (white border, rounded corners, soft shadow), never used as a page background.
+- No em dash or en dash in any text: colons, commas or parentheses instead.

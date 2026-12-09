@@ -10,10 +10,14 @@
   const readPref = () => { try { return localStorage.getItem(LOGO_KEY) !== "off"; } catch (e) { return true; } };
   const savePref = (on) => { try { localStorage.setItem(LOGO_KEY, on ? "on" : "off"); } catch (e) { /* private mode: not remembered */ } };
   const pm = (rgb, a) => `rgba(${Math.round(rgb[0] * a)},${Math.round(rgb[1] * a)},${Math.round(rgb[2] * a)},${a})`;
-    const CC_NAME = { FR: "France", DE: "Germany", ES: "Spain", IT: "Italy", AT: "Austria", BE: "Belgium", NL: "Netherlands",
-    PL: "Poland", GB: "United Kingdom", PT: "Portugal", CH: "Switzerland", DK: "Denmark", SE: "Sweden", IE: "Ireland",
-    CZ: "Czechia", HU: "Hungary", RO: "Romania", GR: "Greece", LU: "Luxembourg", FI: "Finland", SK: "Slovakia", HR: "Croatia" };
-  const fmt = (n) => n.toLocaleString("en-US");
+  // interface texts: static/i18n (SPI18n); country names come from Intl in the active language
+  const I = window.SPI18n;
+  const t = (k, v) => I.t(k, v);
+  const T = (k, v) => I.h(k, v);
+  const fmt = (n) => I.num(n);
+  const cname = (cc) => I.country(cc) || cc;
+  const lbl = (n, k) => esc(t("lbl." + k, { n: Number(n) || 0 }));
+  const cnt = (n, k) => esc(fmt(n) + " " + t("lbl." + k, { n: Number(n) || 0 }));
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const prettyCode = (c) => { const p = c.split("-"); return p.length > 1 ? p[0] + " " + p.slice(1).join(".") : c; };
@@ -75,17 +79,33 @@
     refreshPanel();
   }
 
-  fetch("galaxy.json").then((r) => r.json()).then(init).catch((e) => { $("loading").textContent = "Could not load galaxy.json: " + e; });
+  const langReady = I.ready.catch((e) => console.warn(e));
+  langReady.then(() => { const l = $("loading"); if (l) l.textContent = t("galaxy.loading", { n: 40000 }); });
+  Promise.all([fetch("galaxy.json").then((r) => r.json()), langReady]).then(([d]) => init(d))
+    .catch((e) => { const l = $("loading"); if (l) l.textContent = t("galaxy.load_error", { err: String(e) }); });
+
+  function paintHeader() {
+    const s = data.stats;
+    $("headline").innerHTML = T("galaxy.headline_html", { n: s.plants_big_and_own_label, c: s.countries_big_and_own_label });
+    $("kpis").innerHTML = [
+      [s.products_at_approved_plants, "galaxy.k_products"],
+      [s.approved_plants, "galaxy.k_plants"],
+      [s.plants_2plus_retailers, "galaxy.k_rivals"],
+    ].map(([n, k]) => `<div class="kpi"><b>${fmt(n)}</b>${T(k)}</div>`).join("");
+  }
+  // language switch: header, legend, toggles, country labels in the graph, open panel
+  function relang() {
+    if (!graph) return;
+    paintHeader(); buildLegend(); syncLogoToggle(); syncCountryToggle();
+    graph.forEachNode((id, a) => { if (a.kind === "country") graph.setNodeAttribute(id, "label", cname(a.raw.cc) || a.raw.label); });
+    renderer.refresh({ skipIndexation: true });
+    refreshPanel();
+  }
 
   function init(d) {
     data = d;
-    const s = d.stats;
-    $("headline").innerHTML = `<em>${fmt(s.plants_big_and_own_label)}</em> plants make products for both a big brand and a supermarket own label, sold in <em>${fmt(s.countries_big_and_own_label)}</em> countries.`;
-    $("kpis").innerHTML = [
-      [s.products_at_approved_plants, "products traced to their plant"],
-      [s.approved_plants, "EU-approved plants"],
-      [s.plants_2plus_retailers, "plants supply 2+ rival supermarket chains"],
-    ].map(([n, l]) => `<div class="kpi"><b>${fmt(n)}</b>${l}</div>`).join("");
+    $("headline").removeAttribute("data-i18n");
+    paintHeader();
 
 
     graph = new graphology.Graph({ type: "undirected", multi: false });
@@ -96,7 +116,7 @@
         if (n.ft === "retailer") { color = COL.retail; size = 4 + Math.sqrt(n.deg) * 0.95; zIndex = 3; }
         else if (n.big) { color = COL.group; size = 4 + Math.sqrt(n.deg) * 0.95; zIndex = 3; }
         else { color = COL.brand; size = 2 + Math.sqrt(n.deg) * 0.45; }
-      } else { color = COL.country; size = 2.5 + Math.sqrt(n.deg) * 0.42; zIndex = 0; }
+      } else { color = COL.country; size = 2.5 + Math.sqrt(n.deg) * 0.42; zIndex = 0; label = cname(n.cc) || n.label; }
       const isPlant = n.t === "plant";
       graph.addNode(n.id, { x: n.x * 100, y: -n.y * 100, size, color, baseColor: color, label, zIndex,
         image: isPlant ? PLANT_IMG : null, logoImg: null,
@@ -143,6 +163,7 @@
     buildSearch();
     wireControls();
     if (window.SPLogos) window.SPLogos.ready.then(loadLogos);
+    I.on(relang);
   }
 
   function afterLayout() {
@@ -249,7 +270,7 @@
     }
     if (mode === "countries") {
       state.countries = !state.countries;
-      $("ctoggle").textContent = state.countries ? "Countries on" : "Countries off";
+      syncCountryToggle();
       renderer.refresh({ skipIndexation: true }); return;
     }
     state.mode = mode; clearFocus(false);
@@ -311,7 +332,12 @@
   }
   function syncLogoToggle() {
     const b = $("ltoggle");
-    if (b) { b.textContent = state.logos ? "Logos on" : "Logos off"; b.classList.toggle("ghost", !state.logos); b.setAttribute("aria-pressed", String(state.logos)); }
+    if (b) { b.textContent = t(state.logos ? "galaxy.logos_on" : "galaxy.logos_off"); b.classList.toggle("ghost", !state.logos); b.setAttribute("aria-pressed", String(state.logos)); }
+  }
+
+  function syncCountryToggle() {
+    const b = $("ctoggle");
+    if (b) b.textContent = t(state.countries ? "galaxy.countries_on" : "galaxy.countries_off");
   }
 
   function famTag(f) {
@@ -325,16 +351,16 @@
     const ret = n.fams.filter((f) => f[1] === "retailer");
     const oth = n.fams.filter((f) => f[1] !== "retailer");
     const thumbs = n.imgs.map((i) => `<figure><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.name)}"><figcaption title="${esc(i.brand)} ${esc(i.name)}">${esc(i.brand || i.name)}</figcaption></figure>`).join("");
-    openPanel(`<div class="kind">Plant · EU health mark</div>
+    openPanel(`<div class="kind">${T("galaxy.p_kind")}</div>
       <div class="phead">${factoryBadge(graph.getNodeAttribute(node, "baseColor"), "lg")}<div>
       <h2>${esc(prettyCode(n.label))} CE</h2>
-      <div class="sub">${esc(CC_NAME[n.cc] || n.cc)}</div></div></div>
-      <div class="nums"><div><b>${fmt(n.n)}</b><small>products</small></div><div><b>${n.nf}</b><small>brand families</small></div><div><b>${n.nc}</b><small>countries of sale</small></div></div>
+      <div class="sub">${esc(cname(n.cc))}</div></div></div>
+      <div class="nums"><div><b>${fmt(n.n)}</b><small>${lbl(n.n, "products")}</small></div><div><b>${fmt(n.nf)}</b><small>${lbl(n.nf, "families")}</small></div><div><b>${fmt(n.nc)}</b><small>${lbl(n.nc, "countries_sale")}</small></div></div>
       ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
-      ${ret.length ? `<h3>Supermarket own labels (${ret.length})</h3><div class="tags">${ret.map(famTag).join("")}</div>` : ""}
-      ${oth.length ? `<h3>Brands (${n.nf - ret.length})</h3><div class="tags">${oth.slice(0, 24).map(famTag).join("")}${n.nf - ret.length > 24 ? `<span class="tag">+${n.nf - ret.length - 24} more</span>` : ""}</div>` : ""}
-      <h3>Sold in</h3><div class="tags">${n.ctry.slice(0, 30).map(([c, w]) => `<span class="tag" data-node="c:${esc(c)}">${esc(CC_NAME[c] || c)}<small>${w}</small></span>`).join("")}</div>
-      <a class="open" href="/#plant/${encodeURIComponent(n.label)}">Open plant</a>`);
+      ${ret.length ? `<h3>${T("galaxy.own_labels_h", { n: ret.length })}</h3><div class="tags">${ret.map(famTag).join("")}</div>` : ""}
+      ${oth.length ? `<h3>${T("galaxy.brands_h", { n: n.nf - ret.length })}</h3><div class="tags">${oth.slice(0, 24).map(famTag).join("")}${n.nf - ret.length > 24 ? `<span class="tag">${T("galaxy.more", { n: n.nf - ret.length - 24 })}</span>` : ""}</div>` : ""}
+      <h3>${T("galaxy.sold_in")}</h3><div class="tags">${n.ctry.slice(0, 30).map(([c, w]) => `<span class="tag" data-node="c:${esc(c)}">${esc(cname(c))}<small>${fmt(w)}</small></span>`).join("")}</div>
+      <a class="open" href="/#plant/${encodeURIComponent(n.label)}">${T("galaxy.open_plant")}</a>`);
     wireTags();
   }
   function showFamily(node) {
@@ -346,23 +372,23 @@
     plants.forEach(([p]) => graph.forEachNeighbor(p, (f, fa) => { if (fa.kind === "family" && f !== node) others.set(f, (others.get(f) || 0) + 1); }));
     const topOthers = [...others.entries()].filter(([f]) => graph.getNodeAttribute(f, "raw").known).sort((a, b) => b[1] - a[1]).slice(0, 14);
     const ccs = new Set(plants.map(([, , r]) => r.cc));
-    const kind = n.ft === "retailer" ? "Supermarket own label" : n.big ? "Big brand group" : "Brand";
+    const kind = T(n.ft === "retailer" ? "galaxy.k_own" : n.big ? "galaxy.k_group" : "galaxy.k_brand");
     const role = n.ft === "retailer" ? "retailer" : n.big ? "big" : "brand";
     const bubble = logoImg(node.slice(2), null, "");
     openPanel(`<div class="kind">${kind}</div>
       <div class="fhead">${bubble ? `<span class="lbub ${role}">${bubble}</span>` : ""}<h2>${esc(n.label)}</h2></div>
-      <div class="sub">Made in ${plants.length} of the ${data.stats.galaxy_plants} most connected plants, in ${ccs.size} countries</div>
-      <div class="nums"><div><b>${plants.length}</b><small>plants</small></div><div><b>${fmt(n.n)}</b><small>products</small></div><div><b>${others.size}</b><small>other families, same plants</small></div></div>
-      ${topOthers.length ? `<h3>Same factories also make for</h3><div class="tags">${topOthers.map(([f, c]) => { const r = graph.getNodeAttribute(f, "raw"); return `<span class="tag ${r.ft === "retailer" ? "retailer" : r.big ? "big" : ""}" data-node="${esc(f)}">${logoImg(f.slice(2))}${esc(r.label)}<small>${c}</small></span>`; }).join("")}</div>` : ""}
-      <h3>Plants</h3><ul class="plist">${plants.slice(0, 40).map(([p, , r]) => `<li data-node="${esc(p)}">${esc(prettyCode(r.label))}<span>${r.nf} families · ${r.nc} countries</span></li>`).join("")}</ul>`);
+      <div class="sub">${T("galaxy.made_in", { k: plants.length, n: data.stats.galaxy_plants, countries: I.raw(cnt(ccs.size, "countries")) })}</div>
+      <div class="nums"><div><b>${fmt(plants.length)}</b><small>${lbl(plants.length, "plants")}</small></div><div><b>${fmt(n.n)}</b><small>${lbl(n.n, "products")}</small></div><div><b>${fmt(others.size)}</b><small>${esc(t("galaxy.others", { n: others.size }))}</small></div></div>
+      ${topOthers.length ? `<h3>${T("galaxy.also_for")}</h3><div class="tags">${topOthers.map(([f, c]) => { const r = graph.getNodeAttribute(f, "raw"); return `<span class="tag ${r.ft === "retailer" ? "retailer" : r.big ? "big" : ""}" data-node="${esc(f)}">${logoImg(f.slice(2))}${esc(r.label)}<small>${c}</small></span>`; }).join("")}</div>` : ""}
+      <h3>${T("galaxy.plants_h")}</h3><ul class="plist">${plants.slice(0, 40).map(([p, , r]) => `<li data-node="${esc(p)}">${esc(prettyCode(r.label))}<span>${cnt(r.nf, "fams")} · ${cnt(r.nc, "countries")}</span></li>`).join("")}</ul>`);
     wireTags();
   }
   function showCountry(node) {
     const n = graph.getNodeAttribute(node, "raw");
     const plants = graph.neighbors(node).map((p) => graph.getNodeAttribute(p, "raw")).sort((a, b) => b.nf - a.nf);
-    openPanel(`<div class="kind">Country of sale</div><h2>${esc(n.label)}</h2>
-      <div class="sub">Sells products from ${plants.length} of these plants</div>
-      <ul class="plist">${plants.slice(0, 40).map((r) => `<li data-node="${esc(r.id)}">${esc(prettyCode(r.label))}<span>${r.nf} families</span></li>`).join("")}</ul>`);
+    openPanel(`<div class="kind">${T("galaxy.c_kind")}</div><h2>${esc(cname(n.cc) || n.label)}</h2>
+      <div class="sub">${T("galaxy.c_sub", { n: plants.length })}</div>
+      <ul class="plist">${plants.slice(0, 40).map((r) => `<li data-node="${esc(r.id)}">${esc(prettyCode(r.label))}<span>${cnt(r.nf, "fams")}</span></li>`).join("")}</ul>`);
     wireTags();
   }
   function wireTags() {
@@ -371,9 +397,9 @@
 
   // ---------------------------------------------------------------- legend, search, controls
   function buildLegend() {
-    $("legend").innerHTML = `<h4>Plants</h4><div class="lp wide">${factoryBadge(COL.plant)}Food plant (EU health mark), sized by products</div>
-      <h4>Brand families</h4><div class="big"><i style="background:${COL.retail}"></i>Supermarket own label</div><div class="big"><i style="background:${COL.group}"></i>Big brand group</div>
-      <div><i style="background:${COL.brand}"></i>Other brand</div><div><i style="background:${COL.country}"></i>Country of sale</div>`;
+    $("legend").innerHTML = `<h4>${T("galaxy.l_plants")}</h4><div class="lp wide">${factoryBadge(COL.plant)}${T("galaxy.l_plant")}</div>
+      <h4>${T("galaxy.l_families")}</h4><div class="big"><i style="background:${COL.retail}"></i>${T("galaxy.l_own")}</div><div class="big"><i style="background:${COL.group}"></i>${T("galaxy.l_group")}</div>
+      <div><i style="background:${COL.brand}"></i>${T("galaxy.l_other")}</div><div><i style="background:${COL.country}"></i>${T("galaxy.l_country")}</div>`;
   }
   function buildSearch() {
     const opts = [];
@@ -396,7 +422,7 @@
   }
   function wireControls() {
     document.querySelectorAll("#modes button[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
-    syncLogoToggle();
+    syncLogoToggle(); syncCountryToggle();
     document.querySelectorAll(".showme button").forEach((b) => b.addEventListener("click", () => setFocus(b.dataset.focus)));
     $("close").addEventListener("click", closePanel);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePanel(); clearFocus(); } });

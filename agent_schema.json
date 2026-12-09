@@ -90,7 +90,28 @@
     "type": "String"
    },
    "nutriscore": {
-    "type": "String"
+    "type": "String",
+    "note": "Nutri-Score grade a..e from Open Food Facts, '' when unknown"
+   },
+   "nova": {
+    "type": "Integer",
+    "note": "NOVA processing group 1..4 (4 = ultra-processed), null when unknown"
+   },
+   "greenscore": {
+    "type": "String",
+    "note": "Green-Score (environmental) grade a+, a..f, '' when unknown"
+   },
+   "allergens": {
+    "type": "List<String>",
+    "note": "EU-14 allergens in the recipe (milk, gluten, eggs, soybeans, fish, nuts, peanuts, mustard, sulphur-dioxide-and-sulphites, celery, crustaceans, molluscs, sesame-seeds, lupin)"
+   },
+   "traces": {
+    "type": "List<String>",
+    "note": "EU-14 allergens in 'may contain' (traces)"
+   },
+   "has_allergen_info": {
+    "type": "Boolean",
+    "note": "true when Open Food Facts has allergen or trace data for this product"
    }
   },
   "relationships": {

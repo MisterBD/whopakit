@@ -1,6 +1,10 @@
 """Build the Same Plant Relate store from Open Food Facts + RappelConso.
 
-Usage: RELATE_TELEMETRY=0 .venv/bin/python build.py [extract.tsv.gz]
+Usage: RELATE_TELEMETRY=0 python build.py [extract.tsv.gz]
+
+Inputs, all in data/extract/: off-plants-extract-v2.tsv.gz (Open Food Facts products with an EU plant code),
+rappelconso.json.gz (RappelConso notices) and, optional, off-scores.tsv.gz (Nutri-Score, NOVA, Green-Score,
+allergens; made by scripts/extract_scores.py). Output: store/sameplant.rl, or the path in SP_STORE_OUT.
 """
 import csv, gzip, json, os, re, sys, time, unicodedata, collections
 
@@ -8,8 +12,9 @@ os.environ.setdefault("RELATE_TELEMETRY", "0")
 import relate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PREP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "extract")
-STORE = os.path.join(HERE, "store", "sameplant.rl")
+PREP = os.path.join(HERE, "data", "extract")
+STORE = os.environ.get("SP_STORE_OUT") or os.path.join(HERE, "store", "sameplant.rl")
+SCORES = os.path.join(PREP, "off-scores.tsv.gz")  # Nutri-Score, NOVA, Green-Score, allergens (extract_scores.py)
 BATCH = 5000
 
 csv.field_size_limit(sys.maxsize)
@@ -118,6 +123,46 @@ def country_of(tag):
     return None  # only recognised countries: OFF also holds free-text tags (en:angleterre, en:international...)
 
 
+def grade(v, allowed):
+    """Keep a real grade only ('unknown', 'not-applicable' and blanks become '')."""
+    v = (v or "").strip().lower()
+    return v if v and v in allowed and len(v) == 1 else ""
+
+
+# The 14 allergens EU law requires on labels (Regulation 1169/2011, Annex II), as Open Food Facts tags them.
+EU14 = ("milk", "gluten", "eggs", "soybeans", "fish", "nuts", "peanuts", "mustard", "sulphur-dioxide-and-sulphites",
+        "celery", "crustaceans", "molluscs", "sesame-seeds", "lupin")
+
+
+def eu14(field):
+    tags = {t.strip() for t in (field or "").split(",")}
+    return [a for a in EU14 if "en:" + a in tags]
+
+
+def merge_scores(products):
+    """Side file from extract_scores.py: NOVA group, Green-Score grade, allergens. Missing file: nothing to merge."""
+    if not os.path.exists(SCORES):
+        print("scores: none")
+        return
+    n = 0
+    with gzip.open(SCORES, "rt", encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            p = products.get(row["code"])
+            if not p:
+                continue
+            n += 1
+            if not p["nutriscore"]:
+                p["nutriscore"] = grade(row.get("nutriscore_grade"), "abcde")
+            nova = (row.get("nova_group") or "").strip()
+            p["nova"] = int(float(nova)) if nova.replace(".", "", 1).isdigit() and 1 <= float(nova) <= 4 else None
+            g = (row.get("environmental_score_grade") or "").strip().lower()
+            p["greenscore"] = "a+" if g in ("a-plus", "a+") else grade(g, "abcdef")
+            p["allergens"] = eu14(row.get("allergens"))
+            p["traces"] = eu14(row.get("traces_tags"))
+            p["has_allergen_info"] = bool(p["allergens"] or p["traces"])
+    print("scores merged:", n)
+
+
 # ---------------------------------------------------------------- load
 def pick_extract():
     if len(sys.argv) > 1:
@@ -146,8 +191,10 @@ def main():
                 continue
             name = (row.get("product_name") or "").strip() or code
             products[code] = {"code": code, "name": name[:160], "image": (row.get("image_small_url") or "").strip(),
-                              "nutriscore": (row.get("nutriscore_grade") or "").strip(),
-                              "category": (row.get("main_category_en") or "").strip()}
+                              "nutriscore": grade(row.get("nutriscore_grade"), "abcde"),
+                              "category": (row.get("main_category_en") or "").strip(),
+                              "nova": None, "greenscore": "", "allergens": [], "traces": [],
+                              "has_allergen_info": False}
             for k, kind in keys:
                 if k not in plants:
                     cc = "FR" if k.startswith("EMB-") else k.split("-")[0]
@@ -253,6 +300,7 @@ def main():
         rc.update(n_siblings=len(sib), n_sibling_families=len(fs), n_sibling_countries=len(cs),
                   n_recalled_products=len(rec_prods[rid]))
 
+    merge_scores(products)
     # ---- write store
     os.makedirs(os.path.dirname(STORE), exist_ok=True)
     for ext in ("", "-wal", "-shm", ".lock"):
@@ -276,7 +324,8 @@ def main():
         print(f"  {label}: {len(rows)} in {time.time()-t:.1f}s")
 
     load("UNWIND $rows AS r MERGE (n:Product {code: r.code}) SET n.name = r.name, n.image = r.image, "
-         "n.nutriscore = r.nutriscore, n.category = r.category", products.values(), "Product")
+         "n.nutriscore = r.nutriscore, n.category = r.category, n.nova = r.nova, n.greenscore = r.greenscore, "
+         "n.allergens = r.allergens, n.traces = r.traces, n.has_allergen_info = r.has_allergen_info", products.values(), "Product")
     load("UNWIND $rows AS r MERGE (n:Plant {code: r.code}) SET n.country = r.country, n.kind = r.kind, "
          "n.n_products = r.n_products, n.n_brands = r.n_brands, n.n_families = r.n_families, "
          "n.n_countries = r.n_countries, n.n_recalls = r.n_recalls", plants.values(), "Plant")
@@ -311,12 +360,12 @@ def main():
     n_rels = len(made_at) + len(has_brand) + len(in_family) + len(sold_in) + len(recalls_prod) + len(recalls_plant)
     db.close()
     size = sum(os.path.getsize(os.path.join(os.path.dirname(STORE), f)) for f in os.listdir(os.path.dirname(STORE))
-               if f.startswith("sameplant.rl"))
+               if f.startswith(os.path.basename(STORE)))
     meta = {"extract": os.path.basename(src), "nodes": n_nodes, "relationships": n_rels,
             "size_mb": round(size / 1e6, 1), "build_seconds": round(time.time() - t0, 1),
             "products": len(products), "plants": len(plants), "brands": len(brands), "families": len(families),
             "countries": len(countries), "recalls": len(recalls)}
-    json.dump(meta, open(os.path.join(HERE, "store", "build-meta.json"), "w"), indent=1)
+    json.dump(meta, open(os.path.join(os.path.dirname(STORE), "build-meta.json"), "w"), indent=1)
     print(json.dumps(meta))
 
 

@@ -1,0 +1,58 @@
+/* Same Plant language switcher and source-language badge (palette v4, with fallbacks for pages without theme.css) */
+.sp-lang{position:relative;flex:none;font-family:var(--sp-sans,'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif)}
+.sp-lang-btn{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 10px 0 11px;border-radius:999px;border:1px solid var(--sp-border,#D8E0D2);background:var(--sp-surface,#EEF2EA);color:var(--sp-text,#2F3A2F);font-family:inherit;font-weight:800;font-size:13px;line-height:1;letter-spacing:.06em;cursor:pointer;transition:border-color .15s,background .15s}
+.sp-lang-btn svg{width:16px;height:16px;flex:none;color:var(--sp-plant-ink,#3F5E45)}
+.sp-lang-btn svg.caret{width:12px;height:12px;color:var(--sp-text-2,#5F6B5F);transition:transform .15s}
+.sp-lang-btn[aria-expanded="true"] svg.caret{transform:rotate(180deg)}
+.sp-lang-btn:hover,.sp-lang-btn[aria-expanded="true"]{border-color:var(--sp-plant,#8FB08F);background:#fff}
+.sp-lang-btn:focus-visible{outline:none;border-color:var(--sp-plant-ink,#3F5E45);box-shadow:0 0 0 4px var(--sp-plant-soft,#E1EBDD)}
+.sp-lang-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:90;min-width:190px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--sp-border,#D8E0D2);border-radius:16px;box-shadow:0 2px 4px rgba(47,58,47,.05),0 22px 54px -24px rgba(47,58,47,.30)}
+.sp-lang-menu[hidden]{display:none}
+.sp-lang-menu li{margin:0;padding:0}
+.sp-lang-menu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--sp-text,#2F3A2F);font-family:inherit;font-weight:600;font-size:14.5px;line-height:1.2;text-align:left;cursor:pointer}
+.sp-lang-menu button:hover,.sp-lang-menu button:focus-visible{outline:none;background:var(--sp-surface,#EEF2EA)}
+.sp-lang-menu button[aria-checked="true"]{background:var(--sp-plant-soft,#E1EBDD);color:var(--sp-plant-ink,#3F5E45);font-weight:800}
+.sp-lang-menu .c{font-family:var(--sp-mono,'JetBrains Mono',ui-monospace,monospace);font-weight:600;font-size:11.5px;letter-spacing:.05em;color:var(--sp-text-2,#5F6B5F)}
+.sp-lang-menu button[aria-checked="true"] .c{color:var(--sp-plant-ink,#3F5E45)}
+/* text kept in its original language (RappelConso notices are French): small badge */
+.sp-src{display:inline-block;margin:0 0 0 7px;padding:2px 5px 1px;border-radius:5px;border:1px solid var(--sp-border-2,#C5D0BE);background:#fff;color:var(--sp-text-2,#5F6B5F);font-family:var(--sp-mono,'JetBrains Mono',ui-monospace,monospace);font-weight:600;font-size:10px;line-height:1.25;letter-spacing:.06em;vertical-align:.2em;text-transform:none;white-space:nowrap}
+h1 .sp-src{font-size:12px;vertical-align:.45em;margin-left:10px}
+@media (max-width:860px){
+  .sp-lang-btn{height:36px;padding:0 8px 0 9px;gap:4px}
+  .sp-lang-btn svg.caret{display:none}
+}
+/* header slot that holds the switcher (app, agent page) */
+.langhost{flex:none;display:flex;align-items:center}
+/* desktop header: room for the switcher, the search gives way before the tabs do */
+@media (min-width:861px){
+  .bar .wrap{gap:20px}
+  .bar .tabs a{padding-left:12px;padding-right:12px}
+  .bar .tabs a.on::after{left:12px;right:12px}
+  .bar .qform{width:auto;flex:0 1 280px;min-width:160px}
+}
+/* Galaxy: the switcher sits on the brand line, top right; the header itself lets clicks through to the graph */
+.gl-lang{position:absolute;top:8px;right:18px;pointer-events:auto}
+.gl-lang + h1{max-width:min(1100px,calc(100% - 100px))}
+.top:has(.sp-lang-menu:not([hidden])){z-index:9}
+@media (max-width:760px){
+  .gl-lang{top:4px;right:12px}
+  .gl-lang .sp-lang-btn{height:27px;padding:0 8px;font-size:12px}
+  .gl-lang .sp-lang-btn svg{width:14px;height:14px}
+  .gl-lang + h1{max-width:none}
+}
+/* small screens: logo and language on the first row, tabs on their own scrolling row (agent page like the app) */
+@media (max-width:640px){
+  .bar .langhost{margin-left:auto}
+  .bar .tabs{order:3;flex-basis:100%}
+}
+/* long compounds (Schwesterprodukte, zusterproducten): a word that cannot fit may break instead of widening the page */
+h1,h2{overflow-wrap:anywhere}
+/* eyebrows written for short English labels: when a language wraps them, keep the two lines apart */
+.eyebrow{line-height:1.35}
+.eyebrow i{flex:none}
+/* Galaxy: on desktop the KPI line wraps before the side panel; wrapped panel headings keep some leading */
+@media (min-width:761px){ body:has(#panel:not([hidden])) .gl-lang ~ .kpis{max-width:calc(100% - 400px)} .gl-lang ~ .kpis{row-gap:2px} }
+.panel h3{line-height:1.3}
+/* hero title: languages whose title runs well past the English length get a slightly smaller size (keeps 2 to 3 lines) */
+.hero h1.long{font-size:clamp(38px,4.9vw,70px)}
+.hero h1.xlong{font-size:clamp(36px,4.4vw,62px)}

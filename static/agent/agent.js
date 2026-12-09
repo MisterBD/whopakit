@@ -1,5 +1,6 @@
 /* Ask the recall agent. Live mode: POST /api/agent/ask then poll GET /api/agent/run/{id}?since=n.
-   Static copy (no backend): falls back to recorded runs in /static/agent/replay-*.json, same animations. */
+   Static copy (no backend): falls back to recorded runs in /static/agent/replay-*.json, same animations.
+   Interface texts: static/i18n (SPI18n); recorded runs and agent answers keep their own language. */
 // Same origin by default. A static copy can set window.SAME_PLANT_API_BASE to a public instance (see docs/AGENT-API.md).
 const API_BASE = window.SAME_PLANT_API_BASE || '';
 (function(){
@@ -7,13 +8,20 @@ const API_BASE = window.SAME_PLANT_API_BASE || '';
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => Number(n).toLocaleString('en-US');
+const I = window.SPI18n;
+const t = (k, v) => I.t(k, v);   // plain text
+const T = (k, v) => I.h(k, v);   // HTML-safe
+const fmt = n => I.num(Number(n));
+const dec1 = n => I.num(Number(n), {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
+// suggested questions: the text follows the interface language, the recorded run stays the one of the file
 const SUGG = [
-  {q:'Recall 17265 hit a plant. Which sister products are sold outside France, and which already have their own recall?', file:'replay-17265.json', tag:'Recall cascade', cls:'red'},
-  {q:'Which plants supply both Nestlé and a supermarket own label?', file:'replay-nestle.json', tag:'Hidden suppliers', cls:'blue'},
-  {q:'In September 2022, which plant triggered the most recall notices, and for which brands?', file:'replay-sept-2022.json', tag:'Recall spike', cls:''},
+  {k:'sugg1', file:'replay-17265.json', cls:'red'},
+  {k:'sugg2', file:'replay-nestle.json', cls:'blue'},
+  {k:'sugg3', file:'replay-sept-2022.json', cls:''},
 ];
+const sq = s => t('agent.' + s.k + '_q');
+const findSugg = q => SUGG.find(x => sq(x) === String(q || '').trim());
 const DEFAULT_REPLAY = 'replay-17265.json';
 const REPLAY_SPEED = 0.6;   // recorded runs play a bit faster than real time
 const LIMIT_S = 120;
@@ -22,6 +30,9 @@ let live = true;            // false once the API is known to be missing (static
 let token = 0;              // cancels an older run or replay
 let clockT0 = 0, clockRate = 1, clockTimer = null, curFinal = null;
 const stepsById = {};
+let busy = false;
+let shown = [];             // events of the current run, to redraw it in another language
+let curRecorded = false, curSugg = null, runState = null, lastNotice = null, lastMem = null;
 
 /* ---------- Cypher highlighting (tokenized, every token escaped) ---------- */
 const KW = new Set('MATCH OPTIONAL WHERE RETURN WITH ORDER BY LIMIT SKIP AS AND OR NOT IN DISTINCT UNION ALL EXISTS DESC ASC CASE WHEN THEN ELSE END UNWIND CONTAINS STARTS ENDS IS NULL CALL YIELD XOR TRUE FALSE'.split(' '));
@@ -30,14 +41,14 @@ function hl(src){
   let out = '', last = 0, m;
   while((m = re.exec(src))){
     out += esc(src.slice(last, m.index)); last = re.lastIndex;
-    const t = m[0];
-    if(m[1]) out += `<span class="str">${esc(t)}</span>`;
-    else if(m[2]) out += `<span class="cm">${esc(t)}</span>`;
-    else if(m[3]) out += /^:[A-Z0-9_]+$/.test(t) && t.length > 2 && t === t.toUpperCase() ? `<span class="rel">${esc(t)}</span>` : `<span class="lb">${esc(t)}</span>`;
-    else if(m[4]) out += `<span class="lb">${esc(t)}</span>`;
-    else if(m[5]) out += `<span class="num">${esc(t)}</span>`;
-    else if(m[6]) out += KW.has(t.toUpperCase()) && t === t.toUpperCase() ? `<span class="kw">${esc(t)}</span>` : `<span class="fn">${esc(t)}</span>`;
-    else out += KW.has(t) ? `<span class="kw">${esc(t)}</span>` : esc(t);
+    const tok = m[0];
+    if(m[1]) out += `<span class="str">${esc(tok)}</span>`;
+    else if(m[2]) out += `<span class="cm">${esc(tok)}</span>`;
+    else if(m[3]) out += /^:[A-Z0-9_]+$/.test(tok) && tok.length > 2 && tok === tok.toUpperCase() ? `<span class="rel">${esc(tok)}</span>` : `<span class="lb">${esc(tok)}</span>`;
+    else if(m[4]) out += `<span class="lb">${esc(tok)}</span>`;
+    else if(m[5]) out += `<span class="num">${esc(tok)}</span>`;
+    else if(m[6]) out += KW.has(tok.toUpperCase()) && tok === tok.toUpperCase() ? `<span class="kw">${esc(tok)}</span>` : `<span class="fn">${esc(tok)}</span>`;
+    else out += KW.has(tok) ? `<span class="kw">${esc(tok)}</span>` : esc(tok);
   }
   return out + esc(src.slice(last));
 }
@@ -52,7 +63,7 @@ function linkify(html, ents){
   const keys = Object.keys(map).sort((a,b) => b.length - a.length).map(k => k.replace(/[-]/g, '\\-'));
   if(!keys.length) return html;
   const re = new RegExp('(?<![\\w-])(' + keys.join('|') + ')(?![\\w-])', 'g');
-  return html.replace(re, v => { const [k, href] = map[v]; return `<a class="ent ${k}" href="${href}" title="Open ${k} ${esc(v)}">${v}</a>`; });
+  return html.replace(re, v => { const [k, href] = map[v]; return `<a class="ent ${k}" href="${href}" title="${T('agent.open_' + k, {v})}">${v}</a>`; });
 }
 function inline(s, ents){
   let h = esc(s);
@@ -67,7 +78,7 @@ function md(src, ents){
     const line = raw.trim();
     const b = line.match(/^@@B(\d+)@@$/);
     if(list && !/^[-*] /.test(line)){ html += '</ul>'; list = false; }
-    if(b){ html += `<div class="termhead"><span>Main Cypher query</span><span>read-only</span></div><pre class="term">${hl(blocks[+b[1]])}</pre>`; continue; }
+    if(b){ html += `<div class="termhead"><span>${T('agent.main_query')}</span><span>${T('agent.read_only')}</span></div><pre class="term">${hl(blocks[+b[1]])}</pre>`; continue; }
     if(!line) continue;
     if(/^[-*] /.test(line)){ if(!list){ html += '<ul>'; list = true; } html += `<li>${inline(line.slice(2), ents)}</li>`; continue; }
     html += `<p>${inline(line.replace(/^#+\s*/, ''), ents)}</p>`;
@@ -82,68 +93,84 @@ function renderSuggestions(){
   box.innerHTML = '';
   SUGG.forEach(s => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'sug';
-    b.innerHTML = `<span class="tag ${s.cls}">${esc(s.tag)}</span><span>${esc(s.q)}</span>`;
-    b.addEventListener('click', () => { $('#question').value = s.q; updateCount(); start(s.q, s.file); });
+    b.type = 'button'; b.className = 'sug'; b.disabled = busy;
+    b.innerHTML = `<span class="tag ${s.cls}">${T('agent.' + s.k + '_tag')}</span><span>${esc(sq(s))}</span>`;
+    b.addEventListener('click', () => { $('#question').value = sq(s); updateCount(); start(sq(s), s.file); });
     box.appendChild(b);
   });
 }
-function updateCount(){ $('#count').textContent = $('#question').value.length + ' / 300'; }
-function notice(msg, info){ const n = $('#notice'); if(!msg){ n.hidden = true; return; } n.textContent = msg; n.className = 'notice' + (info ? ' info' : ''); n.hidden = false; }
-function setBusy(b){ $('#askbtn').disabled = b; $('#replaybtn').disabled = b; document.querySelectorAll('.sug').forEach(x => x.disabled = b); }
+function updateCount(){ $('#count').textContent = `${fmt($('#question').value.length)} / ${fmt(300)}`; }
+// notices are kept as a key, so a language switch redraws them
+function notice(key, info, vars){
+  const n = $('#notice');
+  lastNotice = key ? {key, info, vars} : null;
+  if(!key){ n.hidden = true; return; }
+  n.textContent = t(key, vars); n.className = 'notice' + (info ? ' info' : ''); n.hidden = false;
+}
+function setBusy(b){ busy = b; $('#askbtn').disabled = b; $('#replaybtn').disabled = b; document.querySelectorAll('.sug').forEach(x => x.disabled = b); }
 
 function startClock(rate){
   stopClock(); clockT0 = performance.now(); clockRate = rate;
   clockTimer = setInterval(() => {
-    const t = (performance.now() - clockT0) / 1000 / clockRate;
-    $('#clock').textContent = t.toFixed(1) + ' s';
-    $('#limitbar').style.width = Math.min(100, t / LIMIT_S * 100) + '%';
+    const sec = (performance.now() - clockT0) / 1000 / clockRate;
+    $('#clock').textContent = dec1(sec) + ' s';
+    $('#limitbar').style.width = Math.min(100, sec / LIMIT_S * 100) + '%';
   }, 100);
 }
-function stopClock(t){ if(clockTimer) clearInterval(clockTimer); clockTimer = null; if(t != null) $('#clock').textContent = Number(t).toFixed(1) + ' s'; }
+function stopClock(sec){ if(clockTimer) clearInterval(clockTimer); clockTimer = null; if(sec != null) $('#clock').textContent = dec1(sec) + ' s'; }
+
+// run status line: a key + the "recorded" tag, redrawn on a language switch
+function setState(key, vars){ runState = {key, vars}; paintState(); }
+function paintState(){
+  if(!runState) return;
+  $('#rstate').innerHTML = T(runState.key, runState.vars) + (curRecorded ? ` <span class="tagrec">${T('agent.tag_recorded')}</span>` : '');
+}
 
 function resetRun(question, recorded){
   $('#steps').innerHTML = ''; for(const k in stepsById) delete stepsById[k];
+  shown = [];
   $('#emptysteps').hidden = true;
   $('#runhead').hidden = false;
   $('#runq').textContent = question;
-  $('#rstate').innerHTML = recorded ? 'Replaying a recorded run <span class="tagrec">recorded</span>' : 'Agent at work';
+  curRecorded = !!recorded;
+  setState(recorded ? 'agent.st_replaying' : 'agent.st_working');
   $('#pulse').className = 'pulse';
   $('#ameta').textContent = '';
-  $('#abody').innerHTML = '<p class="placeholder">The answer appears when the agent has enough evidence from the graph.</p>';
+  $('#abody').innerHTML = `<p class="placeholder" data-i18n="agent.answer_wait">${T('agent.answer_wait')}</p>`;
   $('#touched').hidden = true;
   $('#answer').classList.remove('live');
   curFinal = null;
 }
 
-function addStep(cls, inner){
+function addStep(cls, inner, quiet){
   const li = document.createElement('li');
   li.className = 'step ' + (cls||'');
   li.innerHTML = inner;
   $('#steps').appendChild(li);
-  li.scrollIntoView({block:'nearest', behavior:'smooth'});
+  if(!quiet) li.scrollIntoView({block:'nearest', behavior:'smooth'});
   return li;
 }
 
 let nQuery = 0;
-function render(e){
-  const t = `<span class="st">${e.t != null ? Number(e.t).toFixed(1)+' s' : ''}</span>`;
+function render(e, quiet){
+  if(!quiet) shown.push(e);
+  const ts = `<span class="st">${e.t != null ? dec1(e.t) + ' s' : ''}</span>`;
   switch(e.kind){
     case 'start': nQuery = 0; break;
     case 'memory':
-      addStep('mem', `<div class="sh"><span class="sname">Recalls its memory</span>${t}</div>
-        <p class="sd">Read <b>${esc(e.runs)} past run${e.runs>1?'s':''}</b> back from <code>(:AgentRun)</code> nodes before starting.</p>`);
+      addStep('mem', `<div class="sh"><span class="sname">${T('agent.s_memory')}</span>${ts}</div>
+        <p class="sd">${T('agent.s_memory_d_html', {n: Number(e.runs) || 0})}</p>`, quiet);
       break;
     case 'init':
-      addStep('', `<div class="sh"><span class="sname">Agent connected</span>${t}</div>
-        <p class="sd">${esc(e.model || 'model')} · tools: <b>${esc((e.tools||[]).map(x => String(x).replace('mcp__sameplant__','')).join(', '))}</b> (read-only)</p>`);
+      addStep('', `<div class="sh"><span class="sname">${T('agent.s_connected')}</span>${ts}</div>
+        <p class="sd">${T('agent.s_tools_html', {model: e.model || 'model', tools: (e.tools||[]).map(x => String(x).replace('mcp__sameplant__','')).join(', ')})}</p>`, quiet);
       break;
     case 'tool': {
       const isSchema = e.name === 'get_schema';
       if(!isSchema) nQuery++;
-      const li = addStep('pending', `<div class="sh"><span class="sname">${isSchema ? 'Reads the graph schema <span class="mono">get_schema</span>' : 'Query ' + nQuery + ' <span class="mono">read_cypher</span>'}</span>${t}</div>
+      const li = addStep('pending', `<div class="sh"><span class="sname">${isSchema ? T('agent.s_schema') + ' <span class="mono">get_schema</span>' : T('agent.s_query', {n: nQuery}) + ' <span class="mono">read_cypher</span>'}</span>${ts}</div>
         ${isSchema ? '' : `<pre class="term">${hl(e.cypher||'')}</pre>`}
-        <span class="rows wait">running on the graph</span>`);
+        <span class="rows wait">${T('agent.s_running')}</span>`, quiet);
       stepsById[e.id] = li;
       break;
     }
@@ -152,14 +179,14 @@ function render(e){
       if(!li) break;
       li.classList.remove('pending');
       const badge = li.querySelector('.rows');
-      if(e.error){ li.classList.add('err'); badge.className = 'rows err'; badge.textContent = 'refused or failed: ' + String(e.preview||'error').slice(0, 140); }
-      else if(e.name === 'get_schema'){ badge.className = 'rows'; badge.textContent = `${e.rows} node labels: ${e.preview||''}`; }
-      else { badge.className = 'rows'; badge.textContent = (e.rows == null ? 'done' : `${fmt(e.rows)} row${e.rows === 1 ? '' : 's'}`) + (e.ms != null ? ` · ${Number(e.ms).toFixed(1)} ms` : ''); }
+      if(e.error){ li.classList.add('err'); badge.className = 'rows err'; badge.textContent = t('agent.s_failed', {msg: String(e.preview||'error').slice(0, 140)}); }
+      else if(e.name === 'get_schema'){ badge.className = 'rows'; badge.textContent = t('agent.s_labels', {n: Number(e.rows) || 0, list: e.preview || ''}); }
+      else { badge.className = 'rows'; badge.textContent = (e.rows == null ? t('agent.s_done') : t('agent.s_rows', {n: Number(e.rows)})) + (e.ms != null ? ` · ${dec1(e.ms)} ms` : ''); }
       break;
     }
     case 'text': {
       if(curFinal && e.text.trim() === curFinal.trim()) break;
-      const li = addStep('', `<div class="sh"><span class="sname">Thinks aloud</span>${t}</div><div class="note"></div>`);
+      const li = addStep('', `<div class="sh"><span class="sname">${T('agent.s_thinks')}</span>${ts}</div><div class="note"></div>`, quiet);
       li.querySelector('.note').textContent = e.text.length > 400 ? e.text.slice(0, 400) + '...' : e.text;
       li.dataset.text = e.text.trim();
       break;
@@ -168,13 +195,14 @@ function render(e){
       document.querySelectorAll('.step[data-text]').forEach(li => { if(li.dataset.text === (e.answer||'').trim()) li.remove(); });
       const en = e.entities || {recalls:[], plants:[], products:[]};
       const nE = (en.recalls||[]).length + (en.plants||[]).length + (en.products||[]).length;
-      addStep('mem', `<div class="sh"><span class="sname">${e.remembered ? 'Writes the run back to the graph' : 'Answer ready'}</span>${t}</div>
-        <p class="sd">${e.remembered ? `<code>(:AgentRun)</code> + ${esc(e.n_queries)} <code>(:AgentQuery)</code> via <code>[:RAN]</code> + ${nE} <code>[:ABOUT]</code> links to recalls, plants and products.` : `${esc(e.n_queries)} Cypher queries.`}</p>`);
+      const nq = Number(e.n_queries) || 0;
+      addStep('mem', `<div class="sh"><span class="sname">${T(e.remembered ? 'agent.s_writeback' : 'agent.s_ready')}</span>${ts}</div>
+        <p class="sd">${e.remembered ? T('agent.s_wb_d_html', {q: nq, e: nE}) : T('agent.n_queries', {n: nq}) + '.'}</p>`, quiet);
       showAnswer(e);
       break;
     }
     case 'error':
-      addStep('err', `<div class="sh"><span class="sname">Stopped</span>${t}</div><p class="sd"></p>`).querySelector('.sd').textContent = e.message || 'The agent stopped.';
+      addStep('err', `<div class="sh"><span class="sname">${T('agent.st_stopped')}</span>${ts}</div><p class="sd"></p>`, quiet).querySelector('.sd').textContent = e.message || t('agent.err_stopped');
       break;
   }
 }
@@ -182,13 +210,15 @@ function render(e){
 function showAnswer(e){
   const en = e.entities || {};
   $('#abody').innerHTML = md(e.answer, en);
-  $('#ameta').textContent = `${Number(e.seconds).toFixed(1)} s · ${e.n_queries} Cypher quer${e.n_queries === 1 ? 'y' : 'ies'}`;
+  // a recorded run is played as recorded (English): say so when the interface is in another language
+  const badge = curRecorded && I.lang() !== 'en' ? ` <span class="sp-src" title="${T('lang.src_en')}">EN</span>` : '';
+  $('#ameta').innerHTML = esc(`${dec1(e.seconds)} s · ${t('agent.n_queries', {n: Number(e.n_queries) || 0})}`) + badge;
   const chips = [];
-  (en.recalls||[]).forEach(v => chips.push(`<a class="ent recall" href="/#/recall/${encodeURIComponent(v)}">Recall ${esc(v)}</a>`));
+  (en.recalls||[]).forEach(v => chips.push(`<a class="ent recall" href="/#/recall/${encodeURIComponent(v)}">${T('agent.recall_chip', {v})}</a>`));
   (en.plants||[]).forEach(v => chips.push(`<a class="ent plant" href="/#/plant/${encodeURIComponent(v)}">${esc(v)}</a>`));
   (en.products||[]).forEach(v => chips.push(`<a class="ent product" href="/#/search/${encodeURIComponent(v)}">${esc(v)}</a>`));
   const box = $('#touched');
-  if(chips.length){ box.innerHTML = '<span class="lbl">Touched in the graph</span>' + chips.join(''); box.hidden = false; }
+  if(chips.length){ box.innerHTML = `<span class="lbl">${T('agent.touched')}</span>` + chips.join(''); box.hidden = false; }
   $('#answer').classList.add('live');
   $('#abody').scrollTop = 0;
 }
@@ -196,15 +226,14 @@ function showAnswer(e){
 function finish(status, seconds){
   stopClock(seconds);
   $('#pulse').className = 'pulse ' + (status === 'done' ? 'off' : 'err');
-  const rec = $('#rstate').querySelector('.tagrec');
-  $('#rstate').innerHTML = (status === 'done' ? 'Answered' : status === 'timeout' ? 'Stopped at the time limit' : 'Stopped') + (rec ? ' <span class="tagrec">recorded</span>' : '');
+  setState(status === 'done' ? 'agent.st_answered' : status === 'timeout' ? 'agent.st_timeout' : 'agent.st_stopped');
   setBusy(false);
 }
 
 /* ---------- live run ---------- */
 async function start(question, replayFile){
   question = (question||'').trim();
-  if(question.length < 8){ notice('Ask a real question (8 characters or more).'); return; }
+  if(question.length < 8){ notice('agent.too_short'); return; }
   notice(null);
   if(!live) return replay(replayFile || DEFAULT_REPLAY, true, question);
   const my = ++token;
@@ -219,7 +248,8 @@ async function start(question, replayFile){
     return replay(replayFile || DEFAULT_REPLAY, true, question);
   }
   const j = await r.json().catch(() => ({}));
-  if(r.status !== 200){ setBusy(false); notice((j.detail || 'The agent is busy.') + ' You can replay a recorded run meanwhile.'); return; }
+  if(r.status !== 200){ setBusy(false); notice('agent.busy_more', false, {detail: j.detail || t('agent.busy')}); return; }
+  curSugg = findSugg(question) || null;
   resetRun(question, false);
   startClock(1);
   let since = 0, status = 'queued', seconds = null;
@@ -227,8 +257,8 @@ async function start(question, replayFile){
     let d;
     try{ d = await (await fetch(API_BASE + `/api/agent/run/${encodeURIComponent(j.id)}?since=${since}`)).json(); }
     catch(err){ await sleep(1200); continue; }
-    if(d.status === 'queued' && d.position){ $('#rstate').textContent = `Waiting in line (position ${d.position})`; }
-    else if(d.status === 'running' && since === 0){ $('#rstate').textContent = 'Agent at work'; }
+    if(d.status === 'queued' && d.position){ setState('agent.st_waiting', {n: Number(d.position)}); }
+    else if(d.status === 'running' && since === 0){ setState('agent.st_working'); }
     for(const e of d.events || []){ if(e.kind === 'final') curFinal = e.answer; render(e); await sleep(120); }
     since = d.next != null ? d.next : since;
     status = d.status; seconds = d.seconds;
@@ -244,14 +274,16 @@ async function start(question, replayFile){
 async function replay(file, auto, typed){
   const my = ++token;
   setBusy(true);
-  let data;
+  let data, used = file;
   try{ data = await (await fetch('/static/agent/' + file)).json(); }
   catch(err){
-    try{ data = await (await fetch('/static/agent/' + DEFAULT_REPLAY)).json(); }catch(e2){ setBusy(false); notice('No recorded run is available.'); return; }
+    try{ data = await (await fetch('/static/agent/' + DEFAULT_REPLAY)).json(); used = DEFAULT_REPLAY; }catch(e2){ setBusy(false); notice('agent.no_replay'); return; }
   }
-  if(typed && typed !== data.question && !live) notice('Live questions need the running agent. Showing the closest recorded run.', true);
-  $('#question').value = data.question; updateCount();
-  resetRun(data.question, true);
+  curSugg = SUGG.find(x => x.file === used) || null;
+  const shownQ = curSugg ? sq(curSugg) : data.question;
+  if(typed && typed !== shownQ && typed !== data.question && !live) notice('agent.closest', true);
+  $('#question').value = shownQ; updateCount();
+  resetRun(shownQ, true);
   startClock(REPLAY_SPEED);
   curFinal = data.answer;
   let last = 0;
@@ -269,61 +301,90 @@ function goStatic(){
   if(!live) return;
   live = false;
   $('#ribbon').hidden = false;
-  $('#askbtn').firstChild.textContent = 'Play this question ';
+  const l = $('#askbtnl');
+  if(l){ l.setAttribute('data-i18n', 'agent.play_btn'); l.textContent = t('agent.play_btn'); }
 }
 
 /* ---------- memory ---------- */
 function memItem(r, fresh){
   const li = document.createElement('li');
   li.className = 'mitem' + (fresh ? ' fresh' : '');
-  const q = document.createElement('div'); q.className = 'mq'; q.textContent = r.question; q.title = 'Ask this again';
+  const q = document.createElement('div'); q.className = 'mq'; q.textContent = r.question; q.title = t('agent.ask_again');
   q.addEventListener('click', () => { $('#question').value = r.question; updateCount(); $('#question').focus(); });
   const m = document.createElement('div'); m.className = 'mm';
   const when = r.at ? new Date(r.at) : null;
-  m.textContent = `${r.n_queries} Cypher quer${r.n_queries === 1 ? 'y' : 'ies'} · ${r.seconds} s` + (when && !isNaN(when) ? ' · ' + when.toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '');
+  m.textContent = `${t('agent.n_queries', {n: Number(r.n_queries) || 0})} · ${I.num(Number(r.seconds))} s` + (when && !isNaN(when) ? ' · ' + I.dateTime(when, {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '');
   const c = document.createElement('div'); c.className = 'mchips';
   const add = (cls, v, href, label) => { const a = document.createElement('a'); a.className = 'ent ' + cls; a.href = href; a.textContent = label || v; c.appendChild(a); };
-  (r.recalls||[]).slice(0, 4).forEach(v => add('recall', v, '/#/recall/' + encodeURIComponent(v), 'Recall ' + v));
+  (r.recalls||[]).slice(0, 4).forEach(v => add('recall', v, '/#/recall/' + encodeURIComponent(v), t('agent.recall_chip', {v})));
   (r.plants||[]).slice(0, 3).forEach(v => add('plant', v, '/#/plant/' + encodeURIComponent(v)));
   const extra = Math.max(0, (r.recalls||[]).length - 4) + Math.max(0, (r.plants||[]).length - 3) + (r.products||[]).length;
-  if(extra){ const s = document.createElement('span'); s.className = 'more'; const nb = (r.products||[]).length; s.textContent = `+${extra} more` + (nb ? ` (${nb} barcode${nb > 1 ? 's' : ''})` : ''); c.appendChild(s); }
+  if(extra){ const s = document.createElement('span'); s.className = 'more'; const nb = (r.products||[]).length; s.textContent = t('agent.more', {n: extra}) + (nb ? ' ' + t('agent.barcodes', {n: nb}) : ''); c.appendChild(s); }
   li.append(q, m, c);
   return li;
+}
+function paintMemory(d, fresh){
+  const list = $('#mlist'); list.innerHTML = '';
+  (d.runs||[]).slice(0, 6).forEach((r, i) => list.appendChild(memItem(r, fresh && i === 0)));
+  if(!(d.runs||[]).length){ list.innerHTML = `<li class="mitem"><div class="mm">${T('agent.m_none')}</div></li>`; }
+  $('#mmeta').textContent = t('agent.m_runs', {n: Number(d.total || (d.runs||[]).length) || 0});
+  $('#mcypher').innerHTML = hl(d.cypher || 'MATCH (a:AgentRun)-[:ABOUT]->(e) RETURN a.question, labels(e), e LIMIT 25');
 }
 async function loadMemory(fresh){
   let d = null;
   if(live){ try{ const r = await fetch(API_BASE + '/api/agent/memory?limit=6'); if(r.ok && (r.headers.get('content-type')||'').includes('json')) d = await r.json(); }catch(e){} }
   if(!d || !d.runs || !d.runs.length){ try{ d = await (await fetch('/static/agent/memory-snapshot.json')).json(); d.source = 'snapshot'; }catch(e){ d = {runs:[], total:0}; } }
-  const list = $('#mlist'); list.innerHTML = '';
-  (d.runs||[]).slice(0, 6).forEach((r, i) => list.appendChild(memItem(r, fresh && i === 0)));
-  if(!(d.runs||[]).length){ list.innerHTML = '<li class="mitem"><div class="mm">No run stored yet. Ask the first question.</div></li>'; }
-  $('#mmeta').textContent = `${d.total || (d.runs||[]).length} run${(d.total||0) === 1 ? '' : 's'} in the graph`;
-  $('#mcypher').innerHTML = hl(d.cypher || 'MATCH (a:AgentRun)-[:ABOUT]->(e) RETURN a.question, labels(e), e LIMIT 25');
+  lastMem = d;
+  paintMemory(d, fresh);
+}
+
+/* ---------- language switch: redraw what is on screen ---------- */
+function relang(){
+  const prevQ = $('#question').value.trim();
+  const wasSugg = !!prevQ && prevQ === $('#runq').textContent.trim();   // the box still shows the run's question
+  renderSuggestions();
+  if(curSugg){
+    $('#runq').textContent = sq(curSugg);
+    if(wasSugg || !prevQ) $('#question').value = sq(curSugg);
+  }
+  updateCount();
+  paintState();
+  if(lastNotice) notice(lastNotice.key, lastNotice.info, lastNotice.vars);
+  if(lastMem) paintMemory(lastMem, false);
+  if(!busy && shown.length){
+    const evs = shown;
+    $('#steps').innerHTML = ''; for(const k in stepsById) delete stepsById[k];
+    nQuery = 0;
+    evs.forEach(e => render(e, true));
+  }
 }
 
 /* ---------- boot ---------- */
 async function boot(){
+  await I.ready.catch(e => console.warn(e));
   renderSuggestions(); updateCount();
+  I.on(relang);
   $('#question').addEventListener('input', updateCount);
   $('#question').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('#askform').requestSubmit(); } });
-  $('#askform').addEventListener('submit', e => { e.preventDefault(); const q = $('#question').value; const s = SUGG.find(x => x.q === q.trim()); start(q, s ? s.file : null); });
-  $('#replaybtn').addEventListener('click', () => { const q = $('#question').value.trim(); const s = SUGG.find(x => x.q === q); notice(null); replay(s ? s.file : DEFAULT_REPLAY); });
+  $('#askform').addEventListener('submit', e => { e.preventDefault(); const q = $('#question').value; const s = findSugg(q); start(q, s ? s.file : null); });
+  $('#replaybtn').addEventListener('click', () => { const s = findSugg($('#question').value); notice(null); replay(s ? s.file : DEFAULT_REPLAY); });
   try{
     const r = await fetch(API_BASE + '/api/agent/status');
     if(!r.ok || !(r.headers.get('content-type')||'').includes('json')) throw 0;
     const st = await r.json();
     if(st.available === false) throw 0;
     if(st.provider === 'openrouter'){
+      const swap = (sel, key) => { const el = document.querySelector(sel); el.setAttribute('data-i18n', key); if(/_html$/.test(key)) el.innerHTML = T(key); else el.textContent = t(key); };
       document.querySelector('.w-claude b').textContent = 'DeepSeek V4.1';
-      document.querySelector('.w-claude .w-s').textContent = 'via OpenRouter, 2 tools';
+      swap('.w-claude .w-s', 'agent.w_or_s');
       document.querySelector('.w-relate b').textContent = 'Relate CLI';
-      document.querySelector('.w-relate .w-s').textContent = 'read-only copy';
-      document.querySelector('.lede').innerHTML = 'A tool-calling agent (DeepSeek V4.1 Flash via OpenRouter) on this Relate file, read-only: <code>get_schema</code>, <code>read_cypher</code>. Every answer is grounded in Cypher on the graph, and each run is written back to the graph as agent memory. Locally, the same page runs Claude Code through Relate\'s MCP server.';
+      swap('.w-relate .w-s', 'agent.w_relate_cli_s');
+      swap('.lede', 'agent.lede_or_html');
     }
   }catch(e){ goStatic(); }
   loadMemory(false);
   const auto = new URLSearchParams(location.search).get('replay');
-  if(auto != null){ const s = SUGG[+auto] || SUGG[0]; $('#question').value = s.q; updateCount(); replay(s.file); }
+  if(auto != null){ const s = SUGG[+auto] || SUGG[0]; $('#question').value = sq(s); updateCount(); replay(s.file); }
 }
 boot();
 })();
