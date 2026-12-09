@@ -41,10 +41,10 @@ relate --load https://whopakit.org/static/data/morbier.rl --mode table "
 
 Each line: a measure and the command that reruns it (9 December 2026; outputs in [docs/JUDGES.md](docs/JUDGES.md)).
 
-- **The Morbier story, rechecked by Cypher (3 checks), and 135 tests.** `python scripts/verify.py && python -m pytest`
+- **The Morbier story, rechecked by Cypher (3 checks), and 136 tests.** `python scripts/verify.py && python -m pytest`
 - **An independent recount: 4,613 of 4,613.** Plain Python, without Relate, recomputes the sister products of every French recall naming a plant (289,412 compared). `python scripts/crosscheck.py store/sameplant.rl`
 - **Ring 1, same plant: about 4 times.** After a first recall at a plant, a new episode (not the same hazard within 7 days, lot or product) followed within 90 days in 14% of cases (175 of 1,222), against 3.5% of similar plants: x4.08 (95% interval 3.47 to 4.72); x8.3 counting every notice.
-- **Ring 2, moderate, about 1.7 times; ring 3, context, not a signal.** Same ingredient: x2.88 (1.38 to 5.12) counting every notice, mostly the 2021 ethylene oxide wave; that wave set aside for every product, x1.72 (1.23 to 2.33) per episode (`recheck_tiers.py`), partly the products themselves (x1.41 for other hazards). Same group: x1.05 (0.81 to 1.49) per episode. Rings 1 to 3: `python ring3_backtest.py store/sameplant.rl -o ring3.json`; separate code agrees on 33 of 33: `python verify_episodes.py store/sameplant.rl ring3.json`
+- **Ring 2, moderate, about 1.7 times; ring 3, context, not a signal.** Same ingredient: x2.88 (1.38 to 5.12) counting every notice, mostly the 2021 ethylene oxide wave; that wave set aside for every product, x1.72 (1.23 to 2.33) per episode, partly the products themselves (x1.41 for other hazards). Same group: x1.05 (0.81 to 1.49) per episode. Rings 1 to 3: `python scripts/rings_backtest.py store/sameplant.rl`, recounted apart ([details](docs/BACKTESTS.md#rerun))
 - **Graph versus web search: 24 of 25 against 13 of 25.** Same model (GPT-6.2 Sol), 25 food questions, our MCP tools or web search; with a join or a count, 11 of 12 against 2 of 12; graded against the graph, on an earlier French-only build ([bench/RESULTS.md](bench/RESULTS.md)). `cd bench && python3 run.py --force`
 
 ## How Relate is used
@@ -96,7 +96,7 @@ The taxonomy earns its hops: from a 2021 cream recall naming E410, ring 2 reache
 - **Data:** `Product`, `Plant`, `Brand`, `BrandFamily`, `Country`, `Recall`, `Additive`, `Source`, then `Company` (`OPERATED_BY`, `OWNED_BY`, `PART_OF`), `Ingredient` (`HAS_INGREDIENT`, `IS_A`, `CONCERNS_INGREDIENT`) and `Alert`. The core walk is `(:Recall)-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(:Product)<-[:RECALLS]-(:Recall)`.
 - **Build:** `build.py` rebuilds the French part from the committed extracts in about 2 minutes; the release file adds the other countries' notices and the two layers (11 minutes for the full store on our server). `scripts/fetch_store.sh` downloads it, sha256 checked.
 - **Serve:** a FastAPI app (`app.py`) where every route is one or a few Cypher queries; two MCP servers; the browser page runs Relate's WebAssembly build on an image written by the same engine in Node.
-- **Check:** `scripts/verify.py`, `scripts/crosscheck.py`, 135 tests in CI on the committed example, and a daily comparison with the live French recall feed.
+- **Check:** `scripts/verify.py`, `scripts/crosscheck.py`, 136 tests in CI on the committed example, and a daily comparison with the live French recall feed.
 
 Data model, real queries, exact counts: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/NUMBERS.md](docs/NUMBERS.md).
 
@@ -175,7 +175,7 @@ A step-by-step path with expected outputs: [docs/JUDGES.md](docs/JUDGES.md) (abo
 | Criterion (weight) | Where to look | Rerun it |
 |---|---|---|
 | **Relate and connected context** (30) | [How Relate is used](#how-relate-is-used), [the rings](#the-rings), [docs/RELATE.md](docs/RELATE.md): one file, six surfaces, variable-length paths, a rolled-back transaction, WebAssembly, MCP. | the no-clone line in [Try it](#try-it) |
-| **Functionality and completeness** (25) | [Try it](#try-it), [What you can do](#what-you-can-do-with-it), [docs/FEATURES.md](docs/FEATURES.md). | `python -m pytest` (135 tests) |
+| **Functionality and completeness** (25) | [Try it](#try-it), [What you can do](#what-you-can-do-with-it), [docs/FEATURES.md](docs/FEATURES.md). | `python -m pytest` (136 tests) |
 | **Usefulness** (20) | A retailer's quality team, when a supplier plant has a recall: what to check first ([the rings](#the-rings), [docs/BACKTESTS.md](docs/BACKTESTS.md)), and the oval before "recalled". | `curl -s https://mcp.whopakit.org/api/recall/4157/rings` |
 | **Documentation and reproducibility** (15) | This README, [docs/JUDGES.md](docs/JUDGES.md), [docs/NUMBERS.md](docs/NUMBERS.md), [DATA.md](DATA.md), CI, an independent recount. | `python scripts/crosscheck.py store/sameplant.rl` |
 | **Creativity** (10) | The join key is printed on the pack; rings around a recall; the oval that changes the answer; a "what if" before the recall exists. | [docs/MCP.md](docs/MCP.md) |

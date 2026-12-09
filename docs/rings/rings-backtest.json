@@ -1,0 +1,6380 @@
+{
+ "generated": "2026-12-09T22:50:17+00:00",
+ "store": {
+  "file": "sameplant.rl",
+  "bytes": 127553536,
+  "sha256": "14b23fed2d2c081be6ce3483836b52eff2d6a0be5938fa52993ca7de531bd009",
+  "opened": "read_only=True"
+ },
+ "off_created": {
+  "file": "off-created.tsv.gz",
+  "sha256": "5e444fb95dff2b8e4413c639d05b76f81a1c68c06c9a55ba8cdd1ff7562cb001",
+  "products": 223194
+ },
+ "command": "RELATE_TELEMETRY=0 python scripts/rings_backtest.py sameplant.rl -o rings-backtest.json --off-created off-created.tsv.gz",
+ "params": {
+  "windows": [
+   30,
+   90,
+   180
+  ],
+  "headline_window": 90,
+  "quiet_days": 180,
+  "lag_days": 7,
+  "size_tol": 0.3,
+  "min_peers": 5,
+  "bootstrap": 2000,
+  "seed": 20261210,
+  "seed_ring1": 20261209,
+  "episode_rules": {
+   "chained_7_days": [
+    7,
+    "full"
+   ],
+   "chained_30_days": [
+    30,
+    "full"
+   ],
+   "chained_7_days_hazard_only": [
+    7,
+    "hazard"
+   ]
+  }
+ },
+ "table": {
+  "window_days": 90,
+  "columns": [
+   "every_notice",
+   "one_per_episode",
+   "conservative_per_episode"
+  ],
+  "note": "90-day window, 95% bootstrap intervals. Conservative: rings 1 and 3 against similar plants that also had recalls before (ring 3 like for like); ring 2 with a 90-day lookback, which leaves the 2021 wave out. Ring 2 contaminants per episode: the episode and the notices of the trigger's hazard inside its span are taken out for every product, on both sides (wave_symmetric).",
+  "rows": {
+   "ring1_same_plant": {
+    "label": "1. Same plant",
+    "unit": "first recalls at a plant (events)",
+    "every_notice": {
+     "lift": 8.32,
+     "lift_ci": [
+      7.44,
+      9.22
+     ],
+     "observed": 357.0,
+     "expected": 42.91,
+     "units": 1222,
+     "events": 1222,
+     "controls": 545286,
+     "controls_with_a_notice": 8846,
+     "source": "summary.ring1_same_plant.raw"
+    },
+    "one_per_episode": {
+     "lift": 4.08,
+     "lift_ci": [
+      3.47,
+      4.72
+     ],
+     "observed": 175.0,
+     "expected": 42.91,
+     "units": 1222,
+     "events": 1222,
+     "controls": 545286,
+     "controls_with_a_notice": 8846,
+     "source": "summary.ring1_same_plant.episodes_7_days"
+    },
+    "conservative_per_episode": {
+     "lift": 2.09,
+     "lift_ci": [
+      1.76,
+      2.43
+     ],
+     "observed": 156.0,
+     "expected": 74.63,
+     "units": 1081,
+     "events": 1081,
+     "controls": 59552,
+     "controls_with_a_notice": 3935,
+     "source": "summary.ring1_same_plant.conservative_episodes_7_days"
+    }
+   },
+   "ring2_contaminant": {
+    "label": "2. Same ingredient, contaminants",
+    "unit": "product follow-ups (a product counts in each event)",
+    "every_notice": {
+     "lift": 2.88,
+     "lift_ci": [
+      1.38,
+      5.12
+     ],
+     "observed": 274,
+     "expected": 95.14,
+     "units": 125961,
+     "events": 56,
+     "controls": 1620892,
+     "controls_with_a_notice": 978,
+     "source": "summary.ring2_contaminant_strict_graph.raw"
+    },
+    "one_per_episode": {
+     "lift": 1.72,
+     "lift_ci": [
+      1.23,
+      2.33
+     ],
+     "observed": 73,
+     "expected": 42.38,
+     "units": 125961,
+     "events": 56,
+     "controls": 1620892,
+     "controls_with_a_notice": 781,
+     "source": "summary.ring2_contaminant_strict_graph.episodes_7_days_wave_symmetric"
+    },
+    "conservative_per_episode": {
+     "lift": 1.81,
+     "lift_ci": [
+      1.17,
+      2.44
+     ],
+     "observed": 55,
+     "expected": 30.4,
+     "units": 110846,
+     "events": 51,
+     "controls": 1400460,
+     "controls_with_a_notice": 664,
+     "source": "summary.ring2_contaminant_strict_graph.conservative_episodes_7_days_wave_symmetric"
+    }
+   },
+   "ring2_allergen": {
+    "label": "2. Same ingredient, undeclared allergens",
+    "unit": "product follow-ups (a product counts in each event)",
+    "every_notice": {
+     "lift": 1.73,
+     "lift_ci": [
+      1.37,
+      2.14
+     ],
+     "observed": 363,
+     "expected": 209.52,
+     "units": 187212,
+     "events": 226,
+     "controls": 4517935,
+     "controls_with_a_notice": 2978,
+     "source": "summary.ring2_allergen_strict_graph.raw"
+    },
+    "one_per_episode": {
+     "lift": 1.73,
+     "lift_ci": [
+      1.37,
+      2.14
+     ],
+     "observed": 362,
+     "expected": 209.05,
+     "units": 187212,
+     "events": 226,
+     "controls": 4517935,
+     "controls_with_a_notice": 2977,
+     "source": "summary.ring2_allergen_strict_graph.episodes_7_days"
+    },
+    "conservative_per_episode": {
+     "lift": 1.59,
+     "lift_ci": [
+      1.2,
+      2.01
+     ],
+     "observed": 268,
+     "expected": 168.18,
+     "units": 180814,
+     "events": 218,
+     "controls": 4330439,
+     "controls_with_a_notice": 2486,
+     "source": "summary.ring2_allergen_strict_graph.conservative_episodes_7_days"
+    }
+   },
+   "ring3_same_group": {
+    "label": "3. Same group",
+    "unit": "(first recall, other plant of the group) pairs",
+    "every_notice": {
+     "lift": 1.1,
+     "lift_ci": [
+      0.86,
+      1.58
+     ],
+     "observed": 184.0,
+     "expected": 166.71,
+     "units": 5749,
+     "events": 576,
+     "controls": 3750505,
+     "controls_with_a_notice": 40697,
+     "source": "summary.ring3_same_group.raw"
+    },
+    "one_per_episode": {
+     "lift": 1.05,
+     "lift_ci": [
+      0.81,
+      1.49
+     ],
+     "observed": 175.0,
+     "expected": 166.71,
+     "units": 5749,
+     "events": 576,
+     "controls": 3750505,
+     "controls_with_a_notice": 40697,
+     "source": "summary.ring3_same_group.episodes_7_days"
+    },
+    "conservative_per_episode": {
+     "lift": 0.82,
+     "lift_ci": [
+      0.59,
+      1.05
+     ],
+     "observed": 75.0,
+     "expected": 91.75,
+     "units": 1186,
+     "events": 340,
+     "controls": 75385,
+     "controls_with_a_notice": 5453,
+     "source": "summary.ring3_same_group.conservative_episodes_7_days"
+    }
+   }
+  }
+ },
+ "summary": {
+  "ring1_same_plant": {
+   "raw": {
+    "units": 1222,
+    "events": 1222,
+    "clusters": 799,
+    "observed": 357.0,
+    "rate": 0.292,
+    "expected": 42.91,
+    "base": 0.035,
+    "lift": 8.32,
+    "lift_ci": [
+     7.44,
+     9.22
+    ],
+    "controls": 545286,
+    "controls_with_a_notice": 8846
+   },
+   "episodes_7_days": {
+    "units": 1222,
+    "events": 1222,
+    "clusters": 799,
+    "observed": 175.0,
+    "rate": 0.143,
+    "expected": 42.91,
+    "base": 0.035,
+    "lift": 4.08,
+    "lift_ci": [
+     3.47,
+     4.72
+    ],
+    "controls": 545286,
+    "controls_with_a_notice": 8846
+   },
+   "episodes_30_days": {
+    "units": 1222,
+    "events": 1222,
+    "clusters": 799,
+    "observed": 125.0,
+    "rate": 0.102,
+    "expected": 42.91,
+    "base": 0.035,
+    "lift": 2.91,
+    "lift_ci": [
+     2.41,
+     3.44
+    ],
+    "controls": 545286,
+    "controls_with_a_notice": 8846
+   },
+   "conservative_raw": {
+    "units": 1081,
+    "events": 1081,
+    "clusters": 706,
+    "observed": 316.0,
+    "rate": 0.292,
+    "expected": 74.63,
+    "base": 0.069,
+    "lift": 4.23,
+    "lift_ci": [
+     3.78,
+     4.69
+    ],
+    "controls": 59552,
+    "controls_with_a_notice": 3935
+   },
+   "conservative_episodes_7_days": {
+    "units": 1081,
+    "events": 1081,
+    "clusters": 706,
+    "observed": 156.0,
+    "rate": 0.144,
+    "expected": 74.63,
+    "base": 0.069,
+    "lift": 2.09,
+    "lift_ci": [
+     1.76,
+     2.43
+    ],
+    "controls": 59552,
+    "controls_with_a_notice": 3935
+   },
+   "conservative_episodes_30_days": {
+    "units": 1081,
+    "events": 1081,
+    "clusters": 706,
+    "observed": 111.0,
+    "rate": 0.103,
+    "expected": 74.63,
+    "base": 0.069,
+    "lift": 1.49,
+    "lift_ci": [
+     1.22,
+     1.78
+    ],
+    "controls": 59552,
+    "controls_with_a_notice": 3935
+   }
+  },
+  "ring3_same_group": {
+   "raw": {
+    "units": 5749,
+    "events": 576,
+    "clusters": 173,
+    "observed": 184.0,
+    "rate": 0.032,
+    "expected": 166.71,
+    "base": 0.029,
+    "lift": 1.1,
+    "lift_ci": [
+     0.86,
+     1.58
+    ],
+    "controls": 3750505,
+    "controls_with_a_notice": 40697
+   },
+   "episodes_7_days": {
+    "units": 5749,
+    "events": 576,
+    "clusters": 173,
+    "observed": 175.0,
+    "rate": 0.03,
+    "expected": 166.71,
+    "base": 0.029,
+    "lift": 1.05,
+    "lift_ci": [
+     0.81,
+     1.49
+    ],
+    "controls": 3750505,
+    "controls_with_a_notice": 40697
+   },
+   "episodes_30_days": {
+    "units": 5749,
+    "events": 576,
+    "clusters": 173,
+    "observed": 155.0,
+    "rate": 0.027,
+    "expected": 166.71,
+    "base": 0.029,
+    "lift": 0.93,
+    "lift_ci": [
+     0.71,
+     1.33
+    ],
+    "controls": 3750505,
+    "controls_with_a_notice": 40697
+   },
+   "conservative_raw": {
+    "units": 1186,
+    "events": 340,
+    "clusters": 81,
+    "observed": 80.0,
+    "rate": 0.067,
+    "expected": 91.75,
+    "base": 0.077,
+    "lift": 0.87,
+    "lift_ci": [
+     0.67,
+     1.11
+    ],
+    "controls": 75385,
+    "controls_with_a_notice": 5453
+   },
+   "conservative_episodes_7_days": {
+    "units": 1186,
+    "events": 340,
+    "clusters": 81,
+    "observed": 75.0,
+    "rate": 0.063,
+    "expected": 91.75,
+    "base": 0.077,
+    "lift": 0.82,
+    "lift_ci": [
+     0.59,
+     1.05
+    ],
+    "controls": 75385,
+    "controls_with_a_notice": 5453
+   },
+   "conservative_episodes_30_days": {
+    "units": 1186,
+    "events": 340,
+    "clusters": 81,
+    "observed": 71.0,
+    "rate": 0.06,
+    "expected": 91.75,
+    "base": 0.077,
+    "lift": 0.77,
+    "lift_ci": [
+     0.55,
+     1.01
+    ],
+    "controls": 75385,
+    "controls_with_a_notice": 5453
+   },
+   "group_level_raw": {
+    "events": 576,
+    "events_with_another_site_recalled": 128,
+    "expected": 113.43,
+    "rate": 0.222,
+    "base": 0.197,
+    "lift": 1.13,
+    "lift_ci": [
+     0.94,
+     1.37
+    ]
+   },
+   "group_level_episodes_7_days": {
+    "events": 576,
+    "events_with_another_site_recalled": 122,
+    "expected": 113.43,
+    "rate": 0.212,
+    "base": 0.197,
+    "lift": 1.08,
+    "lift_ci": [
+     0.89,
+     1.3
+    ]
+   }
+  },
+  "ring2_contaminant_strict_graph": {
+   "raw": {
+    "events": 56,
+    "ingredients": 33,
+    "followed": 125961,
+    "observed": 274,
+    "followed_rate": 0.002,
+    "expected": 95.14,
+    "lift": 2.88,
+    "lift_ci": [
+     1.38,
+     5.12
+    ],
+    "controls": 1620892,
+    "controls_recalled": 978,
+    "controls_rate": 0.001
+   },
+   "episodes_7_days": {
+    "events": 56,
+    "ingredients": 33,
+    "followed": 125961,
+    "observed": 73,
+    "followed_rate": 0.001,
+    "expected": 91.36,
+    "lift": 0.8,
+    "lift_ci": [
+     0.41,
+     1.66
+    ],
+    "controls": 1620892,
+    "controls_recalled": 963,
+    "controls_rate": 0.001
+   },
+   "episodes_30_days": {
+    "events": 56,
+    "ingredients": 33,
+    "followed": 125961,
+    "observed": 42,
+    "followed_rate": 0.0,
+    "expected": 90.29,
+    "lift": 0.47,
+    "lift_ci": [
+     0.24,
+     0.91
+    ],
+    "controls": 1620892,
+    "controls_recalled": 958,
+    "controls_rate": 0.001
+   },
+   "same_cause": {
+    "events": 56,
+    "ingredients": 33,
+    "followed": 125961,
+    "observed": 42,
+    "followed_rate": 0.0,
+    "expected": 90.08,
+    "lift": 0.47,
+    "lift_ci": [
+     0.27,
+     0.85
+    ],
+    "controls": 1620892,
+    "controls_recalled": 955,
+    "controls_rate": 0.001
+   },
+   "episodes_7_days_wave_symmetric": {
+    "events": 56,
+    "ingredients": 33,
+    "followed": 125961,
+    "observed": 73,
+    "followed_rate": 0.001,
+    "expected": 42.38,
+    "lift": 1.72,
+    "lift_ci": [
+     1.23,
+     2.33
+    ],
+    "controls": 1620892,
+    "controls_recalled": 781,
+    "controls_rate": 0.0
+   },
+   "other_hazard_only": {
+    "events": 56,
+    "ingredients": 33,
+    "followed": 125961,
+    "observed": 42,
+    "followed_rate": 0.0,
+    "expected": 29.7,
+    "lift": 1.41,
+    "lift_ci": [
+     1.04,
+     1.82
+    ],
+    "controls": 1620892,
+    "controls_recalled": 564,
+    "controls_rate": 0.0
+   },
+   "conservative_raw": {
+    "events": 51,
+    "ingredients": 28,
+    "followed": 110846,
+    "observed": 79,
+    "followed_rate": 0.001,
+    "expected": 51.66,
+    "lift": 1.53,
+    "lift_ci": [
+     1.13,
+     2.45
+    ],
+    "controls": 1400460,
+    "controls_recalled": 763,
+    "controls_rate": 0.001
+   },
+   "conservative_episodes_7_days": {
+    "events": 51,
+    "ingredients": 28,
+    "followed": 110846,
+    "observed": 55,
+    "followed_rate": 0.0,
+    "expected": 50.33,
+    "lift": 1.09,
+    "lift_ci": [
+     0.56,
+     2.39
+    ],
+    "controls": 1400460,
+    "controls_recalled": 755,
+    "controls_rate": 0.001
+   },
+   "conservative_episodes_30_days": {
+    "events": 51,
+    "ingredients": 28,
+    "followed": 110846,
+    "observed": 33,
+    "followed_rate": 0.0,
+    "expected": 49.48,
+    "lift": 0.67,
+    "lift_ci": [
+     0.34,
+     1.47
+    ],
+    "controls": 1400460,
+    "controls_recalled": 753,
+    "controls_rate": 0.001
+   },
+   "conservative_episodes_7_days_wave_symmetric": {
+    "events": 51,
+    "ingredients": 28,
+    "followed": 110846,
+    "observed": 55,
+    "followed_rate": 0.0,
+    "expected": 30.4,
+    "lift": 1.81,
+    "lift_ci": [
+     1.17,
+     2.44
+    ],
+    "controls": 1400460,
+    "controls_recalled": 664,
+    "controls_rate": 0.0
+   },
+   "conservative_other_hazard_only": {
+    "events": 51,
+    "ingredients": 28,
+    "followed": 110846,
+    "observed": 31,
+    "followed_rate": 0.0,
+    "expected": 21.51,
+    "lift": 1.44,
+    "lift_ci": [
+     0.89,
+     1.99
+    ],
+    "controls": 1400460,
+    "controls_recalled": 501,
+    "controls_rate": 0.0
+   }
+  },
+  "ring2_allergen_strict_graph": {
+   "raw": {
+    "events": 226,
+    "ingredients": 34,
+    "followed": 187212,
+    "observed": 363,
+    "followed_rate": 0.002,
+    "expected": 209.52,
+    "lift": 1.73,
+    "lift_ci": [
+     1.37,
+     2.14
+    ],
+    "controls": 4517935,
+    "controls_recalled": 2978,
+    "controls_rate": 0.001
+   },
+   "episodes_7_days": {
+    "events": 226,
+    "ingredients": 34,
+    "followed": 187212,
+    "observed": 362,
+    "followed_rate": 0.002,
+    "expected": 209.05,
+    "lift": 1.73,
+    "lift_ci": [
+     1.37,
+     2.14
+    ],
+    "controls": 4517935,
+    "controls_recalled": 2977,
+    "controls_rate": 0.001
+   },
+   "episodes_30_days": {
+    "events": 226,
+    "ingredients": 34,
+    "followed": 187212,
+    "observed": 347,
+    "followed_rate": 0.002,
+    "expected": 205.39,
+    "lift": 1.69,
+    "lift_ci": [
+     1.29,
+     2.13
+    ],
+    "controls": 4517935,
+    "controls_recalled": 2962,
+    "controls_rate": 0.001
+   },
+   "same_cause": {
+    "events": 226,
+    "ingredients": 34,
+    "followed": 187212,
+    "observed": 340,
+    "followed_rate": 0.002,
+    "expected": 205.39,
+    "lift": 1.66,
+    "lift_ci": [
+     1.27,
+     2.07
+    ],
+    "controls": 4517935,
+    "controls_recalled": 2962,
+    "controls_rate": 0.001
+   },
+   "episodes_7_days_wave_symmetric": {
+    "events": 226,
+    "ingredients": 34,
+    "followed": 187212,
+    "observed": 362,
+    "followed_rate": 0.002,
+    "expected": 209.03,
+    "lift": 1.73,
+    "lift_ci": [
+     1.37,
+     2.14
+    ],
+    "controls": 4517935,
+    "controls_recalled": 2976,
+    "controls_rate": 0.001
+   },
+   "other_hazard_only": {
+    "events": 226,
+    "ingredients": 34,
+    "followed": 187212,
+    "observed": 340,
+    "followed_rate": 0.002,
+    "expected": 196.25,
+    "lift": 1.73,
+    "lift_ci": [
+     1.34,
+     2.13
+    ],
+    "controls": 4517935,
+    "controls_recalled": 2806,
+    "controls_rate": 0.001
+   },
+   "conservative_raw": {
+    "events": 218,
+    "ingredients": 34,
+    "followed": 180814,
+    "observed": 269,
+    "followed_rate": 0.001,
+    "expected": 168.66,
+    "lift": 1.59,
+    "lift_ci": [
+     1.21,
+     2.01
+    ],
+    "controls": 4330439,
+    "controls_recalled": 2487,
+    "controls_rate": 0.001
+   },
+   "conservative_episodes_7_days": {
+    "events": 218,
+    "ingredients": 34,
+    "followed": 180814,
+    "observed": 268,
+    "followed_rate": 0.001,
+    "expected": 168.18,
+    "lift": 1.59,
+    "lift_ci": [
+     1.2,
+     2.01
+    ],
+    "controls": 4330439,
+    "controls_recalled": 2486,
+    "controls_rate": 0.001
+   },
+   "conservative_episodes_30_days": {
+    "events": 218,
+    "ingredients": 34,
+    "followed": 180814,
+    "observed": 253,
+    "followed_rate": 0.001,
+    "expected": 164.52,
+    "lift": 1.54,
+    "lift_ci": [
+     1.12,
+     1.99
+    ],
+    "controls": 4330439,
+    "controls_recalled": 2471,
+    "controls_rate": 0.001
+   },
+   "conservative_episodes_7_days_wave_symmetric": {
+    "events": 218,
+    "ingredients": 34,
+    "followed": 180814,
+    "observed": 268,
+    "followed_rate": 0.001,
+    "expected": 168.16,
+    "lift": 1.59,
+    "lift_ci": [
+     1.21,
+     2.01
+    ],
+    "controls": 4330439,
+    "controls_recalled": 2485,
+    "controls_rate": 0.001
+   },
+   "conservative_other_hazard_only": {
+    "events": 218,
+    "ingredients": 34,
+    "followed": 180814,
+    "observed": 246,
+    "followed_rate": 0.001,
+    "expected": 155.8,
+    "lift": 1.58,
+    "lift_ci": [
+     1.13,
+     2.01
+    ],
+    "controls": 4330439,
+    "controls_recalled": 2327,
+    "controls_rate": 0.001
+   }
+  },
+  "as_of_off_links": {
+   "links_mark_only": 3697,
+   "links_with_barcode": 2847,
+   "links_with_barcode_known_before": 2805,
+   "links_barcode_only": 1913,
+   "links_barcode_only_known_before": 1889,
+   "recalled_products_made_at_a_plant": 2584,
+   "recalled_products_known_before": 2537,
+   "recalled_products_missing_from_off_dump": 0,
+   "recalled_products_page_unchanged_since_before_notice": 242,
+   "links_total": 6544,
+   "share_barcode_only_links_known_before": 0.987,
+   "share_recalled_products_known_before": 0.982,
+   "share_recalled_products_page_unchanged_since_before_notice": 0.094,
+   "share_links_by_health_mark": 0.708
+  }
+ },
+ "ring1": {
+  "reference_module": {
+   "headline": {
+    "events": 1222,
+    "cascades": 357,
+    "expected_at_base": 42.9,
+    "rate": 0.292,
+    "base": 0.035,
+    "lift": 8.32,
+    "lift_ci": [
+     7.44,
+     9.22
+    ],
+    "plants": 799
+   },
+   "conservative_older_recall": {
+    "events": 1081,
+    "cascades": 316,
+    "expected_at_base": 74.6,
+    "rate": 0.292,
+    "base": 0.069,
+    "lift": 4.23,
+    "lift_ci": [
+     3.78,
+     4.69
+    ],
+    "plants": 706
+   },
+   "later_notices_only": {
+    "events": 1222,
+    "cascades": 216,
+    "expected_at_base": 40.0,
+    "rate": 0.177,
+    "base": 0.033,
+    "lift": 5.4,
+    "lift_ci": [
+     4.69,
+     6.15
+    ],
+    "plants": 799
+   },
+   "without_reissues": {
+    "events": 1222,
+    "cascades": 326,
+    "expected_at_base": 42.9,
+    "rate": 0.267,
+    "base": 0.035,
+    "lift": 7.6,
+    "lift_ci": [
+     6.74,
+     8.47
+    ],
+    "plants": 799
+   },
+   "events_total": 1295,
+   "data": {
+    "notices": 5620,
+    "first_date": "2021-03-31",
+    "last_date": "2026-12-08",
+    "plants": 18432,
+    "plant_nodes_merged": 501,
+    "plants_known_only_by_recalled_products": 85,
+    "packager_sites": 4451,
+    "query_rows": {
+     "notices": 5620,
+     "named": 4694,
+     "barcode": 2847,
+     "plants": 18959,
+     "only_recalled": 86,
+     "families": 2001
+    },
+    "query_s": 1.08
+   },
+   "seconds": 4.4,
+   "module": "cascade_backtest.py",
+   "module_sha256": "893b7d0712342ef0e0212c72f71c80df224065aa7c2a116e3a7cbf69115e27aa"
+  },
+  "headline": {
+   "units": 1222,
+   "events": 1222,
+   "clusters": 799,
+   "observed": 357.0,
+   "expected": 42.91,
+   "rate": 0.292,
+   "base": 0.035,
+   "lift": 8.32,
+   "lift_ci": [
+    7.44,
+    9.22
+   ],
+   "controls": 545286,
+   "controls_with_a_notice": 8846,
+   "controls_rate": 0.016,
+   "window_days": 90
+  },
+  "conservative_older_recall": {
+   "units": 1081,
+   "events": 1081,
+   "clusters": 706,
+   "observed": 316.0,
+   "expected": 74.63,
+   "rate": 0.292,
+   "base": 0.069,
+   "lift": 4.23,
+   "lift_ci": [
+    3.78,
+    4.69
+   ],
+   "controls": 59552,
+   "controls_with_a_notice": 3935,
+   "controls_rate": 0.066
+  },
+  "episodes": {
+   "chained_7_days": {
+    "size_matched": {
+     "units": 1222,
+     "events": 1222,
+     "clusters": 799,
+     "observed": 175.0,
+     "expected": 42.91,
+     "rate": 0.143,
+     "base": 0.035,
+     "lift": 4.08,
+     "lift_ci": [
+      3.47,
+      4.72
+     ],
+     "controls": 545286,
+     "controls_with_a_notice": 8846,
+     "controls_rate": 0.016
+    },
+    "older_recall": {
+     "units": 1081,
+     "events": 1081,
+     "clusters": 706,
+     "observed": 156.0,
+     "expected": 74.63,
+     "rate": 0.144,
+     "base": 0.069,
+     "lift": 2.09,
+     "lift_ci": [
+      1.76,
+      2.43
+     ],
+     "controls": 59552,
+     "controls_with_a_notice": 3935,
+     "controls_rate": 0.066
+    }
+   },
+   "chained_30_days": {
+    "size_matched": {
+     "units": 1222,
+     "events": 1222,
+     "clusters": 799,
+     "observed": 125.0,
+     "expected": 42.91,
+     "rate": 0.102,
+     "base": 0.035,
+     "lift": 2.91,
+     "lift_ci": [
+      2.41,
+      3.44
+     ],
+     "controls": 545286,
+     "controls_with_a_notice": 8846,
+     "controls_rate": 0.016
+    },
+    "older_recall": {
+     "units": 1081,
+     "events": 1081,
+     "clusters": 706,
+     "observed": 111.0,
+     "expected": 74.63,
+     "rate": 0.103,
+     "base": 0.069,
+     "lift": 1.49,
+     "lift_ci": [
+      1.22,
+      1.78
+     ],
+     "controls": 59552,
+     "controls_with_a_notice": 3935,
+     "controls_rate": 0.066
+    }
+   },
+   "chained_7_days_hazard_only": {
+    "size_matched": {
+     "units": 1222,
+     "events": 1222,
+     "clusters": 799,
+     "observed": 214.0,
+     "expected": 42.91,
+     "rate": 0.175,
+     "base": 0.035,
+     "lift": 4.99,
+     "lift_ci": [
+      4.31,
+      5.7
+     ],
+     "controls": 545286,
+     "controls_with_a_notice": 8846,
+     "controls_rate": 0.016
+    },
+    "older_recall": {
+     "units": 1081,
+     "events": 1081,
+     "clusters": 706,
+     "observed": 190.0,
+     "expected": 74.63,
+     "rate": 0.176,
+     "base": 0.069,
+     "lift": 2.55,
+     "lift_ci": [
+      2.19,
+      2.91
+     ],
+     "controls": 59552,
+     "controls_with_a_notice": 3935,
+     "controls_rate": 0.066
+    }
+   }
+  },
+  "later_notices_only": {
+   "units": 1222,
+   "events": 1222,
+   "clusters": 799,
+   "observed": 216.0,
+   "expected": 40.01,
+   "rate": 0.177,
+   "base": 0.033,
+   "lift": 5.4,
+   "lift_ci": [
+    4.69,
+    6.15
+   ],
+   "controls": 545286,
+   "controls_with_a_notice": 8225,
+   "controls_rate": 0.015
+  },
+  "without_reissues": {
+   "units": 1222,
+   "events": 1222,
+   "clusters": 799,
+   "observed": 326.0,
+   "expected": 42.91,
+   "rate": 0.267,
+   "base": 0.035,
+   "lift": 7.6,
+   "lift_ci": [
+    6.74,
+    8.47
+   ],
+   "controls": 545286,
+   "controls_with_a_notice": 8846,
+   "controls_rate": 0.016
+  },
+  "windows": [
+   {
+    "window_days": 30,
+    "size_matched": {
+     "units": 1260,
+     "events": 1260,
+     "clusters": 821,
+     "observed": 284.0,
+     "expected": 15.93,
+     "rate": 0.225,
+     "base": 0.013,
+     "lift": 17.82,
+     "lift_ci": [
+      15.54,
+      20.28
+     ],
+     "controls": 571556,
+     "controls_with_a_notice": 3270,
+     "controls_rate": 0.006
+    },
+    "episodes_7_days": {
+     "units": 1260,
+     "events": 1260,
+     "clusters": 821,
+     "observed": 86.0,
+     "expected": 15.93,
+     "rate": 0.068,
+     "base": 0.013,
+     "lift": 5.4,
+     "lift_ci": [
+      4.26,
+      6.7
+     ],
+     "controls": 571556,
+     "controls_with_a_notice": 3270,
+     "controls_rate": 0.006
+    },
+    "episodes_7_days_older_recall": {
+     "units": 1116,
+     "events": 1116,
+     "clusters": 726,
+     "observed": 75.0,
+     "expected": 28.69,
+     "rate": 0.067,
+     "base": 0.026,
+     "lift": 2.61,
+     "lift_ci": [
+      2.02,
+      3.25
+     ],
+     "controls": 62823,
+     "controls_with_a_notice": 1527,
+     "controls_rate": 0.024
+    }
+   },
+   {
+    "window_days": 90,
+    "size_matched": {
+     "units": 1222,
+     "events": 1222,
+     "clusters": 799,
+     "observed": 357.0,
+     "expected": 42.91,
+     "rate": 0.292,
+     "base": 0.035,
+     "lift": 8.32,
+     "lift_ci": [
+      7.44,
+      9.22
+     ],
+     "controls": 545286,
+     "controls_with_a_notice": 8846,
+     "controls_rate": 0.016
+    },
+    "episodes_7_days": {
+     "units": 1222,
+     "events": 1222,
+     "clusters": 799,
+     "observed": 175.0,
+     "expected": 42.91,
+     "rate": 0.143,
+     "base": 0.035,
+     "lift": 4.08,
+     "lift_ci": [
+      3.47,
+      4.72
+     ],
+     "controls": 545286,
+     "controls_with_a_notice": 8846,
+     "controls_rate": 0.016
+    },
+    "episodes_7_days_older_recall": {
+     "units": 1081,
+     "events": 1081,
+     "clusters": 706,
+     "observed": 156.0,
+     "expected": 74.63,
+     "rate": 0.144,
+     "base": 0.069,
+     "lift": 2.09,
+     "lift_ci": [
+      1.76,
+      2.43
+     ],
+     "controls": 59552,
+     "controls_with_a_notice": 3935,
+     "controls_rate": 0.066
+    }
+   },
+   {
+    "window_days": 180,
+    "size_matched": {
+     "units": 1149,
+     "events": 1149,
+     "clusters": 764,
+     "observed": 421.0,
+     "expected": 75.47,
+     "rate": 0.366,
+     "base": 0.066,
+     "lift": 5.58,
+     "lift_ci": [
+      5.05,
+      6.12
+     ],
+     "controls": 513159,
+     "controls_with_a_notice": 15752,
+     "controls_rate": 0.031
+    },
+    "episodes_7_days": {
+     "units": 1149,
+     "events": 1149,
+     "clusters": 764,
+     "observed": 262.0,
+     "expected": 75.47,
+     "rate": 0.228,
+     "base": 0.066,
+     "lift": 3.47,
+     "lift_ci": [
+      3.06,
+      3.87
+     ],
+     "controls": 513159,
+     "controls_with_a_notice": 15752,
+     "controls_rate": 0.031
+    },
+    "episodes_7_days_older_recall": {
+     "units": 1019,
+     "events": 1019,
+     "clusters": 678,
+     "observed": 237.0,
+     "expected": 131.5,
+     "rate": 0.233,
+     "base": 0.129,
+     "lift": 1.8,
+     "lift_ci": [
+      1.58,
+      2.02
+     ],
+     "controls": 54208,
+     "controls_with_a_notice": 6585,
+     "controls_rate": 0.121
+    }
+   }
+  ],
+  "cascades_split_by_episode": {
+   "cascades": 357,
+   "only_same_episode_7_days": 182,
+   "with_another_episode_7_days": 175,
+   "with_another_episode_30_days": 125
+  },
+  "examples_episode": {
+   "removed_same_episode": [
+    {
+     "plant": "FR-44-175-011",
+     "first_date": "2026-08-25",
+     "first": [
+      {
+       "id": "23327",
+       "date": "2026-08-25",
+       "brand": "mezerac",
+       "hazard": "other",
+       "reason": "problème de pasteurisation, mauvais goût du lait",
+       "lots": [],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23327/interne"
+      }
+     ],
+     "later": [
+      {
+       "id": "23317",
+       "date": "2026-09-03",
+       "brand": "mezerac",
+       "hazard": "other",
+       "reason": "problème de pasteurisation, mauvais goût du lait",
+       "lots": [],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23317/interne",
+       "days_after": 9,
+       "same_episode": true
+      }
+     ]
+    },
+    {
+     "plant": "FR-39-434-001",
+     "first_date": "2026-08-19",
+     "first": [
+      {
+       "id": "23223",
+       "date": "2026-08-19",
+       "brand": "nos régions ont du talent",
+       "hazard": "listeria",
+       "reason": "présence de listeria",
+       "lots": [
+        "120525"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23223/interne"
+      }
+     ],
+     "later": [
+      {
+       "id": "23335",
+       "date": "2026-08-26",
+       "brand": "nos régions ont du talent",
+       "hazard": "listeria",
+       "reason": "présence de listeria",
+       "lots": [
+        "120525"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23335/interne",
+       "days_after": 7,
+       "same_episode": true
+      }
+     ]
+    },
+    {
+     "plant": "FR-70-002-001",
+     "first_date": "2026-07-28",
+     "first": [
+      {
+       "id": "23002",
+       "date": "2026-07-28",
+       "brand": "paturages comtois",
+       "hazard": "listeria",
+       "reason": "listeria",
+       "lots": [
+        "000000zsab1"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23002/interne"
+      }
+     ],
+     "later": [
+      {
+       "id": "23160",
+       "date": "2026-08-14",
+       "brand": "metro chef",
+       "hazard": "listeria",
+       "reason": "détection de listeria monocytogenes",
+       "lots": [
+        "zgzo3"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23160/interne",
+       "days_after": 17,
+       "same_episode": true
+      },
+      {
+       "id": "23139",
+       "date": "2026-08-23",
+       "brand": "paturages comtois",
+       "hazard": "listeria",
+       "reason": "retrait préventif suite à détection listeria dans un autre lot fabriqué le même jour",
+       "lots": [
+        "000000zsab1"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23139/interne",
+       "days_after": 26,
+       "same_episode": true
+      },
+      {
+       "id": "23140",
+       "date": "2026-08-23",
+       "brand": "paturages comtois",
+       "hazard": "listeria",
+       "reason": "retrait préventif suite à détection listeria dans un autre lot fabriqué le même jour",
+       "lots": [
+        "000000zsab1"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23140/interne",
+       "days_after": 26,
+       "same_episode": true
+      },
+      {
+       "id": "23143",
+       "date": "2026-08-23",
+       "brand": "le baron",
+       "hazard": "listeria",
+       "reason": "retrait préventif suite à détection listeria dans d'autre lot du même jour de fabrication",
+       "lots": [
+        "26zraa1"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23143/interne",
+       "days_after": 26,
+       "same_episode": true
+      }
+     ]
+    }
+   ],
+   "kept_other_episode": [
+    {
+     "plant": "DE-NW20028",
+     "first_date": "2026-09-01",
+     "first": [
+      {
+       "id": "23405",
+       "date": "2026-09-01",
+       "brand": "l'etal du boucher",
+       "hazard": "e_coli",
+       "reason": "une analyse a mis en évidence la présence d’escherichia coli producteurs de shiga toxines (stec).¤",
+       "lots": [
+        "38494760"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23405/interne"
+      }
+     ],
+     "later": [
+      {
+       "id": "23516",
+       "date": "2026-09-15",
+       "brand": "l'etal du boucher",
+       "hazard": "e_coli",
+       "reason": "une analyse a mis en évidence la présence d’escherichia coli producteurs de shiga toxines (stec).¤",
+       "lots": [
+        "38500809"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23516/interne",
+       "days_after": 14,
+       "same_episode": false
+      },
+      {
+       "id": "23630",
+       "date": "2026-09-25",
+       "brand": "l'etal du boucher",
+       "hazard": "e_coli",
+       "reason": "une analyse a mis en évidence la présence d’escherichia coli producteurs de shiga toxines (stec).¤",
+       "lots": [
+        "38513879"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23630/interne",
+       "days_after": 24,
+       "same_episode": false
+      },
+      {
+       "id": "23656",
+       "date": "2026-09-30",
+       "brand": "l'etal du boucher",
+       "hazard": "e_coli",
+       "reason": "une analyse a mis en évidence la présence d’escherichia coli producteurs de shiga toxines (stec).¤",
+       "lots": [
+        "38511900"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23656/interne",
+       "days_after": 29,
+       "same_episode": false
+      }
+     ]
+    },
+    {
+     "plant": "FR-56-098-005",
+     "first_date": "2026-08-14",
+     "first": [
+      {
+       "id": "23162",
+       "date": "2026-08-14",
+       "brand": "intermarché",
+       "hazard": "listeria",
+       "reason": "présence de listéria monocytogenes à dlc",
+       "lots": [
+        "262090049"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23162/interne"
+      }
+     ],
+     "later": [
+      {
+       "id": "23626",
+       "date": "2026-09-25",
+       "brand": "intermarché",
+       "hazard": "listeria",
+       "reason": "présence de listeria monocytogenes",
+       "lots": [
+        "262660113"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23626/interne",
+       "days_after": 42,
+       "same_episode": false
+      }
+     ]
+    },
+    {
+     "plant": "FR-09-289-002",
+     "first_date": "2026-08-05",
+     "first": [
+      {
+       "id": "23097",
+       "date": "2026-08-05",
+       "brand": "andré cazaux",
+       "hazard": "salmonella",
+       "reason": "présence de salmonelle",
+       "lots": [
+        "618300",
+        "618301"
+       ],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23097/interne"
+      }
+     ],
+     "later": [
+      {
+       "id": "23949",
+       "date": "2026-10-29",
+       "brand": "sans marque",
+       "hazard": "listeria",
+       "reason": "présence de listeria",
+       "lots": [],
+       "url": "https://rappel.conso.gouv.fr/fiche-rappel/23949/interne",
+       "days_after": 85,
+       "same_episode": false
+      }
+     ]
+    }
+   ]
+  },
+  "plant_products_already_in_off_on_event_day": {
+   "products_today": 61701,
+   "already_in_off": 56584,
+   "share": 0.917
+  },
+  "check": {
+   "events_replicated": 1295,
+   "reference_events_total": 1295,
+   "headline_identical_to_reference": true
+  }
+ },
+ "ring3": {
+  "headline": {
+   "units": 5749,
+   "events": 576,
+   "clusters": 173,
+   "observed": 184.0,
+   "expected": 166.71,
+   "rate": 0.032,
+   "base": 0.029,
+   "lift": 1.1,
+   "lift_ci": [
+    0.86,
+    1.58
+   ],
+   "controls": 3750505,
+   "controls_with_a_notice": 40697,
+   "controls_rate": 0.011,
+   "window_days": 90
+  },
+  "conservative_like_for_like": {
+   "units": 1186,
+   "events": 340,
+   "clusters": 81,
+   "observed": 80.0,
+   "expected": 91.75,
+   "rate": 0.067,
+   "base": 0.077,
+   "lift": 0.87,
+   "lift_ci": [
+    0.67,
+    1.11
+   ],
+   "controls": 75385,
+   "controls_with_a_notice": 5453,
+   "controls_rate": 0.072
+  },
+  "episodes": {
+   "chained_7_days": {
+    "size_matched": {
+     "units": 5749,
+     "events": 576,
+     "clusters": 173,
+     "observed": 175.0,
+     "expected": 166.71,
+     "rate": 0.03,
+     "base": 0.029,
+     "lift": 1.05,
+     "lift_ci": [
+      0.81,
+      1.49
+     ],
+     "controls": 3750505,
+     "controls_with_a_notice": 40697,
+     "controls_rate": 0.011
+    },
+    "older_recall": {
+     "units": 5043,
+     "events": 541,
+     "clusters": 155,
+     "observed": 163.0,
+     "expected": 323.67,
+     "rate": 0.032,
+     "base": 0.064,
+     "lift": 0.5,
+     "lift_ci": [
+      0.38,
+      0.76
+     ],
+     "controls": 272738,
+     "controls_with_a_notice": 16858,
+     "controls_rate": 0.062
+    },
+    "older_recall_like_for_like": {
+     "units": 1186,
+     "events": 340,
+     "clusters": 81,
+     "observed": 75.0,
+     "expected": 91.75,
+     "rate": 0.063,
+     "base": 0.077,
+     "lift": 0.82,
+     "lift_ci": [
+      0.59,
+      1.05
+     ],
+     "controls": 75385,
+     "controls_with_a_notice": 5453,
+     "controls_rate": 0.072
+    }
+   },
+   "chained_30_days": {
+    "size_matched": {
+     "units": 5749,
+     "events": 576,
+     "clusters": 173,
+     "observed": 155.0,
+     "expected": 166.71,
+     "rate": 0.027,
+     "base": 0.029,
+     "lift": 0.93,
+     "lift_ci": [
+      0.71,
+      1.33
+     ],
+     "controls": 3750505,
+     "controls_with_a_notice": 40697,
+     "controls_rate": 0.011
+    },
+    "older_recall": {
+     "units": 5043,
+     "events": 541,
+     "clusters": 155,
+     "observed": 145.0,
+     "expected": 323.67,
+     "rate": 0.029,
+     "base": 0.064,
+     "lift": 0.45,
+     "lift_ci": [
+      0.34,
+      0.68
+     ],
+     "controls": 272738,
+     "controls_with_a_notice": 16858,
+     "controls_rate": 0.062
+    },
+    "older_recall_like_for_like": {
+     "units": 1186,
+     "events": 340,
+     "clusters": 81,
+     "observed": 71.0,
+     "expected": 91.75,
+     "rate": 0.06,
+     "base": 0.077,
+     "lift": 0.77,
+     "lift_ci": [
+      0.55,
+      1.01
+     ],
+     "controls": 75385,
+     "controls_with_a_notice": 5453,
+     "controls_rate": 0.072
+    }
+   },
+   "chained_7_days_hazard_only": {
+    "size_matched": {
+     "units": 5749,
+     "events": 576,
+     "clusters": 173,
+     "observed": 175.0,
+     "expected": 166.71,
+     "rate": 0.03,
+     "base": 0.029,
+     "lift": 1.05,
+     "lift_ci": [
+      0.81,
+      1.49
+     ],
+     "controls": 3750505,
+     "controls_with_a_notice": 40697,
+     "controls_rate": 0.011
+    },
+    "older_recall": {
+     "units": 5043,
+     "events": 541,
+     "clusters": 155,
+     "observed": 163.0,
+     "expected": 323.67,
+     "rate": 0.032,
+     "base": 0.064,
+     "lift": 0.5,
+     "lift_ci": [
+      0.38,
+      0.76
+     ],
+     "controls": 272738,
+     "controls_with_a_notice": 16858,
+     "controls_rate": 0.062
+    },
+    "older_recall_like_for_like": {
+     "units": 1186,
+     "events": 340,
+     "clusters": 81,
+     "observed": 75.0,
+     "expected": 91.75,
+     "rate": 0.063,
+     "base": 0.077,
+     "lift": 0.82,
+     "lift_ci": [
+      0.59,
+      1.05
+     ],
+     "controls": 75385,
+     "controls_with_a_notice": 5453,
+     "controls_rate": 0.072
+    }
+   }
+  },
+  "windows": [
+   {
+    "window_days": 30,
+    "size_matched": {
+     "units": 6018,
+     "events": 599,
+     "clusters": 176,
+     "observed": 70.0,
+     "expected": 61.07,
+     "rate": 0.012,
+     "base": 0.01,
+     "lift": 1.15,
+     "lift_ci": [
+      0.88,
+      1.67
+     ],
+     "controls": 3933111,
+     "controls_with_a_notice": 15068,
+     "controls_rate": 0.004
+    },
+    "later_notices_only": {
+     "units": 6018,
+     "events": 599,
+     "clusters": 176,
+     "observed": 50.0,
+     "expected": 47.84,
+     "rate": 0.008,
+     "base": 0.008,
+     "lift": 1.05,
+     "lift_ci": [
+      0.77,
+      1.51
+     ],
+     "controls": 3933111,
+     "controls_with_a_notice": 11767,
+     "controls_rate": 0.003
+    },
+    "episodes_7_days": {
+     "units": 6018,
+     "events": 599,
+     "clusters": 176,
+     "observed": 59.0,
+     "expected": 61.07,
+     "rate": 0.01,
+     "base": 0.01,
+     "lift": 0.97,
+     "lift_ci": [
+      0.75,
+      1.34
+     ],
+     "controls": 3933111,
+     "controls_with_a_notice": 15068,
+     "controls_rate": 0.004
+    }
+   },
+   {
+    "window_days": 90,
+    "size_matched": {
+     "units": 5749,
+     "events": 576,
+     "clusters": 173,
+     "observed": 184.0,
+     "expected": 166.71,
+     "rate": 0.032,
+     "base": 0.029,
+     "lift": 1.1,
+     "lift_ci": [
+      0.86,
+      1.58
+     ],
+     "controls": 3750505,
+     "controls_with_a_notice": 40697,
+     "controls_rate": 0.011
+    },
+    "later_notices_only": {
+     "units": 5749,
+     "events": 576,
+     "clusters": 173,
+     "observed": 166.0,
+     "expected": 154.94,
+     "rate": 0.029,
+     "base": 0.027,
+     "lift": 1.07,
+     "lift_ci": [
+      0.82,
+      1.53
+     ],
+     "controls": 3750505,
+     "controls_with_a_notice": 37671,
+     "controls_rate": 0.01
+    },
+    "episodes_7_days": {
+     "units": 5749,
+     "events": 576,
+     "clusters": 173,
+     "observed": 175.0,
+     "expected": 166.71,
+     "rate": 0.03,
+     "base": 0.029,
+     "lift": 1.05,
+     "lift_ci": [
+      0.81,
+      1.49
+     ],
+     "controls": 3750505,
+     "controls_with_a_notice": 40697,
+     "controls_rate": 0.011
+    }
+   },
+   {
+    "window_days": 180,
+    "size_matched": {
+     "units": 5493,
+     "events": 550,
+     "clusters": 169,
+     "observed": 316.0,
+     "expected": 295.34,
+     "rate": 0.058,
+     "base": 0.054,
+     "lift": 1.07,
+     "lift_ci": [
+      0.87,
+      1.43
+     ],
+     "controls": 3596957,
+     "controls_with_a_notice": 73987,
+     "controls_rate": 0.021
+    },
+    "later_notices_only": {
+     "units": 5493,
+     "events": 550,
+     "clusters": 169,
+     "observed": 298.0,
+     "expected": 285.54,
+     "rate": 0.054,
+     "base": 0.052,
+     "lift": 1.04,
+     "lift_ci": [
+      0.85,
+      1.39
+     ],
+     "controls": 3596957,
+     "controls_with_a_notice": 71376,
+     "controls_rate": 0.02
+    },
+    "episodes_7_days": {
+     "units": 5493,
+     "events": 550,
+     "clusters": 169,
+     "observed": 307.0,
+     "expected": 295.34,
+     "rate": 0.056,
+     "base": 0.054,
+     "lift": 1.04,
+     "lift_ci": [
+      0.85,
+      1.38
+     ],
+     "controls": 3596957,
+     "controls_with_a_notice": 73987,
+     "controls_rate": 0.021
+    }
+   }
+  ],
+  "controls": {
+   "size_matched_outside_group": {
+    "units": 5749,
+    "events": 576,
+    "clusters": 173,
+    "observed": 184.0,
+    "expected": 166.71,
+    "rate": 0.032,
+    "base": 0.029,
+    "lift": 1.1,
+    "lift_ci": [
+     0.86,
+     1.58
+    ],
+    "controls": 3750505,
+    "controls_with_a_notice": 40697,
+    "controls_rate": 0.011,
+    "window_days": 90
+   },
+   "size_matched_in_another_group": {
+    "units": 5679,
+    "events": 573,
+    "clusters": 170,
+    "observed": 184.0,
+    "expected": 191.77,
+    "rate": 0.032,
+    "base": 0.034,
+    "lift": 0.96,
+    "lift_ci": [
+     0.74,
+     1.38
+    ],
+    "controls": 653340,
+    "controls_with_a_notice": 19039,
+    "controls_rate": 0.029
+   },
+   "size_matched_with_older_recall": {
+    "units": 5043,
+    "events": 541,
+    "clusters": 155,
+    "observed": 172.0,
+    "expected": 323.67,
+    "rate": 0.034,
+    "base": 0.064,
+    "lift": 0.53,
+    "lift_ci": [
+     0.4,
+     0.81
+    ],
+    "controls": 272738,
+    "controls_with_a_notice": 16858,
+    "controls_rate": 0.062
+   },
+   "like_for_like_older_recall": {
+    "units": 1186,
+    "events": 340,
+    "clusters": 81,
+    "observed": 80.0,
+    "expected": 91.75,
+    "rate": 0.067,
+    "base": 0.077,
+    "lift": 0.87,
+    "lift_ci": [
+     0.67,
+     1.11
+    ],
+    "controls": 75385,
+    "controls_with_a_notice": 5453,
+    "controls_rate": 0.072
+   },
+   "own_rate_of_the_same_sites": {
+    "units": 5781,
+    "events": 576,
+    "clusters": 173,
+    "observed": 184.0,
+    "expected": 193.76,
+    "rate": 0.032,
+    "base": 0.034,
+    "lift": 0.95,
+    "lift_ci": [
+     0.83,
+     1.06
+    ]
+   }
+  },
+  "weighting": {
+   "per_site_pair": {
+    "units": 5749,
+    "events": 576,
+    "clusters": 173,
+    "observed": 184.0,
+    "expected": 166.71,
+    "rate": 0.032,
+    "base": 0.029,
+    "lift": 1.1,
+    "lift_ci": [
+     0.86,
+     1.58
+    ],
+    "controls": 3750505,
+    "controls_with_a_notice": 40697,
+    "controls_rate": 0.011,
+    "window_days": 90
+   },
+   "each_event_weighs_one": {
+    "units": 5749,
+    "events": 576,
+    "clusters": 173,
+    "observed": 22.84,
+    "expected": 17.22,
+    "rate": 0.04,
+    "base": 0.03,
+    "lift": 1.33,
+    "lift_ci": [
+     0.91,
+     1.79
+    ],
+    "controls": 3750505,
+    "controls_with_a_notice": 40697,
+    "controls_rate": 0.011
+   },
+   "group_level_any_other_site": {
+    "events": 576,
+    "events_with_another_site_recalled": 128,
+    "expected": 113.43,
+    "rate": 0.222,
+    "base": 0.197,
+    "lift": 1.13,
+    "lift_ci": [
+     0.94,
+     1.37
+    ]
+   },
+   "group_level_any_other_site_other_episode_7_days": {
+    "events": 576,
+    "events_with_another_site_recalled": 122,
+    "expected": 113.43,
+    "rate": 0.212,
+    "base": 0.197,
+    "lift": 1.08,
+    "lift_ci": [
+     0.89,
+     1.3
+    ]
+   }
+  },
+  "parts": {
+   "same_operating_company": {
+    "units": 1031,
+    "events": 336,
+    "clusters": 116,
+    "observed": 59.0,
+    "expected": 34.54,
+    "rate": 0.057,
+    "base": 0.034,
+    "lift": 1.71,
+    "lift_ci": [
+     1.06,
+     2.2
+    ],
+    "controls": 557281,
+    "controls_with_a_notice": 7089,
+    "controls_rate": 0.013
+   },
+   "same_operating_company_other_episode_7_days": {
+    "units": 1031,
+    "events": 336,
+    "clusters": 116,
+    "observed": 53.0,
+    "expected": 34.54,
+    "rate": 0.051,
+    "base": 0.034,
+    "lift": 1.53,
+    "lift_ci": [
+     0.83,
+     2.04
+    ],
+    "controls": 557281,
+    "controls_with_a_notice": 7089,
+    "controls_rate": 0.013
+   },
+   "same_operating_company_like_for_like": {
+    "units": 294,
+    "events": 174,
+    "clusters": 51,
+    "observed": 29.0,
+    "expected": 24.85,
+    "rate": 0.099,
+    "base": 0.085,
+    "lift": 1.17,
+    "lift_ci": [
+     0.58,
+     1.65
+    ],
+    "controls": 17597,
+    "controls_with_a_notice": 1340,
+    "controls_rate": 0.076
+   },
+   "same_operating_company_older_recall_control": {
+    "units": 913,
+    "events": 310,
+    "clusters": 100,
+    "observed": 55.0,
+    "expected": 60.24,
+    "rate": 0.06,
+    "base": 0.066,
+    "lift": 0.91,
+    "lift_ci": [
+     0.58,
+     1.17
+    ],
+    "controls": 47801,
+    "controls_with_a_notice": 3003,
+    "controls_rate": 0.063
+   },
+   "other_company_same_group": {
+    "units": 4718,
+    "events": 410,
+    "clusters": 97,
+    "observed": 125.0,
+    "expected": 132.17,
+    "rate": 0.026,
+    "base": 0.028,
+    "lift": 0.95,
+    "lift_ci": [
+     0.77,
+     1.38
+    ],
+    "controls": 3193224,
+    "controls_with_a_notice": 33608,
+    "controls_rate": 0.011
+   },
+   "other_company_same_group_older_recall_control": {
+    "units": 4130,
+    "events": 393,
+    "clusters": 94,
+    "observed": 117.0,
+    "expected": 263.43,
+    "rate": 0.028,
+    "base": 0.064,
+    "lift": 0.44,
+    "lift_ci": [
+     0.35,
+     0.69
+    ],
+    "controls": 224937,
+    "controls_with_a_notice": 13855,
+    "controls_rate": 0.062
+   }
+  },
+  "robustness": {
+   "without_same_town_sites": {
+    "units": 5664,
+    "events": 556,
+    "clusters": 159,
+    "observed": 180.0,
+    "expected": 164.07,
+    "rate": 0.032,
+    "base": 0.029,
+    "lift": 1.1,
+    "lift_ci": [
+     0.85,
+     1.58
+    ],
+    "controls": 3684591,
+    "controls_with_a_notice": 40125,
+    "controls_rate": 0.011
+   },
+   "same_country_as_first_plant": {
+    "units": 5290,
+    "events": 575,
+    "clusters": 172,
+    "observed": 184.0,
+    "expected": 166.19,
+    "rate": 0.035,
+    "base": 0.031,
+    "lift": 1.11,
+    "lift_ci": [
+     0.86,
+     1.58
+    ],
+    "controls": 3536683,
+    "controls_with_a_notice": 40619,
+    "controls_rate": 0.011
+   },
+   "later_notice_not_a_reissue": {
+    "units": 5749,
+    "events": 576,
+    "clusters": 173,
+    "observed": 184.0,
+    "expected": 166.71,
+    "rate": 0.032,
+    "base": 0.029,
+    "lift": 1.1,
+    "lift_ci": [
+     0.86,
+     1.58
+    ],
+    "controls": 3750505,
+    "controls_with_a_notice": 40697,
+    "controls_rate": 0.011
+   },
+   "later_notice_more_than_7_days_after": {
+    "units": 5749,
+    "events": 576,
+    "clusters": 173,
+    "observed": 166.0,
+    "expected": 154.94,
+    "rate": 0.029,
+    "base": 0.027,
+    "lift": 1.07,
+    "lift_ci": [
+     0.82,
+     1.53
+    ],
+    "controls": 3750505,
+    "controls_with_a_notice": 37671,
+    "controls_rate": 0.01
+   },
+   "group_quiet_180_days_before": {
+    "units": 1459,
+    "events": 353,
+    "clusters": 167,
+    "observed": 50.0,
+    "expected": 44.86,
+    "rate": 0.034,
+    "base": 0.031,
+    "lift": 1.11,
+    "lift_ci": [
+     0.79,
+     1.51
+    ],
+    "controls": 942179,
+    "controls_with_a_notice": 10664,
+    "controls_rate": 0.011
+   },
+   "other_sites_without_older_recall": {
+    "units": 4553,
+    "events": 527,
+    "clusters": 167,
+    "observed": 104.0,
+    "expected": 110.72,
+    "rate": 0.023,
+    "base": 0.024,
+    "lift": 0.94,
+    "lift_ci": [
+     0.69,
+     1.53
+    ],
+    "controls": 3356168,
+    "controls_with_a_notice": 30673,
+    "controls_rate": 0.009
+   },
+   "without_the_largest_group": {
+    "units": 3527,
+    "events": 551,
+    "clusters": 172,
+    "observed": 145.0,
+    "expected": 114.1,
+    "rate": 0.041,
+    "base": 0.032,
+    "lift": 1.27,
+    "lift_ci": [
+     0.95,
+     1.64
+    ],
+    "controls": 1914896,
+    "controls_with_a_notice": 26095,
+    "controls_rate": 0.014,
+    "group": "B.S.A (holding of Groupe Lactalis)"
+   },
+   "without_the_5_largest_groups": {
+    "units": 2385,
+    "events": 508,
+    "clusters": 168,
+    "observed": 116.0,
+    "expected": 78.82,
+    "rate": 0.049,
+    "base": 0.033,
+    "lift": 1.47,
+    "lift_ci": [
+     1.05,
+     1.85
+    ],
+    "controls": 1309784,
+    "controls_with_a_notice": 17395,
+    "controls_rate": 0.013
+   },
+   "without_the_5_largest_groups_like_for_like": {
+    "units": 677,
+    "events": 279,
+    "clusters": 76,
+    "observed": 54.0,
+    "expected": 53.29,
+    "rate": 0.08,
+    "base": 0.079,
+    "lift": 1.01,
+    "lift_ci": [
+     0.66,
+     1.32
+    ],
+    "controls": 40728,
+    "controls_with_a_notice": 2927,
+    "controls_rate": 0.072
+   },
+   "same_operating_company_without_same_town_sites": {
+    "units": 975,
+    "events": 310,
+    "clusters": 101,
+    "observed": 57.0,
+    "expected": 33.11,
+    "rate": 0.058,
+    "base": 0.034,
+    "lift": 1.72,
+    "lift_ci": [
+     1.06,
+     2.23
+    ],
+    "controls": 510527,
+    "controls_with_a_notice": 6736,
+    "controls_rate": 0.013
+   }
+  },
+  "by_group_size": [
+   {
+    "units": 124,
+    "events": 124,
+    "clusters": 71,
+    "observed": 2.0,
+    "expected": 2.67,
+    "rate": 0.016,
+    "base": 0.022,
+    "lift": 0.75,
+    "lift_ci": [
+     0.0,
+     1.78
+    ],
+    "controls": 92425,
+    "controls_with_a_notice": 895,
+    "controls_rate": 0.01,
+    "sites_in_group": "2"
+   },
+   {
+    "units": 403,
+    "events": 169,
+    "clusters": 62,
+    "observed": 19.0,
+    "expected": 11.43,
+    "rate": 0.047,
+    "base": 0.028,
+    "lift": 1.66,
+    "lift_ci": [
+     0.72,
+     2.91
+    ],
+    "controls": 277808,
+    "controls_with_a_notice": 3022,
+    "controls_rate": 0.011,
+    "sites_in_group": "3-5"
+   },
+   {
+    "units": 1671,
+    "events": 205,
+    "clusters": 34,
+    "observed": 90.0,
+    "expected": 59.94,
+    "rate": 0.054,
+    "base": 0.036,
+    "lift": 1.5,
+    "lift_ci": [
+     0.92,
+     1.92
+    ],
+    "controls": 767782,
+    "controls_with_a_notice": 12026,
+    "controls_rate": 0.016,
+    "sites_in_group": "6-19"
+   },
+   {
+    "units": 3551,
+    "events": 78,
+    "clusters": 6,
+    "observed": 73.0,
+    "expected": 92.66,
+    "rate": 0.021,
+    "base": 0.026,
+    "lift": 0.79,
+    "lift_ci": [
+     0.72,
+     0.99
+    ],
+    "controls": 2612490,
+    "controls_with_a_notice": 24754,
+    "controls_rate": 0.009,
+    "sites_in_group": "20+"
+   }
+  ],
+  "by_hazard_of_first_recall": [
+   {
+    "units": 2151,
+    "events": 220,
+    "clusters": 91,
+    "observed": 73.0,
+    "expected": 64.81,
+    "rate": 0.034,
+    "base": 0.03,
+    "lift": 1.13,
+    "lift_ci": [
+     0.79,
+     1.79
+    ],
+    "controls": 1338705,
+    "controls_with_a_notice": 15797,
+    "controls_rate": 0.012,
+    "hazard": "listeria"
+   },
+   {
+    "units": 490,
+    "events": 58,
+    "clusters": 39,
+    "observed": 16.0,
+    "expected": 13.79,
+    "rate": 0.033,
+    "base": 0.028,
+    "lift": 1.16,
+    "lift_ci": [
+     0.72,
+     1.97
+    ],
+    "controls": 304149,
+    "controls_with_a_notice": 3310,
+    "controls_rate": 0.011,
+    "hazard": "salmonella"
+   },
+   {
+    "units": 409,
+    "events": 46,
+    "clusters": 29,
+    "observed": 9.0,
+    "expected": 10.05,
+    "rate": 0.022,
+    "base": 0.025,
+    "lift": 0.9,
+    "lift_ci": [
+     0.37,
+     1.5
+    ],
+    "controls": 333078,
+    "controls_with_a_notice": 2829,
+    "controls_rate": 0.008,
+    "hazard": "e_coli"
+   },
+   {
+    "units": 287,
+    "events": 52,
+    "clusters": 36,
+    "observed": 9.0,
+    "expected": 8.51,
+    "rate": 0.031,
+    "base": 0.03,
+    "lift": 1.06,
+    "lift_ci": [
+     0.55,
+     1.57
+    ],
+    "controls": 131635,
+    "controls_with_a_notice": 1891,
+    "controls_rate": 0.014,
+    "hazard": "allergen"
+   },
+   {
+    "units": 560,
+    "events": 44,
+    "clusters": 33,
+    "observed": 18.0,
+    "expected": 16.43,
+    "rate": 0.032,
+    "base": 0.029,
+    "lift": 1.1,
+    "lift_ci": [
+     0.39,
+     2.07
+    ],
+    "controls": 387814,
+    "controls_with_a_notice": 3814,
+    "controls_rate": 0.01,
+    "hazard": "foreign_body"
+   },
+   {
+    "units": 395,
+    "events": 32,
+    "clusters": 27,
+    "observed": 10.0,
+    "expected": 9.92,
+    "rate": 0.025,
+    "base": 0.025,
+    "lift": 1.01,
+    "lift_ci": [
+     0.43,
+     1.66
+    ],
+    "controls": 257712,
+    "controls_with_a_notice": 2476,
+    "controls_rate": 0.01,
+    "hazard": "chemical"
+   },
+   {
+    "units": 1457,
+    "events": 124,
+    "clusters": 71,
+    "observed": 49.0,
+    "expected": 43.2,
+    "rate": 0.034,
+    "base": 0.03,
+    "lift": 1.13,
+    "lift_ci": [
+     0.8,
+     1.79
+    ],
+    "controls": 997412,
+    "controls_with_a_notice": 10580,
+    "controls_rate": 0.011,
+    "hazard": "other"
+   }
+  ],
+  "by_group_top": [
+   {
+    "group": "B.S.A (holding of Groupe Lactalis)",
+    "sites_in_group": 95,
+    "events": 25,
+    "pairs": 2222,
+    "observed": 39,
+    "expected": 52.61,
+    "lift": 0.74
+   },
+   {
+    "group": "SOCIETE COOPERATIVE AGRICOLE ET AGRO-ALIMENTAIRE AGRIAL",
+    "sites_in_group": 32,
+    "events": 16,
+    "pairs": 455,
+    "observed": 10,
+    "expected": 14.95,
+    "lift": 0.67
+   },
+   {
+    "group": "GROUPE BIGARD",
+    "sites_in_group": 36,
+    "events": 11,
+    "pairs": 362,
+    "observed": 10,
+    "expected": 11.08,
+    "lift": 0.9
+   },
+   {
+    "group": "COOPERL ARC ATLANTIQUE",
+    "sites_in_group": 18,
+    "events": 26,
+    "pairs": 350,
+    "observed": 35,
+    "expected": 15.05,
+    "lift": 2.33
+   },
+   {
+    "group": "GROUPE ALLIANCE",
+    "sites_in_group": 23,
+    "events": 13,
+    "pairs": 263,
+    "observed": 8,
+    "expected": 7.9,
+    "lift": 1.01
+   },
+   {
+    "group": "GROUPE SODIAAL",
+    "sites_in_group": 22,
+    "events": 10,
+    "pairs": 187,
+    "observed": 5,
+    "expected": 4.78,
+    "lift": 1.05
+   },
+   {
+    "group": "TERRENA",
+    "sites_in_group": 19,
+    "events": 8,
+    "pairs": 129,
+    "observed": 3,
+    "expected": 2.81,
+    "lift": 1.07
+   },
+   {
+    "group": "LOSTE",
+    "sites_in_group": 10,
+    "events": 17,
+    "pairs": 126,
+    "observed": 10,
+    "expected": 3.72,
+    "lift": 2.69
+   },
+   {
+    "group": "LDC",
+    "sites_in_group": 14,
+    "events": 12,
+    "pairs": 120,
+    "observed": 8,
+    "expected": 6.93,
+    "lift": 1.15
+   },
+   {
+    "group": "LES MAITRES LAITIERS DU COTENTIN",
+    "sites_in_group": 13,
+    "events": 9,
+    "pairs": 100,
+    "observed": 0,
+    "expected": 2.89,
+    "lift": 0.0
+   },
+   {
+    "group": "SODAGRAL",
+    "sites_in_group": 9,
+    "events": 10,
+    "pairs": 73,
+    "observed": 5,
+    "expected": 2.09,
+    "lift": 2.39
+   },
+   {
+    "group": "LILAS FRANCE SAS",
+    "sites_in_group": 11,
+    "events": 8,
+    "pairs": 72,
+    "observed": 5,
+    "expected": 2.95,
+    "lift": 1.69
+   },
+   {
+    "group": "Danone",
+    "sites_in_group": 24,
+    "events": 3,
+    "pairs": 62,
+    "observed": 1,
+    "expected": 1.35,
+    "lift": 0.74
+   },
+   {
+    "group": "GALLIANCE",
+    "sites_in_group": 11,
+    "events": 6,
+    "pairs": 57,
+    "observed": 2,
+    "expected": 3.29,
+    "lift": 0.61
+   },
+   {
+    "group": "MVVH",
+    "sites_in_group": 8,
+    "events": 8,
+    "pairs": 53,
+    "observed": 1,
+    "expected": 0.96,
+    "lift": 1.05
+   }
+  ],
+  "other_brand": {
+   "pairs_with_a_notice": 184,
+   "later_notice_names_another_brand": 148,
+   "later_notice_in_another_episode_7_days": 175,
+   "share_other_brand": 0.804
+  },
+  "counts": {
+   "sites_with_operator": 7712,
+   "sites_left_out_two_groups": 4,
+   "groups_with_2_or_more_sites": 853,
+   "sites_in_those_groups": 2675,
+   "events_at_a_group_site": 626,
+   "events_with_complete_90_day_window": 592,
+   "events_with_at_least_one_counted_site": 576,
+   "groups_with_events": 177,
+   "other_sites_skipped_touched_same_day": 55,
+   "other_sites_skipped_recent_notice": 511,
+   "pairs_counted": 6086,
+   "pairs_without_5_size_peers": 34,
+   "distinct_other_sites_counted": 799,
+   "distinct_other_sites_with_a_notice": 120,
+   "pairs_same_company": 1067,
+   "pairs_other_company_same_group": 5019
+  },
+  "examples": [
+   {
+    "group": "B.S.A (holding of Groupe Lactalis)",
+    "first_plant": "FR-35-360-001",
+    "first_date": "2025-07-25",
+    "hazard": "other",
+    "first": [
+     {
+      "id": "19063",
+      "date": "2025-07-25",
+      "brand": "delisse",
+      "hazard": "other",
+      "reason": "défaut de soudure des briques",
+      "lots": [],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/19063/interne"
+     }
+    ],
+    "other_sites_counted": 91,
+    "other_sites_with_a_notice_within_90_days": 7,
+    "later": [
+     {
+      "id": "19335",
+      "date": "2025-08-12",
+      "brand": "carrefour classic",
+      "hazard": "listeria",
+      "reason": "suspicion de contamination bactériologique¤",
+      "lots": [
+       "c5144019",
+       "c5150019",
+       "c5151012",
+       "c5157028"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/19335/interne",
+      "plant": "FR-35-239-001",
+      "days_after": 18,
+      "link": "barcode",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "19495",
+      "date": "2025-08-22",
+      "brand": "atelier collet",
+      "hazard": "other",
+      "reason": "rupture de la chaine du froid",
+      "lots": [
+       "25226"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/19495/interne",
+      "plant": "FR-44-131-008",
+      "days_after": 28,
+      "link": "mark",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "19325",
+      "date": "2025-08-11",
+      "brand": "u",
+      "hazard": "listeria",
+      "reason": "non conformite microbiologique",
+      "lots": [
+       "c5144022",
+       "c5148036",
+       "c5152108",
+       "c5155117"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/19325/interne",
+      "plant": "FR-50-453-001",
+      "days_after": 17,
+      "link": "barcode",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "19325",
+      "date": "2025-08-11",
+      "brand": "u",
+      "hazard": "listeria",
+      "reason": "non conformite microbiologique",
+      "lots": [
+       "c5144022",
+       "c5148036",
+       "c5152108",
+       "c5155117"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/19325/interne",
+      "plant": "FR-61-145-001",
+      "days_after": 17,
+      "link": "barcode",
+      "same_operating_company": false,
+      "other_episode": true
+     }
+    ]
+   },
+   {
+    "group": "COOPERL ARC ATLANTIQUE",
+    "first_plant": "FR-22-093-001",
+    "first_date": "2026-05-29",
+    "hazard": "listeria",
+    "first": [
+     {
+      "id": "22409",
+      "date": "2026-05-29",
+      "brand": "auchan",
+      "hazard": "listeria",
+      "reason": "suspicion d’une anomalie de salage sur la saumure.",
+      "lots": [],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/22409/interne"
+     },
+     {
+      "id": "22410",
+      "date": "2026-05-29",
+      "brand": "etal du boucher",
+      "hazard": "other",
+      "reason": "absence de dlc (date limite de consommation) sur le produit.",
+      "lots": [
+       "0006095016",
+       "a40770"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/22410/interne"
+     },
+     {
+      "id": "22404",
+      "date": "2026-05-29",
+      "brand": "saint alby",
+      "hazard": "other",
+      "reason": "une teneur insuffisante en sel dans le produit ne permet pas sa bonne conservation.",
+      "lots": [
+       "31764",
+       "31765",
+       "6062710",
+       "6063573"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/22404/interne"
+     }
+    ],
+    "other_sites_counted": 15,
+    "other_sites_with_a_notice_within_90_days": 3,
+    "later": [
+     {
+      "id": "22662",
+      "date": "2026-06-29",
+      "brand": "montagne noire",
+      "hazard": "listeria",
+      "reason": "présence de listéria monocytogenes dans 25g - < 10 ufc/ g  et une  aw 0.935¤",
+      "lots": [
+       "6230002021"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/22662/interne",
+      "plant": "FR-64-393-006",
+      "days_after": 31,
+      "link": "mark",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "23286",
+      "date": "2026-08-20",
+      "brand": "madrange",
+      "hazard": "other",
+      "reason": "rupture de la chaîne de froid par le transporteur stef niort lors du transport vers la plateforme de distribution. ¤¤",
+      "lots": [
+       "6160119674"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/23286/interne",
+      "plant": "FR-87-065-001",
+      "days_after": 83,
+      "link": "barcode",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "22423",
+      "date": "2026-06-01",
+      "brand": "madrange",
+      "hazard": "other",
+      "reason": "absence de marquage de la dlc et numéro de lot sur certains sachets",
+      "lots": [
+       "6170639815"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/22423/interne",
+      "plant": "FR-87-085-003",
+      "days_after": 3,
+      "link": "barcode",
+      "same_operating_company": false,
+      "other_episode": true
+     }
+    ]
+   },
+   {
+    "group": "GROUPE BIGARD",
+    "first_plant": "FR-44-113-002",
+    "first_date": "2024-04-02",
+    "hazard": "foreign_body",
+    "first": [
+     {
+      "id": "14198",
+      "date": "2024-04-02",
+      "brand": "charal",
+      "hazard": "foreign_body",
+      "reason": "suite à l'alerte de son fournisseur de pain jacquet pour un risque de corps étrangers, la société charal procède au rapp",
+      "lots": [
+       "78159122",
+       "78159285",
+       "78159407",
+       "78159582"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14198/interne"
+     }
+    ],
+    "other_sites_counted": 35,
+    "other_sites_with_a_notice_within_90_days": 3,
+    "later": [
+     {
+      "id": "14887",
+      "date": "2024-06-28",
+      "brand": "carrefour le marché",
+      "hazard": "e_coli",
+      "reason": "escherichia coli producteurs de shiga toxines (stec) o157 :h7",
+      "lots": [
+       "vf40138444"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14887/interne",
+      "plant": "FR-13-083-001",
+      "days_after": 87,
+      "link": "barcode",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "14887",
+      "date": "2024-06-28",
+      "brand": "carrefour le marché",
+      "hazard": "e_coli",
+      "reason": "escherichia coli producteurs de shiga toxines (stec) o157 :h7",
+      "lots": [
+       "vf40138444"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14887/interne",
+      "plant": "FR-29-233-001",
+      "days_after": 87,
+      "link": "barcode",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "14887",
+      "date": "2024-06-28",
+      "brand": "carrefour le marché",
+      "hazard": "e_coli",
+      "reason": "escherichia coli producteurs de shiga toxines (stec) o157 :h7",
+      "lots": [
+       "vf40138444"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14887/interne",
+      "plant": "FR-84-054-001",
+      "days_after": 87,
+      "link": "barcode",
+      "same_operating_company": false,
+      "other_episode": true
+     }
+    ]
+   },
+   {
+    "group": "LDC",
+    "first_plant": "FR-85-215-001",
+    "first_date": "2023-07-17",
+    "hazard": "listeria",
+    "first": [
+     {
+      "id": "11810",
+      "date": "2023-07-17",
+      "brand": "maitre coq",
+      "hazard": "listeria",
+      "reason": "détection de listeria monocytogenes sur le produit",
+      "lots": [
+       "426905170235"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/11810/interne"
+     }
+    ],
+    "other_sites_counted": 11,
+    "other_sites_with_a_notice_within_90_days": 3,
+    "later": [
+     {
+      "id": "12299",
+      "date": "2023-09-08",
+      "brand": "eco+",
+      "hazard": "listeria",
+      "reason": "présence de listeria monocytogenes",
+      "lots": [
+       "032292304000"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/12299/interne",
+      "plant": "FR-03-236-001",
+      "days_after": 53,
+      "link": "barcode",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "11922",
+      "date": "2023-07-28",
+      "brand": "loue",
+      "hazard": "listeria",
+      "reason": "suspicion de présence listeria monocytogenes",
+      "lots": [
+       "2023085844"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/11922/interne",
+      "plant": "FR-72-168-001",
+      "days_after": 11,
+      "link": "mark",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "12299",
+      "date": "2023-09-08",
+      "brand": "eco+",
+      "hazard": "listeria",
+      "reason": "présence de listeria monocytogenes",
+      "lots": [
+       "032292304000"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/12299/interne",
+      "plant": "FR-85-084-001",
+      "days_after": 53,
+      "link": "mark",
+      "same_operating_company": true,
+      "other_episode": true
+     }
+    ]
+   },
+   {
+    "group": "GROUPE ALLIANCE",
+    "first_plant": "FR-17-300-020",
+    "first_date": "2026-05-11",
+    "hazard": "listeria",
+    "first": [
+     {
+      "id": "22223",
+      "date": "2026-05-11",
+      "brand": "grand frais",
+      "hazard": "listeria",
+      "reason": "taux de listeria à dlc supérieur à la réglementation",
+      "lots": [
+       "1042600847041"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/22223/interne"
+     }
+    ],
+    "other_sites_counted": 21,
+    "other_sites_with_a_notice_within_90_days": 2,
+    "later": [
+     {
+      "id": "22780",
+      "date": "2026-07-10",
+      "brand": "savourel",
+      "hazard": "listeria",
+      "reason": "suspicion de présence de salmonella spp et listeria monocytogenes",
+      "lots": [],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/22780/interne",
+      "plant": "FR-76-278-001",
+      "days_after": 60,
+      "link": "mark",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "22271",
+      "date": "2026-05-13",
+      "brand": "o'guste",
+      "hazard": "other",
+      "reason": "risque microbiologique lié à la matière première d'un fournisseur (notification de la ddpp)",
+      "lots": [],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/22271/interne",
+      "plant": "FR-85-151-001",
+      "days_after": 2,
+      "link": "mark",
+      "same_operating_company": false,
+      "other_episode": true
+     }
+    ]
+   },
+   {
+    "group": "LILAS FRANCE SAS",
+    "first_plant": "FR-76-240-003",
+    "first_date": "2025-10-29",
+    "hazard": "listeria",
+    "first": [
+     {
+      "id": "20344",
+      "date": "2025-10-29",
+      "brand": "peche ocean",
+      "hazard": "listeria",
+      "reason": "présence de listeria monocytogenes",
+      "lots": [
+       "75283002",
+       "75283102"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/20344/interne"
+     }
+    ],
+    "other_sites_counted": 9,
+    "other_sites_with_a_notice_within_90_days": 2,
+    "later": [
+     {
+      "id": "20758",
+      "date": "2025-12-11",
+      "brand": "blini",
+      "hazard": "salmonella",
+      "reason": "détection de salmonelles dans le cas d'un contrôle sur produits finis par la ddpp.",
+      "lots": [
+       "07253661"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/20758/interne",
+      "plant": "FR-14-712-042",
+      "days_after": 43,
+      "link": "mark",
+      "same_operating_company": true,
+      "other_episode": true
+     },
+     {
+      "id": "21033",
+      "date": "2026-01-23",
+      "brand": "reflets de france",
+      "hazard": "salmonella",
+      "reason": "possible présence de salmonella",
+      "lots": [
+       "406009204402121",
+       "406013203402121",
+       "406013204402121"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/21033/interne",
+      "plant": "FR-40-261-001",
+      "days_after": 86,
+      "link": "barcode",
+      "same_operating_company": true,
+      "other_episode": true
+     }
+    ]
+   },
+   {
+    "group": "TERRENA",
+    "first_plant": "FR-51-649-002",
+    "first_date": "2024-06-27",
+    "hazard": "e_coli",
+    "first": [
+     {
+      "id": "14851",
+      "date": "2024-06-27",
+      "brand": "auchan",
+      "hazard": "e_coli",
+      "reason": "mise en évidence de ecoli stec",
+      "lots": [
+       "vf40138661"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14851/interne"
+     },
+     {
+      "id": "14883",
+      "date": "2024-06-27",
+      "brand": "st clement le boucher",
+      "hazard": "e_coli",
+      "reason": "par mesure de précaution (dlc dépassée) rappel lancé suite à une détection confirmée de e.coli stec.",
+      "lots": [
+       "vf40138444"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14883/interne"
+     }
+    ],
+    "other_sites_counted": 17,
+    "other_sites_with_a_notice_within_90_days": 2,
+    "later": [
+     {
+      "id": "14887",
+      "date": "2024-06-28",
+      "brand": "carrefour le marché",
+      "hazard": "e_coli",
+      "reason": "escherichia coli producteurs de shiga toxines (stec) o157 :h7",
+      "lots": [
+       "vf40138444"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14887/interne",
+      "plant": "FR-38-051-001",
+      "days_after": 1,
+      "link": "barcode",
+      "same_operating_company": true,
+      "other_episode": false
+     },
+     {
+      "id": "14887",
+      "date": "2024-06-28",
+      "brand": "carrefour le marché",
+      "hazard": "e_coli",
+      "reason": "escherichia coli producteurs de shiga toxines (stec) o157 :h7",
+      "lots": [
+       "vf40138444"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14887/interne",
+      "plant": "FR-49-323-032",
+      "days_after": 1,
+      "link": "barcode",
+      "same_operating_company": true,
+      "other_episode": false
+     }
+    ]
+   },
+   {
+    "group": "SODAGRAL",
+    "first_plant": "FR-62-907-030",
+    "first_date": "2024-03-27",
+    "hazard": "listeria",
+    "first": [
+     {
+      "id": "14154",
+      "date": "2024-03-27",
+      "brand": "sélection du fromager",
+      "hazard": "listeria",
+      "reason": "des autocontrôles ont révélé la présence de listeria monocytogènes.",
+      "lots": [
+       "42017422"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14154/interne"
+     }
+    ],
+    "other_sites_counted": 8,
+    "other_sites_with_a_notice_within_90_days": 2,
+    "later": [
+     {
+      "id": "14385",
+      "date": "2024-04-19",
+      "brand": "carrefour extra",
+      "hazard": "listeria",
+      "reason": "détection de listeria monocytogenes.",
+      "lots": [
+       "3b9013b2",
+       "3c9053c2",
+       "3d9043d2",
+       "3e9043e2"
+      ],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14385/interne",
+      "plant": "FR-25-427-001",
+      "days_after": 23,
+      "link": "mark",
+      "same_operating_company": false,
+      "other_episode": true
+     },
+     {
+      "id": "14632",
+      "date": "2024-05-27",
+      "brand": "l'apero du cremier",
+      "hazard": "foreign_body",
+      "reason": "risque de corps étranger métallique",
+      "lots": [],
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/14632/interne",
+      "plant": "FR-62-907-002",
+      "days_after": 61,
+      "link": "mark",
+      "same_operating_company": false,
+      "other_episode": true
+     }
+    ]
+   }
+  ],
+  "queries": {
+   "groups": "MATCH (pl:Plant)-[:OPERATED_BY]->(c:Company)\nRETURN pl.code AS plant, pl.town AS town, c.id AS company, c.group_id AS grp, c.group_name AS group_name",
+   "ring3_path_for_one_recall": "MATCH (r:Recall {id: $rid})-[:AT_PLANT]->(u:Plant)-[:OPERATED_BY]->(:Company)-[:PART_OF*0..4]->(g:Company)\nWHERE NOT (g)-[:PART_OF]->()\nMATCH (g)<-[:PART_OF*0..4]-(:Company)<-[:OPERATED_BY]-(v:Plant) WHERE v <> u\nRETURN g.name AS grp, collect(DISTINCT v.code) AS other_plants",
+   "ring1_queries": {
+    "notices": "MATCH (r:Recall) WHERE (r.source IS NULL OR r.source = 'rappelconso') AND (r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])\nRETURN r.id AS id, r.date AS date, r.brand AS brand, r.title AS title, r.reason AS reason, r.risk AS risk, r.url AS url",
+    "named": "MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant) WHERE (r.source IS NULL OR r.source = 'rappelconso') AND (r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])\nRETURN r.id AS id, pl.code AS plant",
+    "barcode": "MATCH (r:Recall)-[:RECALLS]->(:Product)-[:MADE_AT]->(pl:Plant) WHERE (r.source IS NULL OR r.source = 'rappelconso') AND (r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])\nRETURN DISTINCT r.id AS id, pl.code AS plant",
+    "plants": "MATCH (pl:Plant)\nRETURN pl.code AS code, pl.country AS country, pl.kind AS kind, pl.n_products AS products",
+    "only_recalled": "MATCH (pl:Plant)<-[:MADE_AT]-(p:Product)\nWITH pl, count(p) AS n, sum(CASE WHEN EXISTS { MATCH (p)<-[:RECALLS]-(:Recall) } THEN 1 ELSE 0 END) AS rec\nWHERE rec = n\nRETURN pl.code AS code",
+    "families": "MATCH (r:Recall)-[:RECALLS]->(:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily) WHERE (r.source IS NULL OR r.source = 'rappelconso') AND (r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])\nRETURN r.id AS id, collect(DISTINCT f.key) AS families"
+   },
+   "lots": "MATCH (r:Recall) RETURN r.id AS id, r.lots AS lots, r.title AS title",
+   "barcode_products": "MATCH (r:Recall)-[:RECALLS]->(p:Product)-[:MADE_AT]->(pl:Plant) WHERE (r.source IS NULL OR r.source = 'rappelconso') AND (r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])\nRETURN r.id AS id, p.code AS code, pl.code AS plant"
+  }
+ },
+ "as_of_off": {
+  "links": {
+   "links_mark_only": 3697,
+   "links_with_barcode": 2847,
+   "links_with_barcode_known_before": 2805,
+   "links_barcode_only": 1913,
+   "links_barcode_only_known_before": 1889,
+   "recalled_products_made_at_a_plant": 2584,
+   "recalled_products_known_before": 2537,
+   "recalled_products_missing_from_off_dump": 0,
+   "recalled_products_page_unchanged_since_before_notice": 242,
+   "links_total": 6544,
+   "share_barcode_only_links_known_before": 0.987,
+   "share_recalled_products_known_before": 0.982,
+   "share_recalled_products_page_unchanged_since_before_notice": 0.094,
+   "share_links_by_health_mark": 0.708
+  },
+  "ring1_reference_module": {
+   "headline": {
+    "events": 1223,
+    "cascades": 357,
+    "rate": 0.292,
+    "base": 0.035,
+    "lift": 8.32,
+    "lift_ci": [
+     7.43,
+     9.16
+    ],
+    "plants": 800
+   },
+   "conservative_older_recall": {
+    "events": 1082,
+    "cascades": 316,
+    "rate": 0.292,
+    "base": 0.069,
+    "lift": 4.25,
+    "lift_ci": [
+     3.8,
+     4.7
+    ],
+    "plants": 707
+   }
+  },
+  "ring1": {
+   "headline": {
+    "units": 1223,
+    "events": 1223,
+    "clusters": 800,
+    "observed": 357.0,
+    "expected": 42.93,
+    "rate": 0.292,
+    "base": 0.035,
+    "lift": 8.32,
+    "lift_ci": [
+     7.43,
+     9.16
+    ],
+    "controls": 545627,
+    "controls_with_a_notice": 8850,
+    "controls_rate": 0.016,
+    "window_days": 90
+   },
+   "conservative_older_recall": {
+    "units": 1082,
+    "events": 1082,
+    "clusters": 707,
+    "observed": 316.0,
+    "expected": 74.39,
+    "rate": 0.292,
+    "base": 0.069,
+    "lift": 4.25,
+    "lift_ci": [
+     3.8,
+     4.7
+    ],
+    "controls": 59344,
+    "controls_with_a_notice": 3919,
+    "controls_rate": 0.066
+   },
+   "episodes": {
+    "chained_7_days": {
+     "size_matched": {
+      "units": 1223,
+      "events": 1223,
+      "clusters": 800,
+      "observed": 175.0,
+      "expected": 42.93,
+      "rate": 0.143,
+      "base": 0.035,
+      "lift": 4.08,
+      "lift_ci": [
+       3.45,
+       4.71
+      ],
+      "controls": 545627,
+      "controls_with_a_notice": 8850,
+      "controls_rate": 0.016
+     },
+     "older_recall": {
+      "units": 1082,
+      "events": 1082,
+      "clusters": 707,
+      "observed": 156.0,
+      "expected": 74.39,
+      "rate": 0.144,
+      "base": 0.069,
+      "lift": 2.1,
+      "lift_ci": [
+       1.76,
+       2.44
+      ],
+      "controls": 59344,
+      "controls_with_a_notice": 3919,
+      "controls_rate": 0.066
+     }
+    },
+    "chained_30_days": {
+     "size_matched": {
+      "units": 1223,
+      "events": 1223,
+      "clusters": 800,
+      "observed": 125.0,
+      "expected": 42.93,
+      "rate": 0.102,
+      "base": 0.035,
+      "lift": 2.91,
+      "lift_ci": [
+       2.35,
+       3.43
+      ],
+      "controls": 545627,
+      "controls_with_a_notice": 8850,
+      "controls_rate": 0.016
+     },
+     "older_recall": {
+      "units": 1082,
+      "events": 1082,
+      "clusters": 707,
+      "observed": 111.0,
+      "expected": 74.39,
+      "rate": 0.103,
+      "base": 0.069,
+      "lift": 1.49,
+      "lift_ci": [
+       1.2,
+       1.78
+      ],
+      "controls": 59344,
+      "controls_with_a_notice": 3919,
+      "controls_rate": 0.066
+     }
+    },
+    "chained_7_days_hazard_only": {
+     "size_matched": {
+      "units": 1223,
+      "events": 1223,
+      "clusters": 800,
+      "observed": 214.0,
+      "expected": 42.93,
+      "rate": 0.175,
+      "base": 0.035,
+      "lift": 4.98,
+      "lift_ci": [
+       4.32,
+       5.72
+      ],
+      "controls": 545627,
+      "controls_with_a_notice": 8850,
+      "controls_rate": 0.016
+     },
+     "older_recall": {
+      "units": 1082,
+      "events": 1082,
+      "clusters": 707,
+      "observed": 190.0,
+      "expected": 74.39,
+      "rate": 0.176,
+      "base": 0.069,
+      "lift": 2.55,
+      "lift_ci": [
+       2.18,
+       2.93
+      ],
+      "controls": 59344,
+      "controls_with_a_notice": 3919,
+      "controls_rate": 0.066
+     }
+    }
+   }
+  },
+  "ring3": {
+   "headline": {
+    "units": 5750,
+    "events": 576,
+    "clusters": 173,
+    "observed": 183.0,
+    "expected": 166.8,
+    "rate": 0.032,
+    "base": 0.029,
+    "lift": 1.1,
+    "lift_ci": [
+     0.87,
+     1.57
+    ],
+    "controls": 3753942,
+    "controls_with_a_notice": 40671,
+    "controls_rate": 0.011,
+    "window_days": 90
+   },
+   "conservative_like_for_like": {
+    "units": 1185,
+    "events": 340,
+    "clusters": 81,
+    "observed": 79.0,
+    "expected": 91.85,
+    "rate": 0.067,
+    "base": 0.078,
+    "lift": 0.86,
+    "lift_ci": [
+     0.65,
+     1.08
+    ],
+    "controls": 75045,
+    "controls_with_a_notice": 5448,
+    "controls_rate": 0.073
+   },
+   "episodes": {
+    "chained_7_days": {
+     "size_matched": {
+      "units": 5750,
+      "events": 576,
+      "clusters": 173,
+      "observed": 175.0,
+      "expected": 166.8,
+      "rate": 0.03,
+      "base": 0.029,
+      "lift": 1.05,
+      "lift_ci": [
+       0.82,
+       1.51
+      ],
+      "controls": 3753942,
+      "controls_with_a_notice": 40671,
+      "controls_rate": 0.011
+     },
+     "older_recall": {
+      "units": 5044,
+      "events": 541,
+      "clusters": 155,
+      "observed": 163.0,
+      "expected": 323.03,
+      "rate": 0.032,
+      "base": 0.064,
+      "lift": 0.5,
+      "lift_ci": [
+       0.38,
+       0.78
+      ],
+      "controls": 271650,
+      "controls_with_a_notice": 16805,
+      "controls_rate": 0.062
+     },
+     "older_recall_like_for_like": {
+      "units": 1185,
+      "events": 340,
+      "clusters": 81,
+      "observed": 74.0,
+      "expected": 91.85,
+      "rate": 0.062,
+      "base": 0.078,
+      "lift": 0.81,
+      "lift_ci": [
+       0.57,
+       1.02
+      ],
+      "controls": 75045,
+      "controls_with_a_notice": 5448,
+      "controls_rate": 0.073
+     }
+    },
+    "chained_30_days": {
+     "size_matched": {
+      "units": 5750,
+      "events": 576,
+      "clusters": 173,
+      "observed": 155.0,
+      "expected": 166.8,
+      "rate": 0.027,
+      "base": 0.029,
+      "lift": 0.93,
+      "lift_ci": [
+       0.71,
+       1.33
+      ],
+      "controls": 3753942,
+      "controls_with_a_notice": 40671,
+      "controls_rate": 0.011
+     },
+     "older_recall": {
+      "units": 5044,
+      "events": 541,
+      "clusters": 155,
+      "observed": 145.0,
+      "expected": 323.03,
+      "rate": 0.029,
+      "base": 0.064,
+      "lift": 0.45,
+      "lift_ci": [
+       0.34,
+       0.68
+      ],
+      "controls": 271650,
+      "controls_with_a_notice": 16805,
+      "controls_rate": 0.062
+     },
+     "older_recall_like_for_like": {
+      "units": 1185,
+      "events": 340,
+      "clusters": 81,
+      "observed": 71.0,
+      "expected": 91.85,
+      "rate": 0.06,
+      "base": 0.078,
+      "lift": 0.77,
+      "lift_ci": [
+       0.54,
+       1.01
+      ],
+      "controls": 75045,
+      "controls_with_a_notice": 5448,
+      "controls_rate": 0.073
+     }
+    },
+    "chained_7_days_hazard_only": {
+     "size_matched": {
+      "units": 5750,
+      "events": 576,
+      "clusters": 173,
+      "observed": 175.0,
+      "expected": 166.8,
+      "rate": 0.03,
+      "base": 0.029,
+      "lift": 1.05,
+      "lift_ci": [
+       0.82,
+       1.51
+      ],
+      "controls": 3753942,
+      "controls_with_a_notice": 40671,
+      "controls_rate": 0.011
+     },
+     "older_recall": {
+      "units": 5044,
+      "events": 541,
+      "clusters": 155,
+      "observed": 163.0,
+      "expected": 323.03,
+      "rate": 0.032,
+      "base": 0.064,
+      "lift": 0.5,
+      "lift_ci": [
+       0.38,
+       0.78
+      ],
+      "controls": 271650,
+      "controls_with_a_notice": 16805,
+      "controls_rate": 0.062
+     },
+     "older_recall_like_for_like": {
+      "units": 1185,
+      "events": 340,
+      "clusters": 81,
+      "observed": 74.0,
+      "expected": 91.85,
+      "rate": 0.062,
+      "base": 0.078,
+      "lift": 0.81,
+      "lift_ci": [
+       0.57,
+       1.02
+      ],
+      "controls": 75045,
+      "controls_with_a_notice": 5448,
+      "controls_rate": 0.073
+     }
+    }
+   }
+  }
+ },
+ "ring2": {
+  "queries": {
+   "notices": "MATCH (r:Recall) WHERE r.date IS NOT NULL AND r.date <> '' RETURN r.id AS id, r.date AS date, r.lots AS lots, r.title AS title, r.reason AS reason, r.risk AS risk",
+   "recalls": "MATCH (r:Recall)-[:RECALLS]->(p:Product) RETURN r.id AS id, p.code AS code",
+   "named": "MATCH (r:Recall)-[c:CONCERNS_INGREDIENT]->(i:Ingredient) WHERE c.confidence >= 0.6 RETURN r.id AS id, i.id AS ing, c.agent AS agent, c.how AS how",
+   "has": "MATCH (p:Product)-[:HAS_INGREDIENT]->(i:Ingredient) RETURN p.code AS code, i.id AS ing",
+   "is_a": "MATCH (a:Ingredient)-[:IS_A]->(b:Ingredient) RETURN a.id AS a, b.id AS b",
+   "cat": "MATCH (p:Product) WHERE p.category IS NOT NULL AND p.category <> '' RETURN p.code AS code, p.category AS cat"
+  },
+  "strict_graph": {
+   "lookback_60": {
+    "data_start": "2021-04-01",
+    "data_last": "2026-12-09",
+    "lookback_days": 60,
+    "namings_used": 2510,
+    "contaminant": {
+     "all": {
+      "events": 56,
+      "ingredients": 33,
+      "followed": 125961,
+      "observed": 274,
+      "followed_rate": 0.002,
+      "controls": 1620892,
+      "controls_recalled": 978,
+      "controls_rate": 0.001,
+      "expected": 95.14,
+      "lift": 2.88,
+      "lift_ci": [
+       1.38,
+       5.12
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:e412",
+        "observed": 89,
+        "expected": 25.97,
+        "lift": 3.43
+       },
+       {
+        "ingredient": "en:e410",
+        "observed": 89,
+        "expected": 7.12,
+        "lift": 12.5
+       },
+       {
+        "ingredient": "en:dairy",
+        "observed": 26,
+        "expected": 20.95,
+        "lift": 1.24
+       },
+       {
+        "ingredient": "en:e415",
+        "observed": 19,
+        "expected": 6.72,
+        "lift": 2.83
+       },
+       {
+        "ingredient": "en:berries",
+        "observed": 10,
+        "expected": 10.66,
+        "lift": 0.94
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 8,
+        "expected": 8.2,
+        "lift": 0.98
+       }
+      ],
+      "e410_events": [
+       {
+        "family": "contaminant",
+        "ingredient": "en:e410",
+        "day": "2021-06-21",
+        "followed": 2106,
+        "observed": 89,
+        "expected": 7.119,
+        "controls": 42555,
+        "controls_recalled": 48,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 296,
+        "episode_span_days": 73,
+        "wave_notices": 398
+       }
+      ],
+      "top_events": [
+       {
+        "family": "contaminant",
+        "ingredient": "en:e412",
+        "day": "2021-06-07",
+        "followed": 3459,
+        "observed": 89,
+        "expected": 25.966,
+        "controls": 51640,
+        "controls_recalled": 70,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 295,
+        "episode_span_days": 88,
+        "wave_notices": 420
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:e410",
+        "day": "2021-06-21",
+        "followed": 2106,
+        "observed": 89,
+        "expected": 7.119,
+        "controls": 42555,
+        "controls_recalled": 48,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 296,
+        "episode_span_days": 73,
+        "wave_notices": 398
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:e415",
+        "day": "2021-11-22",
+        "followed": 3345,
+        "observed": 19,
+        "expected": 6.716,
+        "controls": 53575,
+        "controls_recalled": 58,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 2,
+        "episode_span_days": 0,
+        "wave_notices": 2
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:dairy",
+        "day": "2021-12-01",
+        "followed": 23506,
+        "observed": 17,
+        "expected": 12.125,
+        "controls": 50526,
+        "controls_recalled": 37,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 159,
+        "episode_span_days": 86,
+        "wave_notices": 221
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:berries",
+        "day": "2021-07-16",
+        "followed": 1061,
+        "observed": 10,
+        "expected": 10.091,
+        "controls": 25354,
+        "controls_recalled": 105,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 30,
+        "episode_span_days": 24,
+        "wave_notices": 257
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:pepper",
+        "day": "2021-06-24",
+        "followed": 7235,
+        "observed": 8,
+        "expected": 8.199,
+        "controls": 56282,
+        "controls_recalled": 51,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:chili-pepper",
+        "day": "2021-06-04",
+        "followed": 1988,
+        "observed": 6,
+        "expected": 1.983,
+        "controls": 47078,
+        "controls_recalled": 30,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 4,
+        "episode_span_days": 4,
+        "wave_notices": 5
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:egg",
+        "day": "2025-02-25",
+        "followed": 5270,
+        "observed": 5,
+        "expected": 1.597,
+        "controls": 52220,
+        "controls_recalled": 12,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       }
+      ],
+      "without_e410": {
+       "events": 55,
+       "ingredients": 32,
+       "followed": 123855,
+       "observed": 185,
+       "followed_rate": 0.001,
+       "controls": 1578337,
+       "controls_recalled": 930,
+       "controls_rate": 0.001,
+       "expected": 88.02,
+       "lift": 2.1,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:e412",
+         "observed": 89,
+         "expected": 25.97,
+         "lift": 3.43
+        },
+        {
+         "ingredient": "en:dairy",
+         "observed": 26,
+         "expected": 20.95,
+         "lift": 1.24
+        },
+        {
+         "ingredient": "en:e415",
+         "observed": 19,
+         "expected": 6.72,
+         "lift": 2.83
+        },
+        {
+         "ingredient": "en:berries",
+         "observed": 10,
+         "expected": 10.66,
+         "lift": 0.94
+        },
+        {
+         "ingredient": "en:pepper",
+         "observed": 8,
+         "expected": 8.2,
+         "lift": 0.98
+        },
+        {
+         "ingredient": "en:chili-pepper",
+         "observed": 6,
+         "expected": 1.98,
+         "lift": 3.03
+        }
+       ]
+      },
+      "without_e410_and_e412": {
+       "events": 54,
+       "ingredients": 31,
+       "followed": 120396,
+       "observed": 96,
+       "followed_rate": 0.001,
+       "controls": 1526697,
+       "controls_recalled": 860,
+       "controls_rate": 0.001,
+       "expected": 62.05,
+       "lift": 1.55,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:dairy",
+         "observed": 26,
+         "expected": 20.95,
+         "lift": 1.24
+        },
+        {
+         "ingredient": "en:e415",
+         "observed": 19,
+         "expected": 6.72,
+         "lift": 2.83
+        },
+        {
+         "ingredient": "en:berries",
+         "observed": 10,
+         "expected": 10.66,
+         "lift": 0.94
+        },
+        {
+         "ingredient": "en:pepper",
+         "observed": 8,
+         "expected": 8.2,
+         "lift": 0.98
+        },
+        {
+         "ingredient": "en:chili-pepper",
+         "observed": 6,
+         "expected": 1.98,
+         "lift": 3.03
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 5,
+         "expected": 1.6,
+         "lift": 3.13
+        }
+       ]
+      }
+     },
+     "episode_7_days": {
+      "events": 56,
+      "ingredients": 33,
+      "followed": 125961,
+      "observed": 73,
+      "followed_rate": 0.001,
+      "controls": 1620892,
+      "controls_recalled": 963,
+      "controls_rate": 0.001,
+      "expected": 91.36,
+      "lift": 0.8,
+      "lift_ci": [
+       0.41,
+       1.66
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:e415",
+        "observed": 19,
+        "expected": 6.72,
+        "lift": 2.83
+       },
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 20.04,
+        "lift": 0.65
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 8,
+        "expected": 8.2,
+        "lift": 0.98
+       },
+       {
+        "ingredient": "en:chili-pepper",
+        "observed": 5,
+        "expected": 1.98,
+        "lift": 2.52
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:cayenne-pepper",
+        "observed": 3,
+        "expected": 0.21,
+        "lift": 14.49
+       }
+      ],
+      "without_e410_and_e412": {
+       "events": 54,
+       "ingredients": 31,
+       "followed": 120396,
+       "observed": 71,
+       "followed_rate": 0.001,
+       "controls": 1526697,
+       "controls_recalled": 852,
+       "controls_rate": 0.001,
+       "expected": 60.72,
+       "lift": 1.17,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:e415",
+         "observed": 19,
+         "expected": 6.72,
+         "lift": 2.83
+        },
+        {
+         "ingredient": "en:dairy",
+         "observed": 13,
+         "expected": 20.04,
+         "lift": 0.65
+        },
+        {
+         "ingredient": "en:pepper",
+         "observed": 8,
+         "expected": 8.2,
+         "lift": 0.98
+        },
+        {
+         "ingredient": "en:chili-pepper",
+         "observed": 5,
+         "expected": 1.98,
+         "lift": 2.52
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 5,
+         "expected": 1.6,
+         "lift": 3.13
+        },
+        {
+         "ingredient": "en:cayenne-pepper",
+         "observed": 3,
+         "expected": 0.21,
+         "lift": 14.49
+        }
+       ]
+      },
+      "e410_events": [
+       {
+        "family": "contaminant",
+        "ingredient": "en:e410",
+        "day": "2021-06-21",
+        "followed": 2106,
+        "observed": 0,
+        "expected": 5.708,
+        "controls": 42555,
+        "controls_recalled": 44,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 296,
+        "episode_span_days": 73,
+        "wave_notices": 398
+       }
+      ]
+     },
+     "episode_30_days": {
+      "events": 56,
+      "ingredients": 33,
+      "followed": 125961,
+      "observed": 42,
+      "followed_rate": 0.0,
+      "controls": 1620892,
+      "controls_recalled": 958,
+      "controls_rate": 0.001,
+      "expected": 90.29,
+      "lift": 0.47,
+      "lift_ci": [
+       0.24,
+       0.91
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 20.04,
+        "lift": 0.65
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 6,
+        "expected": 8.2,
+        "lift": 0.73
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 3,
+        "expected": 0.6,
+        "lift": 5.0
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 1.25,
+        "lift": 2.39
+       },
+       {
+        "ingredient": "en:e412",
+        "observed": 2,
+        "expected": 24.93,
+        "lift": 0.08
+       }
+      ]
+     },
+     "same_cause": {
+      "events": 56,
+      "ingredients": 33,
+      "followed": 125961,
+      "observed": 42,
+      "followed_rate": 0.0,
+      "controls": 1620892,
+      "controls_recalled": 955,
+      "controls_rate": 0.001,
+      "expected": 90.08,
+      "lift": 0.47,
+      "lift_ci": [
+       0.27,
+       0.85
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 20.04,
+        "lift": 0.65
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:e412",
+        "observed": 4,
+        "expected": 24.93,
+        "lift": 0.16
+       },
+       {
+        "ingredient": "en:e410",
+        "observed": 3,
+        "expected": 5.71,
+        "lift": 0.53
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 3,
+        "expected": 8.2,
+        "lift": 0.37
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 1.25,
+        "lift": 2.39
+       }
+      ]
+     },
+     "wave_symmetric": {
+      "events": 56,
+      "ingredients": 33,
+      "followed": 125961,
+      "observed": 73,
+      "followed_rate": 0.001,
+      "controls": 1620892,
+      "controls_recalled": 781,
+      "controls_rate": 0.0,
+      "expected": 42.38,
+      "lift": 1.72,
+      "lift_ci": [
+       1.23,
+       2.33
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:e415",
+        "observed": 19,
+        "expected": 6.72,
+        "lift": 2.83
+       },
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 9.03,
+        "lift": 1.44
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 8,
+        "expected": 8.2,
+        "lift": 0.98
+       },
+       {
+        "ingredient": "en:chili-pepper",
+        "observed": 5,
+        "expected": 1.98,
+        "lift": 2.52
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:cayenne-pepper",
+        "observed": 3,
+        "expected": 0.21,
+        "lift": 14.49
+       }
+      ]
+     },
+     "other_hazard_only": {
+      "events": 56,
+      "ingredients": 33,
+      "followed": 125961,
+      "observed": 42,
+      "followed_rate": 0.0,
+      "controls": 1620892,
+      "controls_recalled": 564,
+      "controls_rate": 0.0,
+      "expected": 29.7,
+      "lift": 1.41,
+      "lift_ci": [
+       1.04,
+       1.82
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 8.89,
+        "lift": 1.46
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.42,
+        "lift": 3.53
+       },
+       {
+        "ingredient": "en:e412",
+        "observed": 4,
+        "expected": 3.07,
+        "lift": 1.3
+       },
+       {
+        "ingredient": "en:e410",
+        "observed": 3,
+        "expected": 1.67,
+        "lift": 1.8
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 3,
+        "expected": 2.55,
+        "lift": 1.17
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 1.25,
+        "lift": 2.41
+       }
+      ]
+     },
+     "as_of_off": {
+      "events": 56,
+      "ingredients": 33,
+      "followed": 106680,
+      "observed": 173,
+      "followed_rate": 0.002,
+      "controls": 1325857,
+      "controls_recalled": 907,
+      "controls_rate": 0.001,
+      "expected": 79.91,
+      "lift": 2.16,
+      "lift_ci": [
+       1.38,
+       3.28
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:e412",
+        "observed": 44,
+        "expected": 14.87,
+        "lift": 2.96
+       },
+       {
+        "ingredient": "en:e410",
+        "observed": 42,
+        "expected": 7.05,
+        "lift": 5.95
+       },
+       {
+        "ingredient": "en:dairy",
+        "observed": 25,
+        "expected": 18.63,
+        "lift": 1.34
+       },
+       {
+        "ingredient": "en:e415",
+        "observed": 15,
+        "expected": 6.52,
+        "lift": 2.3
+       },
+       {
+        "ingredient": "en:berries",
+        "observed": 10,
+        "expected": 10.88,
+        "lift": 0.92
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 8,
+        "expected": 7.88,
+        "lift": 1.01
+       }
+      ]
+     }
+    },
+    "allergen": {
+     "all": {
+      "events": 226,
+      "ingredients": 34,
+      "followed": 187212,
+      "observed": 363,
+      "followed_rate": 0.002,
+      "controls": 4517935,
+      "controls_recalled": 2978,
+      "controls_rate": 0.001,
+      "expected": 209.52,
+      "lift": 1.73,
+      "lift_ci": [
+       1.37,
+       2.14
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:wheat",
+        "observed": 65,
+        "expected": 47.07,
+        "lift": 1.38
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 58,
+        "expected": 30.22,
+        "lift": 1.92
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.93,
+        "lift": 2.77
+       },
+       {
+        "ingredient": "en:soya-lecithin",
+        "observed": 56,
+        "expected": 21.01,
+        "lift": 2.67
+       },
+       {
+        "ingredient": "en:hazelnut",
+        "observed": 24,
+        "expected": 15.17,
+        "lift": 1.58
+       },
+       {
+        "ingredient": "en:soya",
+        "observed": 13,
+        "expected": 7.96,
+        "lift": 1.63
+       }
+      ],
+      "e410_events": [],
+      "top_events": [
+       {
+        "family": "allergen",
+        "ingredient": "en:soya-lecithin",
+        "day": "2021-06-11",
+        "followed": 902,
+        "observed": 52,
+        "expected": 17.736,
+        "controls": 19109,
+        "controls_recalled": 68,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:wheat",
+        "day": "2021-07-01",
+        "followed": 6114,
+        "observed": 49,
+        "expected": 29.316,
+        "controls": 48896,
+        "controls_recalled": 118,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:fish",
+        "day": "2026-07-09",
+        "followed": 4060,
+        "observed": 37,
+        "expected": 10.135,
+        "controls": 25314,
+        "controls_recalled": 26,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:egg",
+        "day": "2026-06-16",
+        "followed": 5250,
+        "observed": 27,
+        "expected": 8.962,
+        "controls": 52115,
+        "controls_recalled": 67,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 2,
+        "episode_span_days": 3,
+        "wave_notices": 2
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:hazelnut",
+        "day": "2021-06-21",
+        "followed": 503,
+        "observed": 23,
+        "expected": 13.559,
+        "controls": 21493,
+        "controls_recalled": 112,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:egg",
+        "day": "2022-04-14",
+        "followed": 5323,
+        "observed": 16,
+        "expected": 8.845,
+        "controls": 52515,
+        "controls_recalled": 27,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:almond",
+        "day": "2021-07-30",
+        "followed": 487,
+        "observed": 10,
+        "expected": 6.141,
+        "controls": 24548,
+        "controls_recalled": 55,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:wheat",
+        "day": "2026-07-03",
+        "followed": 5928,
+        "observed": 9,
+        "expected": 11.759,
+        "controls": 48098,
+        "controls_recalled": 71,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       }
+      ],
+      "without_e410": {
+       "events": 226,
+       "ingredients": 34,
+       "followed": 187212,
+       "observed": 363,
+       "followed_rate": 0.002,
+       "controls": 4517935,
+       "controls_recalled": 2978,
+       "controls_rate": 0.001,
+       "expected": 209.52,
+       "lift": 1.73,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:wheat",
+         "observed": 65,
+         "expected": 47.07,
+         "lift": 1.38
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 58,
+         "expected": 30.22,
+         "lift": 1.92
+        },
+        {
+         "ingredient": "en:fish",
+         "observed": 58,
+         "expected": 20.93,
+         "lift": 2.77
+        },
+        {
+         "ingredient": "en:soya-lecithin",
+         "observed": 56,
+         "expected": 21.01,
+         "lift": 2.67
+        },
+        {
+         "ingredient": "en:hazelnut",
+         "observed": 24,
+         "expected": 15.17,
+         "lift": 1.58
+        },
+        {
+         "ingredient": "en:soya",
+         "observed": 13,
+         "expected": 7.96,
+         "lift": 1.63
+        }
+       ]
+      },
+      "without_e410_and_e412": {
+       "events": 226,
+       "ingredients": 34,
+       "followed": 187212,
+       "observed": 363,
+       "followed_rate": 0.002,
+       "controls": 4517935,
+       "controls_recalled": 2978,
+       "controls_rate": 0.001,
+       "expected": 209.52,
+       "lift": 1.73,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:wheat",
+         "observed": 65,
+         "expected": 47.07,
+         "lift": 1.38
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 58,
+         "expected": 30.22,
+         "lift": 1.92
+        },
+        {
+         "ingredient": "en:fish",
+         "observed": 58,
+         "expected": 20.93,
+         "lift": 2.77
+        },
+        {
+         "ingredient": "en:soya-lecithin",
+         "observed": 56,
+         "expected": 21.01,
+         "lift": 2.67
+        },
+        {
+         "ingredient": "en:hazelnut",
+         "observed": 24,
+         "expected": 15.17,
+         "lift": 1.58
+        },
+        {
+         "ingredient": "en:soya",
+         "observed": 13,
+         "expected": 7.96,
+         "lift": 1.63
+        }
+       ]
+      }
+     },
+     "episode_7_days": {
+      "events": 226,
+      "ingredients": 34,
+      "followed": 187212,
+      "observed": 362,
+      "followed_rate": 0.002,
+      "controls": 4517935,
+      "controls_recalled": 2977,
+      "controls_rate": 0.001,
+      "expected": 209.05,
+      "lift": 1.73,
+      "lift_ci": [
+       1.37,
+       2.14
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:wheat",
+        "observed": 65,
+        "expected": 47.07,
+        "lift": 1.38
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 58,
+        "expected": 29.74,
+        "lift": 1.95
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.93,
+        "lift": 2.77
+       },
+       {
+        "ingredient": "en:soya-lecithin",
+        "observed": 56,
+        "expected": 21.01,
+        "lift": 2.67
+       },
+       {
+        "ingredient": "en:hazelnut",
+        "observed": 24,
+        "expected": 15.17,
+        "lift": 1.58
+       },
+       {
+        "ingredient": "en:soya",
+        "observed": 13,
+        "expected": 7.96,
+        "lift": 1.63
+       }
+      ],
+      "without_e410_and_e412": {
+       "events": 226,
+       "ingredients": 34,
+       "followed": 187212,
+       "observed": 362,
+       "followed_rate": 0.002,
+       "controls": 4517935,
+       "controls_recalled": 2977,
+       "controls_rate": 0.001,
+       "expected": 209.05,
+       "lift": 1.73,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:wheat",
+         "observed": 65,
+         "expected": 47.07,
+         "lift": 1.38
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 58,
+         "expected": 29.74,
+         "lift": 1.95
+        },
+        {
+         "ingredient": "en:fish",
+         "observed": 58,
+         "expected": 20.93,
+         "lift": 2.77
+        },
+        {
+         "ingredient": "en:soya-lecithin",
+         "observed": 56,
+         "expected": 21.01,
+         "lift": 2.67
+        },
+        {
+         "ingredient": "en:hazelnut",
+         "observed": 24,
+         "expected": 15.17,
+         "lift": 1.58
+        },
+        {
+         "ingredient": "en:soya",
+         "observed": 13,
+         "expected": 7.96,
+         "lift": 1.63
+        }
+       ]
+      },
+      "e410_events": []
+     },
+     "episode_30_days": {
+      "events": 226,
+      "ingredients": 34,
+      "followed": 187212,
+      "observed": 347,
+      "followed_rate": 0.002,
+      "controls": 4517935,
+      "controls_recalled": 2962,
+      "controls_rate": 0.001,
+      "expected": 205.39,
+      "lift": 1.69,
+      "lift_ci": [
+       1.29,
+       2.13
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.88,
+        "lift": 2.78
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 57,
+        "expected": 29.23,
+        "lift": 1.95
+       },
+       {
+        "ingredient": "en:soya-lecithin",
+        "observed": 56,
+        "expected": 21.01,
+        "lift": 2.67
+       },
+       {
+        "ingredient": "en:wheat",
+        "observed": 55,
+        "expected": 43.97,
+        "lift": 1.25
+       },
+       {
+        "ingredient": "en:hazelnut",
+        "observed": 23,
+        "expected": 15.17,
+        "lift": 1.52
+       },
+       {
+        "ingredient": "en:soya",
+        "observed": 13,
+        "expected": 7.96,
+        "lift": 1.63
+       }
+      ]
+     },
+     "same_cause": {
+      "events": 226,
+      "ingredients": 34,
+      "followed": 187212,
+      "observed": 340,
+      "followed_rate": 0.002,
+      "controls": 4517935,
+      "controls_recalled": 2962,
+      "controls_rate": 0.001,
+      "expected": 205.39,
+      "lift": 1.66,
+      "lift_ci": [
+       1.27,
+       2.07
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:egg",
+        "observed": 56,
+        "expected": 29.23,
+        "lift": 1.92
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 56,
+        "expected": 20.88,
+        "lift": 2.68
+       },
+       {
+        "ingredient": "en:soya-lecithin",
+        "observed": 55,
+        "expected": 21.01,
+        "lift": 2.62
+       },
+       {
+        "ingredient": "en:wheat",
+        "observed": 55,
+        "expected": 43.97,
+        "lift": 1.25
+       },
+       {
+        "ingredient": "en:hazelnut",
+        "observed": 24,
+        "expected": 15.17,
+        "lift": 1.58
+       },
+       {
+        "ingredient": "en:soya",
+        "observed": 13,
+        "expected": 7.96,
+        "lift": 1.63
+       }
+      ]
+     },
+     "wave_symmetric": {
+      "events": 226,
+      "ingredients": 34,
+      "followed": 187212,
+      "observed": 362,
+      "followed_rate": 0.002,
+      "controls": 4517935,
+      "controls_recalled": 2976,
+      "controls_rate": 0.001,
+      "expected": 209.03,
+      "lift": 1.73,
+      "lift_ci": [
+       1.37,
+       2.14
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:wheat",
+        "observed": 65,
+        "expected": 47.07,
+        "lift": 1.38
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 58,
+        "expected": 29.74,
+        "lift": 1.95
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.93,
+        "lift": 2.77
+       },
+       {
+        "ingredient": "en:soya-lecithin",
+        "observed": 56,
+        "expected": 21.01,
+        "lift": 2.67
+       },
+       {
+        "ingredient": "en:hazelnut",
+        "observed": 24,
+        "expected": 15.17,
+        "lift": 1.58
+       },
+       {
+        "ingredient": "en:soya",
+        "observed": 13,
+        "expected": 7.96,
+        "lift": 1.63
+       }
+      ]
+     },
+     "other_hazard_only": {
+      "events": 226,
+      "ingredients": 34,
+      "followed": 187212,
+      "observed": 340,
+      "followed_rate": 0.002,
+      "controls": 4517935,
+      "controls_recalled": 2806,
+      "controls_rate": 0.001,
+      "expected": 196.25,
+      "lift": 1.73,
+      "lift_ci": [
+       1.34,
+       2.13
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:egg",
+        "observed": 56,
+        "expected": 27.43,
+        "lift": 2.04
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 56,
+        "expected": 20.57,
+        "lift": 2.72
+       },
+       {
+        "ingredient": "en:soya-lecithin",
+        "observed": 55,
+        "expected": 20.91,
+        "lift": 2.63
+       },
+       {
+        "ingredient": "en:wheat",
+        "observed": 55,
+        "expected": 40.43,
+        "lift": 1.36
+       },
+       {
+        "ingredient": "en:hazelnut",
+        "observed": 24,
+        "expected": 14.59,
+        "lift": 1.65
+       },
+       {
+        "ingredient": "en:soya",
+        "observed": 13,
+        "expected": 7.42,
+        "lift": 1.75
+       }
+      ]
+     },
+     "as_of_off": {
+      "events": 223,
+      "ingredients": 34,
+      "followed": 162218,
+      "observed": 318,
+      "followed_rate": 0.002,
+      "controls": 3837819,
+      "controls_recalled": 2746,
+      "controls_rate": 0.001,
+      "expected": 186.15,
+      "lift": 1.71,
+      "lift_ci": [
+       1.36,
+       2.11
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.65,
+        "lift": 2.81
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 56,
+        "expected": 30.28,
+        "lift": 1.85
+       },
+       {
+        "ingredient": "en:wheat",
+        "observed": 47,
+        "expected": 36.85,
+        "lift": 1.28
+       },
+       {
+        "ingredient": "en:soya-lecithin",
+        "observed": 39,
+        "expected": 15.56,
+        "lift": 2.51
+       },
+       {
+        "ingredient": "en:hazelnut",
+        "observed": 24,
+        "expected": 14.14,
+        "lift": 1.7
+       },
+       {
+        "ingredient": "en:soy-protein",
+        "observed": 12,
+        "expected": 4.63,
+        "lift": 2.59
+       }
+      ]
+     }
+    },
+    "observed_products_all_families": {
+     "followed_product_events": 313173,
+     "followed_already_in_off_on_day_d": 279367,
+     "observed": 637,
+     "observed_already_in_off_on_day_d": 632,
+     "distinct_notices_behind_observed": 331
+    }
+   },
+   "lookback_90": {
+    "data_start": "2021-04-01",
+    "data_last": "2026-12-09",
+    "lookback_days": 90,
+    "namings_used": 2510,
+    "contaminant": {
+     "all": {
+      "events": 51,
+      "ingredients": 28,
+      "followed": 110846,
+      "observed": 79,
+      "followed_rate": 0.001,
+      "controls": 1400460,
+      "controls_recalled": 763,
+      "controls_rate": 0.001,
+      "expected": 51.66,
+      "lift": 1.53,
+      "lift_ci": [
+       1.13,
+       2.45
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:dairy",
+        "observed": 26,
+        "expected": 20.95,
+        "lift": 1.24
+       },
+       {
+        "ingredient": "en:e415",
+        "observed": 19,
+        "expected": 6.72,
+        "lift": 2.83
+       },
+       {
+        "ingredient": "en:berries",
+        "observed": 10,
+        "expected": 10.66,
+        "lift": 0.94
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 4,
+        "expected": 1.25,
+        "lift": 3.19
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 3,
+        "expected": 0.6,
+        "lift": 5.0
+       }
+      ],
+      "e410_events": [],
+      "top_events": [
+       {
+        "family": "contaminant",
+        "ingredient": "en:e415",
+        "day": "2021-11-22",
+        "followed": 3345,
+        "observed": 19,
+        "expected": 6.716,
+        "controls": 53575,
+        "controls_recalled": 58,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 2,
+        "episode_span_days": 0,
+        "wave_notices": 2
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:dairy",
+        "day": "2021-12-01",
+        "followed": 23506,
+        "observed": 17,
+        "expected": 12.125,
+        "controls": 50526,
+        "controls_recalled": 37,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 159,
+        "episode_span_days": 86,
+        "wave_notices": 221
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:berries",
+        "day": "2021-07-16",
+        "followed": 1061,
+        "observed": 10,
+        "expected": 10.091,
+        "controls": 25354,
+        "controls_recalled": 105,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 30,
+        "episode_span_days": 24,
+        "wave_notices": 257
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:egg",
+        "day": "2025-02-25",
+        "followed": 5270,
+        "observed": 5,
+        "expected": 1.597,
+        "controls": 52220,
+        "controls_recalled": 12,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:dairy",
+        "day": "2025-09-15",
+        "followed": 23232,
+        "observed": 5,
+        "expected": 1.929,
+        "controls": 50134,
+        "controls_recalled": 25,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:dairy",
+        "day": "2023-12-13",
+        "followed": 23308,
+        "observed": 4,
+        "expected": 6.897,
+        "controls": 50291,
+        "controls_recalled": 19,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 2,
+        "episode_span_days": 2,
+        "wave_notices": 2
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:cumin",
+        "day": "2022-12-20",
+        "followed": 600,
+        "observed": 3,
+        "expected": 0.201,
+        "controls": 26680,
+        "controls_recalled": 17,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 3,
+        "episode_span_days": 0,
+        "wave_notices": 3
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:corn",
+        "day": "2022-07-01",
+        "followed": 1238,
+        "observed": 2,
+        "expected": 0.699,
+        "controls": 43309,
+        "controls_recalled": 28,
+        "trigger_link": [
+         "reason_names"
+        ],
+        "episode_notices": 3,
+        "episode_span_days": 26,
+        "wave_notices": 9
+       }
+      ],
+      "without_e410": {
+       "events": 51,
+       "ingredients": 28,
+       "followed": 110846,
+       "observed": 79,
+       "followed_rate": 0.001,
+       "controls": 1400460,
+       "controls_recalled": 763,
+       "controls_rate": 0.001,
+       "expected": 51.66,
+       "lift": 1.53,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:dairy",
+         "observed": 26,
+         "expected": 20.95,
+         "lift": 1.24
+        },
+        {
+         "ingredient": "en:e415",
+         "observed": 19,
+         "expected": 6.72,
+         "lift": 2.83
+        },
+        {
+         "ingredient": "en:berries",
+         "observed": 10,
+         "expected": 10.66,
+         "lift": 0.94
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 5,
+         "expected": 1.6,
+         "lift": 3.13
+        },
+        {
+         "ingredient": "en:rice",
+         "observed": 4,
+         "expected": 1.25,
+         "lift": 3.19
+        },
+        {
+         "ingredient": "en:almond",
+         "observed": 3,
+         "expected": 0.6,
+         "lift": 5.0
+        }
+       ]
+      },
+      "without_e410_and_e412": {
+       "events": 51,
+       "ingredients": 28,
+       "followed": 110846,
+       "observed": 79,
+       "followed_rate": 0.001,
+       "controls": 1400460,
+       "controls_recalled": 763,
+       "controls_rate": 0.001,
+       "expected": 51.66,
+       "lift": 1.53,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:dairy",
+         "observed": 26,
+         "expected": 20.95,
+         "lift": 1.24
+        },
+        {
+         "ingredient": "en:e415",
+         "observed": 19,
+         "expected": 6.72,
+         "lift": 2.83
+        },
+        {
+         "ingredient": "en:berries",
+         "observed": 10,
+         "expected": 10.66,
+         "lift": 0.94
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 5,
+         "expected": 1.6,
+         "lift": 3.13
+        },
+        {
+         "ingredient": "en:rice",
+         "observed": 4,
+         "expected": 1.25,
+         "lift": 3.19
+        },
+        {
+         "ingredient": "en:almond",
+         "observed": 3,
+         "expected": 0.6,
+         "lift": 5.0
+        }
+       ]
+      }
+     },
+     "episode_7_days": {
+      "events": 51,
+      "ingredients": 28,
+      "followed": 110846,
+      "observed": 55,
+      "followed_rate": 0.0,
+      "controls": 1400460,
+      "controls_recalled": 755,
+      "controls_rate": 0.001,
+      "expected": 50.33,
+      "lift": 1.09,
+      "lift_ci": [
+       0.56,
+       2.39
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:e415",
+        "observed": 19,
+        "expected": 6.72,
+        "lift": 2.83
+       },
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 20.04,
+        "lift": 0.65
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 3,
+        "expected": 0.6,
+        "lift": 5.0
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 1.25,
+        "lift": 2.39
+       },
+       {
+        "ingredient": "en:cumin",
+        "observed": 3,
+        "expected": 0.4,
+        "lift": 7.48
+       }
+      ],
+      "without_e410_and_e412": {
+       "events": 51,
+       "ingredients": 28,
+       "followed": 110846,
+       "observed": 55,
+       "followed_rate": 0.0,
+       "controls": 1400460,
+       "controls_recalled": 755,
+       "controls_rate": 0.001,
+       "expected": 50.33,
+       "lift": 1.09,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:e415",
+         "observed": 19,
+         "expected": 6.72,
+         "lift": 2.83
+        },
+        {
+         "ingredient": "en:dairy",
+         "observed": 13,
+         "expected": 20.04,
+         "lift": 0.65
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 5,
+         "expected": 1.6,
+         "lift": 3.13
+        },
+        {
+         "ingredient": "en:almond",
+         "observed": 3,
+         "expected": 0.6,
+         "lift": 5.0
+        },
+        {
+         "ingredient": "en:rice",
+         "observed": 3,
+         "expected": 1.25,
+         "lift": 2.39
+        },
+        {
+         "ingredient": "en:cumin",
+         "observed": 3,
+         "expected": 0.4,
+         "lift": 7.48
+        }
+       ]
+      },
+      "e410_events": []
+     },
+     "episode_30_days": {
+      "events": 51,
+      "ingredients": 28,
+      "followed": 110846,
+      "observed": 33,
+      "followed_rate": 0.0,
+      "controls": 1400460,
+      "controls_recalled": 753,
+      "controls_rate": 0.001,
+      "expected": 49.48,
+      "lift": 0.67,
+      "lift_ci": [
+       0.34,
+       1.47
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 20.04,
+        "lift": 0.65
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 3,
+        "expected": 0.6,
+        "lift": 5.0
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 1.25,
+        "lift": 2.39
+       },
+       {
+        "ingredient": "en:corn",
+        "observed": 2,
+        "expected": 1.75,
+        "lift": 1.14
+       },
+       {
+        "ingredient": "en:ginger",
+        "observed": 2,
+        "expected": 1.29,
+        "lift": 1.55
+       }
+      ]
+     },
+     "same_cause": {
+      "events": 51,
+      "ingredients": 28,
+      "followed": 110846,
+      "observed": 31,
+      "followed_rate": 0.0,
+      "controls": 1400460,
+      "controls_recalled": 750,
+      "controls_rate": 0.001,
+      "expected": 49.27,
+      "lift": 0.63,
+      "lift_ci": [
+       0.3,
+       1.35
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 20.04,
+        "lift": 0.65
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 1.25,
+        "lift": 2.39
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 2,
+        "expected": 0.6,
+        "lift": 3.33
+       },
+       {
+        "ingredient": "en:corn",
+        "observed": 2,
+        "expected": 1.75,
+        "lift": 1.14
+       },
+       {
+        "ingredient": "en:ginger",
+        "observed": 2,
+        "expected": 1.29,
+        "lift": 1.55
+       }
+      ]
+     },
+     "wave_symmetric": {
+      "events": 51,
+      "ingredients": 28,
+      "followed": 110846,
+      "observed": 55,
+      "followed_rate": 0.0,
+      "controls": 1400460,
+      "controls_recalled": 664,
+      "controls_rate": 0.0,
+      "expected": 30.4,
+      "lift": 1.81,
+      "lift_ci": [
+       1.17,
+       2.44
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:e415",
+        "observed": 19,
+        "expected": 6.72,
+        "lift": 2.83
+       },
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 9.03,
+        "lift": 1.44
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 3,
+        "expected": 0.6,
+        "lift": 5.0
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 1.25,
+        "lift": 2.39
+       },
+       {
+        "ingredient": "en:cumin",
+        "observed": 3,
+        "expected": 0.4,
+        "lift": 7.48
+       }
+      ]
+     },
+     "other_hazard_only": {
+      "events": 51,
+      "ingredients": 28,
+      "followed": 110846,
+      "observed": 31,
+      "followed_rate": 0.0,
+      "controls": 1400460,
+      "controls_recalled": 501,
+      "controls_rate": 0.0,
+      "expected": 21.51,
+      "lift": 1.44,
+      "lift_ci": [
+       0.89,
+       1.99
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 8.89,
+        "lift": 1.46
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.42,
+        "lift": 3.53
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 1.25,
+        "lift": 2.41
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 2,
+        "expected": 0.36,
+        "lift": 5.6
+       },
+       {
+        "ingredient": "en:corn",
+        "observed": 2,
+        "expected": 1.48,
+        "lift": 1.35
+       },
+       {
+        "ingredient": "en:ginger",
+        "observed": 2,
+        "expected": 1.23,
+        "lift": 1.63
+       }
+      ]
+     },
+     "as_of_off": {
+      "events": 51,
+      "ingredients": 28,
+      "followed": 95769,
+      "observed": 71,
+      "followed_rate": 0.001,
+      "controls": 1181049,
+      "controls_recalled": 712,
+      "controls_rate": 0.001,
+      "expected": 48.18,
+      "lift": 1.47,
+      "lift_ci": [
+       1.12,
+       2.16
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:dairy",
+        "observed": 25,
+        "expected": 18.63,
+        "lift": 1.34
+       },
+       {
+        "ingredient": "en:e415",
+        "observed": 15,
+        "expected": 6.52,
+        "lift": 2.3
+       },
+       {
+        "ingredient": "en:berries",
+        "observed": 10,
+        "expected": 10.88,
+        "lift": 0.92
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.61,
+        "lift": 3.11
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 1.07,
+        "lift": 2.79
+       },
+       {
+        "ingredient": "en:cumin",
+        "observed": 3,
+        "expected": 0.39,
+        "lift": 7.65
+       }
+      ]
+     }
+    },
+    "allergen": {
+     "all": {
+      "events": 218,
+      "ingredients": 34,
+      "followed": 180814,
+      "observed": 269,
+      "followed_rate": 0.001,
+      "controls": 4330439,
+      "controls_recalled": 2487,
+      "controls_rate": 0.001,
+      "expected": 168.66,
+      "lift": 1.59,
+      "lift_ci": [
+       1.21,
+       2.01
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:wheat",
+        "observed": 65,
+        "expected": 47.07,
+        "lift": 1.38
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 58,
+        "expected": 30.22,
+        "lift": 1.92
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.93,
+        "lift": 2.77
+       },
+       {
+        "ingredient": "en:mustard",
+        "observed": 12,
+        "expected": 13.11,
+        "lift": 0.92
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 12,
+        "expected": 7.2,
+        "lift": 1.67
+       },
+       {
+        "ingredient": "en:barley",
+        "observed": 9,
+        "expected": 3.97,
+        "lift": 2.26
+       }
+      ],
+      "e410_events": [],
+      "top_events": [
+       {
+        "family": "allergen",
+        "ingredient": "en:wheat",
+        "day": "2021-07-01",
+        "followed": 6114,
+        "observed": 49,
+        "expected": 29.316,
+        "controls": 48896,
+        "controls_recalled": 118,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:fish",
+        "day": "2026-07-09",
+        "followed": 4060,
+        "observed": 37,
+        "expected": 10.135,
+        "controls": 25314,
+        "controls_recalled": 26,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:egg",
+        "day": "2026-06-16",
+        "followed": 5250,
+        "observed": 27,
+        "expected": 8.962,
+        "controls": 52115,
+        "controls_recalled": 67,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 2,
+        "episode_span_days": 3,
+        "wave_notices": 2
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:egg",
+        "day": "2022-04-14",
+        "followed": 5323,
+        "observed": 16,
+        "expected": 8.845,
+        "controls": 52515,
+        "controls_recalled": 27,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:almond",
+        "day": "2021-07-30",
+        "followed": 487,
+        "observed": 10,
+        "expected": 6.141,
+        "controls": 24548,
+        "controls_recalled": 55,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:wheat",
+        "day": "2026-07-03",
+        "followed": 5928,
+        "observed": 9,
+        "expected": 11.759,
+        "controls": 48098,
+        "controls_recalled": 71,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:mustard",
+        "day": "2021-07-23",
+        "followed": 2459,
+        "observed": 6,
+        "expected": 4.165,
+        "controls": 43397,
+        "controls_recalled": 54,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "allergen",
+        "ingredient": "en:egg",
+        "day": "2021-10-07",
+        "followed": 5367,
+        "observed": 6,
+        "expected": 5.563,
+        "controls": 52686,
+        "controls_recalled": 31,
+        "trigger_link": [
+         "undeclared_allergen"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       }
+      ],
+      "without_e410": {
+       "events": 218,
+       "ingredients": 34,
+       "followed": 180814,
+       "observed": 269,
+       "followed_rate": 0.001,
+       "controls": 4330439,
+       "controls_recalled": 2487,
+       "controls_rate": 0.001,
+       "expected": 168.66,
+       "lift": 1.59,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:wheat",
+         "observed": 65,
+         "expected": 47.07,
+         "lift": 1.38
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 58,
+         "expected": 30.22,
+         "lift": 1.92
+        },
+        {
+         "ingredient": "en:fish",
+         "observed": 58,
+         "expected": 20.93,
+         "lift": 2.77
+        },
+        {
+         "ingredient": "en:mustard",
+         "observed": 12,
+         "expected": 13.11,
+         "lift": 0.92
+        },
+        {
+         "ingredient": "en:almond",
+         "observed": 12,
+         "expected": 7.2,
+         "lift": 1.67
+        },
+        {
+         "ingredient": "en:barley",
+         "observed": 9,
+         "expected": 3.97,
+         "lift": 2.26
+        }
+       ]
+      },
+      "without_e410_and_e412": {
+       "events": 218,
+       "ingredients": 34,
+       "followed": 180814,
+       "observed": 269,
+       "followed_rate": 0.001,
+       "controls": 4330439,
+       "controls_recalled": 2487,
+       "controls_rate": 0.001,
+       "expected": 168.66,
+       "lift": 1.59,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:wheat",
+         "observed": 65,
+         "expected": 47.07,
+         "lift": 1.38
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 58,
+         "expected": 30.22,
+         "lift": 1.92
+        },
+        {
+         "ingredient": "en:fish",
+         "observed": 58,
+         "expected": 20.93,
+         "lift": 2.77
+        },
+        {
+         "ingredient": "en:mustard",
+         "observed": 12,
+         "expected": 13.11,
+         "lift": 0.92
+        },
+        {
+         "ingredient": "en:almond",
+         "observed": 12,
+         "expected": 7.2,
+         "lift": 1.67
+        },
+        {
+         "ingredient": "en:barley",
+         "observed": 9,
+         "expected": 3.97,
+         "lift": 2.26
+        }
+       ]
+      }
+     },
+     "episode_7_days": {
+      "events": 218,
+      "ingredients": 34,
+      "followed": 180814,
+      "observed": 268,
+      "followed_rate": 0.001,
+      "controls": 4330439,
+      "controls_recalled": 2486,
+      "controls_rate": 0.001,
+      "expected": 168.18,
+      "lift": 1.59,
+      "lift_ci": [
+       1.2,
+       2.01
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:wheat",
+        "observed": 65,
+        "expected": 47.07,
+        "lift": 1.38
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 58,
+        "expected": 29.74,
+        "lift": 1.95
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.93,
+        "lift": 2.77
+       },
+       {
+        "ingredient": "en:mustard",
+        "observed": 12,
+        "expected": 13.11,
+        "lift": 0.92
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 12,
+        "expected": 7.2,
+        "lift": 1.67
+       },
+       {
+        "ingredient": "en:barley",
+        "observed": 9,
+        "expected": 3.97,
+        "lift": 2.26
+       }
+      ],
+      "without_e410_and_e412": {
+       "events": 218,
+       "ingredients": 34,
+       "followed": 180814,
+       "observed": 268,
+       "followed_rate": 0.001,
+       "controls": 4330439,
+       "controls_recalled": 2486,
+       "controls_rate": 0.001,
+       "expected": 168.18,
+       "lift": 1.59,
+       "lift_ci": null,
+       "top_ingredients": [
+        {
+         "ingredient": "en:wheat",
+         "observed": 65,
+         "expected": 47.07,
+         "lift": 1.38
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 58,
+         "expected": 29.74,
+         "lift": 1.95
+        },
+        {
+         "ingredient": "en:fish",
+         "observed": 58,
+         "expected": 20.93,
+         "lift": 2.77
+        },
+        {
+         "ingredient": "en:mustard",
+         "observed": 12,
+         "expected": 13.11,
+         "lift": 0.92
+        },
+        {
+         "ingredient": "en:almond",
+         "observed": 12,
+         "expected": 7.2,
+         "lift": 1.67
+        },
+        {
+         "ingredient": "en:barley",
+         "observed": 9,
+         "expected": 3.97,
+         "lift": 2.26
+        }
+       ]
+      },
+      "e410_events": []
+     },
+     "episode_30_days": {
+      "events": 218,
+      "ingredients": 34,
+      "followed": 180814,
+      "observed": 253,
+      "followed_rate": 0.001,
+      "controls": 4330439,
+      "controls_recalled": 2471,
+      "controls_rate": 0.001,
+      "expected": 164.52,
+      "lift": 1.54,
+      "lift_ci": [
+       1.12,
+       1.99
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.88,
+        "lift": 2.78
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 57,
+        "expected": 29.23,
+        "lift": 1.95
+       },
+       {
+        "ingredient": "en:wheat",
+        "observed": 55,
+        "expected": 43.97,
+        "lift": 1.25
+       },
+       {
+        "ingredient": "en:mustard",
+        "observed": 12,
+        "expected": 13.11,
+        "lift": 0.92
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 12,
+        "expected": 7.2,
+        "lift": 1.67
+       },
+       {
+        "ingredient": "en:barley",
+        "observed": 9,
+        "expected": 3.97,
+        "lift": 2.26
+       }
+      ]
+     },
+     "same_cause": {
+      "events": 218,
+      "ingredients": 34,
+      "followed": 180814,
+      "observed": 246,
+      "followed_rate": 0.001,
+      "controls": 4330439,
+      "controls_recalled": 2471,
+      "controls_rate": 0.001,
+      "expected": 164.52,
+      "lift": 1.5,
+      "lift_ci": [
+       1.07,
+       1.92
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:egg",
+        "observed": 56,
+        "expected": 29.23,
+        "lift": 1.92
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 56,
+        "expected": 20.88,
+        "lift": 2.68
+       },
+       {
+        "ingredient": "en:wheat",
+        "observed": 55,
+        "expected": 43.97,
+        "lift": 1.25
+       },
+       {
+        "ingredient": "en:mustard",
+        "observed": 12,
+        "expected": 13.11,
+        "lift": 0.92
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 10,
+        "expected": 7.2,
+        "lift": 1.39
+       },
+       {
+        "ingredient": "en:barley",
+        "observed": 9,
+        "expected": 3.97,
+        "lift": 2.26
+       }
+      ]
+     },
+     "wave_symmetric": {
+      "events": 218,
+      "ingredients": 34,
+      "followed": 180814,
+      "observed": 268,
+      "followed_rate": 0.001,
+      "controls": 4330439,
+      "controls_recalled": 2485,
+      "controls_rate": 0.001,
+      "expected": 168.16,
+      "lift": 1.59,
+      "lift_ci": [
+       1.21,
+       2.01
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:wheat",
+        "observed": 65,
+        "expected": 47.07,
+        "lift": 1.38
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 58,
+        "expected": 29.74,
+        "lift": 1.95
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.93,
+        "lift": 2.77
+       },
+       {
+        "ingredient": "en:mustard",
+        "observed": 12,
+        "expected": 13.08,
+        "lift": 0.92
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 12,
+        "expected": 7.2,
+        "lift": 1.67
+       },
+       {
+        "ingredient": "en:barley",
+        "observed": 9,
+        "expected": 3.97,
+        "lift": 2.26
+       }
+      ]
+     },
+     "other_hazard_only": {
+      "events": 218,
+      "ingredients": 34,
+      "followed": 180814,
+      "observed": 246,
+      "followed_rate": 0.001,
+      "controls": 4330439,
+      "controls_recalled": 2327,
+      "controls_rate": 0.001,
+      "expected": 155.8,
+      "lift": 1.58,
+      "lift_ci": [
+       1.13,
+       2.01
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:egg",
+        "observed": 56,
+        "expected": 27.43,
+        "lift": 2.04
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 56,
+        "expected": 20.57,
+        "lift": 2.72
+       },
+       {
+        "ingredient": "en:wheat",
+        "observed": 55,
+        "expected": 40.43,
+        "lift": 1.36
+       },
+       {
+        "ingredient": "en:mustard",
+        "observed": 12,
+        "expected": 12.64,
+        "lift": 0.95
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 10,
+        "expected": 6.99,
+        "lift": 1.43
+       },
+       {
+        "ingredient": "en:barley",
+        "observed": 9,
+        "expected": 3.85,
+        "lift": 2.33
+       }
+      ]
+     },
+     "as_of_off": {
+      "events": 215,
+      "ingredients": 34,
+      "followed": 157852,
+      "observed": 241,
+      "followed_rate": 0.002,
+      "controls": 3716407,
+      "controls_recalled": 2291,
+      "controls_rate": 0.001,
+      "expected": 150.98,
+      "lift": 1.6,
+      "lift_ci": [
+       1.18,
+       2.04
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:fish",
+        "observed": 58,
+        "expected": 20.65,
+        "lift": 2.81
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 56,
+        "expected": 30.28,
+        "lift": 1.85
+       },
+       {
+        "ingredient": "en:wheat",
+        "observed": 47,
+        "expected": 36.85,
+        "lift": 1.28
+       },
+       {
+        "ingredient": "en:mustard",
+        "observed": 10,
+        "expected": 13.04,
+        "lift": 0.77
+       },
+       {
+        "ingredient": "en:almond",
+        "observed": 10,
+        "expected": 5.67,
+        "lift": 1.76
+       },
+       {
+        "ingredient": "en:barley",
+        "observed": 9,
+        "expected": 3.77,
+        "lift": 2.38
+       }
+      ]
+     }
+    },
+    "observed_products_all_families": {
+     "followed_product_events": 291660,
+     "followed_already_in_off_on_day_d": 262431,
+     "observed": 348,
+     "observed_already_in_off_on_day_d": 343,
+     "distinct_notices_behind_observed": 249
+    }
+   }
+  },
+  "original_edges": {}
+ },
+ "runtime_s": 27.4
+}

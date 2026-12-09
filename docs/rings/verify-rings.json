@@ -1,0 +1,830 @@
+{
+ "generated": "2026-12-09T22:50:54+00:00",
+ "store": {
+  "file": "sameplant.rl",
+  "bytes": 127553536,
+  "sha256": "14b23fed2d2c081be6ce3483836b52eff2d6a0be5938fa52993ca7de531bd009",
+  "opened": "read_only=True"
+ },
+ "command": "RELATE_TELEMETRY=0 python scripts/verify_rings.py sameplant.rl rings-backtest.json -o verify-rings.json --off-created off-created.tsv.gz",
+ "params": {
+  "quiet_days": 180,
+  "window_days": 90,
+  "episode_horizon_days": 180,
+  "size_tol": 0.3,
+  "min_peers": 5,
+  "bootstrap": 2000,
+  "seed_ring1": 20261209,
+  "seed": 20261210
+ },
+ "table": {
+  "window_days": 90,
+  "columns": [
+   "every_notice",
+   "one_per_episode",
+   "conservative_per_episode"
+  ],
+  "rows": {
+   "ring1_same_plant": {
+    "label": "1. Same plant",
+    "every_notice": {
+     "lift": 8.32,
+     "lift_ci": [
+      7.44,
+      9.22
+     ],
+     "observed": 357,
+     "expected": 42.91,
+     "units": 1222,
+     "events": 1222,
+     "controls": 545286,
+     "controls_with_a_notice": 8846
+    },
+    "one_per_episode": {
+     "lift": 4.08,
+     "lift_ci": [
+      3.47,
+      4.72
+     ],
+     "observed": 175,
+     "expected": 42.91,
+     "units": 1222,
+     "events": 1222,
+     "controls": 545286,
+     "controls_with_a_notice": 8846
+    },
+    "conservative_per_episode": {
+     "lift": 2.09,
+     "lift_ci": [
+      1.76,
+      2.43
+     ],
+     "observed": 156,
+     "expected": 74.63,
+     "units": 1081,
+     "events": 1081,
+     "controls": 59552,
+     "controls_with_a_notice": 3935
+    }
+   },
+   "ring2_contaminant": {
+    "label": "2. Same ingredient, contaminants",
+    "every_notice": {
+     "lift": 2.88,
+     "lift_ci": [
+      1.38,
+      5.12
+     ],
+     "observed": 274,
+     "expected": 95.14,
+     "units": 125961,
+     "events": 56,
+     "controls": 1620892,
+     "controls_with_a_notice": 978
+    },
+    "one_per_episode": {
+     "lift": 1.72,
+     "lift_ci": [
+      1.23,
+      2.33
+     ],
+     "observed": 73,
+     "expected": 42.38,
+     "units": 125961,
+     "events": 56,
+     "controls": 1620892,
+     "controls_with_a_notice": 781
+    },
+    "conservative_per_episode": {
+     "lift": 1.81,
+     "lift_ci": [
+      1.17,
+      2.44
+     ],
+     "observed": 55,
+     "expected": 30.4,
+     "units": 110846,
+     "events": 51,
+     "controls": 1400460,
+     "controls_with_a_notice": 664
+    }
+   },
+   "ring2_allergen": {
+    "label": "2. Same ingredient, undeclared allergens",
+    "every_notice": {
+     "lift": 1.73,
+     "lift_ci": [
+      1.37,
+      2.14
+     ],
+     "observed": 363,
+     "expected": 209.52,
+     "units": 187212,
+     "events": 226,
+     "controls": 4517935,
+     "controls_with_a_notice": 2978
+    },
+    "one_per_episode": {
+     "lift": 1.73,
+     "lift_ci": [
+      1.37,
+      2.14
+     ],
+     "observed": 362,
+     "expected": 209.05,
+     "units": 187212,
+     "events": 226,
+     "controls": 4517935,
+     "controls_with_a_notice": 2977
+    },
+    "conservative_per_episode": {
+     "lift": 1.59,
+     "lift_ci": [
+      1.2,
+      2.01
+     ],
+     "observed": 268,
+     "expected": 168.18,
+     "units": 180814,
+     "events": 218,
+     "controls": 4330439,
+     "controls_with_a_notice": 2486
+    }
+   },
+   "ring3_same_group": {
+    "label": "3. Same group",
+    "every_notice": {
+     "lift": 1.1,
+     "lift_ci": [
+      0.86,
+      1.58
+     ],
+     "observed": 184,
+     "expected": 166.71,
+     "units": 5749,
+     "events": 576,
+     "controls": 3750505,
+     "controls_with_a_notice": 40697
+    },
+    "one_per_episode": {
+     "lift": 1.05,
+     "lift_ci": [
+      0.81,
+      1.49
+     ],
+     "observed": 175,
+     "expected": 166.71,
+     "units": 5749,
+     "events": 576,
+     "controls": 3750505,
+     "controls_with_a_notice": 40697
+    },
+    "conservative_per_episode": {
+     "lift": 0.82,
+     "lift_ci": [
+      0.59,
+      1.05
+     ],
+     "observed": 75,
+     "expected": 91.75,
+     "units": 1186,
+     "events": 340,
+     "controls": 75385,
+     "controls_with_a_notice": 5453
+    }
+   }
+  }
+ },
+ "ring1": {
+  "raw": {
+   "units": 1222,
+   "events": 1222,
+   "observed": 357,
+   "expected": 42.91,
+   "lift": 8.32,
+   "lift_ci": [
+    7.44,
+    9.22
+   ],
+   "controls": 545286,
+   "controls_with_a_notice": 8846
+  },
+  "ep7": {
+   "units": 1222,
+   "events": 1222,
+   "observed": 175,
+   "expected": 42.91,
+   "lift": 4.08,
+   "lift_ci": [
+    3.47,
+    4.72
+   ],
+   "controls": 545286,
+   "controls_with_a_notice": 8846
+  },
+  "ep30": {
+   "units": 1222,
+   "events": 1222,
+   "observed": 125,
+   "expected": 42.91,
+   "lift": 2.91,
+   "lift_ci": [
+    2.41,
+    3.44
+   ],
+   "controls": 545286,
+   "controls_with_a_notice": 8846
+  },
+  "ep7h": {
+   "units": 1222,
+   "events": 1222,
+   "observed": 214,
+   "expected": 42.91,
+   "lift": 4.99,
+   "lift_ci": [
+    4.31,
+    5.7
+   ],
+   "controls": 545286,
+   "controls_with_a_notice": 8846
+  }
+ },
+ "ring1_conservative": {
+  "raw": {
+   "units": 1081,
+   "events": 1081,
+   "observed": 316,
+   "expected": 74.63,
+   "lift": 4.23,
+   "lift_ci": [
+    3.78,
+    4.69
+   ],
+   "controls": 59552,
+   "controls_with_a_notice": 3935
+  },
+  "ep7": {
+   "units": 1081,
+   "events": 1081,
+   "observed": 156,
+   "expected": 74.63,
+   "lift": 2.09,
+   "lift_ci": [
+    1.76,
+    2.43
+   ],
+   "controls": 59552,
+   "controls_with_a_notice": 3935
+  },
+  "ep30": {
+   "units": 1081,
+   "events": 1081,
+   "observed": 111,
+   "expected": 74.63,
+   "lift": 1.49,
+   "lift_ci": [
+    1.22,
+    1.78
+   ],
+   "controls": 59552,
+   "controls_with_a_notice": 3935
+  },
+  "ep7h": {
+   "units": 1081,
+   "events": 1081,
+   "observed": 190,
+   "expected": 74.63,
+   "lift": 2.55,
+   "lift_ci": [
+    2.19,
+    2.91
+   ],
+   "controls": 59552,
+   "controls_with_a_notice": 3935
+  }
+ },
+ "ring3": {
+  "raw": {
+   "units": 5749,
+   "events": 576,
+   "observed": 184,
+   "expected": 166.71,
+   "lift": 1.1,
+   "lift_ci": [
+    0.86,
+    1.58
+   ],
+   "controls": 3750505,
+   "controls_with_a_notice": 40697
+  },
+  "ep7": {
+   "units": 5749,
+   "events": 576,
+   "observed": 175,
+   "expected": 166.71,
+   "lift": 1.05,
+   "lift_ci": [
+    0.81,
+    1.49
+   ],
+   "controls": 3750505,
+   "controls_with_a_notice": 40697
+  },
+  "ep30": {
+   "units": 5749,
+   "events": 576,
+   "observed": 155,
+   "expected": 166.71,
+   "lift": 0.93,
+   "lift_ci": [
+    0.71,
+    1.33
+   ],
+   "controls": 3750505,
+   "controls_with_a_notice": 40697
+  },
+  "ep7h": {
+   "units": 5749,
+   "events": 576,
+   "observed": 175,
+   "expected": 166.71,
+   "lift": 1.05,
+   "lift_ci": [
+    0.81,
+    1.49
+   ],
+   "controls": 3750505,
+   "controls_with_a_notice": 40697
+  }
+ },
+ "ring3_conservative_like_for_like": {
+  "raw": {
+   "units": 1186,
+   "events": 340,
+   "observed": 80,
+   "expected": 91.75,
+   "lift": 0.87,
+   "lift_ci": [
+    0.67,
+    1.11
+   ],
+   "controls": 75385,
+   "controls_with_a_notice": 5453
+  },
+  "ep7": {
+   "units": 1186,
+   "events": 340,
+   "observed": 75,
+   "expected": 91.75,
+   "lift": 0.82,
+   "lift_ci": [
+    0.59,
+    1.05
+   ],
+   "controls": 75385,
+   "controls_with_a_notice": 5453
+  },
+  "ep30": {
+   "units": 1186,
+   "events": 340,
+   "observed": 71,
+   "expected": 91.75,
+   "lift": 0.77,
+   "lift_ci": [
+    0.55,
+    1.01
+   ],
+   "controls": 75385,
+   "controls_with_a_notice": 5453
+  },
+  "ep7h": {
+   "units": 1186,
+   "events": 340,
+   "observed": 75,
+   "expected": 91.75,
+   "lift": 0.82,
+   "lift_ci": [
+    0.59,
+    1.05
+   ],
+   "controls": 75385,
+   "controls_with_a_notice": 5453
+  }
+ },
+ "ring3_group_level": {
+  "raw": {
+   "events": 576,
+   "events_with_another_site_recalled": 128,
+   "expected": 113.43,
+   "lift": 1.13
+  },
+  "ep7": {
+   "events": 576,
+   "events_with_another_site_recalled": 122,
+   "expected": 113.43,
+   "lift": 1.08
+  }
+ },
+ "as_of_off": {
+  "recalled_products_made_at_a_plant": 2584,
+  "recalled_products_known_before": 2537,
+  "share_recalled_products_known_before": 0.982,
+  "links_total": 6544,
+  "links_barcode_only": 1913,
+  "links_barcode_only_known_before": 1889,
+  "share_links_by_health_mark": 0.708
+ },
+ "ring2": {
+  "lookback_60": {
+   "contaminant": {
+    "all": {
+     "events": 56,
+     "followed": 125961,
+     "observed": 274,
+     "expected": 95.14,
+     "controls": 1620892,
+     "controls_recalled": 978,
+     "lift": 2.88,
+     "lift_ci": [
+      1.38,
+      5.12
+     ]
+    },
+    "episode_7_days": {
+     "events": 56,
+     "followed": 125961,
+     "observed": 73,
+     "expected": 91.36,
+     "controls": 1620892,
+     "controls_recalled": 963,
+     "lift": 0.8,
+     "lift_ci": [
+      0.41,
+      1.66
+     ]
+    },
+    "episode_30_days": {
+     "events": 56,
+     "followed": 125961,
+     "observed": 42,
+     "expected": 90.29,
+     "controls": 1620892,
+     "controls_recalled": 958,
+     "lift": 0.47,
+     "lift_ci": [
+      0.24,
+      0.91
+     ]
+    },
+    "same_cause": {
+     "events": 56,
+     "followed": 125961,
+     "observed": 42,
+     "expected": 90.08,
+     "controls": 1620892,
+     "controls_recalled": 955,
+     "lift": 0.47,
+     "lift_ci": [
+      0.27,
+      0.85
+     ]
+    },
+    "wave_symmetric": {
+     "events": 56,
+     "followed": 125961,
+     "observed": 73,
+     "expected": 42.38,
+     "controls": 1620892,
+     "controls_recalled": 781,
+     "lift": 1.72,
+     "lift_ci": [
+      1.23,
+      2.33
+     ]
+    },
+    "other_hazard_only": {
+     "events": 56,
+     "followed": 125961,
+     "observed": 42,
+     "expected": 29.7,
+     "controls": 1620892,
+     "controls_recalled": 564,
+     "lift": 1.41,
+     "lift_ci": [
+      1.04,
+      1.82
+     ]
+    }
+   },
+   "allergen": {
+    "all": {
+     "events": 226,
+     "followed": 187212,
+     "observed": 363,
+     "expected": 209.52,
+     "controls": 4517935,
+     "controls_recalled": 2978,
+     "lift": 1.73,
+     "lift_ci": [
+      1.37,
+      2.14
+     ]
+    },
+    "episode_7_days": {
+     "events": 226,
+     "followed": 187212,
+     "observed": 362,
+     "expected": 209.05,
+     "controls": 4517935,
+     "controls_recalled": 2977,
+     "lift": 1.73,
+     "lift_ci": [
+      1.37,
+      2.14
+     ]
+    },
+    "episode_30_days": {
+     "events": 226,
+     "followed": 187212,
+     "observed": 347,
+     "expected": 205.39,
+     "controls": 4517935,
+     "controls_recalled": 2962,
+     "lift": 1.69,
+     "lift_ci": [
+      1.29,
+      2.13
+     ]
+    },
+    "same_cause": {
+     "events": 226,
+     "followed": 187212,
+     "observed": 340,
+     "expected": 205.39,
+     "controls": 4517935,
+     "controls_recalled": 2962,
+     "lift": 1.66,
+     "lift_ci": [
+      1.27,
+      2.07
+     ]
+    },
+    "wave_symmetric": {
+     "events": 226,
+     "followed": 187212,
+     "observed": 362,
+     "expected": 209.03,
+     "controls": 4517935,
+     "controls_recalled": 2976,
+     "lift": 1.73,
+     "lift_ci": [
+      1.37,
+      2.14
+     ]
+    },
+    "other_hazard_only": {
+     "events": 226,
+     "followed": 187212,
+     "observed": 340,
+     "expected": 196.25,
+     "controls": 4517935,
+     "controls_recalled": 2806,
+     "lift": 1.73,
+     "lift_ci": [
+      1.34,
+      2.13
+     ]
+    }
+   }
+  },
+  "lookback_90": {
+   "contaminant": {
+    "all": {
+     "events": 51,
+     "followed": 110846,
+     "observed": 79,
+     "expected": 51.66,
+     "controls": 1400460,
+     "controls_recalled": 763,
+     "lift": 1.53,
+     "lift_ci": [
+      1.13,
+      2.45
+     ]
+    },
+    "episode_7_days": {
+     "events": 51,
+     "followed": 110846,
+     "observed": 55,
+     "expected": 50.33,
+     "controls": 1400460,
+     "controls_recalled": 755,
+     "lift": 1.09,
+     "lift_ci": [
+      0.56,
+      2.39
+     ]
+    },
+    "episode_30_days": {
+     "events": 51,
+     "followed": 110846,
+     "observed": 33,
+     "expected": 49.48,
+     "controls": 1400460,
+     "controls_recalled": 753,
+     "lift": 0.67,
+     "lift_ci": [
+      0.34,
+      1.47
+     ]
+    },
+    "same_cause": {
+     "events": 51,
+     "followed": 110846,
+     "observed": 31,
+     "expected": 49.27,
+     "controls": 1400460,
+     "controls_recalled": 750,
+     "lift": 0.63,
+     "lift_ci": [
+      0.3,
+      1.35
+     ]
+    },
+    "wave_symmetric": {
+     "events": 51,
+     "followed": 110846,
+     "observed": 55,
+     "expected": 30.4,
+     "controls": 1400460,
+     "controls_recalled": 664,
+     "lift": 1.81,
+     "lift_ci": [
+      1.17,
+      2.44
+     ]
+    },
+    "other_hazard_only": {
+     "events": 51,
+     "followed": 110846,
+     "observed": 31,
+     "expected": 21.51,
+     "controls": 1400460,
+     "controls_recalled": 501,
+     "lift": 1.44,
+     "lift_ci": [
+      0.89,
+      1.99
+     ]
+    }
+   },
+   "allergen": {
+    "all": {
+     "events": 218,
+     "followed": 180814,
+     "observed": 269,
+     "expected": 168.66,
+     "controls": 4330439,
+     "controls_recalled": 2487,
+     "lift": 1.59,
+     "lift_ci": [
+      1.21,
+      2.01
+     ]
+    },
+    "episode_7_days": {
+     "events": 218,
+     "followed": 180814,
+     "observed": 268,
+     "expected": 168.18,
+     "controls": 4330439,
+     "controls_recalled": 2486,
+     "lift": 1.59,
+     "lift_ci": [
+      1.2,
+      2.01
+     ]
+    },
+    "episode_30_days": {
+     "events": 218,
+     "followed": 180814,
+     "observed": 253,
+     "expected": 164.52,
+     "controls": 4330439,
+     "controls_recalled": 2471,
+     "lift": 1.54,
+     "lift_ci": [
+      1.12,
+      1.99
+     ]
+    },
+    "same_cause": {
+     "events": 218,
+     "followed": 180814,
+     "observed": 246,
+     "expected": 164.52,
+     "controls": 4330439,
+     "controls_recalled": 2471,
+     "lift": 1.5,
+     "lift_ci": [
+      1.07,
+      1.92
+     ]
+    },
+    "wave_symmetric": {
+     "events": 218,
+     "followed": 180814,
+     "observed": 268,
+     "expected": 168.16,
+     "controls": 4330439,
+     "controls_recalled": 2485,
+     "lift": 1.59,
+     "lift_ci": [
+      1.21,
+      2.01
+     ]
+    },
+    "other_hazard_only": {
+     "events": 218,
+     "followed": 180814,
+     "observed": 246,
+     "expected": 155.8,
+     "controls": 4330439,
+     "controls_recalled": 2327,
+     "lift": 1.58,
+     "lift_ci": [
+      1.13,
+      2.01
+     ]
+    }
+   }
+  }
+ },
+ "reference": {
+  "file": "rings-backtest.json",
+  "generated": "2026-12-09T22:50:17+00:00",
+  "store_sha256": "14b23fed2d2c081be6ce3483836b52eff2d6a0be5938fa52993ca7de531bd009"
+ },
+ "comparison": {
+  "checks": 53,
+  "identical": 53,
+  "differences": 0,
+  "lines": [
+   "OK   ring 1 raw                                     {'units': 1222, 'events': 1222, 'observed': 357, 'expected': 42.91, 'lift': 8.32, 'lift_ci': [7.44, 9.22]}",
+   "OK   ring 1 conservative raw                        {'units': 1081, 'events': 1081, 'observed': 316, 'expected': 74.63, 'lift': 4.23, 'lift_ci': [3.78, 4.69]}",
+   "OK   ring 3 raw                                     {'units': 5749, 'events': 576, 'observed': 184, 'expected': 166.71, 'lift': 1.1, 'lift_ci': [0.86, 1.58]}",
+   "OK   ring 3 like-for-like raw                       {'units': 1186, 'events': 340, 'observed': 80, 'expected': 91.75, 'lift': 0.87, 'lift_ci': [0.67, 1.11]}",
+   "OK   ring 1 ep7                                     {'units': 1222, 'events': 1222, 'observed': 175, 'expected': 42.91, 'lift': 4.08, 'lift_ci': [3.47, 4.72]}",
+   "OK   ring 1 conservative ep7                        {'units': 1081, 'events': 1081, 'observed': 156, 'expected': 74.63, 'lift': 2.09, 'lift_ci': [1.76, 2.43]}",
+   "OK   ring 3 ep7                                     {'units': 5749, 'events': 576, 'observed': 175, 'expected': 166.71, 'lift': 1.05, 'lift_ci': [0.81, 1.49]}",
+   "OK   ring 3 like-for-like ep7                       {'units': 1186, 'events': 340, 'observed': 75, 'expected': 91.75, 'lift': 0.82, 'lift_ci': [0.59, 1.05]}",
+   "OK   ring 1 ep30                                    {'units': 1222, 'events': 1222, 'observed': 125, 'expected': 42.91, 'lift': 2.91, 'lift_ci': [2.41, 3.44]}",
+   "OK   ring 1 conservative ep30                       {'units': 1081, 'events': 1081, 'observed': 111, 'expected': 74.63, 'lift': 1.49, 'lift_ci': [1.22, 1.78]}",
+   "OK   ring 3 ep30                                    {'units': 5749, 'events': 576, 'observed': 155, 'expected': 166.71, 'lift': 0.93, 'lift_ci': [0.71, 1.33]}",
+   "OK   ring 3 like-for-like ep30                      {'units': 1186, 'events': 340, 'observed': 71, 'expected': 91.75, 'lift': 0.77, 'lift_ci': [0.55, 1.01]}",
+   "OK   ring 1 ep7 hazard only                         {'units': 1222, 'events': 1222, 'observed': 214, 'expected': 42.91, 'lift': 4.99, 'lift_ci': [4.31, 5.7]}",
+   "OK   ring 3 ep7 hazard only                         {'units': 5749, 'events': 576, 'observed': 175, 'expected': 166.71, 'lift': 1.05, 'lift_ci': [0.81, 1.49]}",
+   "OK   ring 3 group level raw                         {'events': 576, 'expected': 113.43, 'lift': 1.13}",
+   "OK   ring 3 group level ep7                         {'events': 576, 'expected': 113.43, 'lift': 1.08}",
+   "OK   ring 2 contaminant lookback 60 all             {'events': 56, 'observed': 274, 'expected': 95.14, 'lift': 2.88, 'lift_ci': [1.38, 5.12]}",
+   "OK   ring 2 contaminant lookback 60 episode_7_days  {'events': 56, 'observed': 73, 'expected': 91.36, 'lift': 0.8, 'lift_ci': [0.41, 1.66]}",
+   "OK   ring 2 contaminant lookback 60 episode_30_days {'events': 56, 'observed': 42, 'expected': 90.29, 'lift': 0.47, 'lift_ci': [0.24, 0.91]}",
+   "OK   ring 2 contaminant lookback 60 same_cause      {'events': 56, 'observed': 42, 'expected': 90.08, 'lift': 0.47, 'lift_ci': [0.27, 0.85]}",
+   "OK   ring 2 contaminant lookback 60 wave_symmetric  {'events': 56, 'observed': 73, 'expected': 42.38, 'lift': 1.72, 'lift_ci': [1.23, 2.33]}",
+   "OK   ring 2 contaminant lookback 60 other_hazard_only {'events': 56, 'observed': 42, 'expected': 29.7, 'lift': 1.41, 'lift_ci': [1.04, 1.82]}",
+   "OK   ring 2 allergen lookback 60 all                {'events': 226, 'observed': 363, 'expected': 209.52, 'lift': 1.73, 'lift_ci': [1.37, 2.14]}",
+   "OK   ring 2 allergen lookback 60 episode_7_days     {'events': 226, 'observed': 362, 'expected': 209.05, 'lift': 1.73, 'lift_ci': [1.37, 2.14]}",
+   "OK   ring 2 allergen lookback 60 episode_30_days    {'events': 226, 'observed': 347, 'expected': 205.39, 'lift': 1.69, 'lift_ci': [1.29, 2.13]}",
+   "OK   ring 2 allergen lookback 60 same_cause         {'events': 226, 'observed': 340, 'expected': 205.39, 'lift': 1.66, 'lift_ci': [1.27, 2.07]}",
+   "OK   ring 2 allergen lookback 60 wave_symmetric     {'events': 226, 'observed': 362, 'expected': 209.03, 'lift': 1.73, 'lift_ci': [1.37, 2.14]}",
+   "OK   ring 2 allergen lookback 60 other_hazard_only  {'events': 226, 'observed': 340, 'expected': 196.25, 'lift': 1.73, 'lift_ci': [1.34, 2.13]}",
+   "OK   ring 2 contaminant lookback 90 all             {'events': 51, 'observed': 79, 'expected': 51.66, 'lift': 1.53, 'lift_ci': [1.13, 2.45]}",
+   "OK   ring 2 contaminant lookback 90 episode_7_days  {'events': 51, 'observed': 55, 'expected': 50.33, 'lift': 1.09, 'lift_ci': [0.56, 2.39]}",
+   "OK   ring 2 contaminant lookback 90 episode_30_days {'events': 51, 'observed': 33, 'expected': 49.48, 'lift': 0.67, 'lift_ci': [0.34, 1.47]}",
+   "OK   ring 2 contaminant lookback 90 same_cause      {'events': 51, 'observed': 31, 'expected': 49.27, 'lift': 0.63, 'lift_ci': [0.3, 1.35]}",
+   "OK   ring 2 contaminant lookback 90 wave_symmetric  {'events': 51, 'observed': 55, 'expected': 30.4, 'lift': 1.81, 'lift_ci': [1.17, 2.44]}",
+   "OK   ring 2 contaminant lookback 90 other_hazard_only {'events': 51, 'observed': 31, 'expected': 21.51, 'lift': 1.44, 'lift_ci': [0.89, 1.99]}",
+   "OK   ring 2 allergen lookback 90 all                {'events': 218, 'observed': 269, 'expected': 168.66, 'lift': 1.59, 'lift_ci': [1.21, 2.01]}",
+   "OK   ring 2 allergen lookback 90 episode_7_days     {'events': 218, 'observed': 268, 'expected': 168.18, 'lift': 1.59, 'lift_ci': [1.2, 2.01]}",
+   "OK   ring 2 allergen lookback 90 episode_30_days    {'events': 218, 'observed': 253, 'expected': 164.52, 'lift': 1.54, 'lift_ci': [1.12, 1.99]}",
+   "OK   ring 2 allergen lookback 90 same_cause         {'events': 218, 'observed': 246, 'expected': 164.52, 'lift': 1.5, 'lift_ci': [1.07, 1.92]}",
+   "OK   ring 2 allergen lookback 90 wave_symmetric     {'events': 218, 'observed': 268, 'expected': 168.16, 'lift': 1.59, 'lift_ci': [1.21, 2.01]}",
+   "OK   ring 2 allergen lookback 90 other_hazard_only  {'events': 218, 'observed': 246, 'expected': 155.8, 'lift': 1.58, 'lift_ci': [1.13, 2.01]}",
+   "OK   OFF created before the notice                  {'share_recalled_products_known_before': 0.982}",
+   "OK   table ring1_same_plant every_notice            {'units': 1222, 'events': 1222, 'observed': 357, 'expected': 42.91, 'lift': 8.32, 'lift_ci': [7.44, 9.22]}",
+   "OK   table ring1_same_plant one_per_episode         {'units': 1222, 'events': 1222, 'observed': 175, 'expected': 42.91, 'lift': 4.08, 'lift_ci': [3.47, 4.72]}",
+   "OK   table ring1_same_plant conservative_per_episode {'units': 1081, 'events': 1081, 'observed': 156, 'expected': 74.63, 'lift': 2.09, 'lift_ci': [1.76, 2.43]}",
+   "OK   table ring2_contaminant every_notice           {'units': 125961, 'events': 56, 'observed': 274, 'expected': 95.14, 'lift': 2.88, 'lift_ci': [1.38, 5.12]}",
+   "OK   table ring2_contaminant one_per_episode        {'units': 125961, 'events': 56, 'observed': 73, 'expected': 42.38, 'lift': 1.72, 'lift_ci': [1.23, 2.33]}",
+   "OK   table ring2_contaminant conservative_per_episode {'units': 110846, 'events': 51, 'observed': 55, 'expected': 30.4, 'lift': 1.81, 'lift_ci': [1.17, 2.44]}",
+   "OK   table ring2_allergen every_notice              {'units': 187212, 'events': 226, 'observed': 363, 'expected': 209.52, 'lift': 1.73, 'lift_ci': [1.37, 2.14]}",
+   "OK   table ring2_allergen one_per_episode           {'units': 187212, 'events': 226, 'observed': 362, 'expected': 209.05, 'lift': 1.73, 'lift_ci': [1.37, 2.14]}",
+   "OK   table ring2_allergen conservative_per_episode  {'units': 180814, 'events': 218, 'observed': 268, 'expected': 168.18, 'lift': 1.59, 'lift_ci': [1.2, 2.01]}",
+   "OK   table ring3_same_group every_notice            {'units': 5749, 'events': 576, 'observed': 184, 'expected': 166.71, 'lift': 1.1, 'lift_ci': [0.86, 1.58]}",
+   "OK   table ring3_same_group one_per_episode         {'units': 5749, 'events': 576, 'observed': 175, 'expected': 166.71, 'lift': 1.05, 'lift_ci': [0.81, 1.49]}",
+   "OK   table ring3_same_group conservative_per_episode {'units': 1186, 'events': 340, 'observed': 75, 'expected': 91.75, 'lift': 0.82, 'lift_ci': [0.59, 1.05]}"
+  ],
+  "same_store": true
+ },
+ "seconds": 13.2
+}

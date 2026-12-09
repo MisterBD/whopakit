@@ -75,7 +75,7 @@ curl -s $API/api/recalls/cascade-backtest | python3 -c "import json,sys; d=json.
 357 1222 0.292 0.035 8.32 [7.44, 9.22] 4.23 [3.78, 4.69]
 ```
 
-(After a first recall at a plant, 357 of 1,222 plants got another notice within 90 days, 29.2%; similar plants quiet on the same day: 3.5%. That is x8.32 counting every notice. In half of these cases every later notice belonged to the same episode (same hazard within 7 days, same lot or same product); counted once per episode, it is x4.08 (3.47 to 4.72), the README's headline: `python ring3_backtest.py store/sameplant.rl -o ring3.json`, details in [BACKTESTS.md](BACKTESTS.md). A retrospective reconstruction, not a prediction.)
+(After a first recall at a plant, 357 of 1,222 plants got another notice within 90 days, 29.2%; similar plants quiet on the same day: 3.5%. That is x8.32 counting every notice. In half of these cases every later notice belonged to the same episode (same hazard within 7 days, same lot or same product); counted once per episode, it is x4.08 (3.47 to 4.72), the README's headline: `python scripts/rings_backtest.py store/sameplant.rl -o rings.json`, recounted by `python scripts/verify_rings.py store/sameplant.rl rings.json`, details in [BACKTESTS.md](BACKTESTS.md#rerun). A retrospective reconstruction, not a prediction.)
 
 The rings of recall 4157, each product counted once, in its closest ring (ring, products, hops of the example path):
 
@@ -182,7 +182,7 @@ python -m pytest
 python scripts/crosscheck.py
 ```
 ```text
-135 passed
+136 passed
 examples/morbier.rl: 29 of 29 French recalls that name a plant agree with the plain-Python recount (4,093 sister products compared)
 ```
 
@@ -246,7 +246,7 @@ relate --database examples/morbier.rl --read-only --mode table "MATCH (r:Recall)
 | [brands.py](../brands.py), [cascade_backtest.py](../cascade_backtest.py) | brand pages and recall record; the cascade backtest and the multi-hop queries (plants of the same brand families, shortest chain from a recall to a product) |
 | [mcp_tools.py](../mcp_tools.py) | the food tools MCP server (10 tools, `recall_rings` among them, JSON-RPC by hand, no extra dependency) |
 | `layer_groups.py`, `layer_ingredients.py` | the group and ingredient layers, added by `build.py` with `SP_LAYERS=groups,ingredients` |
-| `ring3_backtest.py`, `verify_episodes.py`, `recheck_tiers.py` | the backtests of the three rings, one per episode, their separate recount, and ring 2 with the 2021 wave set aside for both groups |
+| [scripts/rings_backtest.py](../scripts/rings_backtest.py), [scripts/verify_rings.py](../scripts/verify_rings.py) | the backtests of the three rings (every notice, one per episode, conservative; ring 2 with the 2021 wave set aside for both groups) and their separate recount; outputs with the store's sha256 in [rings/](rings/) |
 | [additives.py](../additives.py) | our score and the additive helpers (`CONTAINS`, `EVIDENCE`) |
 | [agent_core.py](../agent_core.py), [agent_api.py](../agent_api.py) | the agent: read-only Cypher guard, Relate CLI, memory written back as `(:AgentRun)` |
 | [scripts/verify.py](../scripts/verify.py), [scripts/crosscheck.py](../scripts/crosscheck.py), [tests/](../tests) | the checks above |

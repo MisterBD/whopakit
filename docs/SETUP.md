@@ -23,7 +23,7 @@ python scripts/verify.py store/sameplant.rl
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                                   # 135 passed
+python -m pytest                                   # 136 passed
 python scripts/crosscheck.py examples/morbier.rl   # 29 of 29 French recalls agree with the plain-Python recount
 ```
 
