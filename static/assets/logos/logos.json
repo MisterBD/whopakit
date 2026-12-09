@@ -1,6 +1,6 @@
 {
  "credit": "Logos: Wikimedia Commons via Wikidata, and brand websites. Trademarks belong to their owners.",
- "source": "Wikidata property P154 (logo image) and Wikimedia Commons files, displayed live from Commons (never copied); plus logos copied from the brands' official websites into files/ (source 'site' or 'kaito'), or found by image search and taken from the most reliable page found (source 'image-search'); origin URL and page kept per entry.",
+ "source": "Wikidata property P154 (logo image) and Wikimedia Commons files, displayed live from Commons (never copied); plus logos copied from the brands' official websites into files/ (source 'site' or 'kaito'), or found by image search and taken from the most reliable page found (source 'image-search'); origin URL and page kept per entry; plus logos cropped from product photos (source 'pack-photo': Open Food Facts front photos, or a retailer's product image, located with a vision model, checked by hand on at least two packs).",
  "generated": "2026-12-09",
  "logos": {
   "activia": {
@@ -13,6 +13,18 @@
    "license": "Public domain",
    "source": "wikidata",
    "role": "brand"
+  },
+  "adelie": {
+   "name": "Adélie",
+   "file": "files/adelie.webp",
+   "url": "files/adelie.webp",
+   "src": "files/adelie.webp",
+   "page": "https://www.intermarche.com/enseigne/marques/adelie",
+   "origin": "https://images.ctfassets.net/26cqtpvnd0cd/1SBYOtnhC0m7oQ1zGSmB5s/a990928761dd1ddf34b5056334f080e5/Logo_Adelie.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Intermarché own label (ice cream), from intermarche.com.",
+   "role": "own-label"
   },
   "ahorramas": {
    "name": "Ahorramas",
@@ -95,6 +107,18 @@
    "note": "Ahorramas own label (Spain); found on the design agency's portfolio (lineaclara.com).",
    "role": "own-label"
   },
+  "alpenfest-style": {
+   "name": "Alpenfest style",
+   "file": "files/alpenfest-style.webp",
+   "url": "files/alpenfest-style.webp",
+   "src": "files/alpenfest-style.webp",
+   "page": "https://world.openfoodfacts.org/product/20643935",
+   "origin": "https://world.openfoodfacts.org/product/20643935",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Lidl own label (cheese). Cropped from the front photo of product 20643935 on Open Food Facts; the same logo appears on product 4056489055037.",
+   "role": "own-label"
+  },
   "alteza": {
    "name": "Alteza",
    "file": "files/alteza.png",
@@ -106,6 +130,38 @@
    "source": "kaito",
    "note": "Spanish own label shown by masymas (not Lidl).",
    "role": "own-label"
+  },
+  "amadori": {
+   "name": "Amadori",
+   "file": "files/amadori.png",
+   "url": "files/amadori.png",
+   "src": "files/amadori.png",
+   "page": "https://www.amadori.it/",
+   "origin": "https://www.amadori.it/hubfs/logo_amadori/Amadori_logo_new_piccolo2.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "andechser-natur": {
+   "name": "Andechser Natur",
+   "file": "Andechser Molkerei Logo.svg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Andechser_Molkerei_Logo.svg?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Andechser_Molkerei_Logo.svg/250px-Andechser_Molkerei_Logo.svg.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Andechser_Molkerei_Logo.svg",
+   "license": "Public domain",
+   "source": "commons",
+   "role": "brand"
+  },
+  "andros": {
+   "name": "Andros",
+   "file": "files/andros.png",
+   "url": "files/andros.png",
+   "src": "files/andros.png",
+   "page": "https://www.andros.fr/",
+   "origin": "https://www.andros.fr/ (inline SVG of the page header)",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
   },
   "aoste": {
    "name": "Aoste",
@@ -140,6 +196,18 @@
    "source": "kaito",
    "note": "Official file located by Kaito (browsing agent), downloaded and checked here.",
    "role": "own-label"
+  },
+  "artica": {
+   "name": "Artica",
+   "file": "files/artica.png",
+   "url": "files/artica.png",
+   "src": "files/artica.png",
+   "page": "https://articafood.it/menu/",
+   "origin": "https://articafood.it/wp-content/uploads/2022/04/artica-logo-300x102.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Italian frozen food brand, from articafood.it.",
+   "role": "brand"
   },
   "asda": {
    "name": "Asda",
@@ -181,6 +249,18 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Auchan_Retail_logo.svg/250px-Auchan_Retail_logo.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Auchan_Retail_logo.svg",
    "license": "Public domain"
+  },
+  "avesani": {
+   "name": "Avesani",
+   "file": "files/avesani.png",
+   "url": "files/avesani.png",
+   "src": "files/avesani.png",
+   "page": "https://www.pastificioavesani.com/",
+   "origin": "https://www.pastificioavesani.com/images/logo2.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Pastificio Avesani, from pastificioavesani.com.",
+   "role": "brand"
   },
   "axfood": {
    "name": "Axfood",
@@ -482,6 +562,29 @@
    "page": "https://commons.wikimedia.org/wiki/File:Logo_Groupe_TOUPARGEL.jpg",
    "license": "CC BY-SA 4.0"
   },
+  "babybel": {
+   "name": "Babybel",
+   "file": "files/babybel.png",
+   "url": "files/babybel.png",
+   "src": "files/babybel.png",
+   "page": "https://babybel.fr/",
+   "origin": "https://babybel.fr/wp-content/themes/babybel/dist/images/babybel-logo-w210.webp",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "bahier": {
+   "name": "Bahier",
+   "file": "files/bahier.webp",
+   "url": "files/bahier.webp",
+   "src": "files/bahier.webp",
+   "page": "https://world.openfoodfacts.org/product/3180054521007",
+   "origin": "https://world.openfoodfacts.org/product/3180054521007",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Charcuteries Bahier. Cropped from the front photo of product 3180054521007 on Open Food Facts; the same logo appears on product 3180050228092.",
+   "role": "brand"
+  },
   "basko": {
    "name": "Basko",
    "file": "files/basko.svg",
@@ -492,6 +595,18 @@
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "site",
    "role": "retailer"
+  },
+  "bauer": {
+   "name": "Bauer",
+   "file": "files/bauer.png",
+   "url": "files/bauer.png",
+   "src": "files/bauer.png",
+   "page": "https://www.bauer-natur.de/",
+   "origin": "https://www.bauer-natur.de/img/bauer-natur-logo.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Privatmolkerei Bauer (Wasserburg), from bauer-natur.de.",
+   "role": "brand"
   },
   "bel": {
    "name": "Bel",
@@ -524,6 +639,39 @@
    "source": "commons",
    "role": "retailer"
   },
+  "berchtesgadener-land": {
+   "name": "Berchtesgadener Land",
+   "file": "files/berchtesgadener-land.png",
+   "url": "files/berchtesgadener-land.png",
+   "src": "files/berchtesgadener-land.png",
+   "page": "https://bergbauernmilch.de/",
+   "origin": "https://bergbauernmilch.de/_Resources/Static/Packages/Bgl.Website/Images/logo-bgl.svg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "bergader": {
+   "name": "Bergader",
+   "qid": "Q819305",
+   "file": "Bergader Logo.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bergader_Logo.jpg?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Bergader_Logo.jpg/250px-Bergader_Logo.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bergader_Logo.jpg",
+   "license": "CC BY-SA 4.0",
+   "source": "wikidata",
+   "role": "brand"
+  },
+  "bertagni": {
+   "name": "Bertagni",
+   "qid": "Q3638898",
+   "file": "Bertagni-logo.png",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bertagni-logo.png?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Bertagni-logo.png/250px-Bertagni-logo.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Bertagni-logo.png",
+   "license": "CC BY-SA 3.0",
+   "source": "wikidata",
+   "role": "brand"
+  },
   "biedronka": {
    "name": "Biedronka",
    "file": "files/biedronka.png",
@@ -535,6 +683,18 @@
    "source": "site",
    "note": "Wikidata P154 is a photo-like JPEG (2016 Logo Biedronki.jpg); the official site file is cleaner.",
    "role": "retailer"
+  },
+  "bien-vu": {
+   "name": "Bien Vu !",
+   "file": "files/bien-vu.webp",
+   "url": "files/bien-vu.webp",
+   "src": "files/bien-vu.webp",
+   "page": "https://world.openfoodfacts.org/product/3660992004942",
+   "origin": "https://world.openfoodfacts.org/product/3660992004942",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3660992004942 on Open Food Facts; the same logo appears on product 3660992080021. The colour of the logo changes with the product range (red for cheese, green for others).",
+   "role": "own-label"
   },
   "bigard": {
    "name": "Bigard",
@@ -602,6 +762,17 @@
    "source": "site",
    "role": "retailer"
   },
+  "bioporc": {
+   "name": "Bioporc",
+   "file": "files/bioporc.png",
+   "url": "files/bioporc.png",
+   "src": "files/bioporc.png",
+   "page": "https://www.bioporc.com/",
+   "origin": "https://www.bioporc.com/img/Logos/Logo-Bioporc.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "bledina": {
    "name": "Blédina",
    "file": "files/bledina.svg",
@@ -637,6 +808,17 @@
    "note": "Current logo (2022), from bofrost.fr.",
    "role": "retailer"
   },
+  "boklunder": {
+   "name": "Böklunder",
+   "file": "files/boklunder.png",
+   "url": "files/boklunder.png",
+   "src": "files/boklunder.png",
+   "page": "https://www.boeklunder.de/",
+   "origin": "https://www.boeklunder.de/_assets/09b4de0740236932b45deb96f22d776c/Images/Logo.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "bonarea": {
    "name": "bonÀrea",
    "file": "files/bonarea.svg",
@@ -669,6 +851,17 @@
    "note": "Official file located by Kaito (browsing agent), downloaded and checked here.",
    "role": "own-label"
   },
+  "bonne-maman": {
+   "name": "Bonne Maman",
+   "qid": "Q54552919",
+   "file": "Bonne Maman logo.png",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bonne_Maman_logo.png?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Bonne_Maman_logo.png/250px-Bonne_Maman_logo.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Bonne_Maman_logo.png",
+   "license": "Public domain",
+   "source": "wikidata",
+   "role": "brand"
+  },
   "bonneterre": {
    "name": "Bonneterre",
    "file": "files/bonneterre.png",
@@ -691,6 +884,30 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "boucheries-andre": {
+   "name": "Boucheries André",
+   "file": "files/boucheries-andre.webp",
+   "url": "files/boucheries-andre.webp",
+   "src": "files/boucheries-andre.webp",
+   "page": "https://world.openfoodfacts.org/product/0208958022635",
+   "origin": "https://world.openfoodfacts.org/product/0208958022635",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 0208958022635 on Open Food Facts; the same logo appears on product 0204202042701.",
+   "role": "brand"
+  },
+  "bouton-d-or": {
+   "name": "Bouton d'Or",
+   "file": "files/bouton-d-or.png",
+   "url": "files/bouton-d-or.png",
+   "src": "files/bouton-d-or.png",
+   "page": "http://www.centrecommercial-dinard.com/votre-intermarche/producteurs-commercants",
+   "origin": "http://www.centrecommercial-dinard.com/upload/images/bouton-d-or(1).png",
+   "license": "Trademark of its owner. Shown for identification only.",
+   "source": "image-search",
+   "note": "Intermarché own label (Producteurs & Commerçants range); logo from the website of an Intermarché store.",
+   "role": "own-label"
+  },
   "bredial": {
    "name": "Brédial",
    "file": "files/bredial.png",
@@ -703,6 +920,41 @@
    "note": "Published by the company's investor (breizh-rebond.fr).",
    "role": "brand"
   },
+  "bressor": {
+   "name": "Bressor",
+   "file": "files/bressor.png",
+   "url": "files/bressor.png",
+   "src": "files/bressor.png",
+   "page": "https://www.linkedin.com/company/bressor-sa",
+   "origin": "https://media.licdn.com/dms/image/v2/C4E0BAQEPZaqDZ2WuXg/company-logo_200_200/company-logo_200_200/0/1663231283563/bressor_sa_logo?e=2147483647&v=beta&t=Vr7-DkXfy2n3-WFBAc72-g8sUmpqBDrdtBWnLkO7irc",
+   "license": "Trademark of its owner. Shown for identification only.",
+   "source": "image-search",
+   "note": "Logo of the company page of Bressor SA on LinkedIn.",
+   "role": "brand"
+  },
+  "brets": {
+   "name": "Brets",
+   "file": "files/brets.png",
+   "url": "files/brets.png",
+   "src": "files/brets.png",
+   "page": "https://www.brets.fr/",
+   "origin": "https://www.brets.fr/_next/static/media/logo-background.9ea351f0.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "broceliande": {
+   "name": "Brocéliande",
+   "file": "files/broceliande.png",
+   "url": "files/broceliande.png",
+   "src": "files/broceliande.png",
+   "page": "https://www.broceliande.fr/fr",
+   "origin": "https://www.broceliande.fr/fr (header logo, inline image)",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Charcuterie brand of the Cooperl cooperative, from broceliande.fr.",
+   "role": "brand"
+  },
   "calin": {
    "name": "Calin",
    "file": "files/calin.png",
@@ -713,6 +965,30 @@
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "site",
    "note": "Yoplait brand.",
+   "role": "brand"
+  },
+  "campagne-de-france": {
+   "name": "Campagne de France",
+   "file": "files/campagne-de-france.webp",
+   "url": "files/campagne-de-france.webp",
+   "src": "files/campagne-de-france.webp",
+   "page": "https://world.openfoodfacts.org/product/3265776307334",
+   "origin": "https://world.openfoodfacts.org/product/3265776307334",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3265776307334 on Open Food Facts; the same logo appears on product 3265776623298.",
+   "role": "brand"
+  },
+  "candia": {
+   "name": "Candia",
+   "file": "files/candia.png",
+   "url": "files/candia.png",
+   "src": "files/candia.png",
+   "page": "https://sodiaal.coop/lait-creme-beurre/",
+   "origin": "https://sodiaal.coop/wp-content/uploads/2022/11/Candia_Logo.jpg.webp",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Sodiaal brand, from sodiaal.coop.",
    "role": "brand"
   },
   "carrefour": {
@@ -748,6 +1024,18 @@
    "license": "Public domain",
    "source": "wikidata",
    "role": "retailer"
+  },
+  "centrale-del-latte-di-vicenza": {
+   "name": "Centrale del Latte di Vicenza",
+   "file": "files/centrale-del-latte-di-vicenza.png",
+   "url": "files/centrale-del-latte-di-vicenza.png",
+   "src": "files/centrale-del-latte-di-vicenza.png",
+   "page": "https://centralelatteitalia.com/marchi/",
+   "origin": "https://centralelatteitalia.com/wp-content/uploads/2016/06/cdl_vicenza.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "From the site of its parent company, Centrale del Latte d'Italia.",
+   "role": "brand"
   },
   "chabrior": {
    "name": "Chabrior",
@@ -796,6 +1084,52 @@
    "note": "Image from the USPTO trademark record of Lidl.",
    "role": "own-label"
   },
+  "chevretine": {
+   "name": "Chèvretine",
+   "file": "files/chevretine.webp",
+   "url": "files/chevretine.webp",
+   "src": "files/chevretine.webp",
+   "page": "https://world.openfoodfacts.org/product/3228021160054",
+   "origin": "https://world.openfoodfacts.org/product/3228021160054",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Président (Lactalis) goat cheese range. Cropped from the front photo of product 3228021160054 on Open Food Facts; the same logo appears on product 3228021160078.",
+   "role": "brand"
+  },
+  "cite-marine": {
+   "name": "Cité Marine",
+   "file": "files/cite-marine.png",
+   "url": "files/cite-marine.png",
+   "src": "files/cite-marine.png",
+   "page": "https://www.cite-marine.fr/",
+   "origin": "https://www.cite-marine.fr/wp-content/uploads/2020/04/logo-cite-marine-1.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "citterio": {
+   "name": "Citterio",
+   "file": "files/citterio.svg",
+   "url": "files/citterio.svg",
+   "src": "files/citterio.svg",
+   "page": "https://www.citterio.com/",
+   "origin": "https://www.citterio.com/static/images/logo.svg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "colla": {
+   "name": "Colla",
+   "file": "files/colla.png",
+   "url": "files/colla.png",
+   "src": "files/colla.png",
+   "page": "https://collaspa.it/en/our-brands/",
+   "origin": "https://collaspa.it/wp-content/uploads/2022/11/Maestri-Formaggiai.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Colla S.p.A. (cheese), from collaspa.it.",
+   "role": "brand"
+  },
   "colruyt": {
    "name": "Colruyt",
    "qid": "Q2363991",
@@ -825,6 +1159,18 @@
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "site",
    "role": "retailer"
+  },
+  "connetable": {
+   "name": "Connétable",
+   "file": "files/connetable.png",
+   "url": "files/connetable.png",
+   "src": "files/connetable.png",
+   "page": "https://connetable.com/",
+   "origin": "https://connetable.com/wp-content/uploads/cropped-CONNETABLE-favicon-192x192.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Site icon of connetable.com (the logo on its black cartouche).",
+   "role": "brand"
   },
   "consum": {
    "name": "Consum",
@@ -910,6 +1256,30 @@
    "note": "Aldi Süd own label (the store family 'Cucina' is 90 % German products).",
    "role": "own-label"
   },
+  "cuisine-evasion": {
+   "name": "Cuisine Evasion",
+   "file": "files/cuisine-evasion.webp",
+   "url": "files/cuisine-evasion.webp",
+   "src": "files/cuisine-evasion.webp",
+   "page": "https://world.openfoodfacts.org/product/3270160393107",
+   "origin": "https://world.openfoodfacts.org/product/3270160393107",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Picard range. Cropped from the front photo of product 3270160393107 on Open Food Facts; the same logo appears on product 3270160866021. The colour changes with the product.",
+   "role": "own-label"
+  },
+  "cuor-di-malga": {
+   "name": "Cuor di Malga",
+   "file": "files/cuor-di-malga.webp",
+   "url": "files/cuor-di-malga.webp",
+   "src": "files/cuor-di-malga.webp",
+   "page": "https://world.openfoodfacts.org/product/8033520512526",
+   "origin": "https://world.openfoodfacts.org/product/8033520512526",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Lidl Italy own label (dairy). Cropped from the front photo of product 8033520512526 on Open Food Facts; the same logo appears on product 8033520514278.",
+   "role": "own-label"
+  },
   "danette": {
    "name": "Danette",
    "file": "Danette Logo.svg",
@@ -951,6 +1321,18 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Delhaize_wordmark.svg/250px-Delhaize_wordmark.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Delhaize_wordmark.svg",
    "license": "Public domain"
+  },
+  "delisse": {
+   "name": "Délisse",
+   "file": "files/delisse.webp",
+   "url": "files/delisse.webp",
+   "src": "files/delisse.webp",
+   "page": "https://world.openfoodfacts.org/product/3564700198230",
+   "origin": "https://world.openfoodfacts.org/product/3564700198230",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "E.Leclerc own label (Marque Repère dairy range), logo redesigned in 2026. Cropped from the front photo of product 3564700198230 on Open Food Facts; the same logo appears on product 3564700608265. The Marque Repère badge at the left edge was cut off.",
+   "role": "own-label"
   },
   "delpeyrat": {
    "name": "Delpeyrat",
@@ -998,6 +1380,18 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "despi": {
+   "name": "Despi",
+   "file": "files/despi.webp",
+   "url": "files/despi.webp",
+   "src": "files/despi.webp",
+   "page": "https://world.openfoodfacts.org/product/2228532023559",
+   "origin": "https://world.openfoodfacts.org/product/2228532023559",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Despi Le Charcutier. Cropped from the front photo of product 2228532023559 on Open Food Facts; the same logo appears on product 3701027900096.",
+   "role": "brand"
+  },
   "dia": {
    "name": "Dia",
    "qid": "Q925132",
@@ -1017,6 +1411,41 @@
    "license": "Public domain",
    "source": "wikidata",
    "role": "retailer"
+  },
+  "domaine-picard": {
+   "name": "Domaine Picard",
+   "file": "files/domaine-picard.webp",
+   "url": "files/domaine-picard.webp",
+   "src": "files/domaine-picard.webp",
+   "page": "https://world.openfoodfacts.org/product/2619028013015",
+   "origin": "https://world.openfoodfacts.org/product/2619028013015",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 2619028013015 on Open Food Facts; the same logo appears on product 2252519027421.",
+   "role": "brand"
+  },
+  "douce-france": {
+   "name": "Douce France",
+   "file": "files/douce-france.png",
+   "url": "files/douce-france.png",
+   "src": "files/douce-france.png",
+   "page": "https://www.douce-france.fr/",
+   "origin": "https://www.douce-france.fr/wp-content/themes/douce-france/assets/images/logo-douce-france.webp",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Header logo of douce-france.fr; the same logo is on the packs (Open Food Facts products 0212548043498 and 0264878101089).",
+   "role": "brand"
+  },
+  "dr-oetker": {
+   "name": "Dr. Oetker",
+   "qid": "Q688668",
+   "file": "Dr. Oetker-Logo.svg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dr._Oetker-Logo.svg?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Dr._Oetker-Logo.svg/250px-Dr._Oetker-Logo.svg.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Dr._Oetker-Logo.svg",
+   "license": "Public domain",
+   "source": "wikidata",
+   "role": "brand"
   },
   "dulano": {
    "name": "Dulano",
@@ -1093,6 +1522,30 @@
    "source": "site",
    "role": "brand"
   },
+  "en-cuisine": {
+   "name": "En Cuisine",
+   "file": "files/en-cuisine.webp",
+   "url": "files/en-cuisine.webp",
+   "src": "files/en-cuisine.webp",
+   "page": "https://world.openfoodfacts.org/product/3560071125882",
+   "origin": "https://world.openfoodfacts.org/product/3560071125882",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3560071125882 on Open Food Facts; the same logo appears on product 3560070441655.",
+   "role": "own-label"
+  },
+  "entremont": {
+   "name": "EntreMont",
+   "file": "files/entremont.svg",
+   "url": "files/entremont.svg",
+   "src": "files/entremont.svg",
+   "page": "https://entremont.com/",
+   "origin": "https://entremont.com/wp-content/uploads/2025/08/Logo_Entremont_2025.svg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Logo introduced in 2025, from entremont.com.",
+   "role": "brand"
+  },
   "envia": {
    "name": "Envia",
    "file": "files/envia.png",
@@ -1113,6 +1566,18 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Eroski_logo.svg/250px-Eroski_logo.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Eroski_logo.svg",
    "license": "Public domain"
+  },
+  "esencia-andalusi": {
+   "name": "Esencia Andalusí",
+   "file": "files/esencia-andalusi.webp",
+   "url": "files/esencia-andalusi.webp",
+   "src": "files/esencia-andalusi.webp",
+   "page": "https://world.openfoodfacts.org/product/8414606446155",
+   "origin": "https://world.openfoodfacts.org/product/8414606446155",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 8414606446155 on Open Food Facts; the same logo appears on product 8414606446407. The colour of the logo changes with the product.",
+   "role": "brand"
   },
   "esselunga": {
    "name": "Esselunga",
@@ -1146,6 +1611,29 @@
    "note": "Logo of the Thônes farmers' cooperative (Le Farto), as listed on its PagesJaunes business page.",
    "role": "brand"
   },
+  "ferial": {
+   "name": "Férial",
+   "file": "files/ferial.png",
+   "url": "files/ferial.png",
+   "src": "files/ferial.png",
+   "page": "https://www.kermene.fr/",
+   "origin": "https://www.kermene.fr/wp-content/uploads/2020/11/logo_ferial.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "E.Leclerc own label (Marque Repère charcuterie), from the site of Kermené, E.Leclerc's meat and deli producer.",
+   "role": "own-label"
+  },
+  "ferme-des-peupliers": {
+   "name": "Ferme des Peupliers",
+   "file": "files/ferme-des-peupliers.png",
+   "url": "files/ferme-des-peupliers.png",
+   "src": "files/ferme-des-peupliers.png",
+   "page": "https://www.fermedespeupliers.fr/en",
+   "origin": "https://www.fermedespeupliers.fr/img/logo-center.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "ferrero": {
    "name": "Ferrero",
    "qid": "Q269792",
@@ -1166,6 +1654,18 @@
    "source": "site",
    "note": "Inline SVG of the site header (no separate file on the site).",
    "role": "brand"
+  },
+  "fiorini": {
+   "name": "Fiorini",
+   "file": "files/fiorini.webp",
+   "url": "files/fiorini.webp",
+   "src": "files/fiorini.webp",
+   "page": "https://world.openfoodfacts.org/product/3250390855613",
+   "origin": "https://world.openfoodfacts.org/product/3250390855613",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Intermarché own label (pizza, Producteurs & Commerçants range). Cropped from the front photo of product 3250390855613 on Open Food Facts; the same logo appears on product 3250393445538.",
+   "role": "own-label"
   },
   "fleury-michon": {
    "name": "Fleury Michon",
@@ -1228,6 +1728,18 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "g7": {
+   "name": "G7",
+   "file": "files/g7.png",
+   "url": "files/g7.png",
+   "src": "files/g7.png",
+   "page": "https://www.g7gelati.it/en",
+   "origin": "https://www.g7gelati.it/sites/default/files/g7_gelati_logo_1.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Italian ice cream maker G7 Gelati, from g7gelati.it.",
+   "role": "brand"
+  },
   "galbani": {
    "name": "Galbani",
    "qid": "Q946650",
@@ -1237,6 +1749,18 @@
    "page": "https://commons.wikimedia.org/wiki/File:LogoGalbani-06122021.png",
    "license": "CC BY-SA 4.0",
    "source": "wikidata",
+   "role": "brand"
+  },
+  "galliance": {
+   "name": "Galliance",
+   "file": "files/galliance.png",
+   "url": "files/galliance.png",
+   "src": "files/galliance.png",
+   "page": "https://www.galliance.fr/",
+   "origin": "https://www.galliance.fr/wp-content/uploads/2020/09/logo-v2-small.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Poultry company of the Terrena group, from galliance.fr.",
    "role": "brand"
   },
   "geant-casino": {
@@ -1249,6 +1773,17 @@
    "license": "Public domain",
    "source": "wikidata",
    "role": "retailer"
+  },
+  "golfera": {
+   "name": "Golfera",
+   "file": "files/golfera.png",
+   "url": "files/golfera.png",
+   "src": "files/golfera.png",
+   "page": "https://golfera.com/",
+   "origin": "https://golfera.com/wp-content/uploads/2025/08/LOGO-GOLFERA_2025-2.webp",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
   },
   "gourmet-finest-cuisine": {
    "name": "Gourmet Finest Cuisine",
@@ -1389,6 +1924,17 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "hiruak": {
+   "name": "Hiruak",
+   "file": "files/hiruak.png",
+   "url": "files/hiruak.png",
+   "src": "files/hiruak.png",
+   "page": "https://www.hiruak.fr/",
+   "origin": "https://www.hiruak.fr/wp-content/uploads/2025/07/cropped-LOGO_HD_VECTO.jpg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "hit": {
    "name": "HIT",
    "file": "files/hit.png",
@@ -1400,6 +1946,17 @@
    "source": "site",
    "role": "retailer"
   },
+  "hochland": {
+   "name": "Hochland",
+   "file": "files/hochland.png",
+   "url": "files/hochland.png",
+   "src": "files/hochland.png",
+   "page": "https://www.hochland.de/",
+   "origin": "https://www.hochland.de/app/themes/towa-theme/dist/img/hochland-v2.webp",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "hofer": {
    "name": "Hofer",
    "qid": "Q15815751",
@@ -1408,6 +1965,18 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Hofer_Logo_2017.svg/250px-Hofer_Logo_2017.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Hofer_Logo_2017.svg",
    "license": "Public domain"
+  },
+  "hofmaier": {
+   "name": "Hofmaier",
+   "file": "files/hofmaier.webp",
+   "url": "files/hofmaier.webp",
+   "src": "files/hofmaier.webp",
+   "page": "https://world.openfoodfacts.org/product/4316268684767",
+   "origin": "https://world.openfoodfacts.org/product/4316268684767",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 4316268684767 on Open Food Facts; the same logo appears on product 4316268735704.",
+   "role": "own-label"
   },
   "hoogvliet": {
    "name": "Hoogvliet",
@@ -1430,6 +1999,18 @@
    "license": "Public domain",
    "source": "wikidata",
    "role": "retailer"
+  },
+  "iglo": {
+   "name": "Iglo",
+   "file": "files/iglo.svg",
+   "url": "files/iglo.svg",
+   "src": "files/iglo.svg",
+   "page": "https://www.iglo.de/",
+   "origin": "https://www.iglo.de/ (inline SVG of the page header)",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Nomad Foods brand (Germany, Austria, Italy), from iglo.de.",
+   "role": "brand"
   },
   "il-gigante": {
    "name": "il Gigante",
@@ -1473,6 +2054,28 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "isigny-sainte-mere": {
+   "name": "Isigny Sainte-Mère",
+   "file": "files/isigny-sainte-mere.png",
+   "url": "files/isigny-sainte-mere.png",
+   "src": "files/isigny-sainte-mere.png",
+   "page": "https://www.isigny-ste-mere.com/",
+   "origin": "https://www.isigny-ste-mere.com/wp-content/uploads/2023/01/logo-isigny.svg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "isla-delice": {
+   "name": "Isla Délice",
+   "qid": "Q16644074",
+   "file": "Isla Délice logo (Full).png",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Isla_D%C3%A9lice_logo_%28Full%29.png?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Isla_D%C3%A9lice_logo_%28Full%29.png/250px-Isla_D%C3%A9lice_logo_%28Full%29.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Isla_D%C3%A9lice_logo_(Full).png",
+   "license": "Public domain",
+   "source": "wikidata",
+   "role": "brand"
+  },
   "isola-bio": {
    "name": "Isola Bio",
    "file": "files/isola-bio.png",
@@ -1495,6 +2098,18 @@
    "source": "kaito",
    "note": "Official file located by Kaito (browsing agent), downloaded and checked here.",
    "role": "own-label"
+  },
+  "italpizza": {
+   "name": "Italpizza",
+   "file": "files/italpizza.png",
+   "url": "files/italpizza.png",
+   "src": "files/italpizza.png",
+   "page": "https://world.openfoodfacts.org/product/8015673029922",
+   "origin": "https://world.openfoodfacts.org/product/8015673029922",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 8015673029922 on Open Food Facts; the same logo appears on product 8015673029885.",
+   "role": "brand"
   },
   "itineraire-de-nos-regions": {
    "name": "Itinéraire de nos Régions",
@@ -1529,6 +2144,18 @@
    "license": "Public domain",
    "source": "commons",
    "role": "own-label"
+  },
+  "japan-canteen": {
+   "name": "Japan Canteen",
+   "file": "files/japan-canteen.webp",
+   "url": "files/japan-canteen.webp",
+   "src": "files/japan-canteen.webp",
+   "page": "https://world.openfoodfacts.org/product/3760022331779",
+   "origin": "https://world.openfoodfacts.org/product/3760022331779",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3760022331779 on Open Food Facts; the same logo appears on product 3760022331861.",
+   "role": "brand"
   },
   "jean-perrin": {
    "name": "Jean Perrin",
@@ -1575,6 +2202,18 @@
    "page": "https://commons.wikimedia.org/wiki/File:Jumbo_Logo.svg",
    "license": "Public domain"
   },
+  "juraflore": {
+   "name": "Juraflore",
+   "file": "files/juraflore.png",
+   "url": "files/juraflore.png",
+   "src": "files/juraflore.png",
+   "page": "http://www.juraflore.com/fr",
+   "origin": "http://www.juraflore.com/website/static/img/logo.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Juraflore (Fort des Rousses), from juraflore.com.",
+   "role": "brand"
+  },
   "k-classic": {
    "name": "K-Classic",
    "file": "files/k-classic.png",
@@ -1616,6 +2255,18 @@
    "page": "https://commons.wikimedia.org/wiki/File:KraftHeinz.svg",
    "license": "Public domain"
   },
+  "l-atelier-blini": {
+   "name": "L'Atelier Blini",
+   "file": "files/l-atelier-blini.png",
+   "url": "files/l-atelier-blini.png",
+   "src": "files/l-atelier-blini.png",
+   "page": "https://cequepensentleshommes.fr/2017/03/latelier-blini-une-nouvelle-gamme-naturellement-bio/",
+   "origin": "https://cequepensentleshommes.fr/wp-content/uploads/2017/03/logo-2.png",
+   "license": "Trademark of its owner. Shown for identification only.",
+   "source": "image-search",
+   "note": "Blini (Labeyrie group) range; logo from a blog article on the launch of the range, matching the packs (Open Food Facts products 3033610067702 and 3292070009978).",
+   "role": "brand"
+  },
   "l-etal-du-boucher": {
    "name": "L'Étal du Boucher",
    "file": "files/l-etal-du-boucher.png",
@@ -1627,6 +2278,53 @@
    "source": "kaito",
    "note": "Official file located by Kaito (browsing agent), downloaded and checked here.",
    "role": "own-label"
+  },
+  "l-etal-du-volailler": {
+   "name": "L'Étal du Volailler",
+   "file": "files/l-etal-du-volailler.png",
+   "url": "files/l-etal-du-volailler.png",
+   "src": "files/l-etal-du-volailler.png",
+   "page": "https://www.lidl.fr/p/l-etal-du-volailler-eminces-de-filet-de-poulet/p11357482",
+   "origin": "https://www.lidl.fr/assets/gcpe2456decccb049aaaed5abfcd729a0ff.png",
+   "license": "Trademark of its owner. Cropped from a product image on the retailer's website, shown for identification only.",
+   "source": "pack-photo",
+   "note": "Lidl own label (poultry). Cropped from a product image on lidl.fr, the pack background made transparent; the same logo appears on the Open Food Facts photo of product 4056489842255 (older packs used a brown oval logo).",
+   "role": "own-label"
+  },
+  "la-belle-iloise": {
+   "name": "La Belle-Iloise",
+   "file": "files/la-belle-iloise.svg",
+   "url": "files/la-belle-iloise.svg",
+   "src": "files/la-belle-iloise.svg",
+   "page": "https://www.labelleiloise.fr/",
+   "origin": "https://www.labelleiloise.fr/themes/axome/assets/img/svg/logo.svg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "la-crepe-de-broceliande": {
+   "name": "La Crêpe de Brocéliande",
+   "file": "files/la-crepe-de-broceliande.png",
+   "url": "files/la-crepe-de-broceliande.png",
+   "src": "files/la-crepe-de-broceliande.png",
+   "page": "https://www.lacrepedebroceliande.fr/Nos-produits",
+   "origin": "https://www.lacrepedebroceliande.fr/IMG/arton24.jpg?1626111648",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "From lacrepedebroceliande.fr.",
+   "role": "brand"
+  },
+  "la-dent-du-chat": {
+   "name": "La Dent du Chat",
+   "file": "files/la-dent-du-chat.png",
+   "url": "files/la-dent-du-chat.png",
+   "src": "files/la-dent-du-chat.png",
+   "page": "https://www.ti2s.net/realisations/traitement-air-gfa-ventilation-industrielle-fromagerie/",
+   "origin": "https://www.ti2s.net/wp-content/uploads/2022/03/logo-la-dent-du-chat.png",
+   "license": "Trademark of its owner. Shown for identification only.",
+   "source": "image-search",
+   "note": "Cheese brand of the Yenne dairy cooperative (Savoie); logo shown on the portfolio page of a supplier of the dairy, matching the pack (Open Food Facts product 2630329059953).",
+   "role": "brand"
   },
   "la-grande-epicerie-de-paris": {
    "name": "La Grande Épicerie de Paris",
@@ -1652,6 +2350,18 @@
    "note": "Inline SVG of the site header (no separate file on the site).",
    "role": "brand"
   },
+  "la-manufacture-des-belles-glaces": {
+   "name": "La Manufacture des Belles Glaces",
+   "file": "files/la-manufacture-des-belles-glaces.png",
+   "url": "files/la-manufacture-des-belles-glaces.png",
+   "src": "files/la-manufacture-des-belles-glaces.png",
+   "page": "https://world.openfoodfacts.org/product/3433877520130",
+   "origin": "https://world.openfoodfacts.org/product/3433877520130",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3433877520130 on Open Food Facts; the same logo appears on product 3433871240157.",
+   "role": "brand"
+  },
   "la-nouvelle-agriculture": {
    "name": "La Nouvelle Agriculture",
    "file": "files/la-nouvelle-agriculture.png",
@@ -1659,6 +2369,17 @@
    "src": "files/la-nouvelle-agriculture.png",
    "page": "https://www.lanouvelleagriculture.coop/",
    "origin": "https://axeptio.imgix.net/2026/05/ecf5f56a-0889-40a9-816d-629a433c981a.png?auto=format&fit=crop&w=170&h=auto&dpr=1",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "la-trinitaine": {
+   "name": "La Trinitaine",
+   "file": "files/la-trinitaine.png",
+   "url": "files/la-trinitaine.png",
+   "src": "files/la-trinitaine.png",
+   "page": "https://www.latrinitaine.com/",
+   "origin": "https://www.latrinitaine.com/cdn/shop/files/LOGO_BISCUITERIE_LA_TRINITAINEBD_168cf2a0-5ae3-4b97-aa3b-5b30919b6",
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "site",
    "role": "brand"
@@ -1683,6 +2404,17 @@
    "page": "https://commons.wikimedia.org/wiki/File:Lactalis_2023_logo.svg",
    "license": "Public domain"
   },
+  "lactel": {
+   "name": "Lactel",
+   "file": "files/lactel.png",
+   "url": "files/lactel.png",
+   "src": "files/lactel.png",
+   "page": "https://www.lactel.fr/",
+   "origin": "https://images.ctfassets.net/9kida39wem77/5KlVbKJaBFRfoGDO4w8LPr/816e6164fa4328930546dcbd1e7146fa/",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "lait-plaisirs": {
    "name": "Lait Plaisirs",
    "file": "files/lait-plaisirs.webp",
@@ -1706,6 +2438,18 @@
    "source": "site",
    "role": "brand"
   },
+  "landliebe": {
+   "name": "Landliebe",
+   "file": "files/landliebe.png",
+   "url": "files/landliebe.png",
+   "src": "files/landliebe.png",
+   "page": "https://www.muellergroup.com/en/the-group/news/unternehmensgruppe-theo-mueller-continues-to-grow-with-landliebe-acquisition",
+   "origin": "https://www.muellergroup.com/fileadmin/_processed_/2/c/csm_Landliebe-Logo-Web_5aef0a8ab0.webp",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Brand of the Theo Müller group; logo from muellergroup.com, the yellow card background made transparent.",
+   "role": "brand"
+  },
   "larnaudie": {
    "name": "Larnaudie",
    "file": "files/larnaudie.png",
@@ -1725,6 +2469,18 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Logo-LDC.jpg/250px-Logo-LDC.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Logo-LDC.jpg",
    "license": "Public domain"
+  },
+  "le-cavalier": {
+   "name": "Le Cavalier",
+   "file": "files/le-cavalier.webp",
+   "url": "files/le-cavalier.webp",
+   "src": "files/le-cavalier.webp",
+   "page": "https://world.openfoodfacts.org/product/27067284",
+   "origin": "https://world.openfoodfacts.org/product/27067284",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 27067284 on Open Food Facts; the same logo appears on product 26075211.",
+   "role": "own-label"
   },
   "le-gaulois": {
    "name": "Le Gaulois",
@@ -1749,6 +2505,17 @@
    "note": "Aldi France own label.",
    "role": "own-label"
   },
+  "le-petit-basque": {
+   "name": "Le Petit Basque",
+   "file": "files/le-petit-basque.png",
+   "url": "files/le-petit-basque.png",
+   "src": "files/le-petit-basque.png",
+   "page": "https://www.lepetitbasque.fr/",
+   "origin": "https://www.lepetitbasque.fr/wp-content/uploads/2022/02/logo.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "le-porc-francais": {
    "name": "Le Porc Français",
    "file": "files/le-porc-francais.png",
@@ -1759,6 +2526,30 @@
    "license": "Trademark of its owner. Shown for identification only.",
    "source": "image-search",
    "note": "Collective origin logo of the French pork interprofession (Inaporc), as shown by the trade magazine PorcMag.",
+   "role": "brand"
+  },
+  "le-prix-gagnant": {
+   "name": "Le Prix ! gagnant",
+   "file": "files/le-prix-gagnant.webp",
+   "url": "files/le-prix-gagnant.webp",
+   "src": "files/le-prix-gagnant.webp",
+   "page": "https://world.openfoodfacts.org/product/3263850365416",
+   "origin": "https://world.openfoodfacts.org/product/3263850365416",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3263850365416 on Open Food Facts; the same logo appears on product 3263859395216.",
+   "role": "own-label"
+  },
+  "le-roitelet": {
+   "name": "Le Roitelet",
+   "file": "files/le-roitelet.png",
+   "url": "files/le-roitelet.png",
+   "src": "files/le-roitelet.png",
+   "page": "https://www.cheeseday.fr/apericube.htm",
+   "origin": "https://www.cheeseday.fr/logos/le-roitelet.png",
+   "license": "Trademark of its owner. Shown for identification only.",
+   "source": "image-search",
+   "note": "Camembert brand; logo from the cheese guide cheeseday.fr, matching the pack (Open Food Facts product 3038910002019).",
    "role": "brand"
   },
   "le-rustique": {
@@ -1791,6 +2582,41 @@
    "page": "https://commons.wikimedia.org/wiki/File:E.Leclerc_logo.svg",
    "license": "Public domain"
   },
+  "leerdammer": {
+   "name": "Leerdammer",
+   "file": "files/leerdammer.png",
+   "url": "files/leerdammer.png",
+   "src": "files/leerdammer.png",
+   "page": "https://www.leerdammer.fr/",
+   "origin": "https://images.ctfassets.net/y85j1j29lwtg/5SNhdHD4FaoGMgCPKXmHu6/6f97f14bff532e88528909beb8f62afd/Leerdammer_Logo_HD-nopad.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Current logo from leerdammer.fr (the Wikimedia Commons file is an older version).",
+   "role": "brand"
+  },
+  "leichter-genuss": {
+   "name": "Leichter Genuss",
+   "file": "files/leichter-genuss.webp",
+   "url": "files/leichter-genuss.webp",
+   "src": "files/leichter-genuss.webp",
+   "page": "https://world.openfoodfacts.org/product/4316268153928",
+   "origin": "https://world.openfoodfacts.org/product/4316268153928",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 4316268153928 on Open Food Facts; the same logo appears on product 42413325.",
+   "role": "own-label"
+  },
+  "les-2-vaches": {
+   "name": "Les 2 Vaches",
+   "file": "files/les-2-vaches.png",
+   "url": "files/les-2-vaches.png",
+   "src": "files/les-2-vaches.png",
+   "page": "https://www.les2vaches.com/",
+   "origin": "https://www.les2vaches.com/icons/logo.svg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "les-croises": {
    "name": "Les Croisés",
    "file": "files/les-croises.png",
@@ -1815,6 +2641,18 @@
    "note": "Francap own label (Coccinelle, Coccimarket and other Francap stores), from francap.com.",
    "role": "own-label"
   },
+  "les-eleveurs-vous-disent-merci": {
+   "name": "Les éleveurs vous disent merci !",
+   "file": "files/les-eleveurs-vous-disent-merci.png",
+   "url": "files/les-eleveurs-vous-disent-merci.png",
+   "src": "files/les-eleveurs-vous-disent-merci.png",
+   "page": "https://presse.mousquetaires.com/les-eleveurs-vous-disent-merci-et-maintenant-le-beurre/?lang=fra",
+   "origin": "https://presse.mousquetaires.com/wp-content/uploads/2025/10/b8ac19c741617fb1f5c337d7733b476c-l.jpg",
+   "license": "Trademark of its owner. Shown for identification only.",
+   "source": "image-search",
+   "note": "Intermarché range; logo from the Les Mousquetaires press site, the product-specific note in the top right corner (France map, dairy location) removed.",
+   "role": "own-label"
+  },
   "les-fromageries-occitanes": {
    "name": "Fromageries Occitanes",
    "file": "files/les-fromageries-occitanes.png",
@@ -1825,6 +2663,18 @@
    "license": "Trademark of its owner. Shown for identification only.",
    "source": "image-search",
    "note": "Shield emblem cropped from the official logo (company page on LinkedIn); wordmark left out for the round bubble.",
+   "role": "brand"
+  },
+  "les-laitiers-responsables": {
+   "name": "Les Laitiers Responsables",
+   "file": "files/les-laitiers-responsables.webp",
+   "url": "files/les-laitiers-responsables.webp",
+   "src": "files/les-laitiers-responsables.webp",
+   "page": "https://world.openfoodfacts.org/product/3329770064522",
+   "origin": "https://world.openfoodfacts.org/product/3329770064522",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Yoplait range. Cropped from the front photo of product 3329770064522 on Open Food Facts; the same logo appears on product 3123930672004. The Yoplait signature on the right was cut off.",
    "role": "brand"
   },
   "les-mousquetaires": {
@@ -1838,6 +2688,18 @@
    "source": "site",
    "role": "retailer"
   },
+  "liberte": {
+   "name": "Liberté",
+   "file": "files/liberte.png",
+   "url": "files/liberte.png",
+   "src": "files/liberte.png",
+   "page": "https://world.openfoodfacts.org/product/3329770071759",
+   "origin": "https://world.openfoodfacts.org/product/3329770071759",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Yoplait range (France). Cropped from the front photo of product 3329770071759 on Open Food Facts; the same logo appears on product 3329770076235.",
+   "role": "brand"
+  },
   "lidl": {
    "name": "Lidl",
    "qid": "Q151954",
@@ -1846,6 +2708,18 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Lidl-Logo.svg/250px-Lidl-Logo.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Lidl-Logo.svg",
    "license": "Public domain"
+  },
+  "loeul-et-piriot": {
+   "name": "Loeul & Piriot",
+   "file": "files/loeul-et-piriot.png",
+   "url": "files/loeul-et-piriot.png",
+   "src": "files/loeul-et-piriot.png",
+   "page": "https://reseau-rectoverso.fr/loeul-piriot/",
+   "origin": "https://reseau-rectoverso.fr/wp-content/uploads/2024/07/LoeuletPiriot-1024x235.png",
+   "license": "Trademark of its owner. Shown for identification only.",
+   "source": "image-search",
+   "note": "Dark version of the logo from the portfolio of the brand's design agency (reseau-rectoverso.fr); the brand's own site shows the same design in white.",
+   "role": "brand"
   },
   "loue": {
    "name": "Loué",
@@ -1870,6 +2744,30 @@
    "source": "site",
    "role": "brand"
   },
+  "maison-montfort": {
+   "name": "Maison Montfort",
+   "file": "files/maison-montfort.webp",
+   "url": "files/maison-montfort.webp",
+   "src": "files/maison-montfort.webp",
+   "page": "https://www.euralis.fr/marques/maison-montfort/",
+   "origin": "https://www.euralis.fr/wp-content/uploads/2021/05/logo-montfort.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Euralis brand, from euralis.fr.",
+   "role": "brand"
+  },
+  "maison-riviere": {
+   "name": "Maison Rivière",
+   "file": "files/maison-riviere.webp",
+   "url": "files/maison-riviere.webp",
+   "src": "files/maison-riviere.webp",
+   "page": "https://world.openfoodfacts.org/product/3375644008840",
+   "origin": "https://world.openfoodfacts.org/product/3375644008840",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3375644008840 on Open Food Facts; the same logo appears on product 3375644006532.",
+   "role": "brand"
+  },
   "maitre-coq": {
    "name": "Maître CoQ",
    "file": "files/maitre-coq.svg",
@@ -1879,6 +2777,29 @@
    "origin": "https://www.maitrecoq.fr/app/mediafiles/2024/09/logo-mc.svg",
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "site",
+   "role": "brand"
+  },
+  "maitre-jacques": {
+   "name": "Maître Jacques",
+   "file": "files/maitre-jacques.png",
+   "url": "files/maitre-jacques.png",
+   "src": "files/maitre-jacques.png",
+   "page": "https://www.maitre-jacques.fr/test",
+   "origin": "https://www.maitre-jacques.fr/wp-content/uploads/logo-maitre-jacques-768x558.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "malo": {
+   "name": "Malo",
+   "file": "files/malo.png",
+   "url": "files/malo.png",
+   "src": "files/malo.png",
+   "page": "https://www.malo.fr/",
+   "origin": "https://www.malo.fr/wp-content/uploads/2019/07/Laiterie_de_Saint-Malo_logo254x100.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Laiterie de Saint-Malo, from malo.fr.",
    "role": "brand"
   },
   "mamie-nova": {
@@ -1945,6 +2866,17 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "matocq": {
+   "name": "Matocq",
+   "file": "files/matocq.png",
+   "url": "files/matocq.png",
+   "src": "files/matocq.png",
+   "page": "https://www.matocq.fr/",
+   "origin": "https://www.matocq.fr/wp-content/uploads/2021/06/logo-matocq.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "maxi": {
    "name": "Maxi",
    "file": "files/maxi.svg",
@@ -1968,6 +2900,18 @@
    "note": "Official file located by Kaito (browsing agent), downloaded and checked here.",
    "role": "retailer"
   },
+  "mcennedy": {
+   "name": "McEnnedy",
+   "file": "files/mcennedy.webp",
+   "url": "files/mcennedy.webp",
+   "src": "files/mcennedy.webp",
+   "page": "https://world.openfoodfacts.org/product/20283247",
+   "origin": "https://world.openfoodfacts.org/product/20283247",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Lidl own label (American-style food). Cropped from the front photo of product 20283247 on Open Food Facts; the same logo appears on product 20849252.",
+   "role": "own-label"
+  },
   "md": {
    "name": "MD",
    "file": "files/md.svg",
@@ -1978,6 +2922,42 @@
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "site",
    "role": "retailer"
+  },
+  "medusa": {
+   "name": "Medusa",
+   "file": "files/medusa.webp",
+   "url": "files/medusa.webp",
+   "src": "files/medusa.webp",
+   "page": "https://world.openfoodfacts.org/product/8001115667746",
+   "origin": "https://world.openfoodfacts.org/product/8001115667746",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Italian seafood brand (dal 1861). Cropped from the front photo of product 8001115667746 on Open Food Facts; the same logo appears on product 8001115994316.",
+   "role": "brand"
+  },
+  "meine-metzgerei": {
+   "name": "Meine Metzgerei",
+   "file": "files/meine-metzgerei.webp",
+   "url": "files/meine-metzgerei.webp",
+   "src": "files/meine-metzgerei.webp",
+   "page": "https://world.openfoodfacts.org/product/4061458015530",
+   "origin": "https://world.openfoodfacts.org/product/4061458015530",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "ALDI own label (meat, Germany). Cropped from the front photo of product 4061458015530 on Open Food Facts; the same logo appears on product 2712355007860.",
+   "role": "own-label"
+  },
+  "menguys": {
+   "name": "Menguy's",
+   "file": "files/menguys.png",
+   "url": "files/menguys.png",
+   "src": "files/menguys.png",
+   "page": "https://www.lacooperationagricole.coop/node/3303",
+   "origin": "https://www.lacooperationagricole.coop/sites/default/files/2022-02/2022_Menguys.png",
+   "license": "Trademark of its owner. Shown for identification only.",
+   "source": "image-search",
+   "note": "From the member page of its cooperative group on lacooperationagricole.coop (French farm cooperatives federation).",
+   "role": "brand"
   },
   "mercadona": {
    "name": "Mercadona",
@@ -2010,6 +2990,29 @@
    "source": "kaito",
    "note": "Official file located by Kaito (browsing agent), downloaded and checked here.",
    "role": "own-label"
+  },
+  "metzgerfrisch": {
+   "name": "Metzgerfrisch",
+   "file": "files/metzgerfrisch.webp",
+   "url": "files/metzgerfrisch.webp",
+   "src": "files/metzgerfrisch.webp",
+   "page": "https://world.openfoodfacts.org/product/4335619165342",
+   "origin": "https://world.openfoodfacts.org/product/4335619165342",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Lidl own label (meat, Germany). Cropped from the front photo of product 4335619165342 on Open Food Facts; the same logo appears on product 4056489207207.",
+   "role": "own-label"
+  },
+  "michel-et-augustin": {
+   "name": "Michel et Augustin",
+   "file": "files/michel-et-augustin.png",
+   "url": "files/michel-et-augustin.png",
+   "src": "files/michel-et-augustin.png",
+   "page": "https://www.micheletaugustin.com/",
+   "origin": "https://www.micheletaugustin.com/fr/themes/custom/meta_theme/assets/images/logo.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
   },
   "migros": {
    "name": "Migros",
@@ -2066,6 +3069,40 @@
    "source": "site",
    "role": "own-label"
   },
+  "mlekovita": {
+   "name": "Mlekovita",
+   "file": "files/mlekovita.svg",
+   "url": "files/mlekovita.svg",
+   "src": "files/mlekovita.svg",
+   "page": "https://mlekovita.com.pl/",
+   "origin": "https://mlekovita.com.pl/images/pl/logo.svg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "mlekpol": {
+   "name": "Mlekpol",
+   "file": "files/mlekpol.png",
+   "url": "files/mlekpol.png",
+   "src": "files/mlekpol.png",
+   "page": "https://mlekpol.com.pl/index.php/kontakt/zaklady/",
+   "origin": "https://mlekpol.com.pl/wp-content/uploads/2019/04/Logo-Mlekpol-ZE-SPECYFIKACJI.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "mmm": {
+   "name": "Mmm!",
+   "file": "files/mmm.webp",
+   "url": "files/mmm.webp",
+   "src": "files/mmm.webp",
+   "page": "https://world.openfoodfacts.org/product/3596710380749",
+   "origin": "https://world.openfoodfacts.org/product/3596710380749",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Auchan own label. Cropped from the front photo of product 3596710380749 on Open Food Facts; the same logo appears on product 3596710427659.",
+   "role": "own-label"
+  },
   "mondelez": {
    "name": "Mondelez",
    "qid": "Q12857502",
@@ -2074,6 +3111,18 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Mondelez_International.svg/250px-Mondelez_International.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Mondelez_International.svg",
    "license": "Public domain"
+  },
+  "mondo-italiano": {
+   "name": "Mondo Italiano",
+   "file": "files/mondo-italiano.webp",
+   "url": "files/mondo-italiano.webp",
+   "src": "files/mondo-italiano.webp",
+   "page": "https://world.openfoodfacts.org/product/4316268519663",
+   "origin": "https://world.openfoodfacts.org/product/4316268519663",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 4316268519663 on Open Food Facts; the same logo appears on product 4316268525350.",
+   "role": "own-label"
   },
   "monique-ranou": {
    "name": "Monique Ranou",
@@ -2104,6 +3153,17 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Wm_Morrison_Supermarkets_logo.svg/250px-Wm_Morrison_Supermarkets_logo.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Wm_Morrison_Supermarkets_logo.svg",
    "license": "Public domain"
+  },
+  "moulin-des-moines": {
+   "name": "Moulin des Moines",
+   "file": "files/moulin-des-moines.png",
+   "url": "files/moulin-des-moines.png",
+   "src": "files/moulin-des-moines.png",
+   "page": "https://moulindesmoines.com/",
+   "origin": "https://moulindesmoines.com/img/logo-1793804354.jpg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
   },
   "muhlenhof": {
    "name": "Mühlenhof",
@@ -2149,6 +3209,30 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "naturgut": {
+   "name": "Naturgut",
+   "file": "files/naturgut.webp",
+   "url": "files/naturgut.webp",
+   "src": "files/naturgut.webp",
+   "page": "https://world.openfoodfacts.org/product/20793739",
+   "origin": "https://world.openfoodfacts.org/product/20793739",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 20793739 on Open Food Facts; the same logo appears on product 20343446.",
+   "role": "own-label"
+  },
+  "negroni": {
+   "name": "Negroni",
+   "file": "files/negroni.png",
+   "url": "files/negroni.png",
+   "src": "files/negroni.png",
+   "page": "https://www.negroni.com/",
+   "origin": "https://s3-veronesi-01.web.garage.saas.elmec.cloud/public/images/logo-negroni-footer.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Gruppo Veronesi brand, from negroni.com.",
+   "role": "brand"
+  },
   "nestle": {
    "name": "Nestlé",
    "qid": "Q160746",
@@ -2166,6 +3250,41 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Netto_Marken-Discount_2018_logo.svg/250px-Netto_Marken-Discount_2018_logo.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Netto_Marken-Discount_2018_logo.svg",
    "license": "Public domain"
+  },
+  "nixe": {
+   "name": "Nixe",
+   "file": "files/nixe.png",
+   "url": "files/nixe.png",
+   "src": "files/nixe.png",
+   "page": "https://mynetfair.com/de/company/hawesta-feinkost-hans-westphal-gmbh-und-co--kg,46/?1=1&showBrandID=1190",
+   "origin": "https://www.mynetfair.com/_files/images/dynamic/manufacturer/tmp/125_125_supervisor_nixe_logo_1771342131.png",
+   "license": "Trademark of its owner. Shown for identification only.",
+   "source": "image-search",
+   "note": "Lidl own label (fish); logo from the trade fair profile of its producer (Hawesta-Feinkost) on mynetfair.com.",
+   "role": "own-label"
+  },
+  "nom": {
+   "name": "NÖM",
+   "file": "files/nom.png",
+   "url": "files/nom.png",
+   "src": "files/nom.png",
+   "page": "https://www.noem.at/",
+   "origin": "https://www.noem.at/ (inline SVG of the page header)",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Austrian dairy NÖM AG, from noem.at.",
+   "role": "brand"
+  },
+  "nord-salse": {
+   "name": "Nord Salse",
+   "file": "files/nord-salse.png",
+   "url": "files/nord-salse.png",
+   "src": "files/nord-salse.png",
+   "page": "https://nordsalse.com/",
+   "origin": "https://nordsalse.com/",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
   },
   "nos-regions-ont-du-talent": {
    "name": "Nos Régions ont du Talent",
@@ -2190,6 +3309,18 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "odyssee": {
+   "name": "Odyssée",
+   "file": "files/odyssee.png",
+   "url": "files/odyssee.png",
+   "src": "files/odyssee.png",
+   "page": "https://www.intermarche.be/nos-marques-intermarche/",
+   "origin": "https://www.intermarche.be/files/uploads/2022/09/logo-odyssee.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Intermarché own label (seafood, Producteurs & Commerçants range), from Intermarché Belgium's brands page; same logo on intermarche.com.",
+   "role": "own-label"
+  },
   "pam": {
    "name": "PAM",
    "qid": "Q3777398",
@@ -2213,6 +3344,17 @@
    "note": "Yoplait brand, logo introduced in 2022.",
    "role": "brand"
   },
+  "panzani": {
+   "name": "Panzani",
+   "qid": "Q3362543",
+   "file": "Logo PANZANI.png",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Logo_PANZANI.png?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Logo_PANZANI.png/250px-Logo_PANZANI.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Logo_PANZANI.png",
+   "license": "CC0",
+   "source": "wikidata",
+   "role": "brand"
+  },
   "paquito": {
    "name": "Paquito",
    "file": "files/paquito.png",
@@ -2223,6 +3365,29 @@
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "kaito",
    "note": "Official file located by Kaito (browsing agent), downloaded and checked here.",
+   "role": "own-label"
+  },
+  "parmalat": {
+   "name": "Parmalat",
+   "qid": "Q1432285",
+   "file": "Parmalat logo 2.png",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Parmalat_logo_2.png?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Parmalat_logo_2.png/250px-Parmalat_logo_2.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Parmalat_logo_2.png",
+   "license": "Public domain",
+   "source": "wikidata",
+   "role": "brand"
+  },
+  "patrimoine-gourmand": {
+   "name": "Patrimoine gourmand",
+   "file": "files/patrimoine-gourmand.webp",
+   "url": "files/patrimoine-gourmand.webp",
+   "src": "files/patrimoine-gourmand.webp",
+   "page": "https://world.openfoodfacts.org/product/3257980832719",
+   "origin": "https://world.openfoodfacts.org/product/3257980832719",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3257980832719 on Open Food Facts; the same logo appears on product 2071343033329. The region name under the emblem changes with the product (here Alsace).",
    "role": "own-label"
   },
   "paturages": {
@@ -2260,6 +3425,18 @@
    "source": "site",
    "role": "brand"
   },
+  "peche-ocean": {
+   "name": "Pêche Océan",
+   "file": "files/peche-ocean.webp",
+   "url": "files/peche-ocean.webp",
+   "src": "files/peche-ocean.webp",
+   "page": "https://world.openfoodfacts.org/product/3564706618381",
+   "origin": "https://world.openfoodfacts.org/product/3564706618381",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "E.Leclerc own label (Marque Repère seafood). Cropped from the front photo of product 3564706618381 on Open Food Facts; the same logo appears on product 3564700012338.",
+   "role": "own-label"
+  },
   "penny": {
    "name": "Penny",
    "qid": "Q284688",
@@ -2293,6 +3470,29 @@
    "note": "Yoplait brand.",
    "role": "brand"
   },
+  "petit-navire": {
+   "name": "Petit Navire",
+   "file": "files/petit-navire.png",
+   "url": "files/petit-navire.png",
+   "src": "files/petit-navire.png",
+   "page": "https://petitnavire.fr/",
+   "origin": "https://petitnavire.fr/themes/custom/petit_navire/logo.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "petits-filous": {
+   "name": "Petits Filous",
+   "file": "files/petits-filous.png",
+   "url": "files/petits-filous.png",
+   "src": "files/petits-filous.png",
+   "page": "https://yoplait.fr/nos-marques/petits-filous/",
+   "origin": "https://yoplait.fr/wp-content/uploads/2022/06/petits-filous-logo-1024x1024-1-1.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Yoplait brand, from yoplait.fr.",
+   "role": "brand"
+  },
   "philadelphia": {
    "name": "Philadelphia",
    "file": "files/philadelphia.png",
@@ -2314,6 +3514,30 @@
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "site",
    "role": "retailer"
+  },
+  "pierre-de-chaumeyrac": {
+   "name": "Pierre de Chaumeyrac",
+   "file": "files/pierre-de-chaumeyrac.webp",
+   "url": "files/pierre-de-chaumeyrac.webp",
+   "src": "files/pierre-de-chaumeyrac.webp",
+   "page": "https://world.openfoodfacts.org/product/3564706545861",
+   "origin": "https://world.openfoodfacts.org/product/3564706545861",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "E.Leclerc own label (foie gras). Cropped from the front photo of product 3564706545861 on Open Food Facts; the same logo appears on product 3564706776647.",
+   "role": "own-label"
+  },
+  "pikok": {
+   "name": "Pikok",
+   "file": "files/pikok.png",
+   "url": "files/pikok.png",
+   "src": "files/pikok.png",
+   "page": "https://www.lidl.bg/c/kolbastik/s10061332",
+   "origin": "https://www.lidl.bg/static/assets/Card_608x456_Logo_Pikok-1309481.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Lidl own label (meat), from Lidl Bulgaria's website.",
+   "role": "own-label"
   },
   "pilos": {
    "name": "Pilos",
@@ -2381,6 +3605,18 @@
    "source": "site",
    "role": "brand"
   },
+  "primeale": {
+   "name": "Priméale",
+   "file": "files/primeale.png",
+   "url": "files/primeale.png",
+   "src": "files/primeale.png",
+   "page": "https://export.primeale.fr/",
+   "origin": "https://export.primeale.fr/library/images/logo-primeale.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "From Priméale's export site (export.primeale.fr).",
+   "role": "brand"
+  },
   "primia": {
    "name": "Primia",
    "file": "files/primia.png",
@@ -2404,6 +3640,18 @@
    "source": "site",
    "role": "retailer"
   },
+  "rana": {
+   "name": "Rana",
+   "file": "files/rana.svg",
+   "url": "files/rana.svg",
+   "src": "files/rana.svg",
+   "page": "https://www.giovannirana.fr/",
+   "origin": "https://www.giovannirana.fr/themes/custom/giovannirana/assets/img/logo_it.svg",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Giovanni Rana, from giovannirana.fr.",
+   "role": "brand"
+  },
   "real": {
    "name": "Real",
    "qid": "Q698473",
@@ -2426,6 +3674,17 @@
    "source": "site",
    "role": "own-label"
   },
+  "reghalal": {
+   "name": "Reghalal",
+   "file": "files/reghalal.png",
+   "url": "files/reghalal.png",
+   "src": "files/reghalal.png",
+   "page": "https://www.reghalal.com/mon-compte/",
+   "origin": "https://www.reghalal.com/app/themes/reghalal-theme/img/logo.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "rema-1000": {
    "name": "REMA 1000",
    "qid": "Q28459",
@@ -2445,6 +3704,18 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Logo_REWE.svg/250px-Logo_REWE.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Logo_REWE.svg",
    "license": "Public domain"
+  },
+  "rians": {
+   "name": "Rians",
+   "file": "files/rians.png",
+   "url": "files/rians.png",
+   "src": "files/rians.png",
+   "page": "https://rians.com/fr/produits/fromages/",
+   "origin": "https://rians.com/wp-content/themes/rians/assets/img/header/logo_header.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Laiterie Rians, from rians.com.",
+   "role": "brand"
   },
   "rio-mare": {
    "name": "Rio Mare",
@@ -2512,6 +3783,18 @@
    "page": "https://commons.wikimedia.org/wiki/File:Sainsbury%27s_Logo.svg",
    "license": "Public domain"
   },
+  "saint-alby": {
+   "name": "Saint Alby",
+   "file": "files/saint-alby.webp",
+   "url": "files/saint-alby.webp",
+   "src": "files/saint-alby.webp",
+   "page": "https://world.openfoodfacts.org/product/20345365",
+   "origin": "https://world.openfoodfacts.org/product/20345365",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Lidl own label (charcuterie). Cropped from the front photo of product 20345365 on Open Food Facts; the same logo appears on product 20168032. Rotated upright.",
+   "role": "own-label"
+  },
   "saint-eloi": {
    "name": "Saint Eloi",
    "file": "files/saint-eloi.png",
@@ -2523,6 +3806,18 @@
    "source": "site",
    "note": "Intermarché own label, from Intermarché Belgium's brands page.",
    "role": "own-label"
+  },
+  "saint-jean": {
+   "name": "Saint Jean",
+   "file": "files/saint-jean.svg",
+   "url": "files/saint-jean.svg",
+   "src": "files/saint-jean.svg",
+   "page": "https://www.saint-jean.fr/",
+   "origin": "https://www.saint-jean.fr/ (inline SVG of the page header)",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Ravioles and fresh pasta maker (Pastier français depuis 1935), from saint-jean.fr.",
+   "role": "brand"
   },
   "sainte-lucie": {
    "name": "Sainte Lucie",
@@ -2577,6 +3872,54 @@
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "kaito",
    "note": "Official file located by Kaito (browsing agent), downloaded and checked here.",
+   "role": "own-label"
+  },
+  "saveurs-forestieres": {
+   "name": "Saveurs Forestières",
+   "file": "files/saveurs-forestieres.png",
+   "url": "files/saveurs-forestieres.png",
+   "src": "files/saveurs-forestieres.png",
+   "page": "https://world.openfoodfacts.org/product/3366760020113",
+   "origin": "https://world.openfoodfacts.org/product/3366760020113",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3366760020113 on Open Food Facts; the same logo appears on product 2205331208592.",
+   "role": "brand"
+  },
+  "saxo": {
+   "name": "Saxo",
+   "file": "files/saxo.webp",
+   "url": "files/saxo.webp",
+   "src": "files/saxo.webp",
+   "page": "https://world.openfoodfacts.org/product/3560070993321",
+   "origin": "https://world.openfoodfacts.org/product/3560070993321",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 3560070993321 on Open Food Facts; the same logo appears on product 3560070750245.",
+   "role": "own-label"
+  },
+  "select-go": {
+   "name": "Select & Go",
+   "file": "files/select-go.webp",
+   "url": "files/select-go.webp",
+   "src": "files/select-go.webp",
+   "page": "https://world.openfoodfacts.org/product/20296773",
+   "origin": "https://world.openfoodfacts.org/product/20296773",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Lidl own label (sandwiches). Cropped from the front photo of product 20296773 on Open Food Facts; the same logo appears on product 4056489760450.",
+   "role": "own-label"
+  },
+  "selection-de-nos-regions": {
+   "name": "Sélection de nos Régions",
+   "file": "files/selection-de-nos-regions.webp",
+   "url": "files/selection-de-nos-regions.webp",
+   "src": "files/selection-de-nos-regions.webp",
+   "page": "https://world.openfoodfacts.org/product/3263851785619",
+   "origin": "https://world.openfoodfacts.org/product/3263851785619",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Leader Price own label. Cropped from the front photo of product 3263851785619 on Open Food Facts; the same logo appears on product 3263850533112. The Leader Price badge at the left edge was cut off.",
    "role": "own-label"
   },
   "selection-intermarche": {
@@ -2659,6 +4002,17 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "sobbeke": {
+   "name": "Söbbeke",
+   "qid": "Q118906664",
+   "file": "Logo-soebbeke.svg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Logo-soebbeke.svg?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Logo-soebbeke.svg/250px-Logo-soebbeke.svg.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Logo-soebbeke.svg",
+   "license": "Public domain",
+   "source": "wikidata",
+   "role": "brand"
+  },
   "socopa": {
    "name": "Socopa",
    "file": "files/socopa.svg",
@@ -2679,6 +4033,28 @@
    "page": "https://commons.wikimedia.org/wiki/File:Logo_Sodiaal.png",
    "license": "CC BY-SA 4.0"
   },
+  "soignon": {
+   "name": "Soignon",
+   "qid": "Q110233063",
+   "file": "Logo-soignon-fromage-chevre-2018.png",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Logo-soignon-fromage-chevre-2018.png?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Logo-soignon-fromage-chevre-2018.png/250px-Logo-soignon-fromage-chevre-2018.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Logo-soignon-fromage-chevre-2018.png",
+   "license": "CC BY-SA 4.0",
+   "source": "wikidata",
+   "role": "brand"
+  },
+  "sojasun": {
+   "name": "Sojasun",
+   "qid": "Q27957473",
+   "file": "Sojasun logo.png",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sojasun_logo.png?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Sojasun_logo.png/250px-Sojasun_logo.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Sojasun_logo.png",
+   "license": "Public domain",
+   "source": "wikidata",
+   "role": "brand"
+  },
   "spar": {
    "name": "Spar",
    "qid": "Q610492",
@@ -2687,6 +4063,53 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Spar-logo.svg/250px-Spar-logo.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Spar-logo.svg",
    "license": "Public domain"
+  },
+  "steinhaus": {
+   "name": "Steinhaus",
+   "file": "files/steinhaus.png",
+   "url": "files/steinhaus.png",
+   "src": "files/steinhaus.png",
+   "page": "https://www.steinhaus-gmbh.de/en/videos/eckhit2hsjc/",
+   "origin": "https://www.steinhaus-gmbh.de/wp-content/themes/steinhaus/assets/images/logo.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "German fresh pasta maker, from steinhaus-gmbh.de.",
+   "role": "brand"
+  },
+  "stephan": {
+   "name": "Stephan",
+   "file": "files/stephan.png",
+   "url": "files/stephan.png",
+   "src": "files/stephan.png",
+   "page": "https://www.groupelegraet.fr/activite/conserverie/stephan-tartinables-et-plats-cuisines-appertises/",
+   "origin": "https://www.groupelegraet.fr/voy_content/uploads/2022/03/Logo-stephan-copie-500x500.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Groupe Le Graët brand, from groupelegraet.fr.",
+   "role": "brand"
+  },
+  "stockmeyer": {
+   "name": "Stockmeyer",
+   "file": "files/stockmeyer.svg",
+   "url": "files/stockmeyer.svg",
+   "src": "files/stockmeyer.svg",
+   "page": "https://www.stockmeyer.de/de",
+   "origin": "https://www.stockmeyer.de/de (inline SVG of the page header)",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "stoeffler": {
+   "name": "Stoeffler",
+   "file": "files/stoeffler.png",
+   "url": "files/stoeffler.png",
+   "src": "files/stoeffler.png",
+   "page": "https://www.stoeffler.com/contact/",
+   "origin": "https://www.stoeffler.com/app/uploads/2025/10/STOEFFLER-Logo-HD_GRD-2-2048x1219-1.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Alsatian charcuterie maker, from stoeffler.com.",
+   "role": "brand"
   },
   "supervalu": {
    "name": "SuperValu",
@@ -2777,6 +4200,17 @@
    "source": "site",
    "role": "retailer"
   },
+  "tipiak": {
+   "name": "Tipiak",
+   "file": "files/tipiak.png",
+   "url": "files/tipiak.png",
+   "src": "files/tipiak.png",
+   "page": "https://www.tipiak.fr/",
+   "origin": "https://www.tipiak.fr/themes/custom/tipiak_fr/public/images/logo.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
   "top-budget": {
    "name": "Top Budget",
    "file": "files/top-budget.png",
@@ -2787,6 +4221,18 @@
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "kaito",
    "note": "Official file located by Kaito (browsing agent), downloaded and checked here.",
+   "role": "own-label"
+  },
+  "toque-du-chef": {
+   "name": "Toque du Chef",
+   "file": "files/toque-du-chef.webp",
+   "url": "files/toque-du-chef.webp",
+   "src": "files/toque-du-chef.webp",
+   "page": "https://world.openfoodfacts.org/product/20929220",
+   "origin": "https://world.openfoodfacts.org/product/20929220",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Lidl own label (ready meals). Cropped from the front photo of product 20929220 on Open Food Facts; the same logo appears on product 4056489194965. The colour of the logo changes with the product.",
    "role": "own-label"
   },
   "tous-les-jours": {
@@ -2870,6 +4316,30 @@
    "source": "wikidata",
    "role": "brand"
   },
+  "ursi": {
+   "name": "Ursi",
+   "file": "files/ursi.webp",
+   "url": "files/ursi.webp",
+   "src": "files/ursi.webp",
+   "page": "https://world.openfoodfacts.org/product/26065649",
+   "origin": "https://world.openfoodfacts.org/product/26065649",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 26065649 on Open Food Facts; the same logo appears on product 26099538.",
+   "role": "own-label"
+  },
+  "valblanc": {
+   "name": "Valblanc",
+   "file": "files/valblanc.png",
+   "url": "files/valblanc.png",
+   "src": "files/valblanc.png",
+   "page": "https://world.openfoodfacts.org/product/27018491",
+   "origin": "https://world.openfoodfacts.org/product/27018491",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 27018491 on Open Food Facts; the same logo appears on product 26065557.",
+   "role": "own-label"
+  },
   "valio": {
    "name": "Valio",
    "file": "files/valio.svg",
@@ -2879,6 +4349,18 @@
    "origin": "https://www.valio.com/wp-content/themes/valio-com/dist/favicon/favicon.svg",
    "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
    "source": "site",
+   "role": "brand"
+  },
+  "verneuil": {
+   "name": "Verneuil",
+   "file": "files/verneuil.png",
+   "url": "files/verneuil.png",
+   "src": "files/verneuil.png",
+   "page": "https://laiterie-de-verneuil.com/recettes/flan-patissier-cremeux/",
+   "origin": "https://laiterie-de-verneuil.com/wp-content/uploads/2019/12/logo_verneuil_rvb.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Laiterie de Verneuil (Touraine-Berry dairy cooperative), from laiterie-de-verneuil.com.",
    "role": "brand"
   },
   "vival": {
@@ -2916,6 +4398,30 @@
    "note": "Collective origin logo of the French poultry interprofession (ANVOL), from its consumer site volaille-info.fr.",
    "role": "brand"
   },
+  "volandrie": {
+   "name": "Volandrie",
+   "file": "files/volandrie.webp",
+   "url": "files/volandrie.webp",
+   "src": "files/volandrie.webp",
+   "page": "https://world.openfoodfacts.org/product/2860148043035",
+   "origin": "https://world.openfoodfacts.org/product/2860148043035",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "E.Leclerc own label (poultry). Cropped from the front photo of product 2860148043035 on Open Food Facts; the same logo appears on product 2860126026630.",
+   "role": "own-label"
+  },
+  "vrai": {
+   "name": "VRAI",
+   "file": "files/vrai.png",
+   "url": "files/vrai.png",
+   "src": "files/vrai.png",
+   "page": "https://vrai.fr/",
+   "origin": "https://www.vrai.fr/wp-content/uploads/2022/07/cropped-logo-vrai.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Organic dairy brand (Triballat Noyal), from vrai.fr.",
+   "role": "brand"
+  },
   "waitrose": {
    "name": "Waitrose",
    "qid": "Q771734",
@@ -2924,6 +4430,17 @@
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Waitrose_%26_Partners_logo.svg/250px-Waitrose_%26_Partners_logo.svg.png",
    "page": "https://commons.wikimedia.org/wiki/File:Waitrose_%26_Partners_logo.svg",
    "license": "Public domain"
+  },
+  "weight-watchers": {
+   "name": "Weight Watchers",
+   "qid": "Q1929466",
+   "file": "WeightWatchers2026.svg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/WeightWatchers2026.svg?width=128",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/WeightWatchers2026.svg/250px-WeightWatchers2026.svg.png",
+   "page": "https://commons.wikimedia.org/wiki/File:WeightWatchers2026.svg",
+   "license": "Public domain",
+   "source": "wikidata",
+   "role": "brand"
   },
   "wilhelm-brandenburg": {
    "name": "Wilhelm Brandenburg",
@@ -2934,6 +4451,53 @@
    "page": "https://commons.wikimedia.org/wiki/File:Wilhelm_Brandenburg_Logo_2018.png",
    "license": "Public domain",
    "source": "wikidata",
+   "role": "brand"
+  },
+  "william-saurin": {
+   "name": "William Saurin",
+   "file": "files/william-saurin.png",
+   "url": "files/william-saurin.png",
+   "src": "files/william-saurin.png",
+   "page": "https://www.william-saurin.fr/",
+   "origin": "https://www.william-saurin.fr/wp-content/uploads/2025/04/logo2.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "role": "brand"
+  },
+  "winny": {
+   "name": "Winny",
+   "file": "files/winny.webp",
+   "url": "files/winny.webp",
+   "src": "files/winny.webp",
+   "page": "https://world.openfoodfacts.org/product/5400247028563",
+   "origin": "https://world.openfoodfacts.org/product/5400247028563",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Cropped from the front photo of product 5400247028563 on Open Food Facts; the same logo appears on product 5400247046284.",
+   "role": "own-label"
+  },
+  "yomo": {
+   "name": "Yomo",
+   "file": "files/yomo.webp",
+   "url": "files/yomo.webp",
+   "src": "files/yomo.webp",
+   "page": "https://world.openfoodfacts.org/product/8002670013122",
+   "origin": "https://world.openfoodfacts.org/product/8002670013122",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Granarolo brand. Cropped from the front photo of product 8002670013122 on Open Food Facts; the same logo appears on product 8005350021424.",
+   "role": "brand"
+  },
+  "yopa": {
+   "name": "Yopa!",
+   "file": "files/yopa.webp",
+   "url": "files/yopa.webp",
+   "src": "files/yopa.webp",
+   "page": "https://world.openfoodfacts.org/product/3329770050389",
+   "origin": "https://world.openfoodfacts.org/product/3329770050389",
+   "license": "Trademark of its owner. Cropped from an Open Food Facts product photo (CC BY-SA 3.0, Open Food Facts contributors), shown for identification only.",
+   "source": "pack-photo",
+   "note": "Yoplait brand. Cropped from the front photo of product 3329770050389 on Open Food Facts; the same logo appears on product 3329770050419.",
    "role": "brand"
   },
   "yoplait": {
@@ -2958,6 +4522,18 @@
    "source": "wikidata",
    "role": "retailer"
   },
+  "zapetti": {
+   "name": "Zapetti",
+   "file": "files/zapetti.png",
+   "url": "files/zapetti.png",
+   "src": "files/zapetti.png",
+   "page": "http://www.cofigeo.fr/",
+   "origin": "https://www.cofigeo.fr/wp-content/uploads/2023/03/ZapettiLogoQuadri_HD.png",
+   "license": "Trademark of its owner. Copied from the brand's official website, shown for identification only.",
+   "source": "site",
+   "note": "Cofigeo brand, from cofigeo.fr.",
+   "role": "brand"
+  },
   "zott": {
    "name": "Zott",
    "qid": "Q226908",
@@ -2971,17 +4547,44 @@
   }
  },
  "aliases": {
+  "Andechser Molkerei": "andechser-natur",
+  "Calin standard": "calin",
+  "Charcuteries Bahier": "bahier",
+  "Christian Matocq": "matocq",
   "Coopérative du Farto de Thônes": "farto-de-thones",
   "Duc de Cœur": "b:ducdecoeur",
   "Fermiers de Loué": "loue",
+  "G7 Gelati": "g7",
+  "Galliance Volaille Fraiche": "galliance",
+  "Giovanni Rana": "rana",
+  "Isigny Ste Mère": "isigny-sainte-mere",
+  "La Marque Des Agriculteurs": "la-nouvelle-agriculture",
+  "La nouvelle agriculture. La Marque des agriculteurs": "la-nouvelle-agriculture",
+  "Laiterie de Verneuil": "verneuil",
   "Le Farto": "farto-de-thones",
+  "Le gaulois (ocb) oui c'est bon": "le-gaulois",
   "Les fermiers de Loué": "loue",
+  "Llr aro": "les-laitiers-responsables",
+  "Llr nature": "les-laitiers-responsables",
   "Millbona": "milbona",
+  "Mini Babybel": "babybel",
+  "Molkerei Bauer": "bauer",
+  "Molkerei Berchtesgadener Land": "berchtesgadener-land",
+  "Molkerei Söbbeke": "sobbeke",
   "Natsu Foods": "natsu",
   "Panier 0%": "panier-de-yoplait",
+  "Panier 0% extra": "panier-de-yoplait",
+  "Panier a l ancienne": "panier-de-yoplait",
   "Panier recette classique": "panier-de-yoplait",
+  "Pastificio Rana": "rana",
   "Perle de lait eclats": "perle-de-lait",
+  "Perle de lait nature": "perle-de-lait",
   "Perle de lait non blanc": "perle-de-lait",
+  "Privatmolkerei Bauer": "bauer",
+  "Ray yopa": "yopa",
+  "Sélection des Mousquetaires": "selection-intermarche",
+  "YOPLAIT SKYR": "yoplait",
+  "Yoplait Yopa !": "yopa",
   "ad delhaize": "delhaize",
   "albert heijn": "albert-heijn",
   "aldi nord": "aldi-nord",
@@ -3073,49 +4676,25 @@
   "wm morrison": "morrisons"
  },
  "not_found": [
-  "b:alpenfeststyle",
   "b:bloccvba",
   "b:coop",
-  "b:cuordimalga",
   "b:desira",
   "b:etoiledor",
   "b:italyd",
-  "b:lecavalier",
-  "b:leichtergenuss",
   "b:lindenhof",
-  "b:mcennedy",
-  "b:metzgerfrisch",
   "b:milprima",
   "b:milsa",
-  "b:mondoitaliano",
-  "b:naturgut",
   "b:netto",
   "b:oceansea",
-  "b:ursi",
-  "b:valblanc",
-  "bien-vu",
-  "delisse",
   "denns",
-  "en-cuisine",
   "g20",
   "globus",
-  "hofmaier",
-  "l-etal-du-volailler",
   "l-oiseau",
-  "la-belle-iloise",
   "le-fromager-des-halles",
-  "le-prix-gagnant",
-  "mmm",
-  "patrimoine-gourmand",
-  "peche-ocean",
   "prix-mini",
   "proxi",
-  "saint-alby",
-  "selection-des-mousquetaires",
   "sigel",
-  "toque-du-chef",
-  "tout-feu-tout-frais",
-  "winny"
+  "tout-feu-tout-frais"
  ],
  "notes": {
   "ambiguous_removed": "Generic \"Netto\" and \"Coop\" show no logo: each family mixes several national chains. The logos stay attached to the exact names \"Netto Marken-Discount\" and \"Coop Italia\"."

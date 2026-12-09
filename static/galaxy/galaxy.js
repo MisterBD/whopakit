@@ -380,7 +380,8 @@
       <div class="sub">${T("galaxy.made_in", { k: plants.length, n: data.stats.galaxy_plants, countries: I.raw(cnt(ccs.size, "countries")) })}</div>
       <div class="nums"><div><b>${fmt(plants.length)}</b><small>${lbl(plants.length, "plants")}</small></div><div><b>${fmt(n.n)}</b><small>${lbl(n.n, "products")}</small></div><div><b>${fmt(others.size)}</b><small>${esc(t("galaxy.others", { n: others.size }))}</small></div></div>
       ${topOthers.length ? `<h3>${T("galaxy.also_for")}</h3><div class="tags">${topOthers.map(([f, c]) => { const r = graph.getNodeAttribute(f, "raw"); return `<span class="tag ${r.ft === "retailer" ? "retailer" : r.big ? "big" : ""}" data-node="${esc(f)}">${logoImg(f.slice(2))}${esc(r.label)}<small>${c}</small></span>`; }).join("")}</div>` : ""}
-      <h3>${T("galaxy.plants_h")}</h3><ul class="plist">${plants.slice(0, 40).map(([p, , r]) => `<li data-node="${esc(p)}">${esc(prettyCode(r.label))}<span>${cnt(r.nf, "fams")} · ${cnt(r.nc, "countries")}</span></li>`).join("")}</ul>`);
+      <h3>${T("galaxy.plants_h")}</h3><ul class="plist">${plants.slice(0, 40).map(([p, , r]) => `<li data-node="${esc(p)}">${esc(prettyCode(r.label))}<span>${cnt(r.nf, "fams")} · ${cnt(r.nc, "countries")}</span></li>`).join("")}</ul>
+      <a class="open" href="/#/brand/${encodeURIComponent(node.slice(2))}">${T("galaxy.open_brand")}</a>`);
     wireTags();
   }
   function showCountry(node) {

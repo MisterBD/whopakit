@@ -1,4 +1,4 @@
-/* Whopakit v2 front end: vanilla JS + cytoscape.js. Routes: #/recalls #/recall/<id>[?asof=YYYY-MM-DD&country=<name>] #/why/<recall>/<product> #/plants #/plant/<code> #/cascades #/cascade/<plant>/<start> #/search/<q> #/product/<barcode> #/scan (the scanner over the home page) (and legacy #plant/<code>). */
+/* Whopakit v2 front end: vanilla JS + cytoscape.js. Routes: #/brand/<key> #/brands[?min=N] #/allergens #/recalls[?country=DE&link=brand_name] #/recall/<id>[?asof=YYYY-MM-DD&country=<name>] #/why/<recall>/<product> #/plants #/plant/<code> #/cascades #/cascade/<plant>/<start> #/search/<q> #/product/<barcode> #/scan (the scanner over the home page) (and legacy #plant/<code>). */
 (function(){
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -17,12 +17,44 @@ const cnt = (n, k) => esc(`${fmt(n)} ${t('lbl.' + k, {n: Number(n) || 0})}`);
 const lbl = (n, k) => esc(t('lbl.' + k, {n: Number(n) || 0}));
 /* RappelConso texts stay in French: a small source badge when the interface is in another language */
 const srcFr = () => I.lang() === 'fr' ? '' : `<span class="sp-src" title="${T('lang.src_fr')}">FR</span>`;
+/* ---------- notices from every European authority: flag, authority, language of the text, how it reaches the graph ---------- */
+const flag = cc => { cc = String(cc || '').toUpperCase(); if(cc === 'UK') cc = 'GB'; if(cc === 'EL') cc = 'GR';
+  return /^[A-Z]{2}$/.test(cc) ? `<span class="cflag" title="${esc(country(cc))}" aria-hidden="true">${String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0)))}</span>` : ''; };
+const langName = l => { try{ return new Intl.DisplayNames([I.locale()], {type: 'language'}).of(l) || l; }catch(e){ return l; } };
+const noticeLang = r => String((r && r.lang) || (!r || !r.country || r.country === 'FR' ? 'fr' : '')).slice(0, 2).toLowerCase();
+const noticeSrc = r => !r || !r.authority || /rappelconso/i.test(r.authority) ? 'RappelConso' : String(r.authority);
+/* the language badge of a notice text: its language, the authority on hover */
+const srcOf = r => { const l = noticeLang(r); return !l || l === I.lang() ? '' : `<span class="sp-src" title="${T('lang.src_orig', {lang: langName(l), source: noticeSrc(r)})}">${esc(l.toUpperCase())}</span>`; };
+/* a notice title: the English translation when there is one (the badge shows and, tapped, swaps in the original),
+   otherwise the title as published with its language badge. badge:false leaves the badge to a list header */
+function ntitle(r, o){
+  o = o || {};
+  const l = noticeLang(r), orig = cap(r.title || ''), tr = cap(r.title_en || ''), en = tr && tr.toLowerCase() !== orig.toLowerCase() ? tr : '';
+  if(en && l && l !== I.lang()) return `<span class="ntitle" lang="en" data-tr>${esc(en)}</span><button type="button" class="sp-src tr" data-orig="${esc(orig)}" data-en="${esc(en)}" data-l="${esc(l)}" aria-pressed="false" title="${T('lang.tr_title', {lang: langName(l), text: orig})}">${esc(l.toUpperCase())}</button>`;
+  return `<span class="ntitle" lang="${esc(l || 'und')}">${esc(orig || (o.fallback || ''))}</span>${o.badge === false ? '' : srcOf(r)}`;
+}
+/* one badge for a whole list when every notice is in the same language, none per item; mixed lists badge each item */
+const listLangs = rs => { const ls = new Set(rs.map(noticeLang)); return ls.size === 1 ? [...ls][0] : null; };
+const listSrc = rs => { const l = listLangs(rs); return l ? srcOf({lang: l, authority: rs[0] && rs[0].authority}) : ''; };
+/* how a notice reaches the graph (r.link): barcode, health mark, brand name only, from the pack photo, likely product */
+function linkBadges(link){
+  const s = String(link || ''), out = [];
+  if(/barcode/.test(s)) out.push(['bc', 'link.barcode']);
+  if(/health_mark/.test(s)) out.push(['hm', 'link.health_mark']);
+  if(s === 'brand_name') out.push(['bn', 'link.brand_name']);
+  if(s === 'likely_product') out.push(['lp', 'link.likely_product']);
+  if(/photo/.test(s)) out.push(['ph', 'link.photo']);
+  return out.map(([c, k]) => `<span class="lk lk-${c}" title="${T(k + '_t')}">${T(k)}</span>`).join('');
+}
+const graphLink = r => !/^(brand_name|likely_product)$/.test(String((r && r.link) || ''));
+/* "🇩🇪 BVL / Lebensmittelwarnung.de · 4 Dec 2026" */
+const noticeLine = r => `<span class="nline">${flag(r.country || 'FR')}<span class="nsrc">${esc(noticeSrc(r))}</span>${r.date ? `<span class="nsep" aria-hidden="true">·</span><span class="ndate">${fdate(r.date)}</span>` : ''}</span>`;
 const country = cc => I.country(cc);
 const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
 
 /* ---------- brand family types (same reference lists as the Galaxy view) ---------- */
 const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
-const RETAIL = ['albert heijn','aldi','asda','auchan','billa','biocoop','carrefour','casino','conad','continente','coop','cora','delhaize','dia','edeka','eroski','esselunga','eurospin','hofer','intermarche','jumbo','kaufland','e leclerc','leclerc','lidl','marks spencer','marks and spencer','mercadona','migros','monoprix','morrisons','netto','penny','picard','pingo doce','rewe','sainsbury s','sainsburys','by sainsbury s','spar','systeme u','u','tesco','waitrose','franprix','leader price','petit prix','paturages','reflets de france','nos regions ont du talent','marque repere','eco+','chene d argent','milbona','milsani','pilos','deluxe','k classic','ja','gut gunstig','hacendado','colruyt','boni','everyday','top budget','bien vu','u bio','carrefour bio','carrefour classic','casino delices','monoprix gourmet','auchan gourmet','match','simply','g20','super u','hyper u','lidl deluxe','envia','cien','solevita','dulano','pikok','chef select','tous les jours','a l oeil','grand jury','croc frais','la belle henriette','monique ranou','tradilege','fine france'];
+const RETAIL = ['albert heijn','aldi','asda','auchan','billa','biocoop','carrefour','casino','conad','continente','coop','cora','delhaize','dia','edeka','eroski','esselunga','eurospin','hofer','intermarche','jumbo','kaufland','e leclerc','leclerc','lidl','marks spencer','marks and spencer','mercadona','migros','monoprix','morrisons','netto','penny','picard','pingo doce','rewe','sainsbury s','sainsburys','by sainsbury s','spar','systeme u','u','tesco','waitrose','franprix','leader price','petit prix','paturages','reflets de france','nos regions ont du talent','marque repere','eco+','chene d argent','milbona','milsani','pilos','deluxe','k classic','ja','gut gunstig','hacendado','colruyt','boni','everyday','top budget','bien vu','u bio','carrefour bio','carrefour classic','casino delices','monoprix gourmet','auchan gourmet','match','simply','g20','super u','hyper u','lidl deluxe','envia','cien','solevita','dulano','pikok','chef select','tous les jours','a l oeil','grand jury','croc frais','la belle henriette','monique ranou','tradilege','fine france','prix mini','produits blancs','la vie claire','marche franprix','franprix','groupe casino','groupe carrefour','groupe auchan','cooperative u','francap','tlj','interdis'];
 const BIG = ['arla','bel','bigard','danone','ehrmann','ferrero','fleury michon','frieslandcampina','friesland campina','herta','kraft heinz','labeyrie','lactalis','ldc','mondelez','muller','mueller','nestle','savencia','sodiaal','president','galbani','lactel','societe','bridel','babybel','kiri','leerdammer','boursin','caprice des dieux','saint moret','elle vire','paysan breton','yoplait','candia','le gaulois','loue','maitre coq','charal','socopa','madrange','aoste','justin bridou','cochonou','philadelphia','milka','kinder','activia','alpro','gervais','danette','lactalis nestle','entremont','etorki','salakis','galbani','chavroux','soignon','rians','apericube','la vache qui rit','st moret','coeur de lion','carre frais','petit billy','cabrette'];
 const RSET = new Set(RETAIL), BSET = new Set(BIG);
 const famType = name => {
@@ -37,8 +69,13 @@ const famType = name => {
 const HAS_LOGOS = () => !!(window.SPLogos && window.SPLogos.loaded && typeof window.SPLogos.get === 'function');
 const logoSrc = name => { try{ return HAS_LOGOS() ? (window.SPLogos.src ? window.SPLogos.src(name) : window.SPLogos.get(name)) || null : null; }catch(e){ return null; } };
 const logoUrl = name => { try{ return HAS_LOGOS() ? (window.SPLogos.get(name) || null) : null; }catch(e){ return null; } };
-const chip = (name, extra) => { const u = extra === 'red' ? null : logoUrl(name);
-  return `<span class="chip ${extra || famType(name)}${u ? ' has-logo' : ''}">${u ? `<img class="clogo" src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has-logo');this.remove()">` : ''}${esc(name)}</span>`; };
+/* every brand name opens its page, #/brand/<key>: the key is the slug of the name, made like build.slug on the server
+   (the API also resolves brand keys, aliases and names). A span with data-brand, so that it also works inside a link card */
+const slugKey = s => String(s ?? '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const brandKey = name => { const n = String(name ?? '').trim(); return !n || NOBRAND.test(n) || n === t('brand.none') ? '' : slugKey(n); };
+const brandHref = key => '#/brand/' + encodeURIComponent(key);
+const chip = (name, extra) => { const u = extra === 'red' ? null : logoUrl(name), k = extra === 'red' || /\bnl\b/.test(extra || '') ? '' : brandKey(name);
+  return `<span class="chip ${extra || famType(name)}${u ? ' has-logo' : ''}${k ? ' blink' : ''}"${k ? ` data-brand="${esc(k)}" role="link" tabindex="0" title="${T('bp.open', {name})}"` : ''}>${u ? `<img class="clogo" src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has-logo');this.remove()">` : ''}${esc(name)}</span>`; };
 
 /* logo bubble in a list row (plant page, brand families made here): the brand logo, or its initial */
 const NOBRAND = /^(sans marque|no brand|ohne marke|sin marca|senza marchio|unbranded|geen merk|bez marki|sem marca)$/i;
@@ -57,6 +94,36 @@ function oval(code, cls, href){
   return `<${tag} class="oval ${cls||''}" ${href ? `href="${href}"` : ''} title="${T('mark.title', {code})}"><span class="o-cc">${esc(o.cc)}</span><span class="o-n">${esc(o.n)}</span><span class="o-s">${esc(o.s)}</span></${tag}>`;
 }
 
+/* ---------- plant names first: "Novandie, Vieil-Moutier" big, the code small. Names and towns come from the official lists
+   of approved plants (API: name/town on plant rows, plant_name/plant_town on rows that point at a plant, and data.plant_names
+   for codes listed as plain strings). No name in the lists: the code big, the town small ---------- */
+const PMETA = {};
+const notePlants = j => { try{ const m = j && j.data && j.data.plant_names; if(m && typeof m === 'object') Object.assign(PMETA, m); }catch(e){ /* no names */ } return j; };
+const LOWERW = new Set(['de','du','des','la','le','les','et','au','aux','en','sur','sous','d','l','di','da','del','della','dei','y','van','der','den','het','und','von','zu','dos','das','do','of','and','the']);
+const UPW = new Set(['SARL','SCEA','EARL','GAEC','EURL','SASU','SCOP','SICA','SAEM','GMBH','SPRL','BVBA']);
+/* official lists are often in capitals: "SA PERRIN VERMOT" -> "SA Perrin Vermot"; words already in mixed case stay as they are */
+const niceName = s => String(s ?? '').trim().replace(/\s+/g, ' ').replace(/[A-Za-zÀ-ÖØ-öø-ÿ]+/g, (w, off) => {
+  if(w !== w.toUpperCase()) return w;
+  const lw = w.toLowerCase();
+  if(LOWERW.has(lw)) return off > 0 ? lw : w[0] + lw.slice(1);
+  if(w.length <= 3 || UPW.has(w)) return w;
+  return w[0] + lw.slice(1);
+});
+const codeTxt = code => { const o = ovalParts(code); return o.n && o.n !== code ? `${o.cc} ${o.n}` : String(code ?? ''); };
+const plantOf = (code, name, town) => { const m = PMETA[code] || {};
+  return {code: String(code ?? ''), name: niceName(name != null && name !== '' ? name : m.name), town: String((town != null && town !== '' ? town : m.town) ?? '').trim()}; };
+/* one line of text: the name, or the code (short mentions, titles) */
+const plantShort = (code, name) => plantOf(code, name).name || codeTxt(code);
+/* graph node label: the name, then the code on its own line */
+const plantLabel = (code, name) => { const p = plantOf(code, name); return p.name ? `${p.name}\n${codeTxt(code)}` : codeTxt(code); };
+/* the name block: name and town big, a small oval with the code under it. o: {href, cls ('sm' | 'lg' | 'xl'), nocode} */
+function plantName(code, name, town, o){
+  o = o || {};
+  const p = plantOf(code, name, town), tag = o.href ? 'a' : 'span';
+  const big = `<span class="pn-n${p.name ? '' : ' pn-code'}">${esc(p.name || codeTxt(code))}</span>${p.town ? `<span class="pn-t">, ${esc(p.town)}</span>` : ''}`;
+  return `<${tag} class="pname${o.cls ? ' ' + o.cls : ''}"${o.href ? ` href="${o.href}"` : ''}><span class="pn-l">${big}</span>${p.name && !o.nocode ? oval(code, 'mini') : ''}</${tag}>`;
+}
+
 /* ---------- plant (factory) icon, from assets/icon-plant.svg, inlined so it can take any colour ---------- */
 const PLANT_PATHS = '<path d="M2 21h20"/><path d="M3 21V11l5 3.2V11l5 3.2V11l5 3.2V4.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V21"/><path d="M7 17.5h1.5M11 17.5h1.5M15 17.5h1.5"/>';
 const RECALL_PATHS = '<path d="M10.3 3.9L2.4 17.6a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><path d="M12 17h.01"/>';
@@ -68,8 +135,28 @@ const RECALL_IMG = dataSvg(RECALL_PATHS, '#FFFFFF', 2);
 
 /* ---------- images with an elegant fallback ---------- */
 const PH = '<div class="ph"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 15h20l2 6v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V21z"/><path d="M12 21h24"/><path d="M17 9h14v6H17z"/><ellipse cx="24" cy="31" rx="6.5" ry="4"/></svg></div>';
-window.spFail = el => { el.outerHTML = PH; };
-const pimg = src => src ? `<img src="${esc(src)}" loading="lazy" alt="" onerror="spFail(this)">` : PH;
+window.spFail = el => { const n = el.nextElementSibling; if(n && n.classList.contains('imcr')) n.remove(); el.outerHTML = PH; };
+/* Notice photos are shown from the authority's own server (hotlinked, never copied, stored or edited here). Photos whose
+   terms forbid changes (gov.pl images CC BY-NC-ND 4.0, lebensmittelwarnung.de "unchanged") are shown whole, never
+   cropped, and never drawn into the round nodes of the graph. Photos with no re-use at all (ages.at all rights reserved,
+   public.lu no reproduction) are not shown: the official notice is linked instead. */
+const IMG_ND = /^https?:\/\/(?:www\.gov\.pl|www\.lebensmittelwarnung\.de)\//i;
+const IMG_HIDE = /^https?:\/\/(?:www\.ages\.at|securite-alimentaire\.public\.lu)\//i;
+const IMG_LIC = {'gov.pl': 'CC BY-NC-ND 4.0'};
+const imgNd = src => IMG_ND.test(src || '');
+const imgHide = src => IMG_HIDE.test(src || '');
+const imgShown = src => src && !imgHide(src) ? src : '';
+const imgHost = src => { try { return new URL(src).hostname.replace(/^www\./, ''); } catch(e) { return ''; } };
+const pimg = src => src && !imgHide(src) ? `<img src="${esc(src)}"${imgNd(src) ? ' class="nd"' : ''} loading="lazy" alt="" onerror="spFail(this)">` : PH;
+/* the source written on a European notice photo (RappelConso photos are credited in the footer, product photos too);
+   for a photo that is not shown, a pointer to the official notice (a link when the frame is not itself a link) */
+const imgCredit = (src, who, url) => {
+  if(imgHide(src)) return `<span class="imcr imoff">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${T('img.on_notice')} ↗</a>` : T('img.on_notice')}</span>`;
+  const h = src ? imgHost(src) : '';
+  if(!h || /(^|\.)rappel\.conso\.gouv\.fr$|openfoodfacts\./.test(h)) return '';
+  const lic = IMG_LIC[h];
+  return `<span class="imcr">${T('img.credit', {src: who && !/rappelconso/i.test(who) ? who.replace(/\s*\([^)]*\)\s*$/, '') : h})}${lic ? ` · ${esc(lic)}` : ''}</span>`;
+};
 
 /* ---------- food scores from Open Food Facts: our own compact pills (not the official logos). No data, no badge ---------- */
 const NS_G = ['a','b','c','d','e'], NOVA_G = ['1','2','3','4'], GS_G = ['a+','a','b','c','d','e','f'];
@@ -182,7 +269,104 @@ function whyAllergens(pa, p){
 /* home: the allergen backtest. Optional route: no data (older API, static copy) = no section */
 let btP = null;
 const backtest = () => btP || (btP = api('/api/allergens/backtest').then(j => j && j.data && Number(j.data.tested) > 0 ? j : null).catch(() => null));
-function btSection(j){
+/* ---------- recall cascade backtest (/api/recalls/cascade-backtest): what happened next at the same plant ---------- */
+let cascP = null;
+/* an older API (no recall_countries_n in /api/stats) has no backtest route: never ask it, no 404 in the console */
+const cascade = () => cascP || (cascP = statsAll().catch(() => null).then(sa => !sa || sa.recall_countries_n == null ? null
+  : api('/api/recalls/cascade-backtest').then(j => j && j.data && j.data.headline ? j : null)).catch(() => { cascP = null; return null; }));
+const CASC_C = {plant: '#C9654C', base: '#4C7FB8'};   /* after a first recall / similar quiet plants (validated pair) */
+const pct0 = x => I.num(Number(x) || 0, {style: 'percent', maximumFractionDigits: Number(x) < 0.095 ? 1 : 0});
+const num1 = x => I.num(Number(x) || 0, {maximumFractionDigits: 1});
+/* round words for sentences: "about 3 in 10", "fewer than 1 in 25", "about 4 times" */
+function cascWords(d){
+  const h = d.headline, w = algList(d.windows).find(x => x.window_days === h.window_days) || {};
+  const cons = (w.size_matched_with_older_recall || {});
+  const nice = [10, 20, 25, 30, 40, 50, 100, 200];
+  const b = nice.filter(n => Number(h.base) < 1 / n).pop() || 10;
+  return {a: Math.max(1, Math.round(10 * Number(h.rate))), b, w: h.window_days, k: Math.max(1, Math.round(Number(cons.lift) || 0)), cons};
+}
+/* the 3 windows: after a first recall vs similar quiet plants, 95% interval whiskers (SVG, one axis, hover titles) */
+function cascWindowsChart(d){
+  const ws = algList(d.windows).filter(w => w.size_matched);
+  const small = innerWidth < 600, W = small ? 340 : 560, H = small ? 230 : 250, L = 40, R = 8, Tp = 18, B = 40, ph = H - Tp - B;   /* a narrower drawing on phones keeps the text readable */
+  const max = Math.max(0.05, ...ws.map(w => Math.max(w.size_matched.rate_ci[1], w.size_matched.base_ci[1]))) * 1.12;
+  const y = v => Tp + ph - ph * v / max, gw = (W - L - R) / ws.length, bw = Math.min(24, gw / 4);
+  const ticks = [0, 0.1, 0.2, 0.3, 0.4, 0.5].filter(v => v <= max);
+  const bar = (x, v, ci, c, tip) => `<g><title>${esc(tip)}</title><path d="M${x} ${y(0)}V${y(v) + 4}q0 -4 4 -4h${bw - 8}q4 0 4 4V${y(0)}z" fill="${c}"/>
+    <path d="M${x + bw / 2} ${y(ci[1])}V${y(ci[0])}M${x + bw / 2 - 5} ${y(ci[1])}h10M${x + bw / 2 - 5} ${y(ci[0])}h10" stroke="#2F3A2F" stroke-width="1.5" fill="none"/>
+    <text x="${x + bw / 2}" y="${y(ci[1]) - 6}" text-anchor="middle" class="cv">${esc(pct0(v))}</text></g>`;
+  return `<svg class="cchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('casc.ch1_aria')}">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="ax">${esc(pct0(v))}</text>`).join('')}
+    ${ws.map((w, i) => { const x0 = L + i * gw + gw / 2 - bw - 1, m = w.size_matched;
+      return bar(x0, m.rate, m.rate_ci, CASC_C.plant, t('casc.tip_plant', {d: w.window_days, v: pct0(m.rate), lo: pct0(m.rate_ci[0]), hi: pct0(m.rate_ci[1]), k: m.cascades, n: m.events}))
+        + bar(x0 + bw + 2, m.base, m.base_ci, CASC_C.base, t('casc.tip_base', {d: w.window_days, v: pct0(m.base), lo: pct0(m.base_ci[0]), hi: pct0(m.base_ci[1])}))
+        + `<text x="${L + i * gw + gw / 2}" y="${H - 14}" text-anchor="middle" class="axl">${esc(t('casc.days', {n: w.window_days}))}</text>`; }).join('')}
+    <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" class="base"/></svg>
+    <div class="cleg"><span><i style="background:${CASC_C.plant}"></i>${T('casc.leg_plant')}</span><span><i style="background:${CASC_C.base}"></i>${T('casc.leg_base')}</span><span class="wh">${T('casc.leg_ci')}</span></div>`;
+}
+/* a right-aligned SVG label on one or two lines, centred on y */
+function svgLines(txt, max, x, y, cls){
+  const words = String(txt).split(' '), lines = [''];
+  words.forEach(w => { const cur = lines[lines.length - 1]; if(cur && (cur + ' ' + w).length > max && lines.length < 2) lines.push(w); else lines[lines.length - 1] = cur ? cur + ' ' + w : w; });
+  return `<text x="${x}" y="${y + 4 - (lines.length - 1) * 6.5}" text-anchor="end" class="${cls}">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? 13 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
+}
+/* lift by hazard: one dot per hazard with its 95% interval, the line at 1 = as often as similar plants */
+function cascHazardChart(d){
+  const hz = algList(d.by_hazard).filter(x => x.k && x.events >= 30 && x.lift_ci).sort((a, b) => b.lift - a.lift);
+  if(!hz.length) return '';
+  const small = innerWidth < 600, W = small ? 340 : 560, rowH = 30, Tp = 10, B = 34, L = small ? 118 : 150, R = small ? 44 : 54, H = Tp + rowH * hz.length + B;
+  const max = Math.ceil(Math.max(...hz.map(x => x.lift_ci[1])) / 5) * 5, x = v => L + (W - L - R) * v / max;
+  const ticks = []; for(let v = 0; v <= max; v += (small && max > 15 ? 10 : 5)) ticks.push(v);
+  return `<svg class="cchart hz" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('casc.ch2_aria')}">
+    ${ticks.map(v => `<line x1="${x(v)}" x2="${x(v)}" y1="${Tp}" y2="${H - B}" class="grid"/><text x="${x(v)}" y="${H - B + 16}" text-anchor="middle" class="ax">${v ? '×' + v : '0'}</text>`).join('')}
+    <line x1="${x(1)}" x2="${x(1)}" y1="${Tp - 4}" y2="${H - B}" class="one"/>
+    ${hz.map((h, i) => { const cy = Tp + rowH * i + rowH / 2;
+      return `<g><title>${esc(t('casc.tip_hz', {hz: t('hz.' + h.k), v: num1(h.lift), lo: num1(h.lift_ci[0]), hi: num1(h.lift_ci[1]), k: h.cascades, n: h.events}))}</title>
+        ${svgLines(t('hz.' + h.k), small ? 15 : 22, L - 10, cy, 'hzl')}
+        <line x1="${x(h.lift_ci[0])}" x2="${x(h.lift_ci[1])}" y1="${cy}" y2="${cy}" stroke="#2F3A2F" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="${x(h.lift)}" cy="${cy}" r="5" fill="${CASC_C.plant}" stroke="#fff" stroke-width="2"/>
+        <text x="${W - R + 8}" y="${cy + 4}" class="cv">×${esc(num1(h.lift))}</text></g>`; }).join('')}</svg>
+    <div class="cleg"><span><i class="dash"></i>${T('casc.one')}</span><span class="wh">${T('casc.leg_ci')}</span></div>`;
+}
+function cascSection(j){
+  const d = j.data, h = d.headline, cw = cascWords(d), ob = d.other_brand || {};
+  const cons = cw.cons, ex = algList(d.examples).filter(e => e.plant).slice(0, 3);
+  const exRow = e => `<a class="list-item" href="#/plant/${encodeURIComponent(e.plant)}"><div class="d">${fdate(e.first_date)} · ${esc(plantShort(e.plant))}</div>
+    <div class="t">${T('casc.ex', {n: Number(e.later_total) || 0, d: h.window_days})}${e.other_brand ? ` · ${T('casc.ex_other')}` : ''}</div></a>`;
+  return `<section class="pv-sec casc" id="casc">${pvHead(T('casc.eyebrow'), T('casc.h'), T('casc.sub'), true)}
+    <div class="card casc-card">
+      <p class="casc-lead">${T('casc.lead', {a: cw.a, w: cw.w, b: cw.b})}</p>
+      <p class="casc-cons">${T('casc.cons', {k: cw.k})}</p>
+      <div class="casc-charts">
+        <figure><figcaption>${T('casc.ch1_h')}</figcaption>${cascWindowsChart(d)}</figure>
+        <figure><figcaption>${T('casc.ch2_h')}</figcaption>${cascHazardChart(d)}</figure>
+      </div>
+      <p class="fnote">${T('casc.other_brand', {p: pct0(ob.share_with_other_brand || 0)})}</p>
+      <details class="casc-m"><summary>${T('casc.method_h')}</summary>
+        <p>${T('casc.exact', {n: h.events, k: h.cascades, w: h.window_days, r: pct0(h.rate), b: pct0(h.base), l: num1(h.lift), lo: num1(h.lift_ci[0]), hi: num1(h.lift_ci[1]), cl: num1(cons.lift), clo: num1((cons.lift_ci || [])[0]), chi: num1((cons.lift_ci || [])[1])})}</p>
+        <p lang="en">${esc(d.method || '')}</p>
+        <table class="casc-t"><thead><tr><th>${T('casc.th_w')}</th><th>${T('casc.th_n')}</th><th>${T('casc.leg_plant')}</th><th>${T('casc.leg_base')}</th><th>${T('casc.th_lift')}</th></tr></thead>
+          <tbody>${algList(d.windows).filter(w => w.size_matched).map(w => { const m = w.size_matched; return `<tr><td>${esc(t('casc.days', {n: w.window_days}))}</td><td>${fmt(m.events)}</td><td>${esc(pct0(m.rate))} <small>[${esc(pct0(m.rate_ci[0]))}, ${esc(pct0(m.rate_ci[1]))}]</small></td><td>${esc(pct0(m.base))}</td><td>×${esc(num1(m.lift))} <small>[${esc(num1(m.lift_ci[0]))}, ${esc(num1(m.lift_ci[1]))}]</small></td></tr>`; }).join('')}</tbody></table>
+      </details>
+      ${ex.length ? `<div class="casc-ex"><div class="h3">${T('casc.ex_h')}</div>${ex.map(exRow).join('')}</div>` : ''}
+    </div>${terminal(j.queries)}</section>`;
+}
+/* on a recall page: the general finding, and what happened at THIS plant in the 90 days after this notice */
+function nextCard(cj, d){
+  const r = d.recall, w = 90, rd = String(r.date || '').slice(0, 10);
+  const later = algList(d.other_notices).filter(o => { const x = dayDiff(rd, String(o.date || '').slice(0, 10)); return x > 0 && x <= w; });
+  const last = cj && cj.data && cj.data.data ? String(cj.data.data.last_date || '') : '';
+  const open = last && dayDiff(rd, last) < w;
+  const here = later.length ? T('casc.here_n', {n: later.length, d: w}) : open ? T('casc.here_open', {d: w}) : T('casc.here_none', {d: w});
+  const cw = cj ? cascWords(cj.data) : null;
+  return `<section class="card nextc">
+    <div class="eyebrow"><i class="rec"></i>${T('casc.next_eyebrow')}</div>
+    <p class="nx-here">${picon('xs')}<span>${here}</span></p>
+    ${cw ? `<p class="nx-gen">${T('casc.lead', {a: cw.a, w: cw.w, b: cw.b})} <span class="nx-cons">${T('casc.cons', {k: cw.k})}</span></p>
+      <a class="lnkbtn" href="#/allergens?casc">${T('casc.open')} →</a>` : ''}
+  </section>`;
+}
+function btSection(j, page){
   const d = j.data, tested = Number(d.tested), hits = Number(d.hits) || 0;
   const share = hits / tested, base = d.baseline != null ? Number(d.baseline) : null;   /* from the counts, so the bar says 79% like 58 of 73 */
   const size = d.baseline_same_size != null && isFinite(Number(d.baseline_same_size)) ? Number(d.baseline_same_size) : null;   /* plants with as many products: the honest baseline */
@@ -197,10 +381,10 @@ function btSection(j){
         <p class="fnote">${T('bt.caveat')}</p>
       </div>
       ${ex.length ? `<div class="bt-ex"><div class="h3">${T('bt.examples_h')}${srcFr()}</div>${ex.map(e => `<a class="list-item" href="#/recall/${encodeURIComponent(e.id)}">
-        <div class="d">${fdate(e.date)}${e.plant ? ` · ${esc(e.plant)}` : ''}</div>
+        <div class="d">${fdate(e.date)}${e.plant ? ` · ${esc(plantShort(e.plant, e.plant_name))}` : ''}</div>
         ${algList(e.allergens).length ? `<div class="chips">${algList(e.allergens).map(a => algChip(a, 'u')).join('')}</div>` : ''}
         ${e.reason ? `<div class="r" lang="fr">${esc(cap(e.reason))}${String(e.reason).length >= 160 ? '…' : ''}</div>` : ''}</a>`).join('')}</div>` : ''}
-    </section>${terminal(j.queries)}`;
+    </section>${page ? '' : `<div class="more"><a class="btn sm" href="#/allergens">${T('bt.open_page')} →</a></div>`}${terminal(j.queries)}`;
 }
 
 /* home: connect your own AI to the graph (public read-only MCP endpoint of the contest VM). Empty URL = no section. */
@@ -218,9 +402,9 @@ function mcpSection(){
         <p class="mcp-try"><b>${T('mcp.try')}</b> <span>${T('mcp.q1')}</span></p>
       </div>
       <div class="mcp-side">
-        ${snip(T('mcp.claude_code'), `claude mcp add --transport http same-plant ${u}`)}
+        ${snip(T('mcp.claude_code'), `claude mcp add --transport http whopakit ${u}`)}
         ${snip(T('mcp.claude_app'), esc(t('mcp.claude_app_steps')))}
-        ${snip(T('mcp.other'), esc(JSON.stringify({mcpServers: {'same-plant': {url: MCP_URL}}}, null, 2)))}
+        ${snip(T('mcp.other'), esc(JSON.stringify({mcpServers: {'whopakit': {url: MCP_URL}}}, null, 2)))}
         ${snip(T('mcp.local'), 'relate serve --database examples/morbier.rl --read-only --mcp stdio')}
       </div>
     </section>`;
@@ -237,7 +421,7 @@ function wireMcp(){
 async function api(path){
   const r = await fetch(path);
   if(!r.ok) throw new Error(r.status + ' ' + path);
-  return r.json();
+  return notePlants(await r.json());
 }
 let statsP = null;
 const stats = () => statsP || (statsP = api('/api/stats').then(j => j.data.counts).catch(e => { statsP = null; throw e; }));
@@ -275,10 +459,10 @@ function terminal(queries){
 
 /* ---------- the network (cytoscape) ---------- */
 let cy = null;
-const MODES = [['nodes','net.nodes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="18" r="2"/><path d="m7 7 3 3m4 0 3-3m-3 7 3 3m-7-3-3 3"/></svg>'],
+const MODES = [['brands','net.brands','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>'],
   ['photos','net.photos','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>'],
-  ['brands','net.brands','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>']];
-let netMode = store.get('sp-netmode'); if(!MODES.some(m => m[0] === netMode)) netMode = 'nodes';
+  ['nodes','net.nodes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="18" r="2"/><path d="m7 7 3 3m4 0 3-3m-3 7 3 3m-7-3-3 3"/></svg>']];
+let netMode = store.get('sp-netmode2'); if(!MODES.some(m => m[0] === netMode)) netMode = 'brands';
 
 function netCard(title, sub, legend, height){
   return `<section class="card net"><div class="net-head"><div class="t">${title}<small>${sub}</small></div>
@@ -302,7 +486,7 @@ const LEG = {   /* getters: the legend follows the active language */
 
 const CY_STYLE = [
   {selector:'node', style:{'label':'data(label)','font-family':'Nunito Sans, sans-serif','font-size':13,'font-weight':700,'color':'#2F3A2F','text-valign':'bottom','text-margin-y':6,'text-wrap':'ellipsis','text-max-width':118,'text-outline-color':'#FFFFFF','text-outline-width':3,'min-zoomed-font-size':5,'transition-property':'background-color, border-color, border-width','transition-duration':'0.35s'}},
-  {selector:'node[kind="plant"]', style:{'background-color':'#8FB08F','background-image':PLANT_IMG,'background-width':'58%','background-height':'58%','background-image-crossorigin':'null','width':84,'height':84,'border-width':9,'border-color':'#8FB08F','border-opacity':.22,'color':'#3F5E45','font-family':'JetBrains Mono, monospace','font-size':14,'font-weight':600,'text-margin-y':9,'z-index':30,'underlay-color':'#8FB08F','underlay-padding':20,'underlay-opacity':.08,'underlay-shape':'ellipse'}},
+  {selector:'node[kind="plant"]', style:{'background-color':'#8FB08F','background-image':PLANT_IMG,'background-width':'58%','background-height':'58%','background-image-crossorigin':'null','width':84,'height':84,'border-width':9,'border-color':'#8FB08F','border-opacity':.22,'color':'#3F5E45','font-family':'Nunito Sans, sans-serif','font-size':13,'font-weight':800,'text-margin-y':9,'text-wrap':'wrap','text-max-width':150,'line-height':1.2,'z-index':30,'underlay-color':'#8FB08F','underlay-padding':20,'underlay-opacity':.08,'underlay-shape':'ellipse'}},
   {selector:'node[kind="recall"]', style:{'background-color':'#C9654C','background-image':RECALL_IMG,'background-width':'56%','background-height':'56%','background-image-crossorigin':'null','shape':'round-rectangle','width':54,'height':54,'border-width':3,'border-color':'#FFFFFF','color':'#8E3B28','font-weight':800,'font-size':13,'z-index':30,'underlay-color':'#C9654C','underlay-padding':9,'underlay-opacity':.16,'underlay-shape':'round-rectangle'}},
   {selector:'node[kind="family"]', style:{'width':'data(size)','height':'data(size)','background-color':'#B3AEA4','border-width':2,'border-color':'#FFFFFF'}},
   {selector:'node[kind="family"][ft="retail"]', style:{'background-color':'#E3AE62'}},
@@ -340,6 +524,11 @@ const CY_STYLE = [
   {selector:'node.tag.later', style:{'background-color':'#F4E2DC','color':'#8E3B28','border-width':2.5}},
   {selector:'node.tag[logo].later', style:{'background-color':'#FFFFFF','border-width':4}},
   {selector:'edge.later', style:{'line-color':'#C9654C','width':1.8,'opacity':.5,'z-index':9}},
+  /* brand page: the brand in the middle, linked to its plants */
+  {selector:'node.me', style:{'width':66,'height':66,'font-size':15,'font-weight':800,'z-index':40,'text-margin-y':8}},
+  {selector:'node.tag.me', style:{'width':'data(tagw)','height':38,'font-size':15,'background-color':'#FFFFFF','border-width':3,'border-color':'#3F5E45','color':'#2F3A2F'}},
+  {selector:'node.tag[logo].me', style:{'width':66,'height':66,'padding':11,'border-width':5}},
+  {selector:'edge[kind="bp"]', style:{'width':3,'line-color':'#3F5E45','opacity':.45,'curve-style':'straight'}},
   {selector:'.ghost', style:{'display':'none'}},
   {selector:'.faded', style:{'opacity':.12}}
 ];
@@ -357,10 +546,12 @@ function computePositions(){
   const asp = Math.max(0.72, Math.min(2.3, W/H));
   const pos = {};
   const lv = l => cy.nodes().filter(n => n.data('level') === l);
-  const c4 = lv(4); c4.forEach((n,i) => { const a = 2*Math.PI*i/c4.length - Math.PI/2, r = c4.length > 1 ? 80 : 0; pos[n.id()] = {x: r*Math.cos(a), y: r*Math.sin(a)}; });
+  const c5 = lv(5); c5.forEach(n => { pos[n.id()] = {x: 0, y: 0}; });   /* brand page: the brand in the middle */
+  const c4 = lv(4), r4x = c5.length ? 165*Math.min(1.7, Math.max(1, asp)) : 80, r4y = c5.length ? 150*Math.max(1, 1/asp) : 80;
+  c4.forEach((n,i) => { const a = 2*Math.PI*i/c4.length - Math.PI/2 + (c5.length ? Math.PI/c4.length : 0), one = c4.length === 1 && !c5.length; pos[n.id()] = {x: one ? 0 : r4x*Math.cos(a), y: one ? 0 : r4y*Math.sin(a)}; });
   const c3 = lv(3); c3.forEach((n,i) => { pos[n.id()] = {x: (i - (c3.length-1)/2)*90, y: -105}; });
   const fams = lv(2), brands = netMode === 'brands';
-  const ry = brands ? 235 : 210, rx = ry*asp*0.95;
+  const ry = Math.max((brands ? 235 : 210) + (c5.length ? 80 : 0), c5.length ? r4y + 130 : 0), rx = Math.max(ry*asp*0.95, c5.length ? r4x + 140 : 0);
   const fp = ellipsePoints(rx, ry, fams.length, 0.5);
   fams.forEach((n,i) => { const s = i % 2 ? (brands ? 0.8 : 0.86) : 1; pos[n.id()] = {x: fp[i][0]*s, y: fp[i][1]*s}; });
   const cs = lv(1);
@@ -388,7 +579,7 @@ function applyMode(animate){
 }
 function wireModes(){
   $$('.seg button').forEach(b => b.addEventListener('click', () => {
-    netMode = b.dataset.mode; store.set('sp-netmode', netMode);
+    netMode = b.dataset.mode; store.set('sp-netmode2', netMode);
     $$('.seg button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     applyMode(true);
   }));
@@ -409,11 +600,12 @@ function buildGraph(el, centers, famCounts, links, extraEdges, opts){
   const maxF = Math.max(1, ...fams.map(f => f[1]));
   const imgs = opts.imgs || {};
   const els = [];
-  centers.forEach(c => els.push({data:{id:c.id, label:c.label, level:c.level||4, kind:c.kind, ...(c.img ? {img:c.img} : {})}}));
+  centers.forEach(c => els.push({data:{id:c.id, label:c.label, level:c.level||4, kind:c.kind, ...(c.img ? {img:c.img} : {}), ...(c.data || {})}, classes: c.cls || ''}));
   fams.forEach(([name,n]) => {
     const d = {id:'f:'+name, label:name, level:2, kind:'family', ft:famType(name), size: 20 + 36*Math.sqrt(Math.max(n,0.3)/maxF), tagw: Math.min(150, 24 + String(name).length * 7.4)};
     if(imgs[name]) d.img = imgs[name];
     const lg = logoSrc(name); if(lg) d.logo = lg;
+    const bk = opts.nolink && opts.nolink.has(name) ? '' : (opts.keys && opts.keys[name]) || brandKey(name); if(bk) d.bkey = bk;
     const cls = [];
     if(opts.ghosts && opts.ghosts.has(name)) cls.push('ghost');
     if(opts.status){ const s = opts.status(name); if(s) cls.push(s); }
@@ -440,6 +632,9 @@ function buildGraph(el, centers, famCounts, links, extraEdges, opts){
   cy.on('mouseover', 'node', e => { const nb = e.target.closedNeighborhood(); cy.batch(() => { cy.elements().addClass('faded'); nb.removeClass('faded'); nb.connectedNodes().removeClass('faded'); }); });
   cy.on('mouseout', 'node', () => cy.elements().removeClass('faded'));
   cy.on('tap', 'node[kind="plant"]', e => { const id = e.target.id().replace(/^p:/,''); const h = '#/plant/'+encodeURIComponent(id); if(location.hash !== h) location.hash = h; });
+  cy.on('tap', 'node[kind="family"]', e => { const k = e.target.data('bkey'); if(!k) return; const h = brandHref(k); if(location.hash !== h) location.hash = h; });
+  cy.on('mouseover', 'node', e => { el.style.cursor = e.target.data('kind') === 'plant' || e.target.data('bkey') ? 'pointer' : ''; });
+  cy.on('mouseout', 'node', () => { el.style.cursor = ''; });
   wireModes();
   return cy;
 }
@@ -478,7 +673,7 @@ function pcard(p, mode, showPlant){
     <div class="body"><div class="nm">${esc(cap(p.name) || t('product.unnamed'))}</div>
       <div class="chips">${brands.length ? brands.map(b => chip(b)).join('') : `<span class="chip">${T('brand.none')}</span>`}</div>
       ${scoreBadges(p)}
-      <div class="where">${where.slice(0,3).map(c => esc(country(c))).join(', ')}${where.length > 3 ? ` +${where.length-3}` : ''}${showPlant && p.plant ? ` · <span class="mono">${esc(p.plant)}</span>` : ''}</div>
+      <div class="where">${where.slice(0,3).map(c => esc(country(c))).join(', ')}${where.length > 3 ? ` +${where.length-3}` : ''}${showPlant && p.plant ? ` · <span class="wpl">${esc(plantShort(p.plant, p.plant_name))}</span>` : ''}</div>
       ${read || why ? `<div class="acts">${read}${why}</div>` : ''}
     </div></article>`;
 }
@@ -518,22 +713,63 @@ function fillCounters(){
 }
 function rcard(r){
   return `<a class="card rcard" href="#/recall/${encodeURIComponent(r.id)}">
-    <div class="ph-wrap">${pimg(r.image)}</div>
-    <div class="body"><div class="meta"><span class="mono">${fdate(r.date)}${srcFr()}</span><span class="mono pl">${(r.plants||[]).length ? picon('xs') : ''}${(r.plants||[]).slice(0,1).map(esc).join('')}</span></div>
-      <div class="title" lang="fr">${esc(cap(r.title))}</div><div class="reason" lang="fr">${esc(cap(r.reason))}</div>
+    <div class="ph-wrap">${pimg(r.image)}${imgCredit(r.image, r.authority)}</div>
+    <div class="body"><div class="meta"><span class="mono">${flag(r.country || 'FR')}${fdate(r.date)}</span><span class="pl">${(r.plants||[]).length ? picon('xs') : ''}${(r.plants||[]).slice(0,1).map(c => esc(plantShort(c))).join('')}</span></div>
+      <div class="title">${ntitle(r)}</div><div class="reason" lang="${esc(noticeLang(r))}">${esc(cap(r.reason))}</div>
       <div class="stats3"><div class="mini pink"><b>${fmt(r.siblings)}</b><span>${lbl(r.siblings,'sisters')}</span></div><div class="mini"><b>${fmt(r.families)}</b><span>${lbl(r.families,'families')}</span></div><div class="mini"><b>${fmt(r.countries)}</b><span>${lbl(r.countries,'countries')}</span></div></div>
     </div></a>`;
 }
-async function viewRecalls(){
+/* ---------- recalls from every European authority: country chips (flag, count), link chips, newest first ---------- */
+const euState = {country: '', link: '', offset: 0, rows: [], seq: 0};
+const LINK_CHIPS = [['', 'eu.link_all'], ['graph', 'eu.link_graph'], ['barcode', 'link.barcode'], ['health_mark', 'link.health_mark'], ['brand_name', 'link.brand_name'], ['photo', 'link.photo']];
+const euRow = r => `<a class="list-item eurow" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${noticeLine(r)}<span class="lks">${linkBadges(r.link)}</span></div>
+  <div class="t">${ntitle(r)}</div>${r.link === 'brand_name' && algList(r.brands_named).length ? `<div class="r">${T('eu.names', {brands: algList(r.brands_named).join(', ')})}</div>` : ''}</a>`;
+const linkCount = (rows, k) => rows.reduce((n, x) => { const l = String(x.link || ''); return n + (!k || (k === 'graph' ? !/^(brand_name|likely_product)$/.test(l) : k === 'photo' ? /photo/.test(l) : k === 'brand_name' ? l === k : l.includes(k)) ? Number(x.n) || 0 : 0); }, 0);
+function euQs(st){ const p = new URLSearchParams(); if(st.country) p.set('country', st.country); if(st.link) p.set('link', st.link); const q = p.toString(); return q ? '?' + q : ''; }
+async function euLoad(append){
+  const box = document.getElementById('eu'); if(!box) return;
+  const st = euState, seq = ++st.seq;
+  /* an API without the European notices (older server, static copy) answers /api/stats without recall_countries_n: no section, no 404 */
+  let sa = null; try{ sa = await statsAll(); }catch(e){ sa = null; }
+  if(seq !== st.seq || !document.body.contains(box)) return;
+  if(!sa || sa.recall_countries_n == null){ box.hidden = true; return; }
+  const qs = new URLSearchParams({limit: 20, offset: append ? st.offset : 0});
+  if(st.country) qs.set('country', st.country); if(st.link) qs.set('link', st.link);
+  box.setAttribute('aria-busy', 'true');
+  let j = null; try{ j = await api('/api/recalls?' + qs); }catch(e){ j = null; }
+  if(seq !== st.seq || !document.body.contains(box)) return;
+  box.setAttribute('aria-busy', 'false');
+  if(!j || !j.data || !Array.isArray(j.data.recalls)){ box.hidden = true; return; }   /* older API or static copy: no section */
+  const d = j.data;
+  st.rows = append ? st.rows.concat(d.recalls) : d.recalls; st.offset = st.rows.length;
+  const cc = algList(d.by_country).filter(c => c.code), all = cc.reduce((n, c) => n + (Number(c.n) || 0), 0);
+  let nCountries = st.allCountries || (!st.link && !st.country ? cc.filter(c => c.code !== 'EU').length : 0);   /* EU = RASFF, not a country */
+  if(!nCountries){ try{ nCountries = Number((await statsAll()).recall_countries_n) || cc.length; }catch(e){ nCountries = cc.length; } }
+  if(seq !== st.seq || !document.body.contains(box)) return;
+  st.allCountries = nCountries;
+  const chip = (code, label, n, on) => `<button type="button" class="cchip${on ? ' on' : ''}" data-cc="${esc(code)}" aria-pressed="${on}">${code ? flag(code) : ''}<span>${esc(label)}</span><b>${fmt(n)}</b></button>`;
+  const lchip = ([k, key]) => { const n = linkCount(algList(d.by_link), k); return `<button type="button" class="fchip lchip${st.link === k ? ' on' : ''}" data-lk="${esc(k)}" aria-pressed="${st.link === k}"${n || st.link === k ? '' : ' disabled'}>${T(key)} <b>${fmt(n)}</b></button>`; };
+  box.innerHTML = `<div class="shead"><div><div class="eyebrow"><i></i>${T('eu.eyebrow')}</div><h2>${T('eu.title', {n: nCountries})}</h2><p>${T('eu.intro')}</p></div></div>
+    <div class="cchips" role="group" aria-label="${T('eu.by_country')}">${chip('', t('eu.all_countries'), all, !st.country)}${cc.map(c => chip(c.code, country(c.code), c.n, st.country === c.code)).join('')}</div>
+    <div class="fchips lchips" role="group" aria-label="${T('eu.by_link')}">${LINK_CHIPS.map(lchip).join('')}</div>
+    <p class="eu-n" role="status">${T('eu.count', {n: Number(d.total) || 0})}</p>
+    ${st.rows.length ? `<div class="card pv-rlist eu-list">${st.rows.map(euRow).join('')}</div>` : `<div class="empty">${T('eu.none')}</div>`}
+    ${st.rows.length < (Number(d.total) || 0) ? `<div class="more"><button class="btn sm" type="button" data-eumore>${T('eu.more', {n: Math.min(20, d.total - st.rows.length)})}</button></div>` : ''}`;
+  const set = g => { Object.assign(st, g); try{ history.replaceState(history.state, '', location.pathname + location.search + '#/recalls' + euQs(st)); }catch(e){} euLoad(false); };
+  box.querySelectorAll('[data-cc]').forEach(b => b.addEventListener('click', () => set({country: b.dataset.cc})));
+  box.querySelectorAll('[data-lk]').forEach(b => b.addEventListener('click', () => set({link: b.dataset.lk})));
+  const m = box.querySelector('[data-eumore]'); if(m) m.addEventListener('click', () => euLoad(true));
+}
+async function viewRecalls(qs){
   setTab('recalls');
   loading(t('recalls.loading'));
   const j = await api('/api/recalls/top?limit=40');
   const all = j.data.recalls, feat = all.find(r => r.featured), rest = all.filter(r => r !== feat);
   const featured = feat ? `<a class="card featured" href="#/recall/${encodeURIComponent(feat.id)}">
-      <div class="ph-wrap">${pimg(feat.image)}<span class="tag">${T('recalls.demo')}</span></div>
-      <div class="body"><div class="eyebrow"><i style="background:var(--red);box-shadow:0 0 0 4px var(--red-a)"></i>RappelConso · ${fdate(feat.date)}${srcFr()}</div>
-        <div class="title" lang="fr">${esc(cap(feat.title))}</div><div class="reason" lang="fr" style="color:var(--text-2)">${esc(cap(feat.reason))}</div>
-        <div class="ovrow">${(feat.plants||[]).length ? picon('sm') : ''}${(feat.plants||[]).map(p => oval(p)).join(' ')}</div>
+      <div class="ph-wrap">${pimg(feat.image)}${imgCredit(feat.image, feat.authority)}<span class="tag">${T('recalls.demo')}</span></div>
+      <div class="body"><div class="eyebrow"><i style="background:var(--red);box-shadow:0 0 0 4px var(--red-a)"></i>${noticeLine(feat)}</div>
+        <div class="title">${ntitle(feat)}</div><div class="reason" lang="${esc(noticeLang(feat))}" style="color:var(--text-2)">${esc(cap(feat.reason))}</div>
+        <div class="ovrow">${(feat.plants||[]).length ? picon('sm') : ''}${(feat.plants||[]).map(p => plantName(p)).join(' ')}</div>
         <div class="stats3"><div class="mini pink"><b>${fmt(feat.siblings)}</b><span>${lbl(feat.siblings,'sisters')}</span></div><div class="mini"><b>${fmt(feat.families)}</b><span>${lbl(feat.families,'families')}</span></div><div class="mini"><b>${fmt(feat.countries)}</b><span>${lbl(feat.countries,'countries')}</span></div></div>
       </div></a>` : '';
   const SHOW = 9;
@@ -545,12 +781,16 @@ async function viewRecalls(){
     <div class="grid g3" id="rgrid">${rest.slice(0, SHOW).map(rcard).join('')}</div>
     ${rest.length > SHOW ? `<div class="more"><button class="btn" type="button" id="rmore">${T('list.all_recalls', {n: all.length})}</button></div>` : ''}
     ${terminal(j.queries)}
+    <section class="eu-sec" id="eu" aria-busy="true"></section>
     <div id="bthome"></div>
     ${mcpSection()}`);
   fillCounters();
   wireMcp();
   backtest().then(bj => { const el = document.getElementById('bthome'); if(el && bj){ try{ el.innerHTML = btSection(bj); }catch(e){ console.warn(e); } } });
   const b = $('#rmore'); if(b) b.addEventListener('click', () => { $('#rgrid').innerHTML = rest.map(rcard).join(''); b.parentNode.remove(); });
+  const p = new URLSearchParams(qs || ''), c0 = (p.get('country') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2), l0 = p.get('link') || '';
+  Object.assign(euState, {country: c0, link: LINK_CHIPS.some(x => x[0] === l0) ? l0 : '', offset: 0, rows: [], allCountries: 0});
+  euLoad(false).then(() => { if(qs){ const el = document.getElementById('eu'); if(el) el.scrollIntoView({block: 'start'}); } });
 }
 
 /* ---------- Recall check: one recall ---------- */
@@ -640,7 +880,7 @@ function renderRecallDyn(box, j, f, id, prev, actx){
   links.ownerOf = Object.fromEntries(Object.entries(ownerOf).map(([k,v]) => [k,[...v]]));
   const keep = new Set(Object.keys(famRank).filter(k => famRank[k] > 0));
   const famStatus = n => famRank[n] === 2 ? 'hit' : famRank[n] === 1 ? 'later' : 'tocheck';
-  const centers = [{id:'r', label:t('leg.recall'), kind:'recall', level:3, img: d.recall.image}, ...d.plants.map(p => ({id:'p:'+p.code, label:p.code, kind:'plant', level:4}))];
+  const centers = [{id:'r', label:t('leg.recall'), kind:'recall', level:3, img: imgNd(d.recall.image) ? '' : imgShown(d.recall.image)}, ...d.plants.map(p => ({id:'p:'+p.code, label:plantLabel(p.code, p.name), kind:'plant', level:4}))];
   const extra = d.plants.map(p => ({id:'r>'+p.code, source:'r', target:'p:'+p.code, kind:'rp'}));
   /* the demonstration first: recalled later, then already recalled, then to check; products with a photo first in each group */
   const ORD = {later: 0, before: 1, own: 1, check: 2};
@@ -662,14 +902,30 @@ function renderRecallDyn(box, j, f, id, prev, actx){
     ${d.recalled.length ? `<div class="h3">${T('recall.found_h')}</div><div class="grid g4 prods" style="margin-bottom:28px">${d.recalled.map(p => pcard(p, 'self')).join('')}</div>` : ''}
     <div class="h3">${T('recall.same_plant_h')} ${listN}</div>
     ${sibs.length ? prodGrid(sibs, 'sib', d.plants.length > 1, 16, c.total) : `<div class="empty">${T('filt.none')}</div>`}
-    ${others.length ? `<div style="height:40px"></div><div class="h3">${T('recall.others_h')}${srcFr()} <span class="n">${others.length}</span></div>
-      <div class="card" style="padding:4px 22px"><div class="grid g2" style="gap:0 40px">${others.map(o => `<a class="list-item" href="#/recall/${encodeURIComponent(o.id)}"><div class="d">${fdate(o.date)}</div><div class="t" lang="fr">${esc(o.title)}</div></a>`).join('')}</div></div>` : ''}
+    ${others.length ? `<div style="height:40px"></div><div class="h3">${T('recall.others_h')}${listSrc(others)} <span class="n">${others.length}</span></div>
+      <div class="card" style="padding:4px 22px"><div class="grid g2" style="gap:0 40px">${others.map(o => `<a class="list-item" href="#/recall/${encodeURIComponent(o.id)}"><div class="d">${flag(o.country || 'FR')}${fdate(o.date)}</div><div class="t">${ntitle(o, {badge: !listLangs(others)})}</div></a>`).join('')}</div></div>` : ''}
     ${terminal(j.queries)}`;
   if(termOpen){ const tm = box.querySelector('details.term'); if(tm) tm.open = true; }
   countUp(box);
   buildGraph(box.querySelector('#graph'), centers, famCounts, links, extra, {imgs, keep, max: 26, status: famStatus});
   cy.edges('[kind="pf"]').forEach(e => { const tg = e.target(); if(tg.hasClass('hit')) e.addClass('hit'); else if(tg.hasClass('later')) e.addClass('later'); });
   return c.v2 ? {self: d.recalled.length || 1, before: c.before, later: c.later, check: c.check} : {self: d.recalled.length || 1, red: c.red, check: c.check};
+}
+/* a notice that only names a brand (or only suggests products from its pack photo): no plant, no sister products */
+const ICON_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg>';
+const famChips = fams => fams.map(f => `<a class="chip ${famType(f.name)}" href="${brandHref(f.key)}">${esc(f.name)}</a>`).join(' ');
+function likelySection(d){
+  const likely = algList(d.likely_products).filter(p => p.code);
+  if(!likely.length) return '';
+  return `<section class="pv-sec likely"><div class="h3">${T('recall.likely_h')} <span class="n">${fmt(likely.length)}</span></div><p class="bonly-s">${T('recall.likely_sub')}</p>
+    <div class="grid g4 prods">${likely.map(p => pcard(p, '')).join('')}</div></section>`;
+}
+function brandOnlyCard(d){
+  const fams = algList(d.names_brands).filter(f => f.key);
+  return `<section class="card bonly">
+    <div class="bonly-h">${ICON_INFO}<p>${fams.length ? T('recall.brand_only', {n: fams.length, brand: fams.map(f => f.name).join(', ')}) : T('recall.no_link')}</p></div>
+    ${fams.length ? `<div class="bonly-fams">${famChips(fams)}</div><p class="bonly-s">${T('recall.brand_only_sub')}</p>` : ''}
+  </section>${likelySection(d)}`;
 }
 async function viewRecall(id, qs){
   setTab('recalls');
@@ -686,27 +942,32 @@ async function viewRecall(id, qs){
     else { f = NOFILT; note = true; setRecallUrl(id, f); }   /* never show figures the server did not filter */
   }
   recallQs[id] = filtQs(f);
+  const nl = esc(noticeLang(r)), linked = graphLink(r), fams = algList(d.names_brands).filter(x => x.key);
   view.innerHTML = wrap(`<a class="back" href="#/recalls">← ${T('recall.back')}</a>
     <article class="card rhero">
-      <div class="ph-wrap">${pimg(r.image)}<span class="tag">${T('recall.tag')}</span></div>
+      <div class="ph-wrap">${pimg(r.image)}${imgCredit(r.image, r.authority, r.url)}<span class="tag">${T('recall.tag')}</span></div>
       <div class="body">
-        <div class="eyebrow"><i></i>RappelConso · ${fdate(r.date)}</div>
-        <h1><span lang="fr">${esc(cap(r.title))}</span>${srcFr()}</h1>
+        <div class="eyebrow"><i></i>${noticeLine(r)}</div>
+        <h1>${ntitle(r)}</h1>
         <dl class="facts">
-          <dt>${T('recall.reason')}</dt><dd lang="fr">${esc(cap(r.reason))}</dd>
-          ${r.risk && r.risk !== r.reason ? `<dt>${T('recall.risk')}</dt><dd lang="fr">${esc(cap(r.risk))}</dd>` : ''}
+          <dt>${T('recall.reason')}</dt><dd lang="${nl}">${esc(cap(r.reason))}</dd>
+          ${r.risk && r.risk !== r.reason ? `<dt>${T('recall.risk')}</dt><dd lang="${nl}">${esc(cap(r.risk))}</dd>` : ''}
           ${r.distributors ? `<dt>${T('recall.sold_by')}</dt><dd>${esc(cap(r.distributors))}</dd>` : ''}
-          <dt>${T('recall.plant')}</dt><dd>${d.plants.length ? d.plants.map(p => `<span class="ovrow">${picon('sm')}${oval(p.code, 'blue', '#/plant/'+encodeURIComponent(p.code))}<span class="pmeta">${plantSite(p.name, p.town) ? `<span class="psite">${plantSite(p.name, p.town)}</span>` : ''}${cnt(p.products,'products')} · ${cnt(p.families,'families')} · ${cnt(p.countries,'countries')}</span></span>`).join(' ') : `<span class="mono">${esc(r.health_mark)}</span>`}</dd>
+          ${r.authority ? `<dt>${T('recall.published_by')}</dt><dd>${flag(r.country || 'FR')}${esc(r.authority)}${r.country ? ` · ${esc(country(r.country))}` : ''}</dd>` : ''}
+          ${r.link ? `<dt>${T('recall.link')}</dt><dd><span class="lks">${linkBadges(r.link)}</span></dd>` : ''}
+          ${fams.length ? `<dt>${T('recall.names_brand')}</dt><dd>${famChips(fams)}</dd>` : ''}
+          <dt>${T('recall.plant')}</dt><dd>${d.plants.length ? d.plants.map(p => `<span class="ovrow">${picon('sm')}<span class="pmeta">${plantName(p.code, p.name, p.town, {href: '#/plant/'+encodeURIComponent(p.code), cls: 'lg'})}<span class="pcnt">${cnt(p.products,'products')} · ${cnt(p.families,'families')} · ${cnt(p.countries,'countries')}</span></span></span>`).join(' ') : r.health_mark ? `<span class="mono">${esc(r.health_mark)}</span>` : `<span class="nohm">${T('recall.no_plant_named')}</span>`}</dd>
         </dl>
         <div class="row-end">
           ${r.url ? `<a class="btn red sm" href="${esc(r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}
           ${d.cascade ? `<a class="btn sm" href="#/cascade/${encodeURIComponent(d.cascade.plant)}/${d.cascade.start}">${T('recall.replay', {n: d.cascade.notices})} ▸</a>` : ''}
-          <a class="btn sm" href="#/assortment?recall=${encodeURIComponent(r.id || id)}">${T('as.from_recall')} →</a>
+          ${linked ? `<a class="btn sm" href="#/assortment?recall=${encodeURIComponent(r.id || id)}">${T('as.from_recall')} →</a>` : ''}
         </div>
       </div>
     </article>
-    ${filterBar(r)}
-    <div class="rdyn" id="rdyn"></div>`);
+    ${linked ? `${filterBar(r)}${likelySection(d)}<div id="nextc"></div><div class="rdyn" id="rdyn"></div>` : `${brandOnlyCard(d)}${terminal(base.queries)}`}`);
+  if(!linked) return;
+  if(d.plants.length) cascade().then(cj => { const el = document.getElementById('nextc'); if(el && cj) el.innerHTML = nextCard(cj, d); });
   const dyn = $('#rdyn');
   const actx = d.allergen_context || null;   /* from the unfiltered answer: the notice and the plant do not change with the filters */
   let prev = renderRecallDyn(dyn, j, f, id, null, actx);
@@ -785,16 +1046,27 @@ function ownNotice(n){
     ? `<div class="lots-wrap"><table class="lots"><thead><tr><th>${T('why.lot')}</th><th>${T('why.date_type')}</th><th>${T('why.date')}</th></tr></thead><tbody>${n.lots.map(l => `<tr><td class="mono">${l.lot ? `<span lang="fr">${esc(l.lot)}</span>` : `<span class="blank">${T('why.lot_blank')}</span>`}</td><td lang="fr">${esc(l.date_type)}</td><td class="mono">${esc(l.date)}</td></tr>`).join('')}</tbody></table></div>`
     : `<p class="nolots">${T('why.no_lots')}</p>`) : '';
   return `<article class="card wnotice ${n.days_after > 0 ? 'later' : n.days_after != null ? 'before' : ''}">
-    <div class="wn-top">${n.date ? `<span class="wdate">${fdate(n.date)}</span>` : ''}${relBadge(n.days_after)}</div>
-    <h3>${n.title ? `<span lang="fr">${esc(cap(n.title))}</span>${srcFr()}` : `${T('plant.recall_fallback')} <span class="mono">${esc(n.id)}</span>`}</h3>
+    <div class="wn-top">${n.date ? `<span class="wdate">${flag(n.country || 'FR')}${fdate(n.date)}</span>` : ''}${relBadge(n.days_after)}</div>
+    <h3>${n.title ? ntitle(n) : `${T('plant.recall_fallback')} <span class="mono">${esc(n.id)}</span>`}</h3>
     ${n.fiche || sale || n.reason ? `<dl class="facts">
       ${n.fiche ? `<dt>${T('why.fiche')}</dt><dd class="mono">${esc(n.fiche)}</dd>` : ''}
       ${sale ? `<dt>${T('why.sale')}</dt><dd>${sale}</dd>` : ''}
-      ${n.reason ? `<dt>${T('recall.reason')}</dt><dd lang="fr">${esc(cap(n.reason))}</dd>` : ''}
+      ${n.reason ? `<dt>${T('recall.reason')}</dt><dd lang="${esc(noticeLang(n))}">${esc(cap(n.reason))}</dd>` : ''}
     </dl>` : ''}
     ${lots}
     ${n.url ? `<a class="btn red sm" href="${esc(n.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}
   </article>`;
+}
+/* the explanation chain: the typed shortest path from the recall to the product (WHY_QUERY), hop by hop */
+const REL_DIR = {AT_PLANT: ['Recall', 'Plant'], RECALLS: ['Recall', 'Product'], MADE_AT: ['Product', 'Plant'], HAS_BRAND: ['Product', 'Brand'], IN_FAMILY: ['Brand', 'BrandFamily']};
+function chainStrip(c){
+  const hops = algList(c && c.hops), rels = algList(c && c.rels);
+  if(hops.length < 2 || rels.length !== hops.length - 1) return '';
+  const node = h => `<span class="ch-n k-${esc(String(h.kind || '').toLowerCase())}"><small>${T('chain.k_' + h.kind)}</small><b>${esc(h.kind === 'Plant' ? codeTxt(h.key) : cap(h.name || h.key))}</b>${h.kind === 'Plant' && h.name ? `<i>${esc(h.name)}</i>` : ''}</span>`;
+  const edge = (rt, a) => { const dir = REL_DIR[rt] || [], fwd = dir[0] === a.kind; return `<span class="ch-e"><span class="mono">${fwd ? '' : '←'}${esc(rt)}${fwd ? '→' : ''}</span><small>${T('chain.' + rt)}</small></span>`; };
+  return `<section class="card chain"><div class="eyebrow"><i></i>${T('chain.eyebrow', {n: rels.length})}</div>
+    <div class="ch-row">${hops.map((h, i) => (i ? edge(rels[i - 1], hops[i - 1]) : '') + node(h)).join('')}</div>
+    <p class="fnote">${T('chain.note')}</p></section>`;
 }
 async function viewWhy(rid, code){
   setTab('recalls');
@@ -821,20 +1093,20 @@ async function viewWhy(rid, code){
     <header class="whead"><div class="eyebrow"><i></i>${T('why.eyebrow')}</div>
       <h1>${esc(cap(p.name) || t('product.unnamed'))}</h1>
       <p class="lead">${T('why.lead')}</p></header>
+    ${chainStrip(d.chain)}
     <section class="card whypath">
       <div class="wstep wrecall">
         <div class="wk"><span class="wn">1</span>${T('why.step_recall')}</div>
-        <a class="wimg" href="#/recall/${encodeURIComponent(p.recall)}${recallQs[rid] || ''}">${pimg(rimg)}<span class="tag">${T('recall.tag')}</span></a>
-        <div class="wt"><span lang="fr">${esc(cap(p.title))}</span>${srcFr()}</div>
-        <div class="wsub">RappelConso · ${fdate(p.date)}${rn.fiche ? ` · <span class="mono">${esc(rn.fiche)}</span>` : ''}</div>
+        <a class="wimg" href="#/recall/${encodeURIComponent(p.recall)}${recallQs[rid] || ''}">${pimg(rimg)}${imgCredit(rimg, p.recall_authority)}<span class="tag">${T('recall.tag')}</span></a>
+        <div class="wt">${ntitle({title: p.title, title_en: p.recall_title_en, lang: p.recall_lang, country: p.recall_country, authority: p.recall_authority})}</div>
+        <div class="wsub">${noticeLine({country: p.recall_country, authority: p.recall_authority, date: p.date})}${rn.fiche ? ` · <span class="mono">${esc(rn.fiche)}</span>` : ''}</div>
       </div>
       <div class="wlink wl-rp"><div class="warrow">${ICON_ARROW}</div>
         <p class="proof">${ICON_CHECK}<span>${T('why.proof_mark_html', {mark})}</span></p>
         ${p.url ? `<a class="plink" href="${esc(p.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}</div>
       <div class="wstep wplant">
         <div class="wk"><span class="wn">2</span>${T('why.step_plant')}</div>
-        <div class="ovrow">${picon('sm')}${oval(p.plant, 'blue', '#/plant/'+encodeURIComponent(p.plant))}</div>
-        ${plantSite(p.plant_name, p.plant_town) ? `<div class="wsite">${plantSite(p.plant_name, p.plant_town)}</div>` : ''}
+        <div class="ovrow">${picon('sm')}${plantName(p.plant, p.plant_name, p.plant_town, {href: '#/plant/'+encodeURIComponent(p.plant), cls: 'lg'})}</div>
         <div class="wsub">${esc(country(p.plant_country))}${p.plant_products ? ` · ${T('why.plant_sub', {products: I.raw(cnt(p.plant_products,'products'))})}` : ''}</div>
         <p class="wnote">${T('why.plant_note')}</p>
         <a class="plink" href="#/plant/${encodeURIComponent(p.plant)}">${T('why.open_plant')} →</a>
@@ -867,17 +1139,28 @@ async function viewPlants(){
   const cards = j.data.plants.map((p,i) => `
     <a class="card plcard" href="#/plant/${encodeURIComponent(p.plant)}">
       <div class="rank">${i+1}</div>
-      <div class="ovwrap"><div class="ovrow">${picon()}${oval(p.plant)}</div><div class="ctry">${esc(country(p.country))}</div></div>
+      <div class="plid">${picon()}<div class="plid-t">${plantName(p.plant, p.plant_name, p.plant_town)}<div class="ctry">${esc(country(p.country))}</div></div></div>
       <div class="info">
         <div class="nums"><div class="mini pink"><b>${fmt(p.families)}</b><span>${lbl(p.families,'families')}</span></div><div class="mini"><b>${fmt(p.countries)}</b><span>${lbl(p.countries,'countries')}</span></div><div class="mini"><b>${fmt(p.products)}</b><span>${lbl(p.products,'products')}</span></div>${p.recalls ? `<div class="mini" style="color:var(--red)"><b>${fmt(p.recalls)}</b><span>${lbl(p.recalls,'recalls')}</span></div>` : ''}</div>
         <div class="chips">${(p.sample_families||[]).slice(0,7).map(f => chip(f)).join('')}</div>
       </div></a>`).join('');
   view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i></i>${T('plants.eyebrow')}</div><h2>${T('plants.title')}</h2>
-      <p>${T('plants.intro')}</p></div>
+      <p>${T('plants.intro')}</p><p class="plinks"><a class="lnkbtn" href="#/brands">${T('brands.link')} →</a></p></div>
       <div class="legend" style="border:0;padding:0">${LEG.retail}${LEG.big}${LEG.other}</div></div>
     <div class="grid g2">${cards}</div>${terminal(j.queries)}`);
 }
 
+/* plants that make products for the same brand families (retailers and "sans marque" left out): NETWORK_QUERY */
+const netPlant = p => `<a class="card netpl" href="#/plant/${encodeURIComponent(p.plant)}">
+  <span class="np-n">${picon('xs')}${plantName(p.plant, p.plant_name, p.plant_town, {cls: 'sm'})}</span>
+  <span class="np-f">${algList(p.families).slice(0, 3).map(f => chip(f, famType(f) + ' nl')).join('')}${p.shared_families > 3 ? `<span class="chip plain">+${fmt(p.shared_families - 3)}</span>` : ''}</span>
+  <span class="np-s">${flag(p.country)}${T('net.shared', {n: Number(p.shared_families) || 0})}${p.recent_recalls ? ` · <span class="rc">${T('net.recent', {n: p.recent_recalls})}</span>` : ''}</span></a>`;
+function networkSection(d){
+  const n = d.network, list = algList(n && n.plants).filter(p => p.plant);
+  if(!list.length) return '';
+  return `<section class="pv-sec netsec">${pvHead(T('net.eyebrow'), T('net.h'), T('net.sub', {date: I.date(n.since)}))}
+    <div class="grid g3 netgrid">${list.map(netPlant).join('')}</div></section>`;
+}
 async function viewPlant(code){
   setTab('plants');
   loading(t('plant.loading', {code}));
@@ -890,13 +1173,16 @@ async function viewPlant(code){
   const imgs = {}; const byNorm = {}; d.families.forEach(f => byNorm[norm(f.name)] = f.name);
   d.products.forEach(pr => (pr.brands||[]).forEach(b => { const n = byNorm[norm(b)]; if(n && !imgs[n] && pr.image) imgs[n] = pr.image; }));
   const maxN = Math.max(1, ...d.families.map(f => f.products));
-  const fbars = d.families.slice(0, 14).map(f => `<div class="fbar ${famType(f.name)}"><div class="nm"><span class="fn">${flogo(f.name)}<span class="t">${esc(f.name)}</span></span><div class="track"><i style="width:${Math.max(3, 100*f.products/maxN).toFixed(1)}%"></i></div></div><b>${fmt(f.products)}</b></div>`).join('');
-  const recalls = d.recalls.length ? d.recalls.map(r => `<a class="list-item" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${fdate(r.date)}</div><div class="t" lang="fr">${esc(r.title || t('plant.recall_fallback'))}</div><div class="r" lang="fr">${esc(cap(r.reason))}</div></a>`).join('') : `<div class="empty" style="padding:4px 0 0">${T('plant.no_recall')}</div>`;
+  const fbars = d.families.slice(0, 14).map(f => `<a class="fbar ${famType(f.name)}" href="${brandHref(f.key)}" title="${T('bp.open', {name: f.name})}"><div class="nm"><span class="fn">${flogo(f.name)}<span class="t">${esc(f.name)}</span></span><div class="track"><i style="width:${Math.max(3, 100*f.products/maxN).toFixed(1)}%"></i></div></div><b>${fmt(f.products)}</b></a>`).join('');
+  const fkeys = {}; d.families.forEach(f => { fkeys[f.name] = f.key; });
+  const one = listLangs(d.recalls);
+  const recalls = d.recalls.length ? d.recalls.map(r => `<a class="list-item" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${flag(r.country || 'FR')}${fdate(r.date)}</div><div class="t">${ntitle(r, {badge: !one, fallback: t('plant.recall_fallback')})}</div><div class="r" lang="${esc(noticeLang(r))}">${esc(cap(r.reason))}</div></a>`).join('') : `<div class="empty" style="padding:4px 0 0">${T('plant.no_recall')}</div>`;
   const kind = T(p.kind === 'packager' ? 'plant.kind_packager' : 'plant.kind_approved');
   const site = plantSite(p.name, p.town);
   view.innerHTML = wrap(`<a class="back" href="#/plants">← ${T('plant.back')}</a>
-    <div class="phead"><div class="ph-mark"><div class="ovrow">${picon('lg')}${oval(p.code, 'lg blue')}</div>${site ? `<div class="ph-site">${site}</div>` : ''}</div><div class="k"><div class="eyebrow"><i></i>${kind} · ${esc(country(p.country))} · <a href="/static/map/index.html#${encodeURIComponent(p.code)}">${T('plant.see_map')}</a></div>
-      <h1>${T('plant.title', {families: I.raw(cnt(p.families,'families')), countries: I.raw(cnt(p.countries,'countries'))})}</h1></div></div>
+    <div class="phead plhead"><div class="ovrow">${picon('lg')}</div><div class="k"><div class="eyebrow"><i></i>${kind} · ${esc(country(p.country))} · <a href="/static/map/index.html#${encodeURIComponent(p.code)}">${T('plant.see_map')}</a></div>
+      <h1 class="pl-name">${plantName(p.code, p.name, p.town, {nocode: true})}</h1>
+      <div class="pl-sub">${oval(p.code, 'mini')}<span>${T('plant.title', {families: I.raw(cnt(p.families,'families')), countries: I.raw(cnt(p.countries,'countries'))})}</span></div></div></div>
     <div class="card kpis">
       <div class="kpi pink"><b data-count="${p.families}">${fmt(p.families)}</b><span>${lbl(p.families,'families')}</span></div>
       <div class="kpi"><b data-count="${p.brands}">${fmt(p.brands)}</b><span>${lbl(p.brands,'brands')}</span></div>
@@ -907,15 +1193,16 @@ async function viewPlant(code){
     <div class="split">
       ${netCard(T('plant.net_title'), T('plant.net_sub'), LEG.plant + LEG.retail + LEG.big + LEG.other + LEG.country)}
       <aside class="card side"><div class="h3">${T('plant.families_h')}</div>${fbars}
-        <div class="h3" style="margin-top:26px">${T('plant.recalls_h')}${d.recalls.length ? srcFr() : ''} ${d.recalls.length ? `<span class="n">${d.recalls.length}</span>` : ''}</div>${recalls}</aside>
+        <div class="h3" style="margin-top:26px">${T('plant.recalls_h')}${d.recalls.length ? listSrc(d.recalls) : ''} ${d.recalls.length ? `<span class="n">${d.recalls.length}</span>` : ''}</div>${recalls}</aside>
     </div>
+    ${networkSection(d)}
     ${plantScores(d.scores)}
     ${plantAdditives(d.additives, true) ? `<section class="card psc pv-add pl-add"><h3 class="psc-h">${T('add.here_h')}</h3>${plantAdditives(d.additives, true)}</section>` : ''}
     <div class="shead" style="padding-top:40px"><div><div class="eyebrow"><i></i>${T('plant.products_eyebrow')}</div><h2>${T('plant.products_title', {products: I.raw(cnt(p.products,'products'))})}</h2></div></div>
     ${prodGrid(d.products, '', false)}
     ${terminal(j.queries)}`);
   countUp(view);
-  buildGraph($('#graph'), [{id:'p:'+p.code, label:p.code, kind:'plant', level:4}], famCounts, links, [], {imgs});
+  buildGraph($('#graph'), [{id:'p:'+p.code, label:plantLabel(p.code, p.name), kind:'plant', level:4}], famCounts, links, [], {imgs, keys: fkeys});
 }
 
 /* ---------- Cascades ---------- */
@@ -925,9 +1212,9 @@ async function viewCascades(){
   const j = await api('/api/cascades/top?limit=30');
   const cards = j.data.cascades.map(c => `
     <a class="card ccard" href="#/cascade/${encodeURIComponent(c.plant)}/${c.start}">
-      <div class="top"><div class="ovrow">${picon('sm')}${oval(c.plant)}</div><div class="when">${T('cascades.from_to_html', {start: I.raw(fdate(c.start)), end: I.raw(fdate(c.end))})}</div></div>
+      <div class="top"><div class="ovrow">${picon('sm')}${plantName(c.plant, c.plant_name, c.plant_town)}</div><div class="when">${T('cascades.from_to_html', {start: I.raw(fdate(c.start)), end: I.raw(fdate(c.end))})}</div></div>
       <div class="nums" style="display:flex;gap:22px"><div class="mini" style="color:var(--red)"><b>${fmt(c.brands)}</b><span>${lbl(c.brands,'brands_recalled')}</span></div><div class="mini"><b>${fmt(c.notices)}</b><span>${lbl(c.notices,'notices')}</span></div><div class="mini"><b>${fmt(c.days)}</b><span>${lbl(c.days,'days')}</span></div></div>
-      <div class="chips">${(c.sample_brands||[]).slice(0,6).map(b => chip(cap(b))).join('')}</div>
+      <div class="chips">${(c.sample_brands||[]).slice(0,6).map(b => chip(cap(b), famType(cap(b)) + ' nl')).join('')}</div>
     </a>`).join('');
   view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i style="background:var(--red);box-shadow:0 0 0 4px var(--red-a)"></i>${T('cascades.eyebrow')}</div><h2>${T('cascades.title')}</h2>
       <p>${T('cascades.intro')}</p></div></div>
@@ -964,9 +1251,9 @@ async function viewCascade(code, start){
   const days = perDay.map((n,k) => { const x = new Date(d0.getTime() + k*86400000);
     return `<div class="fday ${n ? 'has' : ''}" data-d="${k}" title="${T('cascade.day', {d: k})}: ${cnt(n,'notices')}">${n > 1 ? `<span class="cnt">${n}</span>` : ''}<div class="dots">${Array.from({length:Math.min(n,8)}, () => '<i></i>').join('')}</div><span class="dn">${T('cascade.day_short', {d: k})}</span><span class="dd">${esc(I.date(isoDay(x), {day:'2-digit', month:'2-digit', year: undefined}))}</span></div>`; }).join('');
   view.innerHTML = wrap(`<a class="back" href="#/cascades">← ${T('cascade.back')}</a>
-    <div class="phead"><div class="ovrow">${picon('lg')}${oval(p.code, 'lg blue', '#/plant/'+encodeURIComponent(p.code))}</div><div class="k"><div class="eyebrow"><i style="background:var(--red);box-shadow:0 0 0 4px var(--red-a)"></i>${T('cascade.eyebrow')} · ${cnt(tl.length,'notices')} · ${cnt(recalledNames.size,'brands')} · ${cnt(maxDay,'days')}</div>
+    <div class="phead"><div class="ovrow">${picon('lg')}${plantName(p.code, p.name, p.town, {href: '#/plant/'+encodeURIComponent(p.code), cls: 'xl'})}</div><div class="k"><div class="eyebrow"><i style="background:var(--red);box-shadow:0 0 0 4px var(--red-a)"></i>${T('cascade.eyebrow')} · ${cnt(tl.length,'notices')} · ${cnt(recalledNames.size,'brands')} · ${cnt(maxDay,'days')}</div>
       <h1 class="dz">${T('cascade.title_html')}</h1>
-      <p class="dzp">${T('cascade.lead_html', {k: knownRecalled, n: recalledNames.size, d1: I.raw(fdate(tl[0] && tl[0].date)), d2: I.raw(fdate(tl.length && tl[tl.length-1].date)), code: I.raw(`<span style="white-space:nowrap">${esc(p.code)}</span>`)})}</p></div></div>
+      <p class="dzp">${T('cascade.lead_html', {k: knownRecalled, n: recalledNames.size, d1: I.raw(fdate(tl[0] && tl[0].date)), d2: I.raw(fdate(tl.length && tl[tl.length-1].date)), code: I.raw(`<span style="white-space:nowrap">${esc(plantShort(p.code, p.name))}</span>`)})}</p></div></div>
     <div class="split" style="margin-top:18px">
       <div>
         ${netCard(T('cascade.net_title'), T('cascade.net_sub', {families: I.raw(cnt(p.families,'families'))}), LEG.plant + LEG.sofar + LEG.retail + LEG.big + LEG.other, 430)}
@@ -980,12 +1267,13 @@ async function viewCascade(code, start){
           <div class="fprog"><i id="fprog"></i></div>
         </section>
       </div>
-      <aside class="card side" id="notices"><div class="h3">${T('cascade.notices_h')}${srcFr()} <span class="n">${tl.length}</span></div>
-        ${tl.map((t,i) => `<div class="notice" data-i="${i}"><div class="d"><b>${T('cascade.day', {d: t.day})}</b> · ${fdate(t.date)}</div><a class="t" lang="fr" href="#/recall/${encodeURIComponent(t.id)}">${esc(t.title)}</a><div class="chips">${t.families.map(f => chip(f.name, 'red') + (f.in_graph ? '' : `<span class="chip plain">${T('cascade.not_in_off')}</span>`)).join('')}</div></div>`).join('')}
+      <aside class="card side" id="notices"><div class="h3">${T('cascade.notices_h')}${listSrc(tl)} <span class="n">${tl.length}</span></div>
+        ${tl.map((t,i) => `<div class="notice" data-i="${i}"><div class="d"><b>${T('cascade.day', {d: t.day})}</b> · ${flag(t.country || 'FR')}${fdate(t.date)}</div><a class="t" href="#/recall/${encodeURIComponent(t.id)}">${ntitle(t, {badge: !listLangs(tl)})}</a><div class="chips">${t.families.map(f => chip(f.name, 'red') + (f.in_graph ? '' : `<span class="chip plain">${T('cascade.not_in_off')}</span>`)).join('')}</div></div>`).join('')}
       </aside>
     </div>
     ${terminal(j.queries)}`);
-  buildGraph($('#graph'), [{id:'p:'+p.code, label:p.code, kind:'plant', level:4}], famCounts, links, [], {keep: recalledNames, ghosts, max: 30, imgs});
+  const ckeys = {}; d.families.forEach(f => { ckeys[f.name] = f.key; });
+  buildGraph($('#graph'), [{id:'p:'+p.code, label:plantLabel(p.code, p.name), kind:'plant', level:4}], famCounts, links, [], {keep: recalledNames, ghosts, max: 30, imgs, keys: ckeys, nolink: ghosts});
   let cur = -1, prevHit = new Set();
   function show(s, animate){
     cur = s;
@@ -1043,14 +1331,16 @@ const brandName = () => { const m = document.querySelector('meta[name="applicati
 let routeSeq = 0;
 const prodCache = new Map();
 const OFF_URL = code => 'https://world.openfoodfacts.org/product/' + encodeURIComponent(code);
+/* Open Food Facts' own "add a product" entry (the form behind their Add a product page): sign-in, then the new product with this barcode */
+const OFF_ADD = code => 'https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&action=process&code=' + encodeURIComponent(code);
 /* official name and town of a French plant (DGAL lists), when the API sends them; the name is null on purpose for farms */
 function plantSite(name, town){
-  name = String(name ?? '').trim(); town = String(town ?? '').trim();
+  name = niceName(name); town = String(town ?? '').trim();
   if(!town) return name ? esc(name) : '';
   return name ? T('plant.site', {name, town}) : T('plant.site_town', {town});
 }
 function madeBy(pl){
-  const name = String(pl.name ?? '').trim(), town = String(pl.town ?? '').trim();
+  const name = niceName(pl.name), town = String(pl.town ?? '').trim();
   if(!town) return name ? esc(name) : '';
   return name ? T('plant.made_by', {name, town}) : T('plant.made_in', {town});
 }
@@ -1061,7 +1351,7 @@ const pvTwo = (a, b) => a && b ? `<div class="pv-two">${a}${b}</div>` : (a || b)
 
 function scanBand(){
   return `<section class="scanband" aria-labelledby="sb-t">
-    <div class="sb-ic" aria-hidden="true">${ICON_SCAN}</div>
+    <div class="sb-ic sb-mas" aria-hidden="true"><img class="sb-mascot" src="/static/assets/whopakit-symbol.svg" alt="" width="132" height="163" decoding="async"></div>
     <div class="sb-tx"><div class="eyebrow"><i></i>${T('scan.home_eyebrow')}</div><h2 id="sb-t">${T('scan.home_title')}</h2><p>${T('scan.home_sub')}</p></div>
     <div class="sb-acts">
       <button type="button" class="btn primary sb-cta" data-scan="camera">${ICON_SCAN}<span>${T('scan.cta')}</span></button>
@@ -1096,18 +1386,19 @@ function verdictCard(d, code){
       ${!recent && lastLot ? `<p class="vd-old">${T('verdict.old', {date: I.date(lastLot)})}</p>` : ''}</div></div>
     <div class="vd-body${r.image ? '' : ' noimg'}">
       <div class="vd-main">
-        ${r.title ? `<h2 class="vd-nt"><span lang="fr">${esc(cap(r.title))}</span>${srcFr()}</h2>` : ''}
+        <p class="vd-src">${noticeLine(r)}<span class="lks">${linkBadges(r.link)}</span></p>
+        ${r.title ? `<h2 class="vd-nt">${ntitle(r)}</h2>` : ''}
         ${r.reason || sale || risk ? `<dl class="facts">
-          ${r.reason ? `<dt>${T('recall.reason')}</dt><dd lang="fr">${esc(cap(r.reason))}</dd>` : ''}
-          ${risk && risk !== r.reason ? `<dt>${T('recall.risk')}</dt><dd lang="fr">${esc(cap(risk))}</dd>` : ''}
+          ${r.reason ? `<dt>${T('recall.reason')}</dt><dd lang="${esc(noticeLang(r))}">${esc(cap(r.reason))}</dd>` : ''}
+          ${risk && risk !== r.reason ? `<dt>${T('recall.risk')}</dt><dd lang="${esc(noticeLang(r))}">${esc(cap(risk))}</dd>` : ''}
           ${sale ? `<dt>${T('why.sale')}</dt><dd>${sale}</dd>` : ''}
         </dl>` : ''}
         ${lots.length ? `<div class="vd-lh">${T('verdict.lots_h')}</div>${lotsTable(lots)}` : `<p class="nolots">${T('why.no_lots')}</p>`}
-        ${r.url ? `<div class="vd-acts"><a class="btn red sm" href="${esc(r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a></div>` : ''}
+        <div class="vd-acts">${r.url ? `<a class="btn red sm" href="${esc(r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}<a class="btn sm" href="#/recall/${encodeURIComponent(r.id)}">${T('verdict.open_recall')} →</a></div>
       </div>
-      ${r.image ? `<div class="vd-img">${pimg(r.image)}</div>` : ''}
+      ${r.image ? `<div class="vd-img">${pimg(r.image)}${imgCredit(r.image, r.authority, r.url)}</div>` : ''}
     </div>
-    ${earlier.length ? `<div class="vd-earlier"><div class="vd-lh">${T('verdict.earlier_h')}${srcFr()}</div>${earlier.map(o => `<a class="list-item" href="${esc(o.url || OFF_URL(code))}" target="_blank" rel="noopener"><div class="d">${fdate(o.date)}</div><div class="t" lang="fr">${esc(cap(o.title))} ↗</div>${o.reason ? `<div class="r" lang="fr">${esc(cap(o.reason))}</div>` : ''}</a>`).join('')}</div>` : ''}
+    ${earlier.length ? `<div class="vd-earlier"><div class="vd-lh">${T('verdict.earlier_h')}${listSrc(earlier)}</div>${earlier.map(o => `<a class="list-item" href="${esc(o.url || OFF_URL(code))}" target="_blank" rel="noopener"><div class="d">${flag(o.country || 'FR')}${fdate(o.date)}</div><div class="t">${ntitle(o, {badge: !listLangs(earlier)})} ↗</div>${o.reason ? `<div class="r" lang="${esc(noticeLang(o))}">${esc(cap(o.reason))}</div>` : ''}</a>`).join('')}</div>` : ''}
     ${plantLine}
   </section>`;
 }
@@ -1118,7 +1409,7 @@ function productCard(d, code){
   const brands = algList(p && p.brands), sold = algList(p && p.countries);
   const badges = p ? scoreBadges(p) : '';
   return `<section class="card pv-prod">
-    <div class="pv-img">${pimg((p && p.image) || (r0 && r0.image) || '')}</div>
+    <div class="pv-img">${pimg((p && p.image) || (r0 && r0.image) || '')}${p && p.image ? '' : imgCredit(r0 && r0.image, r0 && r0.authority, r0 && r0.url)}</div>
     <div class="pv-info">
       ${fromNotice ? `<div class="pv-k">${T('product.from_notice')}${srcFr()}</div>` : ''}
       <h2 class="pv-name"${fromNotice ? ' lang="fr"' : ''}>${esc(name)}</h2>
@@ -1139,10 +1430,9 @@ function madeAt(d, code){
       <div class="pv-mrow"><span class="oval qm" aria-hidden="true"><span class="o-n">?</span></span>
       <div class="pv-mt"><h3 class="pv-h3">${T('product.plant_unknown_h')}</h3><p>${T('product.plant_unknown')}</p>
       ${d.product ? `<a class="plink" href="${OFF_URL(code)}" target="_blank" rel="noopener">${T('product.plant_unknown_add')} ↗</a>` : ''}</div></div></section>`;
-  return plants.map(pl => { const by = madeBy(pl), href = '#/plant/' + encodeURIComponent(pl.code);
+  return plants.map(pl => { const href = '#/plant/' + encodeURIComponent(pl.code);
     return `<section class="card pv-made">${eb}
-      <div class="ovrow">${picon('sm')}${oval(pl.code, 'blue', href)}</div>
-      ${by ? `<p class="pv-by">${by}</p>` : ''}
+      <div class="ovrow">${picon('sm')}${plantName(pl.code, pl.name, pl.town, {href, cls: 'lg'})}</div>
       <div class="pv-kind">${T(pl.kind === 'packager' ? 'plant.kind_packager' : 'plant.kind_approved')}${pl.country ? ` · ${esc(country(pl.country))}` : ''}</div>
       <div class="pv-nums"><div class="mini"><b>${fmt(pl.products)}</b><span>${lbl(pl.products, 'products')}</span></div><div class="mini"><b>${fmt(pl.families)}</b><span>${lbl(pl.families, 'families')}</span></div><div class="mini"><b>${fmt(pl.countries)}</b><span>${lbl(pl.countries, 'countries')}</span></div><div class="mini${pl.recalls ? ' red' : ''}"><b>${fmt(pl.recalls)}</b><span>${lbl(pl.recalls, 'recalls')}</span></div></div>
       <p class="wnote">${T('why.plant_note')}</p>
@@ -1267,7 +1557,7 @@ async function viewAdditive(code, seq){
   let j = null, st = 0;
   let nf = false;   /* 404 "additive not found" (live API) vs a route that does not exist (older API, static copy) */
   try{ const r = await fetch('/api/additive/' + encodeURIComponent(c) + '?lang=' + I.lang()); st = r.status; const body = await r.json().catch(() => null);
-    if(r.ok) j = body; else nf = st === 404 && !!body && /additive/i.test(String(body.detail || '')); }catch(e){ j = null; }
+    if(r.ok) j = notePlants(body); else nf = st === 404 && !!body && /additive/i.test(String(body.detail || '')); }catch(e){ j = null; }
   if(seq !== routeSeq) return;
   const back = `<button type="button" class="back" data-back>← ${T('add.back')}</button>`;
   const a = j && j.data && j.data.additive;
@@ -1304,10 +1594,10 @@ function asTable(d){
     return `<tr class="ar-${a}">
       <td class="as-act"><span class="as-a ac-${a}">${T('as.a_' + a)}</span><small>${T('as.d_' + a)}</small></td>
       <td class="as-prod"><a href="#/product/${encodeURIComponent(it.barcode)}">${esc(cap(it.name) || t('product.unnamed'))}</a>${algList(it.brands).length ? `<span class="as-br">${algList(it.brands).slice(0, 2).map(esc).join(', ')}</span>` : ''}<span class="mono as-bc">${esc(it.barcode)}</span></td>
-      <td class="as-pl">${plants.map(c => `<a class="as-ov${same.includes(c) ? ' hit' : ''}" href="#/plant/${encodeURIComponent(c)}">${esc(c)}</a>`).join('')}</td>
+      <td class="as-pl">${plants.map(c => `<a class="as-ov${same.includes(c) ? ' hit' : ''}" href="#/plant/${encodeURIComponent(c)}" title="${esc(codeTxt(c))}">${esc(plantShort(c))}</a>`).join('')}</td>
       <td class="as-no">${own.map(o => `<a class="as-n1" href="${esc(o.url || '#/recall/' + encodeURIComponent(o.id))}"${o.url ? ' target="_blank" rel="noopener"' : ''}><span class="mono">${fdate(o.date)}</span> <span lang="fr">${esc(cap(o.title))}</span>${o.url ? ' ↗' : ''}</a>`).join('')}
         ${pn.length ? `<a class="as-pn" href="#/plant/${encodeURIComponent(plants[0] || '')}">${T('as.plant_notices', {n: pn.length})}</a>` : ''}</td></tr>`; }).join('');
-  return `${r && r.id ? `<p class="as-ctx">${T('as.against', {date: I.date(r.date)})} <a href="#/recall/${encodeURIComponent(r.id)}"><span lang="fr">${esc(cap(r.title))}</span></a>${srcFr()} ${algList(r.plants).map(c => `<span class="as-ov hit">${esc(c)}</span>`).join(' ')}</p>` : ''}
+  return `${r && r.id ? `<p class="as-ctx">${T('as.against', {date: I.date(r.date)})} ${flag(r.country || 'FR')}<a href="#/recall/${encodeURIComponent(r.id)}">${ntitle(r, {badge: false})}</a>${srcOf(r)} ${algList(r.plants).map(c => `<span class="as-ov hit" title="${esc(codeTxt(c))}">${esc(plantShort(c))}</span>`).join(' ')}</p>` : ''}
     <div class="as-sum">${sum}</div>
     <div class="as-wrap"><table class="as-tab"><thead><tr><th>${T('as.th_action')}</th><th>${T('as.th_product')}</th><th>${T('as.th_plant')}</th><th>${T('as.th_notices')}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="more"><button type="button" class="btn sm" data-ascsv>${T('as.csv_out')}</button></div>`;
@@ -1355,7 +1645,7 @@ async function viewAssortment(qs){
     const body = {barcodes: codes}; const r0 = rid.value.replace(/\D/g, ''); if(r0) body.recall_id = r0;
     out.innerHTML = `<div class="loading"><i></i>${T('as.loading')}</div>`;
     let j = null, st = 0;
-    try{ const r = await fetch('/api/assortment', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}); st = r.status; if(r.ok) j = await r.json(); }catch(e2){ j = null; }
+    try{ const r = await fetch('/api/assortment', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}); st = r.status; if(r.ok) j = notePlants(await r.json()); }catch(e2){ j = null; }
     if(!document.body.contains(out)) return;
     if(!j || !j.data || !Array.isArray(j.data.items)){ out.innerHTML = `<p class="fnote">${T(st === 404 || st === 405 || st === 501 ? 'as.off' : 'as.fail')}</p>`; return; }
     asLast = {codes, rid: r0, data: j.data, queries: j.queries};
@@ -1364,32 +1654,64 @@ async function viewAssortment(qs){
   });
   out.addEventListener('click', e => { if(e.target.closest('[data-ascsv]') && asLast) asCsv(asLast.data); });
 }
+const goBrand = el => { const k = el && el.dataset.brand; if(k){ const h = brandHref(k); if(location.hash !== h) location.hash = h; } };
+document.addEventListener('click', e => {
+  const el = e.target.closest && e.target.closest('[data-brand]');
+  if(!el) return;
+  e.preventDefault(); e.stopPropagation(); goBrand(el);
+});
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target.closest && e.target.closest('[data-brand]');
+  if(!el || el.tagName === 'A') return;
+  e.preventDefault(); goBrand(el);
+});
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-back]');
   if(!b) return;
   e.preventDefault();
   if(history.length > 1) history.back(); else location.hash = '#/recalls';
 });
+/* notices whose pack photo suggests this product (LIKELY_PRODUCT): a lead, kept apart from its own recalls */
+function likelyNotices(d){
+  const list = algList(d.likely_recalls).filter(r => r.id);
+  if(!list.length) return '';
+  return `<section class="pv-sec" id="pv-likely">${pvHead(T('likely.eyebrow'), T('likely.h'), T('likely.sub'))}
+    <div class="card pv-rlist">${list.map(r => `<a class="list-item" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${noticeLine(r)}<span class="lks">${linkBadges('likely_product')}</span></div><div class="t">${ntitle(r)}</div></a>`).join('')}</div></section>`;
+}
 function plantRecallSection(d){
   const list = algList(d.plant_recalls).filter(r => r.id);
   if(!list.length) return '';
   const main = algList(d.plants)[0];
   return `<section class="pv-sec" id="pv-precalls">${pvHead(T('precall.eyebrow'), T('precall.h'), T('precall.sub', {n: plantOtherRecalls(d)}), true)}
-    <div class="card pv-rlist">${list.map(r => `<a class="list-item" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${fdate(r.date)}${r.brand ? ` · ${esc(cap(r.brand))}` : ''}${srcFr()}</div><div class="t" lang="fr">${esc(r.title || t('plant.recall_fallback'))}</div>${r.reason ? `<div class="r" lang="fr">${esc(cap(r.reason))}</div>` : ''}</a>`).join('')}</div>
+    <div class="card pv-rlist">${list.map(r => `<a class="list-item" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${flag(r.country || 'FR')}${fdate(r.date)}${r.brand ? ` · ${esc(cap(r.brand))}` : ''}</div><div class="t">${ntitle(r, {fallback: t('plant.recall_fallback')})}</div>${r.reason ? `<div class="r" lang="${esc(noticeLang(r))}">${esc(cap(r.reason))}</div>` : ''}</a>`).join('')}</div>
     ${main ? `<div class="more"><a class="btn sm" href="#/plant/${encodeURIComponent(main.code)}">${T('precall.all')} →</a></div>` : ''}
   </section>`;
 }
 const pvSearch = () => `<form class="pv-search" data-pvsearch role="search" autocomplete="off"><label class="vd-lh" for="pv-q">${T('product.search_label')}</label><div class="pv-srow"><input id="pv-q" type="search" placeholder="${T('search.placeholder')}"><button class="btn primary sm" type="submit">${T('product.search_go')}</button></div></form>`;
 const scanAgain = cls => `<button type="button" class="btn ${cls || ''}" data-scan="camera">${ICON_SCAN}<span>${T('product.scan_another')}</span></button>`;
 function viewProductSoft(kind, c){
-  /* kind: bad (not a barcode), off (no product route on this API), unknown (nobody knows this barcode) */
+  /* kind: bad (not a barcode), off (no product route on this API), unknown (nobody knows this barcode: notFoundCard) */
   if(kind === 'bad') return `<section class="card pv-off"><h1 class="pv-offh">${T('product.bad_h')}</h1><p>${T('product.bad_code')}</p>
       <div class="pv-offacts">${scanAgain('primary sm')}<button type="button" class="btn sm" data-scan="type">${T('scan.type')}</button></div></section>`;
   if(kind === 'off') return `<section class="card pv-off"><div class="eyebrow"><i></i>${T('product.eyebrow', {code: c})}</div><h1 class="pv-offh">${T('product.api_off_h')}</h1><p>${T('product.api_off')}</p>
       ${pvSearch()}
       <div class="pv-offacts"><a class="btn sm" href="${OFF_URL(c)}" target="_blank" rel="noopener">${T('why.off_link')} ↗</a>${scanAgain('sm')}</div></section>`;
-  return `<section class="card pv-off"><h2 class="pv-offh">${T('product.unknown_h')}</h2><p>${T('product.unknown')}</p>
-      <div class="pv-offacts"><a class="btn sm" href="${OFF_URL(c)}" target="_blank" rel="noopener">${T('product.unknown_add')} ↗</a></div>
+  return notFoundCard(c);
+}
+/* a barcode nobody knows (no product, no recall): say it plainly, what was checked, and the two ways out */
+function notFoundCard(c){
+  const g = c.length === 12 ? '0' + c : c;   /* GS1 prefixes that never name a retail product: shop-internal codes, books and press */
+  const kind = g.length === 13 && /^(2|02|04)/.test(g) ? 'product.nf_internal' : g.length === 13 && /^97[789]/.test(g) ? 'product.nf_book' : 'product.nf_hint';
+  return `<section class="card pv-off pv-nf"><div class="eyebrow"><i></i>${T('product.eyebrow', {code: c})}</div>
+      <h1 class="pv-offh">${T('product.nf_h')}</h1>
+      <p class="nf-lead">${T('product.nf_lead')}</p>
+      <ul class="nf-checks">
+        <li><span class="nf-ic ok">${ICON_OK}</span><span class="nf-k">${T('product.nf_recalls')}</span><b>${T('product.nf_none')}</b></li>
+        <li><span class="nf-ic" aria-hidden="true">?</span><span class="nf-k">${T('product.nf_off')}</span><b>${T('product.nf_unknown')}</b></li>
+      </ul>
+      <p>${T(kind)}</p>
+      <div class="pv-offacts"><button type="button" class="btn primary sm" data-scan="camera">${ICON_SCAN}<span>${T('product.nf_again')}</span></button><a class="btn sm" href="${OFF_ADD(c)}" target="_blank" rel="noopener">${T('product.nf_add')} ↗</a></div>
       ${pvSearch()}</section>`;
 }
 async function viewProduct(code, seq){
@@ -1402,7 +1724,7 @@ async function viewProduct(code, seq){
   if(!j){
     try{
       const r = await fetch('/api/product/' + c + '?lang=' + encodeURIComponent(I.lang()));
-      if(r.ok) j = await r.json(); else if(r.status === 400) bad = true; else off = true;
+      if(r.ok) j = notePlants(await r.json()); else if(r.status === 400) bad = true; else off = true;
     }catch(e){ off = true; }
     if(seq !== routeSeq) return;
     if(j && j.data && typeof j.data === 'object'){ prodCache.set(key, j); if(prodCache.size > 30) prodCache.delete(prodCache.keys().next().value); }
@@ -1412,17 +1734,20 @@ async function viewProduct(code, seq){
   if(off){ view.innerHTML = wrap(`<div class="pv">${viewProductSoft('off', c)}</div>`); return; }
   const d = j.data, p = d.product, own = algList(d.own_recalls);
   const unknown = !p && !own.length;
-  const name = p && p.name ? cap(p.name) : own[0] && own[0].title ? cap(own[0].title) : c;
+  const name = p && p.name ? cap(p.name) : own[0] && own[0].title ? cap(own[0].title) : unknown ? t('product.nf_h') : c;
   document.title = `${name} · ${brandName()}`;
+  const api = `<p class="pv-api">${T('product.api_line')} <a class="mono" href="/api/product/${c}" target="_blank" rel="noopener">/api/product/${c}</a></p>`;
+  if(unknown){ view.innerHTML = wrap(`<div class="pv">${notFoundCard(c)}${api}${terminal(j.queries)}</div>`); return; }
   view.innerHTML = wrap(`<div class="pv">
     ${verdictCard(d, c)}
-    ${unknown ? viewProductSoft('unknown', c) : `<div class="pv-two pv-top">${productCard(d, c)}${madeAt(d, c)}</div>`}
+    ${likelyNotices(d)}
+    <div class="pv-two pv-top">${productCard(d, c)}${madeAt(d, c)}</div>
     ${sisterSection(d)}
     ${pvTwo(allergenSection(d), scoreSection(d))}
     ${additiveSection(d)}
     ${plantRecallSection(d)}
     <div class="pv-end">${scanAgain('primary')}</div>
-    <p class="pv-api">${T('product.api_line')} <a class="mono" href="/api/product/${c}" target="_blank" rel="noopener">/api/product/${c}</a></p>
+    ${api}
     ${terminal(j.queries)}
   </div>`);
 }
@@ -1442,6 +1767,245 @@ view.addEventListener('submit', e => {
   if(q.length > 1) location.hash = '#/search/' + encodeURIComponent(q);
 });
 
+/* ---------- brand pages: #/brand/<key> one brand family or supermarket own label, #/brands the ranking ---------- */
+/* Answer of /api/brand/<key>: the family, its recall record (rate per 1,000 products sold in France against the brand
+   families closest in size, with the method), its plants (names first), the other families made in those plants, its score
+   profile, a sample of products and its recall notices. Without the route (older API, static copy): a soft message. */
+const brandCache = new Map();
+const rate1 = x => I.num(Number(x) || 0, {maximumFractionDigits: 1});
+const rate2 = x => I.num(Number(x) || 0, {maximumFractionDigits: 2});
+const roleOf = name => famType(name) === 'retail' ? 'retail' : 'brand';
+const GRADES = ['more', 'fewer', 'typical', 'small', 'variant'];
+const recGrade = r => GRADES.includes(r && r.grade) ? r.grade : 'small';
+const gradePill = g => g === 'small' || g === 'variant' ? '' : `<span class="gpill g-${g}">${T('rec.s_' + g)}</span>`;
+/* the record's method, as a list: shared by the brand page and the ranking */
+function recMethod(m, rec){
+  if(!m || typeof m !== 'object') return '';
+  const per = m.period || {};
+  const items = [
+    per.from && per.to ? T('rec.m_period', {from: I.date(per.from), to: I.date(per.to), n: m.notices || 0}) : '',
+    rec ? T('rec.m_link', {b: rec.by_barcode || 0, n: rec.by_name || 0, t: rec.recalls || 0}) : T('rec.m_link_short'),
+    T('rec.m_size'),
+    T('rec.m_peers', {n: m.peers || 40, min: m.min_size || 50}),
+    T('rec.m_grade'),
+    T('rec.m_limits')].filter(Boolean);
+  return `<ul class="rec-m">${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
+}
+function recordCard(rec, fam){
+  if(!rec || typeof rec !== 'object') return '';
+  const g = recGrade(rec), m = rec.method || {}, name = fam.name;
+  const per = m.period || {};
+  const head = `<div class="eyebrow"><i class="${g === 'more' ? 'rec' : ''}"></i>${T('rec.eyebrow')}</div>`;
+  const how = `<p class="rec-cav">${T('rec.caveat')}${m && m.period ? ' ' + T('rec.period', {from: fdate(m.period.from), to: fdate(m.period.to)}) : ''}</p><details class="rec-how"><summary>${T('rec.how')}</summary>${recMethod(m, rec)}</details>`;
+  const counts = Number(rec.recalls) > 0 ? T('rec.counts', {recalls: I.raw(cnt(rec.recalls, 'notices')), products: I.raw(cnt(rec.products_fr, 'products'))})
+    : T('rec.none', {date: per.from ? I.date(per.from) : '2021', products: I.raw(cnt(rec.products_fr, 'products'))});
+  if(g === 'variant' && rec.variant_of) return `<section class="card rcd g-variant">${head}
+      <h2 class="rec-g">${T('rec.g_variant', {name: rec.variant_of.name})}</h2>
+      <p class="rec-c">${T('rec.variant', {name: rec.variant_of.name})}</p>
+      <div class="rec-acts"><a class="btn sm" href="${brandHref(rec.variant_of.key)}">${T('bp.open', {name: rec.variant_of.name})} →</a></div>${how}</section>`;
+  if(g === 'small') return `<section class="card rcd g-small">${head}
+      <h2 class="rec-g">${T('rec.g_small')}</h2>
+      <p class="rec-c">${T('rec.small', {products: I.raw(cnt(rec.products_fr, 'products')), min: m.min_size || 50})} ${Number(rec.recalls) > 0 ? T('rec.small_n', {recalls: I.raw(cnt(rec.recalls, 'notices'))}) : ''}</p>${how}</section>`;
+  const v = Number(rec.rate) || 0, med = Number(rec.peer_median) || 0, p75 = Number(rec.peer_p75) || 0;
+  const scale = Math.max(v, med, p75, 1) * 1.08;
+  const bar = (cls, label, x) => `<div class="bt-bar ${cls}"><span class="l">${label}</span><span class="tr"><i style="width:${Math.max(x > 0 ? 1.5 : 0, Math.min(100, 100 * x / scale)).toFixed(1)}%"></i></span><b>${esc(rate1(x))}</b></div>`;
+  const pct = rec.percentile != null ? I.num(Number(rec.percentile), {style: 'percent', maximumFractionDigits: 0}) : '';
+  return `<section class="card rcd g-${g}">
+    <div class="rec-top">
+      <div class="rec-main">${head}
+        <h2 class="rec-g">${T('rec.g_' + g)}</h2>
+        <p class="rec-n"><b>${esc(rate1(v))}</b><span>${T('rec.rate_l')}</span></p>
+        <p class="rec-c">${counts}</p>
+      </div>
+      <div class="rec-cmp">
+        <div class="bt-bars">${bar('rme', esc(name), v)}${bar('rmed', T('rec.bar_median', {n: rec.peers || 40}), med)}</div>
+        <p class="rec-l">${T('rec.range', {lo: rate1(rec.peer_p25), hi: rate1(rec.peer_p75)})}</p>
+        ${pct ? `<p class="rec-l">${T('rec.pct', {p: pct, n: rec.peers || 40, min: fmt(rec.peer_size_min), max: fmt(rec.peer_size_max)})}</p>` : ''}
+        ${rec.per_plant != null ? `<p class="rec-l">${T('rec.per_plant', {v: rate2(rec.per_plant), m: rate2(rec.peer_median_per_plant), plants: I.raw(cnt(rec.plants_fr, 'plants'))})}</p>` : ''}
+      </div>
+    </div>${how}</section>`;
+}
+/* one plant in the brand's list: name first, its products of this brand and the notices tied to it */
+const bplRow = p => `<a class="bpl" href="#/plant/${encodeURIComponent(p.code)}">${plantName(p.code, p.name, p.town, {cls: 'sm'})}
+  <span class="bpl-n">${cnt(p.products, 'products')}${p.recalls_here ? ` · <span class="rc">${cnt(p.recalls_here, 'recalls')}</span>` : ''}${p.country ? ` · ${esc(country(p.country))}` : ''}</span></a>`;
+const partnerCard = g => `<a class="card bpc ${famType(g.name)}" href="${brandHref(g.key)}">${flogo(g.name)}<span class="bpc-t"><b>${esc(g.name)}</b>
+  <small>${T('bp.shared', {n: Number(g.shared) || 0})} · ${cnt(g.products, 'products')}</small></span>${gradePill(g.grade)}</a>`;
+const bRecallRow = r => `<a class="list-item brec" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${fdate(r.date)} · <span class="via">${T('bp.via_' + (['barcode', 'name', 'both'].includes(r.via) ? r.via : 'name'))}</span>${srcFr()}</div>
+  <div class="t" lang="fr">${esc(r.title || t('plant.recall_fallback'))}</div>${r.reason ? `<div class="r" lang="fr">${esc(cap(r.reason))}</div>` : ''}
+  ${algList(r.plants).length ? `<div class="brec-pl">${picon('xs')}<span>${algList(r.plants).slice(0, 2).map(c => esc(plantShort(c))).join(', ')}</span></div>` : ''}</a>`;
+/* show the first n rows, the rest behind a button */
+function moreList(rows, first, cls, btnKey, render){
+  const id = 'ml' + Math.random().toString(36).slice(2, 7);
+  if(rows.length > first) setTimeout(() => { const b = document.querySelector(`[data-mlmore="${id}"]`); if(b) b.addEventListener('click', () => { const g = document.getElementById(id); if(g) g.insertAdjacentHTML('beforeend', rows.slice(first).map(render).join('')); b.parentNode.remove(); }); });
+  return `<div class="${cls}" id="${id}">${rows.slice(0, first).map(render).join('')}</div>${rows.length > first ? `<div class="more"><button class="btn sm" type="button" data-mlmore="${id}">${T(btnKey, {n: rows.length})}</button></div>` : ''}`;
+}
+function profileCard(pr){
+  if(!pr || typeof pr !== 'object') return '';
+  const dists = [['ns', pr.nutriscore], ['nova', pr.nova], ['gs', pr.greenscore]].map(([k, l]) => scoreDist(k, l, pr.products)).join('');
+  const all = pr.all_products || {};
+  const pc = x => I.num(Number(x), {style: 'percent', maximumFractionDigits: 0});
+  const row = (label, v, ref, fmtv) => v == null || !isFinite(Number(v)) ? '' : `<div class="bpf"><span class="l">${label}</span><b>${esc(fmtv(v))}</b><small>${ref != null && isFinite(Number(ref)) ? T('bp.prof_all', {v: fmtv(ref)}) : ''}</small></div>`;
+  const rows = row(T('bp.prof_ns_ab'), pr.share_ns_ab, all.share_ns_ab, pc) + row(T('bp.prof_nova4'), pr.share_nova4, all.share_nova4, pc)
+    + row(T('bp.prof_risky'), pr.share_risky, all.share_risky, pc) + row(T('bp.prof_score'), pr.score_avg, all.score_avg, x => `${fmt(Math.round(Number(x)))}/100`);
+  if(!dists && !rows) return '';
+  return `<div class="pscores${dists && rows ? '' : ' one'}">
+    ${dists ? `<section class="card psc"><h3 class="psc-h">${T('bp.profile_h')}</h3><p class="psc-s">${T('bp.profile_sub', {products: I.raw(cnt(pr.products, 'products'))})}</p>${dists}<div class="alg-leg dleg"><span><i class="unk"></i>${T('score.no_score')}</span></div></section>` : ''}
+    ${rows ? `<section class="card psc bprof"><h3 class="psc-h">${T('bp.vs_h')}</h3><p class="psc-s">${T('bp.vs_sub')}</p>${rows}</section>` : ''}</div>`;
+}
+/* elsewhere in Europe: notices of the other authorities that name this brand family or list one of its barcodes.
+   Listed apart: they never enter the rate above (the record is about the French market) */
+const euBrandRow = r => `<a class="list-item brec eurow" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${noticeLine(r)}<span class="lks">${r.via === 'barcode' || r.via === 'both' ? linkBadges('barcode') : ''}${r.via === 'name' || r.via === 'both' ? `<span class="lk lk-bn" title="${T('link.brand_name_t')}">${T('bp.eu_via_name')}</span>` : ''}</span></div>
+  <div class="t">${ntitle(r)}</div></a>`;
+function europeSection(d, f){
+  const eu = algList(d.europe).filter(r => r.id);
+  if(!eu.length) return '';
+  const cs = algList(d.europe_countries).filter(c => c.code);
+  return `<section class="pv-sec bp-eu" id="bp-eu"><div class="shead" style="padding-top:34px"><div><div class="eyebrow"><i class="rec"></i>${T('bp.eu_eyebrow')}</div>
+    <h2>${T('bp.eu_h', {n: Number(d.europe_total) || eu.length, name: f.name})}</h2><p>${T('bp.eu_sub')}</p></div></div>
+    <div class="cchips static">${cs.map(c => `<span class="cchip">${flag(c.code)}<span>${esc(country(c.code))}</span><b>${fmt(c.n)}</b></span>`).join('')}</div>
+    <div class="card pv-rlist">${moreList(eu, 8, 'brecs', 'list.all_recalls', euBrandRow)}</div></section>`;
+}
+async function viewBrand(key, seq){
+  setTab('brands');
+  const k = String(key || '').trim();
+  loading(t('bp.loading'));
+  let j = brandCache.get(k) || null, st = 0;
+  if(!j){
+    /* 404 "brand family not found" (live API) vs a route that does not exist (older API, static copy) */
+    try{ const r = await fetch('/api/brand/' + encodeURIComponent(k) + '?lang=' + encodeURIComponent(I.lang())); const body = await r.json().catch(() => null); st = r.ok ? 200 : r.status === 404 && body && /brand family/i.test(String(body.detail || '')) ? 404 : r.status; if(r.ok) j = notePlants(body); }catch(e){ j = null; }
+    if(seq !== routeSeq) return;
+    if(j && j.data && j.data.family){ brandCache.set(k, j); if(brandCache.size > 30) brandCache.delete(brandCache.keys().next().value); }
+  }
+  const back = `<button type="button" class="back" data-back>← ${T('bp.back')}</button>`;
+  if(!j || !j.data || !j.data.family){ view.innerHTML = wrap(`${back}<div class="empty">${T(st === 404 ? 'bp.not_found' : 'bp.off')}</div><p><a class="lnkbtn" href="#/brands">${T('brands.link')} →</a></p>`); return; }
+  const d = j.data, f = d.family, ft = famType(f.name), role = roleOf(f.name);
+  const plants = algList(d.plants).filter(p => p.code), recs = algList(d.recalls).filter(r => r.id), partners = algList(d.partners).filter(g => g.key);
+  document.title = `${f.name} · ${brandName()}`;
+  const lg = logoUrl(f.name), ini = esc((String(f.name || '?').trim()[0] || '?').toUpperCase());
+  const subs = algList(f.brands).filter(b => b.name && norm(b.name) !== norm(f.name)).slice(0, 8);
+  const own = partners.filter(g => famType(g.name) === 'retail').slice(0, 3).map(g => g.name);
+  view.innerHTML = wrap(`${back}
+    <header class="bhead">
+      <span class="bbub ${ft}">${lg ? `<img src="${esc(lg)}" alt="" onerror="this.outerHTML='<b>${ini}</b>'">` : `<b>${ini}</b>`}</span>
+      <div class="bh-t"><div class="eyebrow"><i></i>${T(role === 'retail' ? 'bp.role_retail' : 'bp.role_brand')} · ${cnt(f.products, 'products')} · ${cnt(d.plants_total, 'plants')}</div>
+        <h1>${esc(f.name)}</h1>
+        ${subs.length ? `<p class="bh-also"><span>${T('bp.also_as')}</span> ${subs.map(b => `<span class="chip plain">${esc(b.name)}</span>`).join(' ')}</p>` : ''}
+      </div>
+    </header>
+    ${recordCard(d.record, f)}
+    <div class="split bsplit">
+      ${netCard(T('bp.net_title'), T('bp.net_sub'), LEG.plant + LEG.retail + LEG.big + LEG.other)}
+      <aside class="card side bside"><div class="h3">${T('bp.plants_h')} <span class="n">${fmt(d.plants_total)}</span></div>
+        <p class="bside-s">${T('bp.plants_sub')}</p>
+        ${plants.length ? moreList(plants, 12, 'bpls', 'bp.plants_more', bplRow) : `<div class="empty">${T('bp.no_plant')}</div>`}
+        ${d.plants_total > plants.length ? `<p class="psc-note">${T('bp.plants_cap', {n: plants.length, total: d.plants_total})}</p>` : ''}
+      </aside>
+    </div>
+    ${partners.length ? `<section class="pv-sec">${pvHead(T('bp.partners_eyebrow'), T('bp.partners_h', {name: f.name}), own.length && role !== 'retail' ? T('bp.partners_sub_own', {name: f.name, own: own.join(', ')}) : T('bp.partners_sub'))}
+      ${moreList(partners, 12, 'grid g3 bparts', 'bp.partners_more', partnerCard)}</section>` : ''}
+    ${profileCard(d.profile)}
+    <div class="shead" style="padding-top:40px"><div><div class="eyebrow"><i></i>${T('bp.products_eyebrow')}</div><h2>${T('bp.products_h', {products: I.raw(cnt(f.products, 'products'))})}</h2></div></div>
+    ${algList(d.products).length ? prodGrid(algList(d.products), '', true, 12) : `<div class="empty">${T('bp.no_product')}</div>`}
+    <div class="shead" style="padding-top:40px"><div><div class="eyebrow"><i class="rec"></i>${T('bp.recalls_eyebrow')}</div><h2>${T('bp.recalls_h')}${recs.length ? ` <span class="n">${fmt(d.recalls_total || recs.length)}</span>` : ''}</h2><p>${T('bp.recalls_sub')}</p></div></div>
+    ${recs.length ? `<div class="card pv-rlist">${moreList(recs, 10, 'brecs', 'list.all_recalls', bRecallRow)}</div>${d.recalls_total > recs.length ? `<p class="psc-note">${T('bp.recalls_cap', {n: recs.length, total: d.recalls_total})}</p>` : ''}`
+      : `<div class="empty">${T('bp.no_recall')}</div>`}
+    ${europeSection(d, f)}
+    <p class="bfoot"><a class="lnkbtn" href="#/brands">${T('brands.link')} →</a></p>
+    ${terminal(j.queries)}`);
+  /* the graph: the brand in the middle, its main plants around it, the other brand families made there on the ring */
+  const gp = algList(d.graph && d.graph.plants).slice(0, innerWidth < 600 ? 6 : 8), gf = algList(d.graph && d.graph.families).filter(g => g.name && g.name !== f.name);
+  const byCode = Object.fromEntries(plants.map(p => [p.code, p]));
+  const famCounts = {}, ownerOf = {}, keys = {};
+  gf.forEach(g => { famCounts[g.name] = Number(g.products) || 1; ownerOf[g.name] = algList(g.plants).filter(c => gp.includes(c)).map(c => 'p:' + c); keys[g.name] = g.key; });
+  const links = []; links.ownerOf = ownerOf;
+  const lgSrc = logoSrc(f.name);
+  const centers = [{id: 'b:me', label: f.name, kind: 'family', level: 5, cls: 'me', data: Object.assign({ft, size: 62, tagw: Math.min(170, 30 + String(f.name).length * 8.2)}, lgSrc ? {logo: lgSrc} : {})},
+    ...gp.map(c => ({id: 'p:' + c, label: plantLabel(c, (byCode[c] || {}).name), kind: 'plant', level: 4}))];
+  const extra = gp.map(c => ({id: 'me>' + c, source: 'b:me', target: 'p:' + c, kind: 'bp'}));
+  if(gp.length) buildGraph($('#graph'), centers, famCounts, links, extra, {max: innerWidth < 600 ? 14 : 22, keys});
+  else { const g = $('#graph'); if(g) g.closest('.net').remove(); }
+}
+
+async function viewBrands(qs){
+  setTab('brands');
+  const q = new URLSearchParams(qs || ''), mins = [50, 100, 250, 500];
+  let mn = parseInt(q.get('min') || '100', 10); if(!mins.includes(mn)) mn = 100;
+  loading(t('brands.loading'));
+  let j = null;
+  try{ j = await api('/api/brands/top?min=' + mn + '&limit=20'); }catch(e){ j = null; }
+  if(!j || !j.data || !Array.isArray(j.data.most)){ view.innerHTML = wrap(`<div class="empty">${T('brands.off')}</div>`); return; }
+  const d = j.data;
+  const row = (r, i) => `<a class="brow ${famType(r.name)}" href="${brandHref(r.key)}"><span class="br-rank">${i + 1}</span>${flogo(r.name)}
+    <span class="br-t"><b>${esc(r.name)}</b><small>${cnt(r.recalls, 'notices')} · ${cnt(r.products_fr, 'products')}</small></span>
+    <span class="br-v"><b>${esc(rate1(r.rate))}</b><small>${T('brands.median', {m: rate1(r.peer_median)})}</small></span></a>`;
+  const list = (cls, eyebrowCls, h, sub, rows) => `<section class="card blist ${cls}"><div class="bl-h"><div class="eyebrow"><i class="${eyebrowCls}"></i>${T('brands.per1000')}</div><h3>${h}</h3><p>${sub}</p></div>
+    <div class="bl-rows">${rows.map(row).join('')}</div></section>`;
+  const big = algList(d.biggest);
+  view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i class="rec"></i>${T('brands.eyebrow')}</div><h2>${T('brands.title')}</h2>
+      <p>${T('brands.intro')}</p></div>
+      <div class="bmin" role="group" aria-label="${T('brands.min_l')}"><span class="vd-lh">${T('brands.min_l')}</span><div class="seg">${mins.map(x => `<a href="#/brands?min=${x}" class="${x === mn ? 'on' : ''}" aria-current="${x === mn}">${T('brands.min_opt', {n: x})}</a>`).join('')}</div></div></div>
+    ${caution(T('brands.caution_strong'), T('brands.caution_rest'))}
+    <p class="bsum">${T('brands.n_families', {n: d.families, min: d.min, m: rate1(d.median_rate)})}</p>
+    <div class="grid g2 blists">
+      ${list('most', 'rec', T('brands.most_h'), T('brands.most_sub'), algList(d.most))}
+      ${list('fewest', '', T('brands.fewest_h'), T('brands.fewest_sub'), algList(d.fewest))}
+    </div>
+    ${big.length ? `<section class="pv-sec">${pvHead(T('brands.biggest_eyebrow'), T('brands.biggest_h'), T('brands.biggest_sub'))}
+      <div class="as-wrap"><table class="as-tab btab"><thead><tr><th>${T('brands.th_brand')}</th><th>${T('brands.th_products')}</th><th>${T('brands.th_notices')}</th><th>${T('brands.th_rate')}</th><th>${T('brands.th_grade')}</th></tr></thead>
+      <tbody>${big.map(r => `<tr><td><a class="btab-n ${famType(r.name)}" href="${brandHref(r.key)}">${flogo(r.name)}<span>${esc(r.name)}</span></a></td><td class="num">${fmt(r.products_fr)}</td><td class="num">${fmt(r.recalls)}</td><td class="num"><b>${esc(rate1(r.rate))}</b> <small>/ ${esc(rate1(r.peer_median))}</small></td><td>${gradePill(r.grade)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+    <section class="card psc bmethod"><h3 class="psc-h">${T('rec.how')}</h3><p class="rec-cav">${T('rec.caveat')}${d.method && d.method.period ? ' ' + T('rec.period', {from: fdate(d.method.period.from), to: fdate(d.method.period.to)}) : ''}</p>${recMethod(d.method, null)}</section>
+    ${terminal(j.queries)}`);
+}
+
+/* ---------- allergens: #/allergens. The backtest, the 14 EU allergens across the graph, every undeclared-allergen notice ---------- */
+const ALG_ST = ['listed', 'not_listed', 'no_data', 'no_plant'];
+async function viewAllergens(seq){
+  setTab('allergens');
+  loading(t('algp.loading'));
+  let j = null;
+  try{ j = await api('/api/allergens/overview'); }catch(e){ j = null; }
+  const bj = await backtest();
+  if(seq !== routeSeq) return;
+  if(!j || !j.data || !Array.isArray(j.data.allergens)){ view.innerHTML = wrap(`<div class="pv"><section class="card pv-off"><h1 class="pv-offh">${T('algp.title')}</h1><p>${T('algp.off')}</p></section>${bj ? btSection(bj, true) : ''}</div>`); return; }
+  const d = j.data, info = Math.max(1, Number(d.with_info) || 0);
+  const pc = x => I.num(x, {style: 'percent', maximumFractionDigits: x > 0 && x < 0.01 ? 1 : 0});
+  const algs = algList(d.allergens).filter(a => a.k).slice().sort((a, b) => (b.contains + b.traces) - (a.contains + a.traces));
+  const arow = a => { const c = Number(a.contains) || 0, tr = Number(a.traces) || 0, n = Number(a.notices) || 0;
+    return `<div class="arow"><span class="an">${esc(algName(a.k))}</span>
+      <span class="ab" role="img" aria-label="${esc(algName(a.k))}: ${esc(pc(c / info))} ${T('alg.contains')}, ${esc(pc(tr / info))} ${T('alg.traces')}"><i class="c" style="width:${Math.min(100, 100 * c / info).toFixed(1)}%"></i><i class="t" style="width:${Math.min(100, 100 * tr / info).toFixed(1)}%"></i></span>
+      <span class="av"><b title="${T('alg.contains')}">${esc(pc(c / info))}</b><small title="${T('alg.traces')}">+${esc(pc(tr / info))}</small></span>
+      ${n ? `<button type="button" class="anot" data-algf="${esc(a.k)}">${cnt(n, 'notices')}</button>` : `<span class="anot z">${cnt(0, 'notices')}</span>`}</div>`; };
+  const notices = algList(d.notices).filter(n => n.id);
+  const nrow = n => { const s = ALG_ST.includes(n.status) ? n.status : 'no_data', pl = algList(n.plants);
+    return `<a class="list-item anrow" data-algs="${esc(algList(n.allergens).join(' '))}" href="#/recall/${encodeURIComponent(n.id)}">
+      <div class="d">${flag(n.country || 'FR')}${fdate(n.date)}</div>
+      <div class="t">${ntitle(n, {fallback: t('plant.recall_fallback')})}</div>
+      <div class="chips">${algList(n.allergens).map(a => algChip(a, 'u')).join('')}<span class="ast as-${s}">${T('algp.st_' + s)}</span></div>
+      ${pl.length ? `<div class="brec-pl">${picon('xs')}<span>${pl.slice(0, 2).map(c => esc(plantShort(c))).join(', ')}</span></div>` : ''}</a>`; };
+  const st = d.statuses || {};
+  view.innerHTML = wrap(`<div class="pv algp">
+    <header class="whead"><div class="eyebrow"><i></i>${T('algp.eyebrow')}</div><h1>${T('algp.title')}</h1><p class="lead">${T('algp.lead')}</p></header>
+    <section class="card algread"><h3 class="psc-h">${T('algp.read_h')}</h3><ul><li>${T('algp.read1')}</li><li>${T('algp.read2')}</li><li>${T('algp.read3')}</li></ul></section>
+    <div id="algbt">${bj ? btSection(bj, true) : ''}</div>
+    <div id="cascbt"></div>
+    <section class="pv-sec">${pvHead(T('algp.eu14_eyebrow'), T('algp.eu14_h'), T('algp.eu14_sub', {n: I.raw(cnt(d.with_info, 'products')), total: fmt(d.products)}))}
+      <div class="card psc aeu">${algs.map(arow).join('')}
+        <div class="alg-leg"><span><i class="bc"></i>${T('alg.contains')}</span><span><i class="bt"></i>${T('alg.traces')}</span></div></div></section>
+    <section class="pv-sec" id="alglist">${pvHead(T('algp.list_eyebrow'), T('algp.list_h'), T('algp.list_sub', {n: notices.length, listed: st.listed || 0, tested: (st.listed || 0) + (st.not_listed || 0)}), true)}
+      <div class="fchips afilt" role="group" aria-label="${T('algp.filter')}"><button type="button" class="fchip on" data-algf="" aria-pressed="true">${T('algp.filter_all')} <b>${fmt(notices.length)}</b></button>${algs.filter(a => a.notices).sort((a, b) => b.notices - a.notices).map(a => `<button type="button" class="fchip" data-algf="${esc(a.k)}" aria-pressed="false">${esc(algName(a.k))} <b>${fmt(a.notices)}</b></button>`).join('')}</div>
+      <div class="card pv-rlist">${moreList(notices, 20, 'anlist', 'algp.all_notices', nrow)}</div></section>
+    ${terminal(j.queries)}</div>`);
+  /* filter by allergen: the full list is rendered first, then rows are hidden */
+  const box = view.querySelector('#alglist');
+  const setF = k => {
+    const m = box.querySelector('[data-mlmore]'); if(k && m) m.click();
+    box.querySelectorAll('.fchip').forEach(b => { const on = (b.dataset.algf || '') === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    box.querySelectorAll('.anrow').forEach(a => { a.hidden = !!k && !String(a.dataset.algs || '').split(' ').includes(k); });
+  };
+  cascade().then(cj => { const el = document.getElementById('cascbt'); if(el && cj && seq === routeSeq){ el.innerHTML = cascSection(cj); if(/casc/.test(location.hash)) el.scrollIntoView({block: 'start'}); } });
+  view.querySelector('.algp').addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-algf]'); if(!b) return; e.preventDefault(); setF(b.dataset.algf || ''); if(!box.contains(b)) box.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'}); });
+}
+
 /* ---------- search ---------- */
 async function viewSearch(q){
   setTab('');
@@ -1453,12 +2017,14 @@ async function viewSearch(q){
   let j = null;
   try{ j = await api('/api/search?q='+encodeURIComponent(q)); }catch(e){ if(!isCode) throw e; }
   const d = j ? j.data : {plants: [], brands: [], products: []};
-  const plants = d.plants.map(p => `<a class="card srow" href="#/plant/${encodeURIComponent(p.plant)}"><div class="ovrow">${picon('sm')}${oval(p.plant)}</div><div style="padding-left:70px"><div class="nm">${T(p.kind === 'approved' ? 'search.kind_approved' : p.kind === 'packager' ? 'search.kind_packager' : 'search.kind_other')} · ${esc(country(p.country))}</div><div class="sub">${cnt(p.families,'families')} · ${cnt(p.countries,'countries')} · ${cnt(p.products,'products')}</div></div><div></div></a>`).join('');
-  const brands = d.brands.map(b => `<a class="card srow" href="#/plant/${encodeURIComponent(b.plant)}"><div class="ovrow">${picon('sm')}${oval(b.plant)}</div><div style="padding-left:70px"><div class="nm">${chip(b.family)} ${T('search.made_here', {n: b.products})}</div><div class="sub">${esc(country(b.country))} · ${T('search.in_plant', {families: I.raw(cnt(b.plant_families,'families'))})}</div></div><div></div></a>`).join('');
-  const prods = d.products.map(p => `<a class="card srow" href="#/plant/${encodeURIComponent(p.plant)}"><div class="thumb">${pimg(p.image)}</div><div><div class="nm">${esc(cap(p.name))}</div><div class="sub">${(p.brands||[]).map(esc).join(', ')}</div>${scoreBadges(p)}</div><div class="mono" style="font-size:12.5px;color:var(--muted)">${esc(p.plant)}</div></a>`).join('');
+  const plants = d.plants.map(p => `<a class="card srow" href="#/plant/${encodeURIComponent(p.plant)}"><div class="ovrow">${picon('sm')}${plantName(p.plant, p.plant_name, p.plant_town)}</div><div><div class="nm">${T(p.kind === 'approved' ? 'search.kind_approved' : p.kind === 'packager' ? 'search.kind_packager' : 'search.kind_other')} · ${esc(country(p.country))}</div><div class="sub">${cnt(p.families,'families')} · ${cnt(p.countries,'countries')} · ${cnt(p.products,'products')}</div></div><div></div></a>`).join('');
+  const brands = d.brands.map(b => `<a class="card srow" href="#/plant/${encodeURIComponent(b.plant)}"><div class="ovrow">${picon('sm')}${plantName(b.plant, b.plant_name, b.plant_town)}</div><div><div class="nm">${chip(b.family)} ${T('search.made_here', {n: b.products})}</div><div class="sub">${esc(country(b.country))} · ${T('search.in_plant', {families: I.raw(cnt(b.plant_families,'families'))})}</div></div><div></div></a>`).join('');
+  const prods = d.products.map(p => `<a class="card srow" href="#/plant/${encodeURIComponent(p.plant)}"><div class="thumb">${pimg(p.image)}</div><div><div class="nm">${esc(cap(p.name))}</div><div class="sub">${(p.brands||[]).map(esc).join(', ')}</div>${scoreBadges(p)}</div><div class="spl">${esc(plantShort(p.plant, p.plant_name))}</div></a>`).join('');
+  const seenF = new Set(), fams = d.brands.filter(b => b.family && !seenF.has(b.key || b.family) && seenF.add(b.key || b.family));
   const none = !plants && !brands && !prods && !isCode;
   view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i></i>${T('search.eyebrow')}</div><h2>${T('search.title', {q})}</h2><p>${T('search.intro')}</p></div></div>
     ${open ? `<div class="sgroup">${open}</div>` : ''}
+    ${fams.length ? `<div class="sgroup"><div class="h3">${T('search.brand_pages_h')}</div><div class="chips sfams">${fams.map(b => chip(b.family)).join('')}</div></div>` : ''}
     ${plants ? `<div class="sgroup"><div class="h3">${T('search.plants_h')}</div><div class="grid" style="gap:10px">${plants}</div></div>` : ''}
     ${brands ? `<div class="sgroup"><div class="h3">${T('search.brands_h')}</div><div class="grid" style="gap:10px">${brands}</div></div>` : ''}
     ${prods ? `<div class="sgroup"><div class="h3">${T('search.products_h')}</div><div class="grid g2" style="gap:10px">${prods}</div></div>` : ''}
@@ -1467,9 +2033,10 @@ async function viewSearch(q){
 }
 
 /* ---------- router ---------- */
+const HOME_TITLE = document.title;   /* the descriptive <title> of index.html, kept for the home view (SEO) */
 async function route(){
   const seq = ++routeSeq;
-  document.title = brandName();
+  document.title = HOME_TITLE;
   /* the recall filters ride after a "?" in the hash (#/recall/17265?asof=2025-01-29&country=Germany): split before decoding */
   const rawH = location.hash.replace(/^#\/?/, ''), qi = rawH.indexOf('?');
   const qs = qi >= 0 ? rawH.slice(qi + 1) : '';
@@ -1480,6 +2047,9 @@ async function route(){
     if(h.startsWith('additive/')) return await viewAdditive(h.slice(9), seq);
     if(h === 'assortment') return await viewAssortment(qs);
     if(h === 'scan'){ await viewRecalls(); if(seq === routeSeq && window.SPScan && !window.SPScan.isOpen()) window.SPScan.open('camera'); return; }
+    if(h.startsWith('brand/')) return await viewBrand(h.slice(6), seq);
+    if(h === 'brands') return await viewBrands(qs);
+    if(h === 'allergens') return await viewAllergens(seq);
     if(h.startsWith('plant/')) return await viewPlant(h.slice(6));
     if(h.startsWith('recall/')) return await viewRecall(h.slice(7), qs);
     if(h.startsWith('why/')){ const [rid, code] = h.slice(4).split('/'); return await viewWhy(rid, code || ''); }
@@ -1487,7 +2057,7 @@ async function route(){
     if(h.startsWith('plants')) return await viewPlants();
     if(h.startsWith('cascades')) return await viewCascades();
     if(h.startsWith('cascade/')){ const [c, st] = h.slice(8).split('/'); return await viewCascade(c, st || ''); }
-    return await viewRecalls();
+    return await viewRecalls(h === 'recalls' ? qs : '');
   }catch(e){
     console.error(e);
     view.innerHTML = wrap(`<div class="empty">${T('app.error', {msg: e.message})}</div>`);
@@ -1498,6 +2068,26 @@ window.addEventListener('hashchange', () => { stopPlay(); window.scrollTo(0,0); 
 /* the logo credit comes from logos.js in English: known wordings are shown in the active language */
 const CREDIT_KEYS = {'Logos: Wikimedia Commons via Wikidata. Trademarks belong to their owners.': 'footer.logos_credit',
   'Logos: Wikimedia Commons via Wikidata, and brand websites. Trademarks belong to their owners.': 'footer.logos_credit_sites'};
+/* "Official recalls from N European countries": N comes from the graph (/api/stats), never written by hand */
+let statsAllP = null;
+const statsAll = () => statsAllP || (statsAllP = api('/api/stats').then(j => j.data).catch(e => { statsAllP = null; throw e; }));
+function showEuSources(){
+  statsAll().then(d => { const n = Number(d && d.recall_countries_n) || 0, el = document.getElementById('eu-sources');
+    if(el && n > 1){ el.innerHTML = T('footer.eu_html', {n}); el.hidden = false; } }).catch(() => {});
+}
+/* a translated notice title: tap its language badge to read the original, tap again for the English text */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button.sp-src.tr[data-orig]');
+  if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const el = b.previousElementSibling;
+  if(!el || !el.classList.contains('ntitle')) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  el.textContent = on ? b.dataset.orig : b.dataset.en;
+  el.setAttribute('lang', on ? b.dataset.l : 'en');
+  b.setAttribute('aria-pressed', String(on));
+  b.classList.toggle('on', on);
+}, true);
 function showCredit(){ try{ const c = HAS_LOGOS() && window.SPLogos.credit; const el = document.getElementById('logo-credit'); if(c && el){ el.textContent = CREDIT_KEYS[c] ? t(CREDIT_KEYS[c]) : c; el.hidden = false; } }catch(e){} }
 /* brand logos load their JSON asynchronously: wait a moment before the first render, re-render if they arrive later */
 /* the dictionaries (static/i18n) are needed before the first render too */
@@ -1505,9 +2095,9 @@ let firstDone = false;
 const ready = (window.SPLogos && window.SPLogos.ready) ? window.SPLogos.ready : null;
 const langReady = I.ready.catch(e => console.warn(e));
 if(ready){
-  Promise.all([langReady, Promise.race([ready, new Promise(r => setTimeout(r, 1200))])]).then(() => { firstDone = true; showCredit(); route(); });
+  Promise.all([langReady, Promise.race([ready, new Promise(r => setTimeout(r, 1200))])]).then(() => { firstDone = true; showCredit(); showEuSources(); route(); });
   ready.then(() => langReady).then(() => { if(!firstDone || !HAS_LOGOS()) return; showCredit(); if(!playTimer) route(); });
-}else{ langReady.then(() => { firstDone = true; route(); }); }
+}else{ langReady.then(() => { firstDone = true; showEuSources(); route(); }); }
 /* language switch: re-render the current view where it was */
-I.on(() => { if(!firstDone) return; stopPlay(); showCredit(); const y = window.scrollY; route().then(() => { if(y) window.scrollTo(0, y); }); });
+I.on(() => { if(!firstDone) return; stopPlay(); showCredit(); showEuSources(); const y = window.scrollY; route().then(() => { if(y) window.scrollTo(0, y); }); });
 })();

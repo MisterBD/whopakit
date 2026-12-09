@@ -28,7 +28,7 @@ code{font:600 .86em/1 var(--a-mono);background:var(--sp-surface);border:1px soli
 .bar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--sp-border)}
 .bar .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .logo{display:flex;align-items:center;text-decoration:none;flex:none}
-.logo svg{height:36px;width:auto;display:block}
+.logo svg{height:50px;width:auto;display:block}
 .tabs{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 .tabs a{position:relative;text-decoration:none;color:var(--sp-text-2);font:700 14.5px/1 var(--a-sans);padding:10px 14px;border-radius:999px;white-space:nowrap}
 .tabs a:hover{color:var(--sp-text);background:var(--sp-surface)}

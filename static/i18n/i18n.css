@@ -29,6 +29,21 @@ h1 .sp-src{font-size:12px;vertical-align:.45em;margin-left:10px}
   .bar .tabs a{padding-left:12px;padding-right:12px}
   .bar .tabs a.on::after{left:12px;right:12px}
   .bar .qform{width:auto;flex:0 1 280px;min-width:160px}
+  .bar .tabs{flex:1 0 auto}
+}
+@media (min-width:861px) and (max-width:1380px){
+  .bar .wrap{gap:12px}
+  .bar .tabs a{padding-left:8px;padding-right:8px;font-size:14px}
+  .bar .tabs a.on::after{left:8px;right:8px}
+  .bar .qform{min-width:140px}
+}
+/* narrow laptops and tablets: the tabs take their own scrollable row under the logo and the search */
+@media (min-width:861px) and (max-width:1180px){
+  .bar .wrap{height:auto;flex-wrap:wrap;gap:10px 16px;padding-top:12px;padding-bottom:10px}
+  .bar .tabs{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none}
+  .bar .tabs::-webkit-scrollbar{display:none}
+  .bar .tabs a.on::after{display:none}
+  .bar .qform{flex:1 1 280px;min-width:160px}
 }
 /* Galaxy: the switcher sits on the brand line, top right; the header itself lets clicks through to the graph */
 .gl-lang{position:absolute;top:8px;right:18px;pointer-events:auto}
@@ -56,3 +71,33 @@ h1,h2{overflow-wrap:anywhere}
 /* hero title: languages whose title runs well past the English length get a slightly smaller size (keeps 2 to 3 lines) */
 .hero h1.long{font-size:clamp(38px,4.9vw,70px)}
 .hero h1.xlong{font-size:clamp(36px,4.4vw,62px)}
+/* header "Explore" menu (brand pages lot, 9/12): the secondary pages behind one button, app and agent page (navmenu.js).
+   From 1181 px a dropdown; below, the button hides and the links sit inline in the scrollable tab row */
+.tmenu{position:relative;display:flex;align-items:center;flex:none}
+.tmenu-btn{position:relative;display:inline-flex;align-items:center;gap:6px;font:700 14.5px/1 var(--sp-sans,'Nunito Sans',system-ui,sans-serif);color:var(--sp-text-2,#5F6B5F);background:none;border:0;padding:10px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .15s,background .15s}
+.tmenu-btn svg{width:13px;height:13px;flex:none;transition:transform .15s}
+.tmenu-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.tmenu-btn:hover,.tmenu-btn[aria-expanded="true"]{color:var(--sp-text,#2F3A2F);background:var(--sp-surface,#EEF2EA)}
+.tmenu-btn.on{color:var(--sp-plant-ink,#3F5E45);background:var(--sp-plant-soft,#E1EBDD)}
+.tmenu-btn.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-14px;height:3px;border-radius:3px 3px 0 0;background:var(--sp-plant,#8FB08F)}
+.tmenu-btn:focus-visible{outline:2px solid var(--sp-plant-ink,#3F5E45);outline-offset:2px}
+.tmenu-list{position:absolute;left:0;top:calc(100% + 12px);z-index:90;min-width:210px;padding:6px;display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--sp-border,#D8E0D2);border-radius:16px;box-shadow:0 2px 4px rgba(47,58,47,.05),0 22px 54px -24px rgba(47,58,47,.30)}
+.tmenu-list[hidden]{display:none}
+@media (min-width:1181px){
+  .bar .tabs:has(.tmenu){overflow:visible}
+  .bar .tabs .tmenu-list a{display:block;padding:10px 12px;border-radius:10px;font-size:14.5px}
+  .bar .tabs .tmenu-list a:hover,.bar .tabs .tmenu-list a:focus-visible{outline:none;background:var(--sp-surface,#EEF2EA);color:var(--sp-text,#2F3A2F)}
+  .bar .tabs .tmenu-list a.on,.bar .tabs .tmenu-list a[aria-current="page"]{background:var(--sp-plant-soft,#E1EBDD);color:var(--sp-plant-ink,#3F5E45)}
+  .bar .tabs .tmenu-list a.on::after{display:none}
+}
+@media (min-width:861px) and (max-width:1380px){ .tmenu-btn{padding-left:8px;padding-right:8px;font-size:14px} .tmenu-btn.on::after{left:8px;right:8px} }
+@media (max-width:1180px){
+  .tmenu{display:contents}
+  .tmenu-btn{display:none}
+  .tmenu-list,.tmenu-list[hidden]{display:contents}
+}
+/* v5: the language badge of a translated notice title is a button: tap it to read the original */
+button.sp-src{cursor:pointer;appearance:none;-webkit-appearance:none}
+button.sp-src.tr{border-style:dashed;border-color:var(--sp-plant,#8FB08F);color:var(--sp-plant-ink,#3F5E45)}
+button.sp-src.tr::after{content:" \21C4";font-weight:600}
+button.sp-src.tr.on{background:var(--sp-plant-soft,#E1EBDD);border-style:solid}

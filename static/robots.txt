@@ -1,0 +1,7 @@
+# whopakit.org: everything is open to crawlers, including AI crawlers.
+# The live agent is left out: its runs cost money and its pages are not content.
+User-agent: *
+Allow: /
+Disallow: /api/agent/
+
+Sitemap: https://whopakit.org/sitemap.xml

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Whopakit works: the oval mark, the data, the graph</title>
+<meta name="description" content="How Whopakit reads the oval EU health mark on a food pack, matches it to an approved plant, links official recalls and finds sister products in one graph.">
+<link rel="canonical" href="https://whopakit.org/how-it-works">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#F7F8F4">
+<link rel="icon" href="/static/assets/favicon.ico?v=6" sizes="48x48">
+<link rel="icon" href="/static/assets/favicon.svg?v=6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/assets/apple-touch-icon.png">
+<link rel="manifest" href="/static/assets/manifest.json">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Whopakit">
+<meta property="og:url" content="https://whopakit.org/how-it-works">
+<meta property="og:title" content="How Whopakit works: the oval mark, the data, the graph">
+<meta property="og:description" content="From the oval mark on a pack to the plant, its other brands and their recalls, in one Relate graph you can also query from your own AI.">
+<meta property="og:image" content="https://whopakit.org/static/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Whopakit, who packs it? A deer peeking out of a cardboard box. Scan a food product, see who really made it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/theme.css?v=4">
+<link rel="stylesheet" href="/static/pages.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"TechArticle","@id":"https://whopakit.org/how-it-works#article","url":"https://whopakit.org/how-it-works","headline":"How Whopakit works: the oval mark, the data, the graph","inLanguage":"en","isPartOf":{"@id":"https://whopakit.org/#website"},"about":{"@id":"https://whopakit.org/#organization"},"publisher":{"@id":"https://whopakit.org/#organization"},"image":"https://whopakit.org/static/assets/og-image.png","datePublished":"2026-12-09","dateModified":"2026-12-09","breadcrumb":{"@id":"https://whopakit.org/how-it-works#breadcrumb"}},
+{"@type":"BreadcrumbList","@id":"https://whopakit.org/how-it-works#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Whopakit","item":"https://whopakit.org/"},{"@type":"ListItem","position":2,"name":"How it works","item":"https://whopakit.org/how-it-works"}]},
+{"@type":"WebSite","@id":"https://whopakit.org/#website","url":"https://whopakit.org/","name":"Whopakit","alternateName":["Who packs it?","who packs it","whopakit.org"]},
+{"@type":"Organization","@id":"https://whopakit.org/#organization","name":"Whopakit","alternateName":["Who packs it?","Same Plant"],"url":"https://whopakit.org/","logo":{"@type":"ImageObject","url":"https://whopakit.org/static/assets/app-icon-512.png","width":512,"height":512},"sameAs":["https://github.com/MisterBD/whopakit"]}
+]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="pbar">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Whopakit home"><img src="/static/assets/whopakit-header.svg" alt="Whopakit" width="155" height="44"></a>
+    <nav class="pnav" aria-label="Pages">
+      <a href="/about">What is it?</a>
+      <a href="/how-it-works" aria-current="page">How it works</a>
+      <a href="/static/deck/index.html">Pitch deck</a>
+      <a class="cta" href="/">Open the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="phero">
+    <div>
+      <div class="eyebrow"><i></i>How it works</div>
+      <h1>From the oval mark to <em>the plant behind it</em></h1>
+      <p class="lead">Whopakit follows one small printed code, the EU health mark, from the pack to the plant, then from the plant to every other product it packs and to the official recalls that name it. Here is each step, the data behind it, and how to query it yourself.</p>
+      <div class="btns">
+        <a class="btn main" href="/">Try it on a product</a>
+        <a class="btn" href="#mcp">Connect your AI</a>
+      </div>
+    </div>
+    <img class="mascot" src="/static/assets/whopakit-stacked.svg" width="491" height="498" alt="The Whopakit mascot: a deer with graph-node antlers peeking out of a cardboard box, above the words Whopakit, who packs it?">
+  </section>
+
+  <section class="sec" aria-labelledby="mark">
+    <h2 id="mark">1. The oval mark</h2>
+    <p>In the European Union, food of animal origin (meat, fish, milk and cheese, eggs and the products made from them) must leave an approved plant with an oval mark on the pack. Its official name is the identification mark; people often call it the health mark. It is usually small, near the best before date.</p>
+    <div class="markfig">
+      <figure>
+        <svg viewBox="0 0 320 184" role="img" aria-labelledby="ovt">
+          <title id="ovt">A fictional EU oval mark reading FR 00.000.000 CE</title>
+          <ellipse cx="160" cy="92" rx="150" ry="82" fill="none" stroke="currentColor" stroke-width="10"/>
+          <g fill="currentColor" font-family="'JetBrains Mono',ui-monospace,monospace" font-weight="600" text-anchor="middle">
+            <text x="160" y="62" font-size="30">FR</text>
+            <text x="160" y="104" font-size="32">00.000.000</text>
+            <text x="160" y="144" font-size="30">CE</text>
+          </g>
+        </svg>
+        <figcaption>A fictional mark, for illustration only.</figcaption>
+      </figure>
+      <ul class="parts">
+        <li><span class="k">FR</span><span>the country where the plant is approved (here France).</span></li>
+        <li><span class="k">00.000.000</span><span>the approval number of the plant. In France it reads department, town code, then the plant's own number.</span></li>
+        <li><span class="k">CE</span><span>the European Union, written in the local language: CE, EC, EG, WE and others.</span></li>
+      </ul>
+    </div>
+    <p>The brand on the front of the pack tells you who sells the product. The oval mark tells you <b>who packs it</b>.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="steps">
+    <h2 id="steps">2. From a barcode to sister products</h2>
+    <div class="flow">
+      <div class="card"><h3>Read the mark</h3><p>Open Food Facts contributors record the packaging codes of each product, from the pack or its photos. Whopakit turns every spelling of a mark into one plant code.</p></div>
+      <div class="card"><h3>Name the plant</h3><p>The code is matched to the official lists of approved plants, such as the DGAL lists of the French Ministry of Agriculture, for its name and town.</p></div>
+      <div class="card"><h3>Link the recalls</h3><p>Each official recall notice is linked to products, by barcode or by the health mark it quotes, and so to the plants that made them.</p></div>
+      <div class="card"><h3>Find the sister products</h3><p>Every other product of the same plant, across brands, own labels and countries: recalled before, recalled later, or still to check.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="graph">
+    <h2 id="graph">3. One graph, one file</h2>
+    <p>Products, plants, brands, brand families, countries, recalls and additives are nodes; "made at", "has brand", "sold in" and "recalls" are relationships. About 226,000 nodes and 707,000 relationships fit in a single file of <b>Relate</b>, an embedded graph database by Neo4j.</p>
+    <p>Every screen of the app is answered by Cypher queries on that file, and you can read them: open the terminal under each view. The same engine, compiled to WebAssembly, also runs <a href="/static/play/index.html">inside your browser, with no server</a>.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="mcp">
+    <h2 id="mcp">4. Connect your own AI (MCP)</h2>
+    <p>Two public MCP servers, both read-only, give any MCP client the same graph: the food tools (check a barcode, list the sister products of a recall, and more) and Relate's own server (schema and read-only Cypher).</p>
+<pre><span class="c"># food tools</span>
+claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp
+<span class="c"># Relate's MCP server: get_schema, read_cypher</span>
+claude mcp add --transport http whopakit-graph https://mcp.whopakit.org/mcp</pre>
+    <p>In the Claude app: Settings, Connectors, Add custom connector, then paste <code>https://mcp.whopakit.org/tools/mcp</code>. The plain HTTP API lives on the same host, for example <code>https://mcp.whopakit.org/api/stats</code>, and every answer carries the Cypher that produced it.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="limits">
+    <h2 id="limits">5. Limits, said plainly</h2>
+    <ul class="clean">
+      <li><b>Same plant does not mean affected.</b> Sister products share a plant, not necessarily the line, the recipe or the batch.</li>
+      <li>A plant code can be a repacking or slicing site rather than the place where the food was made.</li>
+      <li>Open Food Facts is built by volunteers: a packaging code can be missing, outdated or mistyped. You can fix it on Open Food Facts.</li>
+      <li>Whopakit is not an official recall service. The official notice stays the reference.</li>
+    </ul>
+    <p>The code is open source on <a href="https://github.com/MisterBD/whopakit" rel="noopener">GitHub</a> (MIT licence), with the checks that recount the graph without Relate. See also <a href="/about">what Whopakit is</a>.</p>
+  </section>
+</main>
+
+<footer class="pfoot">
+  <div class="wrap">
+    <div>
+      <h2>Whopakit</h2>
+      <p>Who packs it? Scan a food pack, see the plant behind it.</p>
+      <p><a href="/">Open the app</a> · <a href="/about">What is Whopakit?</a> · <a href="/how-it-works">How it works</a></p>
+      <p><a href="/static/play/index.html">Run it in your browser</a> · <a href="/static/deck/index.html">Pitch deck</a> · <a href="https://github.com/MisterBD/whopakit" rel="noopener">GitHub</a></p>
+    </div>
+    <div>
+      <h2>Sources and licences</h2>
+      <p><a href="https://world.openfoodfacts.org" rel="noopener">Open Food Facts</a>: database ODbL, product images CC BY-SA.</p>
+      <p><a href="https://rappel.conso.gouv.fr" rel="noopener">RappelConso</a>: Licence Ouverte 2.0.</p>
+      <p>Plant names: <a href="https://fichiers-publics.agriculture.gouv.fr/dgal/ListesOfficielles/" rel="noopener">DGAL official lists</a>.</p>
+    </div>
+    <div>
+      <h2>Read this first</h2>
+      <p><b>Same plant does not mean affected.</b> Sister products share a plant, not necessarily the line, the recipe or the batch.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

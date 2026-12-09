@@ -1,0 +1,25 @@
+# Whopakit
+
+> Whopakit (who packs it?, formerly Same Plant) is a free web app at https://whopakit.org. It reads the oval EU health mark printed on food packs of animal origin to show the plant that made a product, the other brands and products that plant packs (its sister products), and the official recall notices linked to them. About 160,000 Open Food Facts products, 19,000 EU plants and 5,500+ official French recall notices (RappelConso), plus notices from other European authorities, in one Relate graph (Neo4j's embedded graph database). Eight languages: en, fr, de, es, it, pl, nl, pt.
+
+Important: same plant does not mean affected. Sister products share a plant, not necessarily the line, the recipe or the batch. A plant code can also be a repacking site. Whopakit is not an official recall service.
+
+## Pages
+
+- [Whopakit app](https://whopakit.org/): scan or search a product, brand or plant code; recall check; who really makes it; brands; allergens
+- [What is Whopakit?](https://whopakit.org/about): the idea in plain words, data sources, questions
+- [How it works](https://whopakit.org/how-it-works): the oval mark, from a barcode to sister products, the graph, MCP, limits
+- [For judges](https://whopakit.org/static/judges.html): a five-minute tour with live checks
+- [Relate in your browser](https://whopakit.org/static/play/index.html): the graph engine in WebAssembly, no server
+- [Pitch deck](https://whopakit.org/static/deck/index.html)
+
+## API and MCP (public, read-only)
+
+- HTTP API: https://mcp.whopakit.org/api/ (for example /api/stats); every answer carries the Cypher that produced it
+- Food tools MCP server: https://mcp.whopakit.org/tools/mcp
+- Relate's MCP server (get_schema, read_cypher): https://mcp.whopakit.org/mcp
+
+## Code and data
+
+- Source code (MIT): https://github.com/MisterBD/whopakit
+- Data licences: Open Food Facts ODbL (product images CC BY-SA), RappelConso Licence Ouverte 2.0, plant names from the official DGAL lists of the French Ministry of Agriculture

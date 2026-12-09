@@ -1,0 +1,83 @@
+{
+ "format": "whopakit-images/1",
+ "images": {
+  "quick": {
+   "store": "whopakit-quick",
+   "version": "2026-12-09T16:56:47Z",
+   "dir": "quick/",
+   "engine": "@relate/relate-wasm 1.6.0",
+   "nodes": 15006,
+   "rels": 52431,
+   "bytes": 8132937,
+   "gz": 755093,
+   "counts": {
+    "nodes": {
+     "Country": 69,
+     "Source": 32,
+     "Additive": 407,
+     "Plant": 45,
+     "BrandFamily": 1385,
+     "Brand": 1488,
+     "Recall": 302,
+     "Product": 11278
+    },
+    "rels": {
+     "EVIDENCE": 211,
+     "IN_FAMILY": 1488,
+     "AT_PLANT": 267,
+     "ISSUED_IN": 302,
+     "RECALLS": 215,
+     "NAMES_BRAND": 208,
+     "LIKELY_PRODUCT": 2,
+     "MADE_AT": 11561,
+     "SOLD_IN": 12901,
+     "HAS_BRAND": 12343,
+     "CONTAINS": 12933
+    }
+   },
+   "full_store_nodes": 232430,
+   "full_store_rels": 729029,
+   "est_first_s": 1,
+   "est_open_s": 1
+  },
+  "full": {
+   "store": "whopakit-full",
+   "version": "2026-12-09T16:55:47Z",
+   "dir": "full/",
+   "engine": "@relate/relate-wasm 1.6.0",
+   "nodes": 232430,
+   "rels": 729029,
+   "bytes": 122625943,
+   "gz": 11781333,
+   "counts": {
+    "nodes": {
+     "Country": 129,
+     "Source": 32,
+     "Additive": 407,
+     "Plant": 18959,
+     "BrandFamily": 20118,
+     "Brand": 20551,
+     "Recall": 11524,
+     "Product": 160710
+    },
+    "rels": {
+     "EVIDENCE": 211,
+     "IN_FAMILY": 20551,
+     "ISSUED_IN": 11524,
+     "NAMES_BRAND": 9298,
+     "AT_PLANT": 5426,
+     "RECALLS": 2785,
+     "LIKELY_PRODUCT": 84,
+     "MADE_AT": 180826,
+     "HAS_BRAND": 161152,
+     "SOLD_IN": 179504,
+     "CONTAINS": 157668
+    }
+   },
+   "full_store_nodes": 232430,
+   "full_store_rels": 729029,
+   "est_first_s": 12,
+   "est_open_s": 10
+  }
+ }
+}

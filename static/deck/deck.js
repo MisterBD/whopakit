@@ -1,8 +1,12 @@
-/* Whopakit pitch deck engine: scale to window, keys, click, swipe, #n, fullscreen, print. No dependency. */
+/* Whopakit pitch deck engine: scale to window, keys, click, swipe, #n or #id, fullscreen, print, hidden slides (data-hidden, ?preview). No dependency. */
 (function(){
   var stage = document.getElementById('stage');
-  var slides = Array.prototype.slice.call(stage.querySelectorAll('.slide'));
+  // slides marked data-hidden stay out of the deck (and of the counter); ?preview shows them too
+  var preview = /[?&]preview\b/.test(location.search);
+  if (preview) Array.prototype.forEach.call(stage.querySelectorAll('.slide[data-hidden]'), function(s){ s.removeAttribute('data-hidden'); s.setAttribute('data-preview', ''); });
+  var slides = Array.prototype.slice.call(stage.querySelectorAll('.slide:not([data-hidden])'));
   var N = slides.length, cur = -1;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var count = document.getElementById('count'), bar = document.getElementById('progress');
   var phone = window.matchMedia('screen and (max-width: 820px)');
 
@@ -21,7 +25,13 @@
     stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
   }
 
-  function hashIndex(){ var n = parseInt((location.hash || '').replace('#', ''), 10); return isNaN(n) ? 0 : Math.max(0, Math.min(N - 1, n - 1)); }
+  // #3 = third slide; #europe = the slide with that id
+  function hashIndex(){
+    var h = (location.hash || '').replace('#', '');
+    if (/^\d+$/.test(h)) return Math.max(0, Math.min(N - 1, parseInt(h, 10) - 1));
+    if (h) { for (var i = 0; i < N; i++) if (slides[i].id === h) return i; }
+    return 0;
+  }
 
   function ui(n){
     count.textContent = (n + 1) + ' / ' + N;
@@ -33,9 +43,9 @@
     n = Math.max(0, Math.min(N - 1, n));
     opts = opts || {};
     if (phone.matches) {
-      if (opts.scroll !== false) slides[n].scrollIntoView({behavior: opts.instant ? 'auto' : 'smooth', block: 'start'});
+      if (opts.scroll !== false) slides[n].scrollIntoView({behavior: (opts.instant || reduced.matches) ? 'auto' : 'smooth', block: 'start'});
       cur = n; ui(n);
-      if (location.hash !== '#' + (n + 1)) history.replaceState(null, '', '#' + (n + 1));
+      setHash(n);
       return;
     }
     if (n === cur) return;
@@ -45,14 +55,19 @@
       s.setAttribute('aria-hidden', on ? 'false' : 'true');
     });
     cur = n; ui(n);
-    if (location.hash !== '#' + (n + 1)) history.replaceState(null, '', '#' + (n + 1));
+    setHash(n);
   }
+  function setHash(n){ var h = '#' + (n + 1); if (slides[n].id && location.hash === '#' + slides[n].id) return; if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h); }
   function next(){ go(cur + 1); }
   function prev(){ go(cur - 1); }
 
   document.addEventListener('keydown', function(e){
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key;
+    // Enter and Space keep their meaning on a focused link or button (keyboard users can open the demo links)
+    var t = e.target && e.target.closest ? e.target.closest('a,button,input,textarea,select,[contenteditable]') : null;
+    if (t && (k === 'Enter' || k === ' ')) return;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey) || k === 'Enter') { e.preventDefault(); next(); }
     else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey) || k === 'Backspace') { e.preventDefault(); prev(); }
     else if (k === 'Home') { e.preventDefault(); go(0); }

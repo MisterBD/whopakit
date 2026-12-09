@@ -1,23 +1,33 @@
-/* Whopakit playground: Relate (WebAssembly) in a Web Worker, Cypher editor, six example questions, table/graph/envelope.
-   Nothing here calls a server: the page loads static files (engine, subset), then every query runs in worker.js. */
+/* Whopakit playground: Relate (WebAssembly) in a Web Worker, the whole graph kept in the browser's private file
+   system (OPFS), a Cypher editor, nine example questions, table / graph / PROFILE plan / envelope.
+   Nothing here calls a server for a query: the page loads static files once (engine, store image), then every query
+   runs in worker.js, on the store the engine opened from OPFS. */
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s);
   const I = window.SPI18n;
-  const t = (k, v) => I.t(k, v);
-  const T = (k, v) => I.h(k, v);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n, o) => I.num(n, o);
+  const t = (k, v) => I.t(k, v);
+  const T = (k, v) => I.h(k, v);
   const ms = (x) => num(x, { maximumFractionDigits: x < 10 ? 1 : 0 });
-  const mb = (bytes) => t('play.mb', { n: num(bytes / 1e6, { maximumFractionDigits: bytes < 1e6 ? 2 : 1 }) });
+  const mbn = (bytes) => num(bytes / 1e6, { maximumFractionDigits: bytes < 1e6 ? 2 : bytes < 1e7 ? 1 : 0 });
+  const mb = (bytes) => t('play.mb', { n: mbn(bytes) });
+  const secs = (x) => num(x / 1000, { maximumFractionDigits: x < 10000 ? 1 : 0 });
   const HERE = new URL('.', document.currentScript.src);
-  const DATA_URL = new URL('data/whopakit-subset.json.gz?v=1', HERE).href;
+  const IMAGES_URL = new URL('data/images.json', HERE).href;
+  const QUICK_JSON = new URL('data/whopakit-quick.json.gz?v=3', HERE).href;   // the in-memory fallback (no OPFS)
   const WASM_URL = new URL('vendor/relate-wasm-1.6.0/relate_bg.wasm?v=1.6.0', HERE).href;
-  const WORKER_URL = new URL('worker.js?v=2', HERE).href;
+  const WORKER_URL = new URL('worker.js?v=7', HERE).href;
+  const WASM_GZ_URL = new URL('vendor/relate-wasm-1.6.0/relate_bg.wasm.gz?v=1.6.0', HERE).href;
+  const ENGINE_BYTES = 3436750;   // relate_bg.wasm.gz of 1.6.0 (the progress total until the server says)
   const CYTO = 'https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js';
   const MAX_ROWS = 500, MAX_GRAPH = 250;
+  const PICK_KEY = 'sp-play-graph';
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
 
-  /* ---------------------------------------------------------------- the six questions (Cypher stays in English) */
+  /* ---------------------------------------------------------------- the nine questions (Cypher stays in English) */
   const EXAMPLES = [
     { id: 'sisters', cypher: `// Sister products: same plant as the recalled Morbier, not named in the notice
 MATCH path = (r:Recall {id: '17265'})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(sister:Product)
@@ -35,7 +45,7 @@ RETURN p.name AS product, pl.code AS plant, pl.name AS official_name,
     { id: 'plant_recalls', cypher: `// Every recall notice that names this plant, newest first
 MATCH (pl:Plant {code: 'FR-25-155-001'})<-[:AT_PLANT]-(r:Recall)
 RETURN r.date AS date, r.id AS recall, r.title AS title, r.reason AS reason
-ORDER BY date DESC` },
+ORDER BY date DESC, recall DESC` },
     { id: 'germany', cypher: `// A French recall, German shelves: products of the same plant sold in Germany
 MATCH (r:Recall {id: '17265'})-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(p:Product)
 MATCH path = (p)-[:SOLD_IN]->(:Country {code: 'DE'})
@@ -59,6 +69,28 @@ WITH pl, [f IN fams WHERE f.key IN big | f.name] AS big_brands,
 WHERE size(big_brands) > 0 AND size(own_labels) > 0
 RETURN pl.code AS plant, pl.name AS official_name, big_brands, own_labels
 ORDER BY size(own_labels) DESC, plant` },
+    { id: 'europe', full: true, cypher: `// Every plant of the graph, ranked by the brand families it packs for
+MATCH (pl:Plant)<-[:MADE_AT]-(p:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
+WITH pl, count(DISTINCT f) AS families, count(DISTINCT p) AS products
+ORDER BY families DESC, products DESC LIMIT 15
+OPTIONAL MATCH (pl)<-[:MADE_AT]-(:Product)-[:SOLD_IN]->(c:Country)
+RETURN pl.code AS plant, pl.name AS official_name, pl.country AS country,
+       families, products, count(DISTINCT c) AS countries
+ORDER BY families DESC, products DESC, plant` },
+    { id: 'toprecall', full: true, cypher: `// Every recall of the graph, ranked by its sister products
+MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(s:Product)
+WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(s) }
+WITH r, collect(DISTINCT pl.code) AS plants, count(DISTINCT s) AS sisters
+ORDER BY sisters DESC, r.id LIMIT 10
+RETURN r.id AS recall, r.date AS date, r.title AS title, plants, sisters
+ORDER BY sisters DESC, recall` },
+    { id: 'bycountry', full: true, cypher: `// Recall notices by the country that issued them (EU = RASFF alerts, a source, not a country)
+// linked = same barcode or same oval mark as a product or plant of the graph
+MATCH (r:Recall)-[:ISSUED_IN]->(c:Country)
+WHERE c.code <> 'EU'
+RETURN c.code AS country, c.name AS name, count(r) AS notices,
+       sum(CASE WHEN r.link IN ['brand_name', 'likely_product'] THEN 0 ELSE 1 END) AS linked
+ORDER BY notices DESC, country` },
   ];
 
   /* ---------------------------------------------------------------- Cypher highlighting (editor overlay) */
@@ -110,7 +142,7 @@ ORDER BY size(own_labels) DESC, plant` },
   let current = null;
   function renderExamples() {
     $('#exlist').innerHTML = EXAMPLES.map((x) => `<li><button type="button" class="ex" data-ex="${x.id}" aria-pressed="${x.id === current}">
-      <span class="ex-b"><span class="ex-t">${T('play.ex_' + x.id + '_t')}</span><span class="ex-n">${T('play.ex_' + x.id + '_n')}</span></span></button></li>`).join('');
+      <span class="ex-b"><span class="ex-t">${T('play.ex_' + x.id + '_t')}</span><span class="ex-n">${T('play.ex_' + x.id + '_n')}</span>${x.full ? `<span class="ex-k plant">${T('play.full_tag')}</span>` : ''}</span></button></li>`).join('');
   }
   function markExample(id) {
     current = id;
@@ -131,54 +163,293 @@ ORDER BY size(own_labels) DESC, plant` },
     if (go) run();
   }
 
+  /* ---------------------------------------------------------------- which graph: full or quick */
+  let images = null;        // data/images.json (null offline: then the stored copies decide)
+  let stored = {};          // what this browser already holds in OPFS, from the worker
+  let opfsOk = true;
+  let scope = null;         // 'full' | 'quick'
+  const small = () => window.matchMedia('(max-width: 640px)').matches || (navigator.deviceMemory && navigator.deviceMemory < 4);
+  const storeOf = (s) => (images && images.images[s] && images.images[s].store) || 'whopakit-' + s;
+  const imgOf = (s) => (images && images.images[s]) || stored[storeOf(s)] || null;
+  function chooseScope() {
+    const q = new URLSearchParams(location.search).get('graph');
+    if (q === 'full' || q === 'quick' || (q && images && images.images[q])) return q;
+    const saved = lsGet(PICK_KEY);
+    if (saved === 'full' || saved === 'quick') return saved;
+    if (stored[storeOf('full')]) return 'full';
+    return small() ? 'quick' : 'full';
+  }
+  function renderSizes() {
+    const box = $('#sizes');
+    box.setAttribute('aria-label', t('play.size_legend'));
+    box.innerHTML = ['full', 'quick'].map((s) => {
+      const im = imgOf(s);
+      const have = stored[storeOf(s)];
+      const plants = im ? ((im.counts && im.counts.nodes && im.counts.nodes.Plant) || 0) : 0;
+      // the description, cut at its separators so that a segment never breaks inside
+      const d = im ? t('play.size_d', { plants, nodes: im.nodes, rels: im.rels }).split(' · ').map((x, i, all) => `<span>${esc(x)}${i < all.length - 1 ? ' ·' : ''}</span>`).join(' ') : '';
+      let cost = '';
+      if (have && have.open_ms) cost = t('play.size_saved', { s: Math.max(1, Math.round(have.open_ms / 1000)) });
+      else if (have) cost = t('play.size_saved', { s: Math.max(1, Math.round((im && im.est_open_s) || 2)) });
+      else if (im) cost = t('play.size_cost', { mb: mbn(im.gz), s: Math.max(1, Math.round(im.est_open_s || 2)) });
+      return `<button type="button" class="size${s === scope ? ' on' : ''}" data-scope="${s}" aria-pressed="${s === scope}">
+        <span class="sz-t">${esc(t('play.size_' + s))}${have ? `<span class="sz-saved" title="${esc(t('play.badge_saved'))}"><i aria-hidden="true"></i>OPFS</span>` : ''}</span>
+        <span class="sz-d">${d}</span><span class="sz-c">${esc(cost)}</span></button>`;
+    }).join('');
+  }
+  $('#sizes').addEventListener('click', (e) => {
+    const b = e.target.closest('.size');
+    if (!b || b.dataset.scope === scope) return;
+    bootT0 = performance.now();
+    lsSet(PICK_KEY, b.dataset.scope);
+    scope = b.dataset.scope;
+    renderSizes();
+    restart(false);
+  });
+
   /* ---------------------------------------------------------------- worker */
-  let worker = null, ready = false, seq = 0;
+  let worker = null, ready = false, seq = 0, info = null, notice = null, openTimer = null, booting = false;
+  let phase = 'idle';    // engine | data | open | ready: where the current boot is
+  let bootT0 = 0;        // when the wait the reader sees began: the page load, or the click that started a new boot
   const pending = new Map();
   const boot = $('#boot');
   const step = (id, cls, val) => { const li = $('#st-' + id); li.className = cls; if (val != null) $('#v-' + id).textContent = val; };
+  const label = (id, key) => { const el = $('#st-' + id + ' .bl'); el.setAttribute('data-i18n', key); el.textContent = t(key); };
   const setBar = (p) => { $('#pbar').style.width = Math.max(0, Math.min(100, p)) + '%'; };
 
-  function start() {
-    ready = false;
+  function newWorker() {
+    if (worker) worker.terminate();
+    pending.forEach((p, id) => p({ type: 'result', id, error: 'engine restarted' }));
+    pending.clear();
+    worker = new Worker(WORKER_URL, { type: 'module' });
+    worker.onmessage = (e) => onWorker(e.data || {});
+    worker.onerror = (e) => { e.preventDefault(); fail(e.message || 'worker error'); };
+  }
+  async function fetchImages() {
+    try {
+      const r = await fetch(IMAGES_URL, { cache: 'no-cache' });
+      if (r.ok) return await r.json();
+    } catch (e) { /* offline: the stored copies are enough */ }
+    return null;
+  }
+  async function init() {
+    try { newWorker(); } catch (err) { fail(String(err && err.message || err)); return; }
+    const [im, st] = await Promise.all([fetchImages(), new Promise((ok) => { statusWait = ok; worker.postMessage({ type: 'status' }); })]);
+    images = im;
+    stored = st.stores || {};
+    opfsOk = !!st.opfs;
+    scope = chooseScope();
+    if (!opfsOk) scope = 'quick';
+    if (small() && scope === 'quick' && !lsGet(PICK_KEY) && !new URLSearchParams(location.search).get('graph')) notice = 'phone';
+    renderSizes();
+    // ask the browser to keep the stored graph under storage pressure (Chrome decides on its own; harmless elsewhere)
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* */ }
+    start(false);
+  }
+  let statusWait = null;
+  function restart(force) {
+    // "Download again" reuses the worker that holds the store: it closes the store itself before rewriting it.
+    // A new worker would race the old one for the OPFS handles (a terminated worker releases them a little later).
+    if (!(force && worker && info && info.where === 'opfs')) {
+      try { newWorker(); } catch (err) { fail(String(err && err.message || err)); return; }
+    }
+    start(force);
+  }
+  function start(force) {
+    ready = false; booting = true; info = null;
+    if (notice !== 'phone') notice = null;
     runBtn.disabled = true;
     boot.classList.remove('ready', 'failed');
     $('#restart').hidden = true;
+    $('#bnote').hidden = true;
+    $('#bmeta').hidden = true;
+    clearInterval(openTimer);
+    const im = imgOf(scope);
+    const have = !force && stored[storeOf(scope)] && (!images || !im || stored[storeOf(scope)].version === im.version);
+    label('data', !opfsOk ? 'play.step_data_mem' : have ? 'play.step_data_opfs' : 'play.step_data');
+    label('build', !opfsOk ? 'play.step_build_mem' : 'play.step_build');
     step('engine', 'run', ''); step('data', '', ''); step('build', '', '');
-    setBar(2);
-    $('#bsum').textContent = t('play.loading');
-    try {
-      worker = new Worker(WORKER_URL, { type: 'module' });
-    } catch (err) { fail(String(err && err.message || err)); return; }
-    worker.onmessage = (e) => onWorker(e.data || {});
-    worker.onerror = (e) => { e.preventDefault(); fail(e.message || 'worker error'); };
-    worker.postMessage({ type: 'boot', wasmUrl: WASM_URL, dataUrl: DATA_URL });
+    if (!im && opfsOk) { fail(t('play.no_index')); return; }
+    phase = 'engine';
+    meterStart(opfsOk ? (have ? 0 : im.gz) : 0, !opfsOk ? QUICK_JSON_BYTES : 0);
+    sayLoading(have);
+    if (!have && opfsOk) $('#v-data').textContent = mb(im.gz);
+    $('#cancel').hidden = !(opfsOk && scope !== 'quick');
+    worker.postMessage(Object.assign({ type: 'boot', wasmUrl: WASM_URL, wasmGzUrl: WASM_GZ_URL, jsonUrl: QUICK_JSON, memory: !opfsOk }, target(scope, force)));
+    preCheckSlow();
   }
+  const target = (s, force) => ({ store: storeOf(s), version: imgOf(s) ? imgOf(s).version : '', imageBase: new URL('data/' + s + '/', HERE).href, force: !!force });
+  function sayLoading(have) {
+    const im = imgOf(scope);
+    const name = scope === 'full' || scope === 'quick' ? t('play.size_' + scope) : scope;
+    $('#bsum').textContent = !opfsOk ? t('play.loading_mem', { name, mb: mbn(QUICK_JSON_BYTES) })
+      : have ? t('play.loading_open', { name }) : t('play.loading_dl', { name, mb: mbn(im ? im.gz : 0) });
+  }
+
+  /* ---------------------------------------------------------------- download meter: bytes, speed, time left */
+  const QUICK_JSON_BYTES = 387818;
+  let dl = null, slowOff = false;
+  function meterStart(dataTotal, jsonTotal) {
+    dl = { engineGot: 0, engineTotal: ENGINE_BYTES, dataGot: 0, dataTotal: dataTotal || jsonTotal || 0, samples: [], t0: performance.now(), speed: 0 };
+    bar('det', 0);
+    $('#pl-main').textContent = t('play.p_wait');
+    $('#pl-eta').textContent = '';
+    $('#pline').hidden = false;
+    $('#slow').hidden = true;
+  }
+  function bar(kind, p) {
+    const w = $('#pwrap');
+    w.classList.toggle('ind', kind === 'ind');
+    if (kind === 'det') setBar(p);
+  }
+  const dur = (sec) => {
+    sec = Math.max(1, Math.round(sec));
+    if (sec < 60) return t('play.p_sec', { s: sec });
+    const m = Math.floor(sec / 60), r = Math.round((sec % 60) / 5) * 5;
+    return r ? t('play.p_min', { m, s: r }) : t('play.p_min', { m, s: 0 }).replace(/\s*0\s*s$/, '');
+  };
+  const speedText = (bps) => bps >= 1e6 ? t('play.p_mbs', { v: num(bps / 1e6, { maximumFractionDigits: 1 }) })
+    : t('play.p_kbs', { v: num(Math.max(1, bps / 1e3), { maximumFractionDigits: 0 }) });
+  function meterTick() {
+    if (!dl) return;
+    const now = performance.now();
+    const done = dl.engineGot + dl.dataGot, total = Math.max(done, dl.engineTotal + dl.dataTotal);
+    dl.samples.push([now, done]);
+    while (dl.samples.length > 2 && now - dl.samples[0][0] > 4000) dl.samples.shift();
+    const [t0, b0] = dl.samples[0];
+    const dt = (now - t0) / 1000;
+    if (dt >= 0.8) dl.speed = (done - b0) / dt;
+    bar('det', total ? 100 * done / total : 0);
+    $('#pl-main').textContent = t('play.p_bytes', { done: mbn(done), total: mbn(total) }) + (dl.speed > 0 ? ' · ' + speedText(dl.speed) : '');
+    $('#pl-eta').textContent = dl.speed > 0 && total > done ? t('play.p_left', { t: dur((total - done) / dl.speed) }) : '';
+    checkSlow();
+  }
+  /* a very slow connection: offer the quick graph (the engine already downloaded is kept) */
+  const fullLeft = () => dl && dl.speed > 0 ? (Math.max(0, dl.engineTotal - dl.engineGot) + Math.max(0, dl.dataTotal - dl.dataGot)) / dl.speed : 0;
+  function quickLeft(speed) {
+    const q = imgOf('quick');
+    const rest = Math.max(0, dl.engineTotal - dl.engineGot) + (stored[storeOf('quick')] ? 0 : (q ? q.gz : 750e3));
+    return rest / speed + ((q && q.est_open_s) || 1);
+  }
+  function showSlow(left, speed) {
+    $('#slow-t').textContent = t('play.slow_t', { t: dur(left), qmb: mbn((imgOf('quick') || {}).gz || 750e3), qt: dur(quickLeft(speed)) });
+    $('#slow').hidden = false;
+    $('#cancel').hidden = true;     // the offer already holds that choice
+  }
+  function checkSlow() {
+    if (slowOff || scope === 'quick' || !dl || !dl.dataTotal || phase === 'open' || phase === 'ready') { if (phase !== 'engine' && phase !== 'data') $('#slow').hidden = true; return; }
+    if (performance.now() - dl.t0 < 2500 || !(dl.speed > 0)) return;
+    const left = fullLeft();
+    if (left > 60) showSlow(left, dl.speed);
+    else if (!$('#slow').hidden) { $('#slow').hidden = true; $('#cancel').hidden = false; }
+  }
+  // before any byte: the browser's own guess of the bandwidth (Chromium only), so the offer can come at once
+  function preCheckSlow() {
+    const c = navigator.connection;
+    if (slowOff || scope === 'quick' || !dl || !dl.dataTotal || !c || !(c.downlink > 0)) return;
+    const speed = c.downlink * 1e6 / 8;
+    const left = (dl.engineTotal + dl.dataTotal) / speed;
+    if (left > 60) showSlow(left, speed);
+  }
+  function toQuick() {
+    slowOff = true;
+    $('#slow').hidden = true;
+    lsSet(PICK_KEY, 'quick');
+    scope = 'quick';
+    renderSizes();
+    $('#cancel').hidden = true;
+    // still downloading the engine: keep it, only change what comes next; later: a fresh worker
+    if (phase === 'engine' && worker && booting) worker.postMessage(Object.assign({ type: 'retarget' }, target('quick', false)));
+    else restart(false);
+  }
+  $('#cancel').addEventListener('click', toQuick);
+  $('#slow-quick').addEventListener('click', toQuick);
+  $('#slow-keep').addEventListener('click', () => { slowOff = true; $('#slow').hidden = true; $('#cancel').hidden = !(booting && scope !== 'quick'); });
   function fail(message) {
+    booting = false; phase = 'idle';
+    clearInterval(openTimer);
+    $('#pline').hidden = true; $('#slow').hidden = true; $('#cancel').hidden = true;
+    bar('det', 0);
     boot.classList.add('failed');
     ['engine', 'data', 'build'].forEach((s) => { const li = $('#st-' + s); if (li.className === 'run') li.className = 'err'; });
     $('#bsum').textContent = t('play.failed', { msg: message });
     $('#restart').hidden = false;
     runBtn.disabled = true;
   }
-  $('#restart').addEventListener('click', () => { if (worker) worker.terminate(); start(); });
+  $('#restart').addEventListener('click', () => restart(false));
+  $('#redo').addEventListener('click', (e) => { e.preventDefault(); if (!booting) { bootT0 = performance.now(); restart(true); } });
 
-  let info = null;
   function onWorker(m) {
+    if (m.type === 'status') { if (statusWait) { statusWait(m); statusWait = null; } return; }
     if (m.type === 'progress') {
-      const frac = m.total ? Math.min(1, m.got / m.total) : 0;
-      if (m.step === 'engine') { setBar(2 + 38 * frac); $('#v-engine').textContent = (m.total && m.got <= m.total) ? `${num(m.got / 1e6, { maximumFractionDigits: 1 })} / ${mb(m.total)}` : mb(m.got); }
-      else { setBar(40 + 8 * frac); $('#v-data').textContent = mb(m.got); }
+      if (m.step === 'engine') {
+        if (dl) { dl.engineGot = m.got; if (m.total && m.total >= m.got) dl.engineTotal = m.total; }
+        $('#v-engine').textContent = (m.total && m.got <= m.total) ? `${mbn(m.got)} / ${mb(m.total)}` : mb(m.got);
+      } else {
+        if (dl) { dl.dataGot = m.got; if (m.total && m.total >= m.got) dl.dataTotal = m.total; }
+        $('#v-data').textContent = m.total ? `${mbn(m.got)} / ${mb(m.total)}` : mb(m.got);
+      }
+      meterTick();
     } else if (m.type === 'step') {
-      if (m.step === 'engine') { step('engine', 'ok', `${mb(m.bytes)} · ${ms(m.engineMs || m.ms)} ms`); step('data', 'run', ''); setBar(40); }
-      if (m.step === 'data') { step('data', 'ok', `${mb(m.bytes)} · ${ms(m.ms)} ms`); step('build', 'run', ''); setBar(48); }
+      if (m.step === 'engine') {
+        phase = 'data';
+        if (dl) { dl.engineGot = dl.engineTotal = m.bytes; meterTick(); }
+        step('engine', 'ok', `${mb(m.bytes)} · ${ms(m.ms)} ms`); step('data', 'run', null);
+      }
+      if (m.step === 'data') {
+        const v = m.from === 'opfs' ? t('play.v_found', { mb: mbn(m.written) })
+          : m.written ? `${mb(m.bytes)} · ${t('play.v_saved', { mb: mbn(m.written) })}` : `${mb(m.bytes)} · ${ms(m.ms)} ms`;
+        step('data', 'ok', v); step('build', 'run', '');
+      }
+    } else if (m.type === 'retargeted') {
+      // the worker will load the quick graph after the engine: the meter and the labels follow
+      const have = !!stored[storeOf('quick')];
+      if (dl) dl.dataTotal = have ? 0 : (imgOf('quick') || {}).gz || 0;
+      label('data', have ? 'play.step_data_opfs' : 'play.step_data');
+      $('#v-data').textContent = have ? '' : mb(dl ? dl.dataTotal : 0);
+      sayLoading(have);
+      meterTick();
+    } else if (m.type === 'retarget-late') {
+      restart(false);
+    } else if (m.type === 'phase') {
+      if (m.phase === 'open') {
+        // the engine reads its checkpoint in one go, with no byte progress: an indeterminate bar, the seconds, an estimate
+        phase = 'open';
+        $('#slow').hidden = true;
+        const t0 = performance.now(), est = (imgOf(scope) && imgOf(scope).est_open_s) || Math.max(1, Math.round(m.bytes / 12e6));
+        clearInterval(openTimer);
+        bar('ind');
+        const tick = () => {
+          const el = performance.now() - t0;
+          $('#v-build').textContent = t('play.v_opening', { mb: mbn(m.bytes), s: secs(el) });
+          $('#pl-main').textContent = t('play.p_open', { s: num(Math.floor(el / 1000)) });
+          $('#pl-eta').textContent = t('play.p_open_est', { s: est });
+        };
+        tick(); openTimer = setInterval(tick, 250);
+      } else if (m.phase === 'build') {
+        phase = 'open';
+        $('#pl-eta').textContent = '';
+      }
+    } else if (m.type === 'notice') {
+      notice = m.code;
     } else if (m.type === 'build') {
-      setBar(48 + 52 * (m.total ? m.done / m.total : 0));
+      bar('det', 100 * (m.total ? m.done / m.total : 0));
+      $('#pl-main').textContent = `${num(m.done)} / ${num(m.total)}`;
       $('#v-build').textContent = m.what === 'commit' ? t('play.commit') : `${num(m.done)} / ${num(m.total)}`;
     } else if (m.type === 'ready') {
-      info = m; ready = true;
-      step('build', 'ok', `${ms(m.buildMs)} ms`);
-      setBar(100);
+      clearInterval(openTimer);
+      info = m; ready = true; booting = false; phase = 'ready';
+      info.readyAt = performance.now();
+      $('#pline').hidden = true; $('#slow').hidden = true; $('#cancel').hidden = true;
+      window.__playInfo = m;   // read by the browser tests (tests/play_test.py)
+      if (m.where === 'opfs') {
+        const mark = Object.assign({}, m.mark, { open_ms: m.openMs });
+        stored[m.store] = mark;
+      }
+      step('build', 'ok', `${ms(m.openMs)} ms`);
+      bar('det', 100);
       boot.classList.add('ready');
+      renderSizes();
       renderReady();
       runBtn.disabled = false;
       const h = /ex=([a-z_]+)/.exec(location.hash || '');
@@ -186,6 +457,8 @@ ORDER BY size(own_labels) DESC, plant` },
       run().then(loadSchema);
     } else if (m.type === 'fail') {
       fail(m.message);
+    } else if (m.type === 'forgot') {
+      delete stored[m.store];
     } else if (m.type === 'result' || m.type === 'dead') {
       const p = pending.get(m.id);
       if (p) { pending.delete(m.id); p(m); }
@@ -199,13 +472,30 @@ ORDER BY size(own_labels) DESC, plant` },
   }
   function renderReady() {
     if (!info) return;
-    $('#bsum').innerHTML = T('play.ready_html', { s: num(info.totalMs / 1000, { maximumFractionDigits: 1 }), nodes: num(info.nodes), rels: num(info.rels) })
-      + `<span class="sub">${esc(info.engine)} · Web Worker</span>`;
-    const c = info.counts && info.counts.nodes || {};
-    const full = info.meta && info.meta.full_store_nodes;
+    const scopeName = scope === 'full' || scope === 'quick' ? t('play.scope_' + scope) : scope;
+    // a first load counts from the blank tab (a cancelled download included); opening a stored copy, from the worker's start
+    const s = secs(info.where === 'opfs' && info.from === 'opfs' ? info.totalMs : Math.max(info.totalMs, (info.readyAt || performance.now()) - bootT0));
+    const key = info.where !== 'opfs' ? 'play.ready_mem_html' : info.from === 'opfs' ? 'play.ready_opfs_html' : 'play.ready_first_html';
+    $('#bsum').innerHTML = T(key, { s, nodes: info.nodes, rels: info.rels, scope: scopeName })
+      + `<span class="sub">${esc(info.engine)} · Web Worker · ${esc(t('play.mem', { mb: mbn(info.memory) }))}</span>`;
+    const meta = $('#bmeta');
+    meta.hidden = false;
+    $('#bbadge').className = 'bbadge ' + (info.where !== 'opfs' ? 'mem' : info.from === 'opfs' ? 'opfs' : 'saved');
+    $('#bbadge-t').textContent = t(info.where !== 'opfs' ? 'play.badge_memory' : info.from === 'opfs' ? 'play.badge_opfs' : 'play.badge_saved');
+    $('#redo').hidden = info.where !== 'opfs';
+    const notes = [];
+    if (notice === 'locked') notes.push(t('play.note_locked'));
+    if (notice === 'quota') notes.push(t('play.note_quota'));
+    if (!opfsOk) notes.push(t('play.note_noopfs'));
+    if (notice === 'phone' && scope === 'quick') notes.push(t('play.note_phone'));
+    if (info.modified) notes.push(t('play.note_modified'));
+    $('#bnote').hidden = !notes.length;
+    $('#bnote').textContent = notes.join(' ');
+    const mk = info.mark || {};
+    const c = (info.counts && info.counts.nodes) || (mk.counts && mk.counts.nodes) || {};
     $('#about-sel').innerHTML = T('play.about_sel_html', {
-      full: num(full || 0), mb: num(info.meta && info.meta.full_store_mb || 0),
-      plants: num(c.Plant || 0), products: num(c.Product || 0), recalls: num(c.Recall || 0) });
+      nodes: info.nodes, rels: info.rels, full: mk.full_store_nodes || 0,
+      plants: c.Plant || 0, products: c.Product || 0, recalls: c.Recall || 0 });
   }
   function exec(cypher, write) {
     return new Promise((resolve) => {
@@ -230,7 +520,10 @@ ORDER BY size(own_labels) DESC, plant` },
     let env = null;
     if (m.envelope) { try { env = JSON.parse(m.envelope); } catch (e) { env = { error: 'unreadable envelope: ' + e.message }; } }
     else env = { error: m.type === 'dead' ? t('play.crashed') : (m.error || 'error') };
-    last = { env, raw: m.envelope || '', ms: m.ms, roundTrip: m.roundTrip, write };
+    last = { env, raw: m.envelope || '', ms: m.ms, roundTrip: m.roundTrip, write, cypher, plan: null };
+    if (write && info && info.where === 'opfs' && env.stats && Object.values(env.stats).some((v) => typeof v === 'number' && v > 0)) {
+      info.modified = true; renderReady();
+    }
     renderTiming();
     renderView();
   }
@@ -247,21 +540,27 @@ ORDER BY size(own_labels) DESC, plant` },
     if (typeof e.parse_ms === 'number' && typeof e.execute_ms === 'number')
       bits.push(`<span class="mono">${esc(t('play.t_split', { p: ms(e.parse_ms), q: ms(e.plan_ms || 0), e: ms(e.execute_ms) }))}</span>`);
     if (last.write) bits.push(`<span class="pill write">${esc(t('play.t_write'))}</span>`);
+    if (!e.error && !last.write && view !== 'plan') bits.push(`<button type="button" class="planlink" id="planlink">${esc(t('play.plan_show'))}</button>`);
     $('#timing').innerHTML = bits.join('');
   }
+  $('#timing').addEventListener('click', (e) => { if (e.target.closest('#planlink')) setView('plan'); });
 
   document.querySelector('.rtabs').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-view]');
-    if (!b) return;
-    view = b.dataset.view;
-    document.querySelectorAll('.rtabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    renderView();
+    if (b) setView(b.dataset.view);
   });
+  function setView(v) {
+    view = v;
+    document.querySelectorAll('.rtabs button').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.view === v)));
+    renderTiming();
+    renderView();
+  }
   function renderView() {
-    ['table', 'graph', 'json'].forEach((v) => { $('#v-' + v).hidden = v !== view; });
+    ['table', 'graph', 'plan', 'json'].forEach((v) => { $('#v-' + v).hidden = v !== view; });
     if (!last) return;
     if (view === 'table') renderTable();
     else if (view === 'graph') renderGraph();
+    else if (view === 'plan') renderPlan();
     else renderJson();
   }
 
@@ -325,6 +624,41 @@ ORDER BY size(own_labels) DESC, plant` },
   function renderJson() {
     const raw = last.raw ? JSON.stringify(JSON.parse(last.raw), null, 2) : JSON.stringify(last.env, null, 2);
     $('#jsonout').textContent = raw.length > 200000 ? raw.slice(0, 200000) + '\n…' : raw;
+  }
+
+  /* PROFILE plan: the same statement run again with PROFILE, read-only, its operator tree drawn as an indented list */
+  async function renderPlan() {
+    const box = $('#v-plan');
+    const mine = last;
+    if (mine.env.error) { box.innerHTML = `<pre class="err-box">${esc(mine.env.error)}</pre>`; return; }
+    if (!mine.plan) {
+      box.innerHTML = `<p class="placeholder"><span class="pill">${esc(t('play.plan_running'))}</span></p>`;
+      const stmt = mine.cypher.replace(/^\s*(?:\/\/[^\n]*\n\s*)*/, '').replace(/^(PROFILE|EXPLAIN)\s+/i, '');
+      const m = await exec('PROFILE ' + stmt, false);
+      let env = null;
+      try { env = JSON.parse(m.envelope); } catch (e) { env = { error: m.error || 'no envelope' }; }
+      mine.plan = env;
+      if (last !== mine || view !== 'plan') return;
+    }
+    const env = mine.plan;
+    if (env.error) { box.innerHTML = `<pre class="err-box">${esc(env.error)}</pre>`; return; }
+    const root = env.plan && env.plan.root;
+    if (!root) { box.innerHTML = `<p class="placeholder">${esc(t('play.plan_none'))}</p>`; return; }
+    const rows = [];
+    const walk = (n, depth) => { rows.push({ n, depth }); (n.children || []).forEach((c) => walk(c, depth + 1)); };
+    walk(root, 0);
+    const maxMs = Math.max(0.001, ...rows.map((r) => (r.n.actual && r.n.actual.time_ms) || 0));
+    const li = rows.map(({ n, depth }) => {
+      const a = n.actual || {};
+      const share = Math.round(100 * ((a.time_ms || 0) / maxMs));
+      return `<li style="--d:${Math.min(depth, 8)}"><div class="op-h"><span class="op-n">${esc(n.operator)}</span>`
+        + `<span class="op-m mono"><span title="${esc(t('play.plan_rows'))}">${esc(num(a.rows || 0))} ${esc(t('play.plan_rows'))}</span>`
+        + `<span title="${esc(t('play.plan_hits'))}">${esc(num(a.db_hits || 0))} ${esc(t('play.plan_hits'))}</span>`
+        + `<span>${esc(ms(a.time_ms || 0))} ms</span></span></div>`
+        + (share >= 1 ? `<i class="op-bar" style="width:${share}%"></i>` : '')
+        + (n.details ? `<div class="op-d mono">${esc(String(n.details).slice(0, 220))}</div>` : '') + '</li>';
+    }).join('');
+    box.innerHTML = `<div class="plan-h"><h3>${esc(t('play.plan_h'))}</h3><p>${esc(t('play.plan_sub'))} <span class="mono">${esc(t('play.plan_total', { ms: ms(env.elapsed_ms || 0) }))}</span></p></div><ol class="plan">${li}</ol>`;
   }
 
   /* graph view: cytoscape (the app's own copy on cdnjs), loaded the first time the tab opens */
@@ -393,9 +727,11 @@ ORDER BY size(own_labels) DESC, plant` },
   }
 
   /* ---------------------------------------------------------------- schema, read from the engine */
-  const POS = { Recall: [85, 40], Plant: [300, 40], Country: [515, 40], Additive: [85, 165], Product: [300, 165], Brand: [515, 165], Source: [85, 290], BrandFamily: [515, 290] };
+  // Places of the diagram (viewBox 600 x 420): Recall and Product face each other with Plant and Country between
+  // them (the walk recall, plant, sister products), brands on the right, the additive reference bottom left.
+  const POS = { Recall: [255, 40], BrandFamily: [520, 40], Plant: [66, 165], Country: [400, 165], Product: [255, 290],
+    Brand: [520, 290], Additive: [66, 290], Source: [66, 388] };
   async function loadSchema() {
-    const t0 = performance.now();
     const [viz, labels, types] = await Promise.all([
       exec('CALL db.schema.visualization()'),
       exec('MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY n DESC'),
@@ -406,34 +742,39 @@ ORDER BY size(own_labels) DESC, plant` },
     const engineMs = [V, L, R].reduce((s, e) => s + (e.elapsed_ms || 0), 0);
     $('#schema-ms').textContent = t('play.schema_ms', { q: 3, ms: ms(engineMs) });
     const lc = Object.fromEntries((L.rows || []).map((r) => [r.label, r.n]));
-    const rc = Object.fromEntries((R.rows || []).map((r) => [r.type, r.n]));
     $('#schema-lists').innerHTML = `<div><h3>${esc(t('play.labels_h'))}</h3><ul>${(L.rows || []).map((r) => `<li><span>${esc(r.label)}</span><span>${esc(num(r.n))}</span></li>`).join('')}</ul></div>`
       + `<div><h3>${esc(t('play.types_h'))}</h3><ul>${(R.rows || []).map((r) => `<li><span>${esc(r.type)}</span><span>${esc(num(r.n))}</span></li>`).join('')}</ul></div>`;
-    // the diagram: nodes and relationship types exactly as db.schema.visualization() returns them
+    // the diagram: nodes and relationship types exactly as db.schema.visualization() returns them;
+    // the types between the same two labels share one arrow and stack their names on it
     const row = (V.rows || [])[0] || {};
     const byId = {};
     (row.nodes || []).forEach((n) => { byId[n.id] = (n.properties && n.properties.name) || (n.labels || [])[0]; });
-    const edges = (row.relationships || []).map((r) => ({ a: byId[r.start_node], b: byId[r.end_node], type: r.type }));
-    const W = 126, H = 54;
+    const pairs = new Map();
+    (row.relationships || []).forEach((r) => {
+      const a = byId[r.start_node], b = byId[r.end_node], k = a + '>' + b;
+      if (!pairs.has(k)) pairs.set(k, { a, b, types: [] });
+      if (!pairs.get(k).types.includes(r.type)) pairs.get(k).types.push(r.type);
+    });
+    const H = 54, BW = (n) => Math.max(80, Math.round(String(n).length * 10.6 + 26));
     // where the segment between two box centres crosses the box border (plus a gap)
-    const cut = (dx, dy, gap) => Math.min((W / 2 + gap) / Math.abs(dx || 1e-9), (H / 2 + gap) / Math.abs(dy || 1e-9));
-    const edgeSvg = edges.filter((x) => POS[x.a] && POS[x.b]).map((x) => {
+    const cut = (dx, dy, w, gap) => Math.min((w / 2 + gap) / Math.abs(dx || 1e-9), (H / 2 + gap) / Math.abs(dy || 1e-9));
+    const edgeSvg = [...pairs.values()].filter((x) => POS[x.a] && POS[x.b] && x.a !== x.b).map((x) => {
       const [x1, y1] = POS[x.a], [x2, y2] = POS[x.b];
       const dx = x2 - x1, dy = y2 - y1;
-      const f1 = cut(dx, dy, 3), f2 = cut(dx, dy, 7);
+      const f1 = cut(dx, dy, BW(x.a), 3), f2 = cut(dx, dy, BW(x.b), 7);
       const ax = x1 + dx * f1, ay = y1 + dy * f1, bx = x2 - dx * f2, by = y2 - dy * f2;
       const mx = (ax + bx) / 2, my = (ay + by) / 2;
-      const label = x.type;
-      const lw = label.length * 7.9 + 8;
+      const n = x.types.length, lw = Math.max(...x.types.map((t) => t.length)) * 7.9 + 8, lh = 18 * n;
       return `<line class="se" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" marker-end="url(#arr)"/>`
-        + `<rect class="stb" x="${(mx - lw / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${lw.toFixed(1)}" height="18" rx="5"/><text class="st" x="${mx.toFixed(1)}" y="${(my + 4.5).toFixed(1)}" text-anchor="middle">${esc(label)}</text>`;
+        + `<rect class="stb" x="${(mx - lw / 2).toFixed(1)}" y="${(my - lh / 2).toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="5"/>`
+        + x.types.map((t, i) => `<text class="st" x="${mx.toFixed(1)}" y="${(my - lh / 2 + 18 * i + 13.5).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`).join('');
     }).join('');
     const nodeSvg = Object.values(byId).filter((n) => POS[n]).map((n) => {
-      const [x, y] = POS[n];
+      const [x, y] = POS[n], W = BW(n);
       return `<g class="sn"><rect x="${x - W / 2}" y="${y - H / 2}" width="${W}" height="${H}" rx="${H / 2}" fill="${SOFT[n] || '#EEF2EA'}" stroke="${INK[n] || '#2F3A2F'}"/>`
         + `<text class="sl" x="${x}" y="${y - 1}" text-anchor="middle" fill="${INK[n] || '#2F3A2F'}">${esc(n)}</text><text class="sc" x="${x}" y="${y + 17}" text-anchor="middle">${esc(num(lc[n] || 0))}</text></g>`;
     }).join('');
-    $('#schema-svg').innerHTML = `<svg viewBox="0 0 600 330" role="img"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C5D0BE"/></marker></defs>${edgeSvg}${nodeSvg}</svg>`;
+    $('#schema-svg').innerHTML = `<svg viewBox="0 0 600 420" role="img"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C5D0BE"/></marker></defs>${edgeSvg}${nodeSvg}</svg>`;
   }
 
   /* ---------------------------------------------------------------- language */
@@ -445,14 +786,15 @@ ORDER BY size(own_labels) DESC, plant` },
     renderExamples();
     markExample(current);
     syncEditor();
-    start();
+    init();
   });
   I.on(() => {
     renderExamples();
     markExample(current);
+    if (scope) renderSizes();
     renderReady();
     if (ready) { $('#schema-ms').textContent = ''; loadSchema(); }
-    if (last) { renderTiming(); if (view === 'table') renderTable(); }
-    if (!ready && !boot.classList.contains('failed')) $('#bsum').textContent = t('play.loading');
+    if (last) { renderTiming(); if (view === 'table') renderTable(); if (view === 'plan') renderPlan(); }
+    if (!ready && !boot.classList.contains('failed') && scope) sayLoading(phase !== 'idle' && dl && !dl.dataTotal);
   });
 })();

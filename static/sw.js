@@ -1,10 +1,11 @@
 /* Whopakit service worker, kept small on purpose so that an update is never stuck.
    - pages (navigations) and /api: network first, the last good answer is the offline fallback;
    - /static files WITH a version string (?v=...): cache first, a new version string is a new file;
+   - the vendored Relate engine (/static/play/vendor/relate-wasm-<version>/): cache first too, its path carries the version;
    - everything else (no version string, other sites, POST, streams): untouched, the browser's own rules.
    Scope "/" needs the response header "Service-Worker-Allowed: /" on /static/sw.js (scan.js checks it before registering).
    Bump VERSION when this file changes: the old static cache is then dropped. */
-const VERSION = '2026-12-09a';
+const VERSION = '2026-12-09b';
 const STATIC = 'sp-static-' + VERSION;
 const PAGES = 'sp-pages-v1';
 const API = 'sp-api-v1';
@@ -58,4 +59,5 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') { event.respondWith(networkFirst(event, PAGES)); return; }
   if (url.pathname.startsWith('/api/')) { event.respondWith(networkFirst(event, API)); return; }
   if (url.pathname.startsWith('/static/') && url.searchParams.has('v') && !req.headers.has('range')) { event.respondWith(cacheFirst(event)); }
+  else if (url.pathname.startsWith('/static/play/vendor/relate-wasm-') && !req.headers.has('range')) { event.respondWith(cacheFirst(event)); }
 });

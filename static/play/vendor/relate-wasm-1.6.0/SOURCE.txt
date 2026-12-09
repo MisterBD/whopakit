@@ -3,3 +3,6 @@ https://registry.npmjs.org/@relate/relate-wasm/-/relate-wasm-1.6.0.tgz
 integrity sha512-pmGhfJ10eF9eFI8zBDYm80diFOCn3FDmzLXYEMHfz2UZnVrsVxN+gpl3kn9H7Fx7REV0dOSmkA3FkMR72BqyXQ== (checked on download)
 Source: https://github.com/relatedb/relate (release v1.6.0). Licence: Apache-2.0, see LICENSE.
 Kept: relate.js, relate_bg.wasm, snippets/ (imported by relate.js), package.json.
+Added here (not in the npm package): relate_bg.wasm.gz = relate_bg.wasm compressed with gzip -9 (3.4 MB instead of 9.5 MB),
+fetched first by ../../worker.js and gunzipped in the tab, so a slow connection downloads the engine 2.8 times faster
+on hosts that do not compress .wasm; relate_bg.wasm stays as the fallback.
