@@ -10,7 +10,7 @@ Entry for the Relate by Neo4j hackathon (December 2026). Live app: https://whopa
 
 ## Data model
 
-Nodes (counts in the full store): `Product` 160,710 (`code` = barcode), `Plant` 18,959 (`code`, `country`, `kind` approved or packager, `name`, `town`), `Brand` 20,551, `BrandFamily` 20,118, `Country` 128, `Recall` 5,573 (`id`, `date`, `health_mark`, `url`), `Additive` 407, `Source` 32. Total 226,478 nodes, 707,065 relationships.
+Nodes (counts in the full store built on 8 December 2026; they change with each rebuild): `Product` 160,710 (`code` = barcode), `Plant` 18,959 (`code`, `country`, `kind` approved or packager, `name`, `town`), `Brand` 20,551, `BrandFamily` 20,118, `Country` 128, `Recall` 5,573 (`id`, `date`, `health_mark`, `url`), `Additive` 407, `Source` 32. Total 226,478 nodes, 707,065 relationships.
 
 Relationships: `(:Product)-[:MADE_AT]->(:Plant)`, `(:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(:BrandFamily)`, `(:Product)-[:SOLD_IN]->(:Country)`, `(:Recall)-[:AT_PLANT]->(:Plant)` (health mark in the notice), `(:Recall)-[:RECALLS]->(:Product)` (barcode in the notice), `(:Product)-[:CONTAINS]->(:Additive)-[:EVIDENCE]->(:Source)`. At run time the agent adds `(:AgentRun)-[:RAN]->(:AgentQuery)` and `(:AgentRun)-[:ABOUT]->(...)`.
 
@@ -34,13 +34,14 @@ Full store: `./scripts/fetch_store.sh` (GitHub release asset, sha256 checked) or
 | The Cypher agrees with an independent plain-Python recount | `scripts/crosscheck.py` (29 of 29 recalls on the example, 4,555 of 4,555 on the full store) |
 | Allergen backtest: 78 of 92 (84.8%), same-size baseline 74.2%, random 46.7% | `GET /api/allergens/backtest`, `app.py` (`allergen_backtest`) |
 | Graph counts | `GET /api/stats`, `store/build-meta.json` |
+| With the graph tools (MCP), GPT-6.2 answers 24 of 25 food questions right; with web search only, 13 of 25 | [bench/RESULTS.md](bench/RESULTS.md), `bench/run.py` |
 | New official notices vs the graph, daily | `scripts/daily_check.py`, `.github/workflows/daily-check.yml` |
 | Sources, licences, extract dates | [DATA.md](DATA.md) |
 | Step-by-step checks with expected outputs | [docs/JUDGES.md](docs/JUDGES.md) |
 
 ## Code map
 
-`app.py` (API routes, each one or a few Cypher queries returned in `queries`), `build.py` (raw extracts to the Relate file; `normalize_plant_code` parses health marks), `additives.py` (score and additive helpers), `mcp_tools.py` (food tools MCP server at `/tools/mcp`), `agent_core.py` and `agent_api.py` (agent with a read-only Cypher guard), `public_agent.py` (public agent instance), `static/` (web app, 8 languages in `static/i18n/`), `scripts/` (verify, crosscheck, daily check, fetch, extract, screenshots), `tests/`.
+`app.py` (API routes, each one or a few Cypher queries returned in `queries`), `build.py` (raw extracts to the Relate file; `normalize_plant_code` parses health marks), `additives.py` (score and additive helpers), `mcp_tools.py` (food tools MCP server at `/tools/mcp`), `agent_core.py` and `agent_api.py` (agent with a read-only Cypher guard), `public_agent.py` (public agent instance), `static/` (web app, 8 languages in `static/i18n/`), `scripts/` (verify, crosscheck, daily check, fetch, extract, screenshots and the README walkthrough), `tests/`.
 
 ## MCP
 

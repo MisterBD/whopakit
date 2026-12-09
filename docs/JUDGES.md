@@ -1,6 +1,6 @@
 # Whopakit in 5 minutes: a path for judges
 
-Every command below was run on 9 December 2026; the expected output is printed under it. Nothing needs an account or a key. Steps 1 to 3 need only a browser and `curl` with `python3`; step 4 needs `git` and Python 3.10 or later.
+Every command below was run on 9 December 2026, on the store built on 8 December 2026; the expected output is printed under it (exact counts change with each rebuild). Nothing needs an account or a key. Steps 1 to 3 need only a browser and `curl` with `python3`; step 4 needs `git` and Python 3.10 or later.
 
 ```bash
 API=https://mcp.whopakit.org
@@ -44,7 +44,7 @@ fr 25.155.001 ce FR-25-155-001 [('17473', 21), ('17495', 22)]
 curl -s $API/api/allergens/backtest | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print(d['tested'], d['hits'], d['share'], d['baseline_same_size'], d['baseline'])"
 ```
 ```text
-73 58 0.795 0.709 0.438
+92 78 0.848 0.742 0.467
 ```
 
 (92 undeclared-allergen recalls tested; in 78, another product of the same plant already listed the allergen: 84.8%, against 74.2% for plants of the same size and 46.7% for a random plant.)
