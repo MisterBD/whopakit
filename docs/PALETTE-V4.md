@@ -1,4 +1,4 @@
-# Same Plant design note: palette v4 "terroir"
+# Whopakit design note: palette v4 "terroir"
 
 The look of a small grocery and a farmhouse label: soft pastel colours, rounded shapes, the oval EU health mark as the main motif. Every colour has one job, so a screen can be read before it is understood. The tokens live in [`static/theme.css`](../static/theme.css) and are shared by the app, the agent page, the Galaxy and the deck.
 

@@ -1,6 +1,6 @@
 # Query Whopakit without cloning
 
-`morbier.rl` is a 0.5 MB cut of the Whopakit graph around the story of the [README](../README.md): plant `FR-25-155-001`, the 142 products made there, their 29 brands and 24 brand families, the 11 countries they are sold in or recalled from, the 35 recalls that name the plant or one of its products, 2 additives and their 3 sources. That is 247 nodes and 572 relationships. It is the same file as [examples/morbier.rl](../examples/morbier.rl) in this repository, cut from store v9 by [scripts/make_example.py](../scripts/make_example.py).
+`morbier.rl` is a 0.5 MB cut of the Whopakit graph around the story of the [README](../README.md): plant `FR-25-155-001`, the 142 products made there, their 29 brands and 24 brand families, the 11 countries they are sold in or recalled from, the 35 recalls that name the plant or one of its products, 2 additives and their 3 sources. That is 247 nodes and 572 relationships. It is the same file as [examples/morbier.rl](../examples/morbier.rl) in this repository, cut from the full store by [scripts/make_example.py](../scripts/make_example.py) before the group and ingredient layers were added (so it has no ring 2 or 3).
 
 | | |
 |---|---|
@@ -102,4 +102,4 @@ Six rows: `FR` 29, then `CH`, `ES`, `IS`, `IT` and `NO` with 1 each.
 
 ## The full graph
 
-The cut holds one plant. The full store (about 117 MB, every plant, recall and product) is a [release asset](https://github.com/MisterBD/whopakit/releases/tag/v1.1.0-hackathon) with its sha256: see [SETUP.md](SETUP.md). The public MCP server answers Cypher on the full graph without any download: [MCP.md](MCP.md).
+The cut holds one plant. The full store (about 128 MB, every plant, recall, product, company and ingredient) is a [release asset](https://github.com/MisterBD/whopakit/releases) with its sha256: see [SETUP.md](SETUP.md). The public MCP server answers Cypher on the full graph without any download: [MCP.md](MCP.md).

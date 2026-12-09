@@ -1,6 +1,6 @@
 # Recalls from across Europe
 
-Since store v9 (9 December 2026), the graph holds official food recall notices from 24 European countries, not only the French ones. This page says where they come from, under which terms, what was left out, and how a notice reaches a product or a plant.
+Since 9 December 2026, the graph holds official food recall notices from 24 European countries, not only the French ones. This page says where they come from, under which terms, what was left out, and how a notice reaches a product or a plant.
 
 ## In numbers
 

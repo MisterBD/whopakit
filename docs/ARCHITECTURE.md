@@ -1,12 +1,12 @@
 # Architecture: one Relate file, every surface
 
-Back to the [README](../README.md). The Relate features, one by one with timings, are in [RELATE.md](RELATE.md). Counts and the schema below are for store v9 (9 December 2026); {{V10:architecture_note}}
+Back to the [README](../README.md). The Relate features, one by one with timings, are in [RELATE.md](RELATE.md). The schema figure below predates the group and ingredient layers (7,266 companies, 1,296 ingredients, 8,067 ingredient alerts); the tables list them, and every count is in [NUMBERS.md](NUMBERS.md).
 
 ## In short
 
-- **One Relate file.** The whole graph (products, plants, brands, countries, recalls, additives and their sources) is one embedded [Relate](https://relatedb.ai) store, `store/sameplant.rl`. The web app, the JSON API, the Relate CLI, the tests and two MCP servers all read that same file. [Why a single file](#the-graph).
+- **One Relate file.** The whole graph (products, plants, brands, countries, recalls, additives and their sources, companies, ingredients) is one embedded [Relate](https://relatedb.ai) store, `store/sameplant.rl`. The web app, the JSON API, the Relate CLI, the tests and two MCP servers all read that same file. [Why a single file](#the-graph).
 - **One path at the core.** `(:Recall)-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(:Product)<-[:RECALLS]-(:Recall)`, then brands, countries, dates, allergens and additives around it. Every API answer returns the Cypher it ran, and the app prints it under each view.
-- **Checked, not claimed.** `scripts/verify.py` re-runs the Morbier story with Cypher; 130 tests run in CI on a committed slice of the graph; an independent recount in plain Python, without Relate, agrees with the Cypher on every French recall that names a plant; two backtests run on years of official notices; a daily job compares new official notices with the graph. Each check, with its command and expected output: [JUDGES.md](JUDGES.md).
+- **Checked, not claimed.** `scripts/verify.py` re-runs the Morbier story with Cypher; 135 tests run in CI on a committed slice of the graph; an independent recount in plain Python, without Relate, agrees with the Cypher on every French recall that names a plant; the three rings are backtested on years of official notices ([BACKTESTS.md](BACKTESTS.md)); a daily job compares new official notices with the graph. Each check, with its command and expected output: [JUDGES.md](JUDGES.md).
 - **Open and official data only.** Open Food Facts (ODbL), the French recall notices of RappelConso (Licence Ouverte), the public notices of 23 other European food safety authorities, each under its own terms ([EUROPE.md](EUROPE.md)), and national lists of approved plants. No account, no key, nothing to install to try it.
 
 ## The graph
@@ -17,9 +17,9 @@ Back to the [README](../README.md). The Relate features, one by one with timings
   <source media="(prefers-color-scheme: dark)" srcset="graph-schema-dark.svg">
   <img src="graph-schema.svg" alt="Whopakit's graph schema, read from the store. Plant sits at the centre. A Recall points to its Plant (AT_PLANT), to the Products it names (RECALLS), to the Country that issued it (ISSUED_IN), to the BrandFamily it names (NAMES_BRAND) and to a likely Product (LIKELY_PRODUCT); a Product points to its Plant (MADE_AT), its Brand (HAS_BRAND), which belongs to a BrandFamily (IN_FAMILY), the Countries where it is sold (SOLD_IN) and its Additives (CONTAINS), each backed by Sources (EVIDENCE). The core walk, recall to plant to the plant's other products to their own recalls, and the scan path, product to brand to brand family, are highlighted. Every label shows its node count and key properties, every arrow its relationship count, as counted in the store.">
 </picture>
-<p align="center"><sub>Drawn from the store itself: <code>python scripts/schema_figure.py store/sameplant.rl</code> rewrites the four SVGs in <code>docs/</code> (light, dark, and a narrow version for phones) after each build.</sub></p>
+<p align="center"><sub>Drawn from the store itself: <code>python scripts/schema_figure.py store/sameplant.rl</code> rewrites the four SVGs in <code>docs/</code> (light, dark, and a narrow version for phones). This figure was drawn before the group and ingredient layers.</sub></p>
 
-**Mode: single file.** The whole graph is one Relate store, `store/sameplant.rl` (about 117 MB, opened in-process by the `relate` Python package). It is not committed (too big for git): get it with `./scripts/fetch_store.sh` (the [release asset](https://github.com/MisterBD/whopakit/releases/tag/v1.1.0-hackathon), 53 MB gzipped, sha256 checked) or rebuild its French part from the committed extracts with `python build.py`. A 496 KB cut of it, [examples/morbier.rl](../examples/morbier.rl) (the story's plant, its 142 products, 35 recalls from 7 countries), is committed and is what CI and the tests run on.
+**Mode: single file.** The whole graph is one Relate store, `store/sameplant.rl` (about 128 MB, opened in-process by the `relate` Python package). It is not committed (too big for git): get it with `./scripts/fetch_store.sh` (a [release asset](https://github.com/MisterBD/whopakit/releases), sha256 checked) or rebuild its French part from the committed extracts with `python build.py`; with `SP_LAYERS=groups,ingredients`, the same command adds the group and ingredient layers from their own extracts (11 minutes on our shared server). A 496 KB cut of it, [examples/morbier.rl](../examples/morbier.rl) (the story's plant, its 142 products, 35 recalls from 7 countries), is committed and is what CI and the tests run on.
 
 **Why a single file, and not a server.**
 
@@ -38,6 +38,9 @@ Back to the [README](../README.md). The Relate features, one by one with timings
 | `Country` | where a product is sold | `code`, `name` |
 | `Recall` | an official recall notice: RappelConso (France) or another European food safety authority | `id`, `date`, `title`, `title_en`, `reason`, `health_mark` (as printed), `url` (official notice), `country`, `authority`, `link` (how it reaches the graph), `hazard` |
 | `Additive`, `Source` | an E-number, and the studies or rulings behind its risk level | E-number, risk level and reasons; source title, year, DOI or URL, finding |
+| `Company` | a company that operates a plant, owns a brand or owns another company (companies only, no person) | `id` (`fr:` and the SIREN for a French company), `name`, `siren`, `wikidata`, `group_id`, `group_name` |
+| `Ingredient` | an ingredient of the Open Food Facts taxonomy | `id` (for example `en:cayenne-pepper`), `name`, `name_fr`, `allergen`, `e_number` |
+| `Alert` | an official notice that names an ingredient and no product (mostly RASFF): never a product recall | `id`, `date`, `title`, `title_en`, `url`, `country`, `authority`, `link` (always `ingredient`) |
 
 | Relationship | Meaning |
 |---|---|
@@ -50,6 +53,10 @@ Back to the [README](../README.md). The Relate features, one by one with timings
 | `(:Recall)-[:NAMES_BRAND {how, score}]->(:BrandFamily)` | the notice names this brand family (no product is said to be recalled) |
 | `(:Recall)-[:LIKELY_PRODUCT {score, method}]->(:Product)` | a name match with the notice, a lead to check, never a recall |
 | `(:Product)-[:CONTAINS]->(:Additive)-[:EVIDENCE]->(:Source)` | additives, and the sources behind each risk level |
+| `(:Plant)-[:OPERATED_BY]->(:Company)` | the operator, from the official lists of approved plants |
+| `(:BrandFamily)-[:OWNED_BY]->(:Company)`, `(:Company)-[:PART_OF]->(:Company)` | brand owners and parent companies, from the French company register, Wikidata and the Open Food Facts `owner` field (`kind = 'register'`); links found by name similarity are kept apart (`kind = 'name_match'`) and out of the headline numbers |
+| `(:Product)-[:HAS_INGREDIENT]->(:Ingredient)-[:IS_A]->(:Ingredient)` | ingredient lists and the taxonomy (no cycle) |
+| `(:Recall)-[:CONCERNS_INGREDIENT]->(:Ingredient)`, `(:Alert)-[:CONCERNS_INGREDIENT]->(:Ingredient)` | the notice's own text names the ingredient (nothing inferred) |
 | `(:AgentRun)-[:RAN]->(:AgentQuery)`, `(:AgentRun)-[:ABOUT]->(...)` | the agent's memory, written back after each run |
 
 **Three real queries from [app.py](../app.py).** Every data route is one or a few Cypher queries, and every answer returns them (`queries`: Cypher, parameters, milliseconds, rows); the interface prints them under each view.
@@ -97,9 +104,9 @@ RETURN pl.code AS plant, p.code AS code, p.name AS name, p.image AS image, brand
 ORDER BY size(contains) DESC, CASE WHEN p.image = '' THEN 1 ELSE 0 END LIMIT 60
 ```
 
-**Relate features used:** the embedded Python client (`relate-db`, one thread owns the connection), uniqueness constraints and a full-text index (`db.index.fulltext.queryNodes` for product search), `EXISTS { }` subqueries and pattern predicates, `shortestPath` over typed variable-length relationships (the "Why this product?" chain), read-only opens (`read_only=True` in scripts, `--read-only` for the CLI and MCP), the MCP server (`relate serve --mcp`, in safe mode on the public endpoint), the CLI as the agent's only tool runner, and the WebAssembly build (`relate-wasm` 1.6.0, in a Web Worker) for the in-browser playground: the whole graph as a durable OPFS store, written ahead of time by the same engine running in Node ([scripts/make_wasm_image.mjs](../scripts/make_wasm_image.mjs)) and opened in the tab as is. The Relate CLI's `--load` reads a store from an https URL into memory: the [no-clone line](TRY-WITHOUT-CLONE.md) of the README uses it on a 0.5 MB cut of the graph.
+**Relate features used:** the embedded Python client (`relate-db`, one thread owns the connection), uniqueness constraints and a full-text index (`db.index.fulltext.queryNodes` for product search), `EXISTS { }` subqueries and pattern predicates, `shortestPath` over typed variable-length relationships (the "Why this product?" chain), variable-length paths for the rings (`IS_A*0..4` down the ingredient taxonomy, `PART_OF*0..8` up and down the company tree), an explicit transaction rolled back for "what if this plant were recalled" (`GET /api/whatif/plant/{code}`: a fictitious recall written, its rings read, then ROLLBACK; 249,059 nodes before, 249,060 inside, 249,059 after), read-only opens (`read_only=True` in scripts, `--read-only` for the CLI and MCP), the MCP server (`relate serve --mcp`, in safe mode on the public endpoint), the CLI as the agent's only tool runner, and the WebAssembly build (`relate-wasm` 1.6.0, in a Web Worker) for the in-browser playground: the whole graph as a durable OPFS store, written ahead of time by the same engine running in Node ([scripts/make_wasm_image.mjs](../scripts/make_wasm_image.mjs)) and opened in the tab as is. The Relate CLI's `--load` reads a store from an https URL into memory: the [no-clone line](TRY-WITHOUT-CLONE.md) of the README uses it on a 0.5 MB cut of the graph.
 
-**Why a graph and not SQL:** the question is a path whose next hop changes with each lead (time, country, allergen, additive, brand family). Each lead is one more pattern or one more `WHERE` on the same path, not a new pipeline.
+**Why a graph and not SQL:** the question is a path whose next hop changes with each lead (time, country, allergen, additive, brand family, ingredient, group). Each lead is one more pattern or one more `WHERE` on the same path, not a new pipeline.
 
 ## AI usage, in full
 

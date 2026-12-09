@@ -1,6 +1,6 @@
 # Whopakit, feature by feature
 
-Everything the app does, with a link to try each feature on the live app and a screenshot. Figures are for store v9 (built on 9 December 2026). Back to the [README](../README.md).
+Everything the app does, with a link to try each feature on the live app and a screenshot. Figures are for the store built on 9 December 2026, with the group and ingredient layers. Back to the [README](../README.md).
 
 ## The story in full
 
@@ -18,11 +18,13 @@ Each step is one link (on a phone, the app installs as a PWA, with a Scan shortc
 
 1. **Scan, or open a product page.** [Lidl Morbier, barcode 3760074963249](https://whopakit.org/#/product/3760074963249): recalled twice in February 2025, packed at plant `FR-25-155-001` (official name and town), **141 sister products** under other brands, Nutri-Score, NOVA, additives with their sources, our own score. On a phone: [open the scanner](https://whopakit.org/#/scan).
 2. **Open a recall.** [Recall 17265, the Morbier of 29 January 2025](https://whopakit.org/#/recall/17265): **142 sister products**, 7 recalled before, 8 later, 127 to check. Set "as of" to 29 January 2025 to see the list as it stood that day: 7 before, 135 to check.
-3. **Ask why.** [Why is this Morbier on the list?](https://whopakit.org/#/why/17265/3760074963249): the path recall, health mark, plant, product, then its own two notices, 21 and 22 days later, with their lot numbers.
-4. **Check a whole range (quality teams).** [Assortment check](https://whopakit.org/#/assortment?recall=17265), "Load the demo", "Check my range": recalled, no notice, not in the graph, with a CSV export. Plain Cypher, no AI.
-5. **Look across Europe.** [Recalls from 24 countries](https://whopakit.org/#/recalls?country=DE) (here Germany), each with its authority, its original title and an English one, and how it reaches the graph; a [brand page](https://whopakit.org/#/brand/lidl) with its plants and its recall record; [what happened next at the same plant](https://whopakit.org/#/allergens?casc), backtested.
-6. **Run Relate in your browser.** [The playground](https://whopakit.org/static/play/index.html) loads Relate's WebAssembly build and opens the **whole graph** in the tab (232,430 nodes, 729,029 relationships): a 12 MB download on the first visit, kept in the browser's private file system (OPFS) and reopened from there (on a phone, a 45-plant slice first). Nine ready Cypher questions, results as a table or a graph, no server.
-7. **Ask with your own AI.** In Claude Code: `claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp`, then ask "Is barcode 3760074963249 recalled, and what else comes out of its plant?". [MCP.md](MCP.md).
+3. **See the rings.** [Recall 4157](https://whopakit.org/#/recall/4157) (chicken rillettes, 21 October 2021, ethylene oxide in cayenne pepper): 1 product with the same barcode, 247 at the same plant, 3,552 that list the same pepper, 536 in other plants of the same group, each ring with one complete path, its Cypher and its measured strength. "And if this plant were recalled tomorrow?" runs the same rings on a fictitious recall inside a transaction, then rolls it back.
+4. **Check the oval.** [The Morbier of the story, by barcode](https://whopakit.org/?lang=en#/product/3250392551063): the notices concern `FR 25.155.001 CE` only, and the second plant Open Food Facts gives for this barcode is shown as not concerned. If the oval cannot be read: "Plant undetermined: check the oval mark", never "recalled".
+5. **Ask why.** [Why is this Morbier on the list?](https://whopakit.org/#/why/17265/3760074963249): the path recall, health mark, plant, product, then its own two notices, 21 and 22 days later, with their lot numbers.
+6. **Check a whole range (quality teams).** [Assortment check](https://whopakit.org/#/assortment?recall=17265), "Load the demo", "Check my range": recalled, no notice, not in the graph, with a CSV export. Plain Cypher, no AI.
+7. **Look across Europe.** [Recalls from 24 countries](https://whopakit.org/#/recalls?country=DE) (here Germany), each with its authority, its original title and an English one, and how it reaches the graph; a [brand page](https://whopakit.org/#/brand/lidl) with its plants and its recall record; [what happened next at the same plant](https://whopakit.org/#/allergens?casc), backtested.
+8. **Run Relate in your browser.** [The playground](https://whopakit.org/static/play/index.html) loads Relate's WebAssembly build and opens the **whole graph** in the tab (249,059 nodes, 1,011,124 relationships): a download of under 15 MB on the first visit, kept in the browser's private file system (OPFS) and reopened from there (on a phone, a 45-plant slice first). Ready Cypher questions, results as a table or a graph, no server.
+9. **Ask with your own AI.** In Claude Code: `claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp`, then ask "Is barcode 3760074963249 recalled, and what else comes out of its plant?". [MCP.md](MCP.md).
 
 The same answers as JSON, each with the Cypher that produced it:
 
@@ -37,6 +39,9 @@ curl -s $API/api/product/3760074963249 | python3 -c "import json,sys; d=json.loa
 ## What you can do with it
 
 - **Scan** a barcode (camera, with `BarcodeDetector` or a fallback decoder) or type it. The product page says whether an official notice names it (the barcode is looked up in the lot lines of every RappelConso notice and of the European notices in the graph, including products outside the graph), which plant packed it, its other recalls, its sister products, scores, additives and the allergens handled in its plant.
+- **The rings**: on every recall, the products to check first, ring by ring: same barcode, same plant (2 hops), same ingredient (up to 4 hops down the ingredient taxonomy, 6 in all), same group (6 hops on recall 4157). Each ring has its counts (products, plants, brands), the products already recalled before and after, one complete path with its hop count, its Cypher, and its measured strength ([BACKTESTS.md](BACKTESTS.md)). A product counts once, in the closest ring; a notice limited to one plant starts the rings from that plant only.
+- **What if**: the same rings for a recall that does not exist yet, at any plant: a fictitious recall is written inside a Relate transaction, its rings are read, then the transaction is rolled back, with the node counts before, inside and after as proof.
+- **The oval decides**: for a recall limited to one plant (76 French notices say so themselves), the app asks which oval is on your pack, shows the other plants of the same barcode as not concerned, and answers "Plant undetermined: check the oval mark" when it cannot be read.
 - **Recall check**: every sister product of a recall, sorted into before, later and check, with an **as of** date (only the notices published by then count) and a **sold in** country filter, both plain Cypher parameters.
 - **Why this product?**: the graph path from a recall to one product, link by link, then the product's own notices with lots, sale period and days before or after.
 - **Assortment check** for quality teams: paste up to 500 barcodes, optionally against one recall: recalled, same plant as this recall, plant with other notices, no notice, unknown. CSV export.
@@ -48,8 +53,8 @@ curl -s $API/api/product/3760074963249 | python3 -c "import json,sys; d=json.loa
 - **Food scores and additives**: Nutri-Score, NOVA, Green-Score; each additive with its risk level and the sources behind it; our own transparent score (nutrition 50%, additives 30%, processing 20%, method shown with every score); a plant profile over everything made there.
 - **Cascade replay** (a plant's recalls, day by day), **Who really makes it?** (plants ranked by brand families and countries) and the **Galaxy** (a WebGL map of the most connected plants, brand families and countries, with brand logos).
 - **Ask the agent**: a question in plain language becomes read-only Cypher you watch go by; answers cite recall ids, plant codes and barcodes; each run is written back into the graph as memory. Local mode: Claude Code on Relate's MCP server; public mode: a small model through OpenRouter calling the Relate CLI, behind hard limits ([AGENT-API.md](AGENT-API.md)).
-- **The whole graph in your browser**: Relate's WebAssembly build opens all 232,430 nodes and 729,029 relationships in a tab, with no server ([static/play/](../static/play/)); the store image is built ahead of time by the same engine in Node (`scripts/make_wasm_graph.py`, then `scripts/make_wasm_image.mjs`).
-- **A desktop app** for macOS, Windows and Linux: the same app and the whole graph, offline ([SETUP.md](SETUP.md#download-the-desktop-app)).
+- **The whole graph in your browser**: Relate's WebAssembly build opens all 249,059 nodes and 1,011,124 relationships in a tab, with no server ([static/play/](../static/play/)); the store image is built ahead of time by the same engine in Node (`scripts/make_wasm_graph.py`, then `scripts/make_wasm_image.mjs`).
+- **A desktop app** for macOS, Windows and Linux: the same app and the graph without the group and ingredient layers (no rings yet), offline ([SETUP.md](SETUP.md#download-the-desktop-app)).
 - **8 languages** (English, French, German, Spanish, Italian, Polish, Dutch, Portuguese), an installable **PWA**, and a pitch deck at `/static/deck/index.html`.
 
 <table>

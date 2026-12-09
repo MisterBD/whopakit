@@ -6,7 +6,7 @@ Two public endpoints, read-only, no account and no key (streamable HTTP), served
 
 | Endpoint | Server | Tools | For |
 |---|---|---|---|
-| `https://mcp.whopakit.org/tools/mcp` | Whopakit food tools ([mcp_tools.py](../mcp_tools.py)) | 8 tools: `check_barcode`, `recall_sister_products`, `plant_profile`, `why_on_list`, `search`, `list_recalls`, `recall_cascade_backtest`, `allergen_backtest` | a chat assistant answering shoppers and quality teams; each answer includes the Cypher behind it, and every notice its country and how it reaches the graph |
+| `https://mcp.whopakit.org/tools/mcp` | Whopakit food tools ([mcp_tools.py](../mcp_tools.py)) | 10 tools: `check_barcode`, `recall_sister_products`, `plant_profile`, `why_on_list`, `search`, `list_recalls`, `recall_cascade_backtest`, `allergen_backtest`, `recall_rings` (the rings of a recall, with their Cypher), `ingredient_exposure` (for an ingredient named by notices: the products that list it or a kind of it, their plants and groups; to check first, never affected) | a chat assistant answering shoppers and quality teams; each answer includes the Cypher behind it, and every notice its country and how it reaches the graph |
 | `https://mcp.whopakit.org/mcp` | Relate's own MCP server (`relate serve --read-only --safe`) | `get_schema`, `read_cypher` | an agent writing its own Cypher on the full graph (every read needs a `LIMIT` or an aggregate) |
 
 **Claude Code:**
