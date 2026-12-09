@@ -234,6 +234,16 @@ python scripts/crosscheck.py examples/morbier.rl   # 29 of 29 recalls agree with
 
 **Optional:** the live agent needs the [Relate CLI](https://relatedb.ai) (`curl -sSfL https://relatedb.ai/install.sh | bash`) and an OpenRouter key (`OPENROUTER_API_KEY`), or Claude Code (`AGENT_PROVIDER=claude ./run.sh`). Without them, the agent page replays recorded runs. Settings: [docs/AGENT-API.md](docs/AGENT-API.md).
 
+## Download the desktop app
+
+Prefer not to set anything up? The desktop app is the same web app with the whole graph inside, in its own window, fully offline (no account, no key, no server): download, unpack, double-click. Builds for macOS (Apple Silicon and Intel), Windows and Linux are on the [desktop release](https://github.com/MisterBD/whopakit/releases/tag/desktop-v1.0.0) (about 100 to 300 MB each).
+
+- **macOS:** right-click `Whopakit.app` > **Open** (on macOS 15 and later: System Settings > Privacy & Security > **Open Anyway**), or `xattr -dr com.apple.quarantine Whopakit.app`.
+- **Windows:** extract the zip, run `Whopakit.exe`; on "Windows protected your PC", click **More info** > **Run anyway**.
+- **Linux:** `tar xzf Whopakit-Linux-x64.tar.gz && ./Whopakit/Whopakit` (glibc 2.35 or newer).
+
+The builds are unsigned, hence these one-time warnings. Offline, product photos, some brand logos, live lookups of barcodes outside the graph and the map are skipped, and the agent page plays recorded runs. Details: [desktop/FIRST-LAUNCH.md](desktop/FIRST-LAUNCH.md). Built by [.github/workflows/desktop.yml](.github/workflows/desktop.yml) with PyInstaller and pywebview; to run the launcher from a checkout: `pip install -r desktop/requirements-desktop.txt && python desktop/whopakit_desktop.py`.
+
 ## MCP: plug your own AI into the graph
 
 Two public endpoints, read-only, no account and no key (streamable HTTP), served from a small dedicated VM:

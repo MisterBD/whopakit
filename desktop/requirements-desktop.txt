@@ -1,0 +1,11 @@
+# Desktop app (desktop/whopakit_desktop.py) and its packaging. Install this file alone (not with requirements.txt):
+# same web stack as requirements.txt, with relate-db 1.6.0 (wheels for macOS arm64 and Intel, Windows, Linux;
+# the tests in tests/ pass with it).
+relate-db==1.6.0
+fastapi==0.165.2
+uvicorn==0.56.0
+# native window: pyobjc on macOS and pythonnet (WebView2) on Windows come with pywebview; Linux uses Qt WebEngine
+pywebview==6.2.1
+pywebview[qt]==6.2.1; sys_platform == "linux"
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11

@@ -24,3 +24,5 @@ static/assets/logo-proposals/
 .pytest_cache/
 data/extract/off-additives-stats.json
 daily-check.json
+desktop/build/
+dist/

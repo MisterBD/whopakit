@@ -1,0 +1,142 @@
+name: Desktop app
+
+# Offline desktop builds (macOS arm64 and Intel, Windows, Linux) with the graph inside, attached to a GitHub release
+# as a pre-release. Each build runs the packaged app headless (must pass) and in its window (reported), and uploads
+# build-<target>.txt; the last job writes build.txt (the outcome, readable from the release without Actions logs).
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release (tag) to attach the builds to"
+        default: "desktop-v1.0.0"
+  push:
+    tags: ["v*", "desktop-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REL_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+  RELATE_TELEMETRY: "0"
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  release:
+    name: Pre-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create the pre-release once (notes from desktop/FIRST-LAUNCH.md)
+        run: |
+          if gh release view "$REL_TAG" > /dev/null 2>&1; then
+            echo "release $REL_TAG already exists"
+          else
+            gh release create "$REL_TAG" --prerelease --target "$GITHUB_SHA" \
+              --title "Whopakit desktop ${REL_TAG#desktop-}" --notes-file desktop/FIRST-LAUNCH.md
+          fi
+
+  build:
+    name: ${{ matrix.target }}
+    needs: release
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: macOS-arm64, os: macos-15, archive: Whopakit-macOS-arm64.zip }
+          - { target: macOS-x64, os: macos-15-intel, archive: Whopakit-macOS-x64.zip }
+          - { target: Windows-x64, os: windows-latest, archive: Whopakit-Windows-x64.zip }
+          - { target: Linux-x64, os: ubuntu-22.04, archive: Whopakit-Linux-x64.tar.gz }  # oldest glibc = widest reach
+    env:
+      CI_LOGS: ${{ github.workspace }}/ci-logs
+      WHOPAKIT_DATA_DIR: ${{ github.workspace }}/ci-appdata
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Linux libraries for the Qt window (bundled into the app) and a virtual screen
+        id: syslibs
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p "$CI_LOGS"
+          sudo apt-get update -q > "$CI_LOGS/syslibs.log" 2>&1
+          sudo apt-get install -y -q --no-install-recommends xvfb xauth libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-render-util0 libxcb-util1 libxcb-xinerama0 libxcb-shape0 libxcb-randr0 libxcb-xkb1 \
+            libxkbcommon-x11-0 libxkbfile1 libegl1 libgl1 libnss3 libgbm1 libasound2 libxcomposite1 libxdamage1 \
+            libxrandr2 libxtst6 libdbus-1-3 libfontconfig1 2>&1 | tee -a "$CI_LOGS/syslibs.log" | tail -3
+      - name: Graph store from release v1.0.0-hackathon (sha256 checked by the script)
+        id: fetch
+        run: |
+          mkdir -p "$CI_LOGS"
+          ./scripts/fetch_store.sh store/sameplant.rl 2>&1 | tee "$CI_LOGS/fetch.log"
+      - name: Payload (CDN scripts and fonts vendored, side data, store)
+        id: payload
+        run: python desktop/prepare_payload.py --store store/sameplant.rl --out desktop/build/payload --strict 2>&1 | tee "$CI_LOGS/payload.log"
+      - name: Install (relate-db 1.6.0, FastAPI, pywebview, PyInstaller)
+        id: install
+        run: python -m pip install -r desktop/requirements-desktop.txt > "$CI_LOGS/install.log" 2>&1 || { tail -40 "$CI_LOGS/install.log"; exit 1; }
+      - name: PyInstaller (one folder; Whopakit.app on macOS)
+        id: pyinstaller
+        run: python -m PyInstaller --noconfirm --clean --distpath dist --workpath desktop/build/pyi desktop/whopakit.spec > "$CI_LOGS/pyinstaller.log" 2>&1 || { tail -60 "$CI_LOGS/pyinstaller.log"; exit 1; }
+      - name: Smoke test, headless (the packaged app answers the API, serves its pages and vendored files)
+        id: smoke
+        run: python desktop/ci_tool.py smoke ${{ matrix.target }}
+      - name: Window test (the packaged app renders the home page in its native window; reported, not blocking)
+        id: window
+        continue-on-error: true
+        run: python desktop/ci_tool.py window ${{ matrix.target }}
+      - name: Archive
+        id: package
+        run: python desktop/ci_tool.py package ${{ matrix.target }} ${{ matrix.archive }} > "$CI_LOGS/package.log" 2>&1 || { cat "$CI_LOGS/package.log"; exit 1; }
+      - name: Attach the archive to the release
+        id: upload
+        run: gh release upload "$REL_TAG" "dist/${{ matrix.archive }}" --clobber > "$CI_LOGS/upload.log" 2>&1 || { cat "$CI_LOGS/upload.log"; exit 1; }
+      - name: Build report (always, even after a failure)
+        if: always()
+        env:
+          STEP_SYSLIBS: ${{ steps.syslibs.outcome }}
+          STEP_FETCH: ${{ steps.fetch.outcome }}
+          STEP_PAYLOAD: ${{ steps.payload.outcome }}
+          STEP_INSTALL: ${{ steps.install.outcome }}
+          STEP_PYINSTALLER: ${{ steps.pyinstaller.outcome }}
+          STEP_SMOKE: ${{ steps.smoke.outcome }}
+          STEP_WINDOW: ${{ steps.window.outcome }}
+          STEP_PACKAGE: ${{ steps.package.outcome }}
+          STEP_UPLOAD: ${{ steps.upload.outcome }}
+        run: |
+          python desktop/ci_tool.py report ${{ matrix.target }} ${{ matrix.archive }}
+          gh release upload "$REL_TAG" "build-${{ matrix.target }}.txt" --clobber
+
+  report:
+    name: build.txt
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Combine the per-system reports into build.txt
+        run: |
+          mkdir -p reports
+          for t in macOS-arm64 macOS-x64 Windows-x64 Linux-x64; do
+            gh release download "$REL_TAG" -p "build-$t.txt" -D reports --clobber \
+              || echo "SMOKE: no report (the $t job stopped before its report step)" > "reports/build-$t.txt"
+          done
+          python desktop/ci_tool.py combine reports > build.txt
+          {
+            echo
+            echo "== release assets"
+            gh release view "$REL_TAG" --json assets --jq '.assets[] | "\(.name) \(.size / 1000000 | floor) MB"'
+          } >> build.txt
+          cat build.txt
+          gh release upload "$REL_TAG" build.txt --clobber
