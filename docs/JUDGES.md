@@ -246,7 +246,7 @@ relate --database examples/morbier.rl --read-only --mode table "MATCH (r:Recall)
 | [brands.py](../brands.py), [cascade_backtest.py](../cascade_backtest.py) | brand pages and recall record; the cascade backtest and the multi-hop queries (plants of the same brand families, shortest chain from a recall to a product) |
 | [mcp_tools.py](../mcp_tools.py) | the food tools MCP server (10 tools, `recall_rings` among them, JSON-RPC by hand, no extra dependency) |
 | `layer_groups.py`, `layer_ingredients.py` | the group and ingredient layers, added by `build.py` with `SP_LAYERS=groups,ingredients` |
-| `ring3_backtest.py`, `verify_episodes.py` | the backtests of the three rings, one per episode, and their separate recount |
+| `ring3_backtest.py`, `verify_episodes.py`, `recheck_tiers.py` | the backtests of the three rings, one per episode, their separate recount, and ring 2 with the 2021 wave set aside for both groups |
 | [additives.py](../additives.py) | our score and the additive helpers (`CONTAINS`, `EVIDENCE`) |
 | [agent_core.py](../agent_core.py), [agent_api.py](../agent_api.py) | the agent: read-only Cypher guard, Relate CLI, memory written back as `(:AgentRun)` |
 | [scripts/verify.py](../scripts/verify.py), [scripts/crosscheck.py](../scripts/crosscheck.py), [tests/](../tests) | the checks above |

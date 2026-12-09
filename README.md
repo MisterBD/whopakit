@@ -44,7 +44,7 @@ Each line: a measure and the command that reruns it (9 December 2026; outputs in
 - **The Morbier story, rechecked by Cypher (3 checks), and 135 tests.** `python scripts/verify.py && python -m pytest`
 - **An independent recount: 4,613 of 4,613.** Plain Python, without Relate, recomputes the sister products of every French recall naming a plant (289,412 compared). `python scripts/crosscheck.py store/sameplant.rl`
 - **Ring 1, same plant: about 4 times.** After a first recall at a plant, a new episode (not the same hazard within 7 days, lot or product) followed within 90 days in 14% of cases (175 of 1,222), against 3.5% of similar plants: x4.08 (95% interval 3.47 to 4.72); x8.3 counting every notice.
-- **Ring 2, moderate, within the current episode; ring 3, context, not a signal.** Same ingredient: x2.88 (1.38 to 5.12) counting every notice, nearly all the 2021 ethylene oxide wave; once per episode, no signal (x0.80, 0.41 to 1.66). Same group: x1.05 (0.81 to 1.49) per episode. Rings 1 to 3: `python ring3_backtest.py store/sameplant.rl -o ring3.json`; separate code agrees on 33 of 33: `python verify_episodes.py store/sameplant.rl ring3.json`
+- **Ring 2, moderate, about 1.7 times; ring 3, context, not a signal.** Same ingredient: x2.88 (1.38 to 5.12) counting every notice, mostly the 2021 ethylene oxide wave; that wave set aside for every product, x1.72 (1.23 to 2.33) per episode (`recheck_tiers.py`), partly the products themselves (x1.41 for other hazards). Same group: x1.05 (0.81 to 1.49) per episode. Rings 1 to 3: `python ring3_backtest.py store/sameplant.rl -o ring3.json`; separate code agrees on 33 of 33: `python verify_episodes.py store/sameplant.rl ring3.json`
 - **Graph versus web search: 24 of 25 against 13 of 25.** Same model (GPT-6.2 Sol), 25 food questions, our MCP tools or web search; with a join or a count, 11 of 12 against 2 of 12; graded against the graph, on an earlier French-only build ([bench/RESULTS.md](bench/RESULTS.md)). `cd bench && python3 run.py --force`
 
 ## How Relate is used
@@ -74,7 +74,7 @@ Recall 4157 (chicken rillettes, 21 October 2021, ethylene oxide in cayenne peppe
 |---|---|---|---|
 | 0. Same barcode | `(:Recall)-[:RECALLS]->(:Product)`, 1 hop | 1 product | official |
 | 1. Same plant | recall, plant, products: 2 hops | 247 products | about 4 times per episode; x8.3 counting every notice |
-| 2. Same ingredient | recall, ingredient, kinds of it (`IS_A`), products: up to 6 hops | 3,552 products list the pepper | moderate, within the current episode only (no signal per episode) |
+| 2. Same ingredient | recall, ingredient, kinds of it (`IS_A`), products: up to 6 hops | 3,552 products list the pepper | moderate, about 1.7 times per episode |
 | 3. Same group | recall, plant, operator, group, sister company, its plant, product | 536 products, 6 hops | context, not a signal |
 
 The taxonomy earns its hops: from a 2021 cream recall naming E410, ring 2 reaches products listing carob seed flour, the same thickener under another name (4 hops through `IS_A`). Crossing rings 2 and 3 on recall 4157 gives 34 products in two other plants of the group (8 ms): a short list to check, not a finding, since the crossing is not backtested. A ring says where to look first, never which lot is affected.
