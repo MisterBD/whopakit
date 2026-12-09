@@ -14,22 +14,34 @@ PROTOCOL = "2025-06-18"
 SERVER = {"name": "whopakit-food-tools", "title": "Whopakit food tools", "version": "1.0.0"}
 INSTRUCTIONS = (
     "Tools over an open graph of 160,710 food products (Open Food Facts), 18,959 EU plants read from the oval health mark "
-    "printed on packs, and 5,573 official French recalls (RappelConso). Same plant does not mean affected: sister products "
-    "share the plant, not necessarily the line or the batch. Always give the official recall link when a recall is found, "
-    "and say when data is missing. Data: Open Food Facts (ODbL), RappelConso (Licence Ouverte 2.0)."
+    "printed on packs, and official food recall notices from France (RappelConso) and the food safety authorities of other "
+    "European countries (EU, EEA, UK, Switzerland, Balkans). Every notice says its country and authority, and how it "
+    "reaches the graph (link): 'barcode' (the notice lists the barcode of a product in the graph: that product is "
+    "recalled), 'health_mark' (the notice prints the oval mark of a plant: sister products of that plant), "
+    "'+photo' (the barcode or mark was read on the notice's pack photo), 'brand_name' (the notice only NAMES a brand "
+    "family: it gives no barcode and no plant, so no product and no plant can be said to be concerned; never say a "
+    "product was recalled from a brand name alone), 'likely_product' (a pack photo suggests a product, with a score: "
+    "a lead, not a recall). Same plant does not mean affected: sister products share the plant, not necessarily the line "
+    "or the batch. Always give the official notice link and its country when a recall is found, and say when data is "
+    "missing. Titles in other languages come with an English machine translation (title_en): quote the original too. "
+    "Data: Open Food Facts (ODbL), RappelConso (Licence Ouverte 2.0) and each authority's own terms."
 )
 
 TOOLS = [
     {"name": "check_barcode",
-     "description": "Scan-style lookup of one food barcode (EAN/UPC): is it recalled (official notices, lots, dates), which EU plant "
+     "description": "Scan-style lookup of one food barcode (EAN/UPC): is it recalled (official notices of any European country "
+                    "that list this barcode, with country, authority, lots, dates), which EU plant "
                     "made it (from the health mark), how many sister products come out of that plant under other brands, "
                     "Nutri-Score/NOVA/Green-Score, allergens of the product and of its plant, and the plant's other recalls.",
      "inputSchema": {"type": "object", "properties": {"barcode": {"type": "string", "description": "8 to 14 digits"}},
                      "required": ["barcode"]}},
     {"name": "recall_sister_products",
-     "description": "For an official recall id (RappelConso), the plant it names and ALL its sister products: same plant, other "
-                    "brands and countries, split into recalled before, recalled later, and never recalled (check first). "
-                    "Optional filters: as_of date (only notices known that day) and country where the sister is sold.",
+     "description": "For an official recall id (a RappelConso number such as 17265, or a European id such as 'de-lmw-...'), "
+                    "the plant it names and ALL its sister products: same plant, other brands and countries, split into "
+                    "recalled before, recalled later, and never recalled (check first). Also the country, authority and link "
+                    "type of the notice, and the brand families it names. A notice linked by brand name only has no plant and "
+                    "no sister products: say so. Optional filters: as_of date (only notices known that day) and country "
+                    "where the sister is sold.",
      "inputSchema": {"type": "object", "properties": {
          "recall_id": {"type": "string"}, "as_of": {"type": "string", "description": "YYYY-MM-DD"},
          "country": {"type": "string", "description": "country name in English, e.g. France, Germany"}},
@@ -46,6 +58,21 @@ TOOLS = [
     {"name": "search",
      "description": "Find products (by name), brand families (and the plants that make them) or plants (by code prefix).",
      "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
+    {"name": "list_recalls",
+     "description": "Official recall notices in the graph, newest first, from France and other European countries, with the "
+                    "number of notices per country and per link type. Filters: country (ISO code of the authority, e.g. DE, "
+                    "GB, IT) and link ('barcode', 'health_mark', 'graph' for either, 'brand_name', 'photo').",
+     "inputSchema": {"type": "object", "properties": {
+         "country": {"type": "string", "description": "two-letter code, e.g. DE"},
+         "link": {"type": "string", "enum": ["barcode", "health_mark", "graph", "brand_name", "photo"]},
+         "limit": {"type": "integer", "description": "1 to 50, default 20"}}}},
+    {"name": "recall_cascade_backtest",
+     "description": "Backtest on French recall notices since 2021: after a first recall at a plant (six quiet months before), "
+                    "how often does another notice touch the same plant within 30, 90 or 180 days, against plants of the "
+                    "same size and country with no recent notice (lift with 95% interval), against similar plants that also "
+                    "had older recalls (the conservative figure), by hazard, and how often the later notice names another "
+                    "brand. A lead, not a prediction: never quote the lift without its interval and the conservative figure.",
+     "inputSchema": {"type": "object", "properties": {}}},
     {"name": "allergen_backtest",
      "description": "How often an undeclared-allergen recall came from a plant whose other products already listed that allergen, "
                     "compared with a random plant, with examples. A lead to check, not a prediction.",
@@ -78,16 +105,22 @@ def _call(name, args):
             "barcode": a.get("barcode"), "found": bool(p), "in_graph": d.get("in_graph"),
             "product": {k: p.get(k) for k in ("code", "name", "brands", "nutriscore", "nova", "greenscore", "allergens", "traces") if p},
             "recalled": bool(d.get("own_recalls")),
-            "own_recalls": [{"id": r["id"], "date": r["date"], "title": _short(r.get("title"), 120), "reason": _short(r.get("reason")),
+            "own_recalls": [{"id": r["id"], "date": r["date"], "country": r.get("country"), "authority": r.get("authority"),
+                             "title": _short(r.get("title"), 120), "title_en": _short(r.get("title_en"), 120) or None,
+                             "reason": _short(r.get("reason")), "link": r.get("link"),
                              "official_notice": r.get("url"), "lots": [l.get("lot") for l in (r.get("lots") or [])][:4]}
                             for r in d.get("own_recalls") or []],
+            "likely_notices": [{"id": r["id"], "date": r["date"], "country": r.get("country"), "score": r.get("score"),
+                                "official_notice": r.get("url"),
+                                "caution": "a pack photo of this notice suggests this product; the notice does not list its barcode"}
+                               for r in d.get("likely_recalls") or []],
             "plants": [{"code": x["code"], "country": x.get("country"), "products": x.get("products"),
                         "brand_families": x.get("families"), "recalls": x.get("recalls")} for x in d.get("plants") or []],
             "sister_products_total": d.get("sister_total"),
             "sister_products_sample": [{"barcode": s["code"], "name": _short(s.get("name"), 80), "brands": s.get("brands"),
                                         "recalls": s.get("recalls")} for s in (d.get("sisters") or [])[:10]],
-            "plant_recalls": [{"id": r["id"], "date": r["date"], "title": _short(r.get("title"), 100), "official_notice": r.get("url")}
-                              for r in (d.get("plant_recalls") or [])[:8]],
+            "plant_recalls": [{"id": r["id"], "date": r["date"], "country": r.get("country"), "title": _short(r.get("title"), 100),
+                               "official_notice": r.get("url")} for r in (d.get("plant_recalls") or [])[:8]],
             "plant_allergens": [{"allergen": x["k"], "other_products": x["products"], "on_this_pack": x["on_pack"]}
                                 for x in ((d.get("plant_allergens") or {}).get("list") or [])],
             "note": None if d.get("in_graph") else "No health mark for this product in Open Food Facts: plant unknown. Recalls are still checked by barcode in the official notices.",
@@ -100,8 +133,14 @@ def _call(name, args):
     if name == "recall_sister_products":
         d, qs = _data(sp.recall(str(a.get("recall_id", "")), asof=a.get("as_of") or "", country=a.get("country") or ""))
         r = d.get("recall") or {}
-        return {"recall": {"id": r.get("id"), "date": r.get("date"), "title": r.get("title"), "reason": r.get("reason"),
+        brand_only = (r.get("link") or "") in ("brand_name", "likely_product")
+        return {"recall": {"id": r.get("id"), "date": r.get("date"), "country": r.get("country"), "authority": r.get("authority"),
+                           "lang": r.get("lang"), "title": r.get("title"), "title_en": r.get("title_en") or None,
+                           "reason": r.get("reason"), "hazard": r.get("hazard"), "link": r.get("link"),
                            "official_notice": r.get("url"), "health_mark_printed": r.get("health_mark")},
+                "names_brand_families": [f.get("name") for f in d.get("names_brands") or []],
+                "brand_only_caveat": ("This notice names a brand. It does not name a barcode or a plant, so no product and no "
+                                      "plant can be said to be concerned.") if brand_only else None,
                 "plants": [x["code"] for x in d.get("plants") or []],
                 "totals": d.get("sibling_totals"), "filters": d.get("filters"),
                 "sisters": [{"barcode": s["code"], "name": _short(s.get("name"), 80), "brands": s.get("brands"), "sold_in": s.get("sold_in"),
@@ -112,14 +151,22 @@ def _call(name, args):
                 "cypher": _cypher(qs)}
     if name == "plant_profile":
         raw = str(a.get("plant_code", "")).strip()
-        codes = sp.normalize_plant_code(raw)
-        code = codes[0][0] if codes else raw.upper().replace(" ", "-").replace(".", "-")
+        codes = [c[0] for c in sp.normalize_plant_code(raw)] or [raw.upper().replace(" ", "-").replace(".", "-")]
+        code = codes[0]
+        found, _ = sp.run("MATCH (pl:Plant) WHERE pl.code IN $codes RETURN pl.code AS code LIMIT 1", {"codes": codes})
+        if not found:   # the same code written with other dashes in Open Food Facts ('DE-EV-1364' / 'DE-EV1364')
+            cc_, _, rest = code.partition("-")
+            found, _ = sp.run("MATCH (pl:Plant) WHERE pl.code STARTS WITH $cc AND replace(pl.code, '-', '') = $compact "
+                              "RETURN pl.code AS code ORDER BY pl.n_products DESC LIMIT 1",
+                              {"cc": cc_ + "-", "compact": cc_ + rest.replace("-", "")})
+        if found:
+            code = found[0]["code"]
         d, qs = _data(sp.plant(code))
         return {"plant": d.get("plant"), "brand_families": [f["name"] for f in (d.get("families") or [])][:20],
                 "products_sample": [{"barcode": p["code"], "name": _short(p.get("name"), 80), "brands": p.get("brands")}
                                     for p in (d.get("products") or [])[:12]],
-                "recalls": [{"id": r["id"], "date": r["date"], "title": _short(r.get("title"), 100), "official_notice": r.get("url")}
-                            for r in (d.get("recalls") or [])[:12]],
+                "recalls": [{"id": r["id"], "date": r["date"], "country": r.get("country"), "title": _short(r.get("title"), 100),
+                             "official_notice": r.get("url")} for r in (d.get("recalls") or [])[:12]],
                 "scores": d.get("scores"), "cypher": _cypher(qs)}
     if name == "why_on_list":
         d, qs = _data(sp.why(str(a.get("recall_id", "")), str(a.get("barcode", ""))))
@@ -130,6 +177,25 @@ def _call(name, args):
         return {"plants": (d.get("plants") or [])[:10], "brands": (d.get("brands") or [])[:12],
                 "products": [{"barcode": p["code"], "name": _short(p.get("name"), 80), "plant": p.get("plant"), "brands": p.get("brands")}
                              for p in (d.get("products") or [])[:15]]}
+    if name == "list_recalls":
+        lim = max(1, min(int(a.get("limit") or 20), 50))
+        d, qs = _data(sp.recalls_list(country=str(a.get("country") or ""), link=str(a.get("link") or ""), limit=lim))
+        return {"total": d.get("total"), "filters": d.get("filters"), "by_country": d.get("by_country"),
+                "by_link": d.get("by_link"),
+                "recalls": [{"id": r["id"], "date": r["date"], "country": r.get("country"), "authority": r.get("authority"),
+                             "title": _short(r.get("title"), 120), "title_en": _short(r.get("title_en"), 120) or None,
+                             "link": r.get("link"), "brands_named": r.get("brands_named")} for r in d.get("recalls") or []],
+                "cypher": _cypher(qs)}
+    if name == "recall_cascade_backtest":
+        d, qs = _data(sp.recall_cascade_backtest())
+        w = {x["window_days"]: x for x in d.get("windows") or []}
+        return {"summary": d.get("summary"), "headline": d.get("headline"),
+                "conservative": (w.get((d.get("headline") or {}).get("window_days")) or {}).get("size_matched_with_older_recall"),
+                "windows": [{"days": x["window_days"], **{k: x["size_matched"][k] for k in ("events", "cascades", "rate", "rate_ci",
+                                                                                          "base", "base_ci", "lift", "lift_ci")}}
+                            for x in d.get("windows") or []],
+                "by_hazard": [{k: x[k] for k in ("k", "events", "cascades", "rate", "base", "lift", "lift_ci")} for x in d.get("by_hazard") or []],
+                "other_brand": d.get("other_brand"), "method": d.get("method"), "cypher": _cypher(qs)}
     if name == "allergen_backtest":
         d, qs = _data(sp.allergen_backtest())
         return {k: d.get(k) for k in ("tested", "hits", "share", "baseline", "by_allergen", "examples")}

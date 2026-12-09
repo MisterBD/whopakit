@@ -18,4 +18,4 @@ def test_verify_example():
 def test_crosscheck_without_relate_agrees_with_cypher():
     r = run("scripts/crosscheck.py", "examples/morbier.rl")
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "29 of 29 recalls" in r.stdout
+    assert "29 of 29 French recalls" in r.stdout

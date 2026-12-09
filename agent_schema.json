@@ -33,7 +33,7 @@
  },
  "Country": {
   "type": "node",
-  "count": 128,
+  "count": 129,
   "properties": {
    "code": {
     "type": "String"
@@ -221,7 +221,7 @@
  },
  "Recall": {
   "type": "node",
-  "count": 5573,
+  "count": 11524,
   "properties": {
    "brand": {
     "type": "String"
@@ -267,6 +267,50 @@
    },
    "url": {
     "type": "String"
+   },
+   "country": {
+    "type": "String",
+    "note": "ISO code of the authority's country (FR, DE, GB...); EU for the EU-wide RASFF notifications"
+   },
+   "authority": {
+    "type": "String",
+    "note": "authority that published the notice, e.g. 'BVL / Lebensmittelwarnung.de'"
+   },
+   "source": {
+    "type": "String",
+    "note": "source short name: rappelconso, lebensmittelwarnung, fsa..."
+   },
+   "lang": {
+    "type": "String",
+    "note": "language of title and reason as published (fr, de, nl...)"
+   },
+   "title_en": {
+    "type": "String",
+    "note": "English machine translation of the title for notices neither in English nor in French, '' otherwise"
+   },
+   "hazard": {
+    "type": "String",
+    "note": "microbiological, allergen, foreign_body, chemical, physical, labelling or other"
+   },
+   "pathogen": {
+    "type": "String",
+    "note": "listeria, salmonella, e_coli... when microbiological, '' otherwise"
+   },
+   "allergen": {
+    "type": "String",
+    "note": "EU 14 allergen keys, comma-separated (milk, soybeans...), when hazard = allergen"
+   },
+   "link": {
+    "type": "String",
+    "note": "how the notice reaches the graph: barcode, health_mark, barcode+health_mark, any of them with '+photo' when read on the pack photo, brand_name (names a brand only: no product, no plant), likely_product (a pack photo suggests a product)"
+   },
+   "gtins_n": {
+    "type": "Integer",
+    "note": "number of barcodes printed in the notice"
+   },
+   "lots": {
+    "type": "String",
+    "note": "lot numbers as printed, shortened"
    }
   },
   "relationships": {
@@ -274,15 +318,39 @@
     "direction": "out",
     "labels": [
      "Plant"
-    ]
+    ],
+    "note": "the notice prints this plant's oval health mark (or it was read on its pack photo)"
    },
    "RECALLS": {
     "direction": "out",
     "labels": [
      "Product"
-    ]
+    ],
+    "note": "the notice lists this product's barcode (printed, or read on its pack photo when link has '+photo')"
+   },
+   "ISSUED_IN": {
+    "direction": "out",
+    "labels": [
+     "Country"
+    ],
+    "note": "country of the authority that published the notice"
+   },
+   "NAMES_BRAND": {
+    "direction": "out",
+    "labels": [
+     "BrandFamily"
+    ],
+    "note": "the notice's brand field (or title) names this brand family. Weak link: it never says a product of the family was recalled. Properties: how (brand, brand_alias, brand_company, brand_prefix, title), score (rule strength 0.7 to 1)"
+   },
+   "LIKELY_PRODUCT": {
+    "direction": "out",
+    "labels": [
+     "Product"
+    ],
+    "note": "a pack photo of the notice suggests this product (not printed as a barcode). Never a recall of the product. Properties: score, method"
    }
-  }
+  },
+  "note": "official food recall notices: RappelConso (France, id = RappelConso number) and the food safety authorities of other European countries (id '<cc>-<source>-<native id>'). A notice is in the graph when it links to a product (RECALLS), a plant (AT_PLANT), or only names a brand family (NAMES_BRAND, link = 'brand_name'), or only suggests a product from its pack photo or name (LIKELY_PRODUCT, link = 'likely_product'). 11,524 notices from 24 countries plus the EU-wide RASFF; AGES (Austria) and public.lu (Luxembourg) notices are left out (their terms forbid re-use)"
  },
  "Additive": {
   "type": "node",

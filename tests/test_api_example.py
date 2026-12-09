@@ -14,7 +14,7 @@ def data(resp):
 
 def test_stats(client):
     d, q = data(client.get("/api/stats"))
-    assert d["counts"]["Product"] == 142 and d["counts"]["Recall"] == 29 and d["counts"]["Plant"] == 1
+    assert d["counts"]["Product"] == 142 and d["counts"]["Recall"] == 35 and d["counts"]["Plant"] == 1
     assert q and all("cypher" in x for x in q)          # every answer carries the Cypher that produced it
 
 
@@ -57,9 +57,27 @@ def test_product_rejects_non_barcode(client):
 
 def test_plant_page(client):
     d, _ = data(client.get("/api/plant/FR-25-155-001"))
-    assert d["plant"]["products"] == 142 and d["plant"]["recalls"] == 29
+    assert d["plant"]["products"] == 142 and d["plant"]["recalls"] == 34
     assert d["plant"]["name"] and d["plant"]["town"] == "Cleron"
     assert d["scores"]["products"] == 142
+
+
+def test_european_notices_and_link_types(client):
+    # 29 French notices, and 6 from other European authorities: 5 print the plant's oval mark, 1 lists a barcode
+    d, q = data(client.get("/api/recalls", params={"limit": 50}))
+    assert d["total"] == 35
+    assert {x["code"]: x["n"] for x in d["by_country"]} == {"FR": 29, "CH": 1, "ES": 1, "IS": 1, "IT": 1, "NO": 1, "SI": 1}
+    assert any("ISSUED_IN" in x["cypher"] or "country" in x["cypher"] for x in q)
+    d, _ = data(client.get("/api/recalls", params={"country": "IT"}))
+    assert [(r["country"], r["link"]) for r in d["recalls"]] == [("IT", "health_mark")]
+    assert d["recalls"][0]["title_en"]                  # English title next to the original one
+
+
+def test_brand_page_and_recall_record(client):
+    d, _ = data(client.get("/api/brand/lidl"))
+    assert d["family"]["name"] == "Lidl"
+    assert d["record"]["recalls"] == 2 and d["record"]["by_barcode"] == 2
+    assert d["record"]["grade"] == "small"             # a one-plant example has no peers to compare with
 
 
 def test_search_by_health_mark_and_name(client):

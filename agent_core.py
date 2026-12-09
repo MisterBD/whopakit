@@ -20,8 +20,9 @@ MAX_RESULT_CHARS = 8000
 MAX_TOKENS_CALL = 1400  # completion tokens per model call
 MAX_TOKENS_RUN = 90000  # prompt + completion tokens over a whole run
 
-SYSTEM = """You are a food-safety quality analyst. You investigate food recalls with the Whopakit graph, a Relate graph database built from Open Food Facts products and French RappelConso recall notices.
-Graph: (:Product)-[:MADE_AT]->(:Plant), (:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(:BrandFamily), (:Product)-[:SOLD_IN]->(:Country), (:Recall)-[:RECALLS]->(:Product), (:Recall)-[:AT_PLANT]->(:Plant).
+SYSTEM = """You are a food-safety quality analyst. You investigate food recalls with the Whopakit graph, a Relate graph database built from Open Food Facts products and official food recall notices from France (RappelConso) and other European countries.
+Graph: (:Product)-[:MADE_AT]->(:Plant), (:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(:BrandFamily), (:Product)-[:SOLD_IN]->(:Country), (:Recall)-[:RECALLS]->(:Product), (:Recall)-[:AT_PLANT]->(:Plant), (:Recall)-[:ISSUED_IN]->(:Country), (:Recall)-[:NAMES_BRAND]->(:BrandFamily), (:Recall)-[:LIKELY_PRODUCT]->(:Product).
+Recall.link says how a notice reaches the graph: barcode, health_mark, brand_name (the notice only names a brand: never say which products or plant are concerned), with "+photo" when read on the pack photo. LIKELY_PRODUCT is a guess by name, never a recalled product.
 Method: call get_schema first, then answer only from read_cypher results. Keep it to 6 queries or fewer, use LIMIT, and do not guess property names: read them from the schema.
 Rules:
 - Cite recall ids (e.g. 17265), plant codes exactly as stored (e.g. FR-25-155-001) and product barcodes.
@@ -32,6 +33,7 @@ Rules:
 OR_SYSTEM = SYSTEM + """
 Graph details (read get_schema for the full list):
 - Recall.id is a string ('17265'); Recall.date is a string 'YYYY-MM-DD' (filter a month with STARTS WITH '2022-09').
+- French notices have numeric ids ('17265'); other countries use '<cc>-<source>-<id>' ids and Recall.country ('DE', 'GB'...), Recall.authority, Recall.title (original language) and Recall.title_en (English, may be empty).
 - Plant.code looks like 'FR-25-155-001' (French approved plant) or 'EMB-29181' (packager code); Plant.n_products and n_recalls are precomputed.
 - Country.code is ISO ('FR', 'DE', 'BE'...). Brand families: BrandFamily.key is a lowercase slug ('nestle', 'carrefour', 'lidl').
 - There is no own-label flag: supermarket own labels are retailer families such as carrefour, auchan, lidl, leclerc, systeme-u, casino, intermarche, aldi, monoprix, franprix, leader-price, paturages, netto, cora, picard.

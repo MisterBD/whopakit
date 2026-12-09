@@ -11,8 +11,8 @@ import build
     ("fr93-006-001ce", [("FR-93-006-001", "FR", "approved")]),
     ("FR 2A.004.001 CE", [("FR-2A-004-001", "FR", "approved")]),
     ("EMB 29039A", [("EMB-29039A", "FR", "packager")]),
-    ("DE BY 12345 EG", [("DE-BY-12345", "DE", "approved")]),
-    ("IT 1234 L CE", [("IT-1234-L", "IT", "approved")]),
+    ("DE BY 12345 EG", [("DE-BY-12345", "DE", "approved"), ("DE-BY12345", "DE", "approved")]),  # both spellings OFF uses
+    ("IT 1234 L CE", [("IT-1234-L", "IT", "approved"), ("IT-1234L", "IT", "approved")]),
     ("", []),
     ("organic EU agriculture", []),
 ])
@@ -81,6 +81,7 @@ def test_mcp_protocol_without_store():
     assert init["result"]["serverInfo"]["name"] == "whopakit-food-tools"
     assert mcp_tools._rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
     names = [t["name"] for t in mcp_tools._rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]]
-    assert names == ["check_barcode", "recall_sister_products", "plant_profile", "why_on_list", "search", "allergen_backtest"]
+    assert names == ["check_barcode", "recall_sister_products", "plant_profile", "why_on_list", "search", "list_recalls",
+                     "recall_cascade_backtest", "allergen_backtest"]
     assert mcp_tools._rpc({"jsonrpc": "2.0", "id": 3, "method": "nope"})["error"]["code"] == -32601
     assert mcp_tools._rpc({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "drop_all"}})["error"]["code"] == -32602

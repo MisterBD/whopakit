@@ -12,10 +12,18 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 import collections
 
-from build import normalize_plant_code, slug, family_of
+from build import normalize_plant_code, slug, family_of, RETAILERS, NOT_A_BRAND
+import cascade_backtest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STORE = os.environ.get("SP_STORE") or os.path.join(HERE, "store", "sameplant.rl")
+# side files of the store (a test server points them at the files of its own build)
+META_FILE = os.environ.get("SP_BUILD_META") or os.path.join(HERE, "store", "build-meta.json")
+DETAILS_FR = os.environ.get("SP_RECALL_DETAILS") or os.path.join(HERE, "data", "recall_details.json")
+DETAILS_EU = os.environ.get("SP_RECALL_DETAILS_EU") or os.path.join(HERE, "data", "recall_details_eu.json")
+# link types of a notice (r.link): how it reaches the graph. Notices linked by brand name or likely product only name
+# no barcode and no plant: they never stand for "this product was recalled"
+GRAPH_LINK = "(r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])"
 
 app = FastAPI(title="Whopakit")
 os.makedirs(os.path.join(HERE, "static"), exist_ok=True)
@@ -100,11 +108,18 @@ def plants_fr():
     return _PLANT_META
 
 
-def _with_plant_names(x):
-    """Walk an answer: plant dicts (code = a plant key) get name/town, rows pointing at a plant get plant_name/plant_town."""
+def _with_plant_names(x, found=None):
+    """Walk an answer: plant dicts (code = a plant key) get name/town, rows pointing at a plant get plant_name/plant_town.
+    Plant codes met as plain strings in lists (e.g. "plants": ["FR-25-155-001"]) are collected in `found`."""
     if isinstance(x, list):
         for v in x:
-            _with_plant_names(v)
+            if isinstance(v, str):
+                if found is not None and "-" in v and v not in found:
+                    m = plants_fr().get(v)
+                    if m and (m.get("name") or m.get("town")):
+                        found[v] = {"name": m.get("name"), "town": m.get("town")}
+            else:
+                _with_plant_names(v, found)
     elif isinstance(x, dict):
         meta = plants_fr()
         c = x.get("code")
@@ -117,12 +132,16 @@ def _with_plant_names(x):
             x["plant_name"], x["plant_town"] = m.get("name"), m.get("town")
         for v in x.values():
             if isinstance(v, (list, dict)):
-                _with_plant_names(v)
+                _with_plant_names(v, found)
     return x
 
 
 def reply(q, **data):
-    return JSONResponse({"data": _with_plant_names(data), "queries": q.log})
+    found = {}
+    _with_plant_names(data, found)
+    if found and "plant_names" not in data:
+        data["plant_names"] = found   # official name and town of the plant codes listed as plain strings
+    return JSONResponse({"data": data, "queries": q.log})
 
 
 @app.get("/")
@@ -143,10 +162,17 @@ MATCH ()-[r]->()
 RETURN count(r) AS rels""")
         meta = {}
         try:
-            meta = json.load(open(os.path.join(HERE, "store", "build-meta.json")))
-        except OSError:
+            meta = json.load(open(META_FILE))
+        except (OSError, ValueError):
             pass
-        return reply(q, counts=counts, relationships=rel[0]["rels"] if rel else 0, meta=meta)
+        rc = q(f"""
+MATCH (r:Recall)-[:ISSUED_IN]->(c:Country)
+RETURN c.code AS code, count(r) AS notices,
+       sum(CASE WHEN {GRAPH_LINK} THEN 1 ELSE 0 END) AS linked
+ORDER BY notices DESC""")
+        # "EU" holds the EU-wide RASFF notifications: a source, not a country of the count
+        return reply(q, counts=counts, relationships=rel[0]["rels"] if rel else 0, meta=meta, recall_countries=rc,
+                     recall_countries_n=len([c for c in rc if c["code"] != "EU"]))
     return cached("stats", go)
 
 
@@ -179,6 +205,14 @@ ALLERGEN_FR = {
     "soybeans": r"\bsoja\b", "sesame-seeds": r"s[ée]same", "mustard": r"moutarde", "celery": r"c[ée]leri",
     "eggs": r"\b(?:œ|oe)ufs?\b", "fish": r"\bpoissons?\b", "crustaceans": r"crustac[ée]", "molluscs": r"mollusque",
     "lupin": r"\blupin", "sulphur-dioxide-and-sulphites": r"sulfite"}
+
+
+def notice_allergens(r):
+    """EU 14 keys of an undeclared-allergen notice: the build's key for European notices (any language), the French
+    keyword list on RappelConso (unchanged)."""
+    if r.get("source") not in (None, "", "rappelconso"):
+        return [a for a in (r.get("allergen") or "").split(",") if a in EU14]
+    return allergens_in_notice(r.get("reason"), r.get("title"))
 
 
 def allergens_in_notice(reason, title):
@@ -218,7 +252,7 @@ RETURN p.nutriscore AS ns, p.nova AS nova, p.greenscore AS gs, p.allergens AS al
 
 def recall_allergens(q, rid, info):
     """For an undeclared-allergen recall: sister products of the same plant that DO contain that allergen."""
-    found = allergens_in_notice(info.get("reason"), info.get("title"))
+    found = notice_allergens(info)
     if not found:
         return None
     rows = q("""
@@ -273,6 +307,7 @@ RETURN pl.code AS plant, p.allergens AS al, p.traces AS tr, collect(r.id) AS rec
         base_size, n_size = 0.0, 0
         recs = q("""
 MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant)
+WHERE r.source IS NULL OR r.source = 'rappelconso'
 RETURN r.id AS id, r.date AS date, r.reason AS reason, r.title AS title, r.url AS url, pl.code AS plant""")
         seen, tested, hits, base, per = set(), 0, 0, 0.0, collections.Counter()
         per_hit, examples = collections.Counter(), []
@@ -307,6 +342,181 @@ RETURN r.id AS id, r.date AS date, r.reason AS reason, r.title AS title, r.url A
     return cached(("allergen_backtest",), go)
 
 
+# ---------------------------------------------------------------- recall cascade backtest (cascade_backtest.py)
+# About 10 s of Python (bootstrap intervals): computed once in the background at startup, then served from memory.
+_CASCADE = {"done": threading.Event(), "res": None, "log": [], "err": None}
+
+
+def _cascade_job():
+    try:
+        q = Q()
+        _CASCADE["res"] = cascade_backtest.compute(q)
+        _CASCADE["log"] = q.log
+    except Exception as e:   # e.g. a store without Recall nodes: the route answers 503, the app keeps running
+        _CASCADE["err"] = f"{type(e).__name__}: {e}"
+        print("cascade backtest unavailable:", _CASCADE["err"])
+    finally:
+        _CASCADE["done"].set()
+
+
+threading.Thread(target=_cascade_job, name="cascade-backtest", daemon=True).start()
+
+
+@app.get("/api/recalls/cascade-backtest")
+def recall_cascade_backtest():
+    """Is a recall at a plant followed by more notices at that plant than chance would predict? French notices, time-aware,
+    against plants of the same size with no recent notice; 95% intervals by bootstrap over plants (cascade_backtest.py)."""
+    _CASCADE["done"].wait(timeout=60)
+    if not _CASCADE["res"]:
+        raise HTTPException(503, "cascade backtest unavailable: " + (_CASCADE["err"] or "still computing"))
+    q = Q()
+    q.log = list(_CASCADE["log"])
+    return reply(q, **_CASCADE["res"])
+
+
+@app.get("/api/allergens/overview")
+def allergens_overview():
+    """The 14 EU label allergens: how many products contain each one (recipe) or may contain it (traces), and every
+    RappelConso notice about an undeclared allergen, with its plant and whether another product of that plant already listed
+    the allergen in Open Food Facts (a lead, not a prediction: OFF data is today's snapshot)."""
+    def go():
+        q = Q()
+        tot = q("""
+MATCH (p:Product)
+RETURN count(p) AS products, sum(CASE WHEN p.has_allergen_info THEN 1 ELSE 0 END) AS with_info""")[0]
+        contains = {r["k"]: r["n"] for r in q("""
+MATCH (p:Product) WHERE p.has_allergen_info
+UNWIND p.allergens AS a
+RETURN a AS k, count(*) AS n""")}
+        traces = {r["k"]: r["n"] for r in q("""
+MATCH (p:Product) WHERE p.has_allergen_info
+UNWIND p.traces AS a
+RETURN a AS k, count(*) AS n""")}
+        recs = q(f"""
+MATCH (r:Recall) WHERE {GRAPH_LINK}
+OPTIONAL MATCH (r)-[:AT_PLANT]->(pl:Plant)
+RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.url AS url, r.image AS image,
+       r.source AS source, r.allergen AS allergen, r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link,
+       collect(pl.code) AS plants""")
+        notices = [dict(r, allergens=notice_allergens(r)) for r in recs]
+        for n in notices:
+            n.pop("allergen", None)
+        notices = [r for r in notices if r["allergens"]]
+        codes = sorted({c for r in notices for c in r["plants"] or []})
+        # what the OTHER products of each plant list (recipe or traces), per notice
+        rows = q("""
+MATCH (pl:Plant)<-[:MADE_AT]-(p:Product) WHERE pl.code IN $codes AND p.has_allergen_info
+OPTIONAL MATCH (r:Recall)-[:RECALLS]->(p)
+RETURN pl.code AS plant, p.allergens AS al, p.traces AS tr, collect(r.id) AS recalls""", {"codes": codes}) if codes else []
+        by = collections.defaultdict(list)
+        for r in rows:
+            by[r["plant"]].append(r)
+        per = collections.Counter()
+        for n in notices:
+            for a in n["allergens"]:
+                per[a] += 1
+            others = [x for c in n["plants"] or [] for x in by.get(c, []) if n["id"] not in (x["recalls"] or [])]
+            if not n["plants"]:
+                n["status"] = "no_plant"
+            elif not others:
+                n["status"] = "no_data"
+            else:
+                handled = set().union(*[set(x["al"] or []) | set(x["tr"] or []) for x in others])
+                n["listed"] = sorted(handled & set(n["allergens"]))
+                n["status"] = "listed" if n["listed"] else "not_listed"
+            n["reason"] = (n["reason"] or "")[:220]
+        notices.sort(key=lambda r: str(r["date"] or ""), reverse=True)
+        return reply(q, products=tot["products"], with_info=tot["with_info"],
+                     allergens=[{"k": a, "contains": contains.get(a, 0), "traces": traces.get(a, 0), "notices": per.get(a, 0)}
+                                for a in EU14],
+                     notices=notices, statuses=dict(collections.Counter(n["status"] for n in notices)))
+    return cached(("allergens_overview",), go)
+
+
+# ---------------------------------------------------------------- multi-hop views (cascade_backtest.NETWORK_QUERY, WHY_QUERY)
+# generic family names that say nothing about who makes the product ('le Marché', 'Terroir'): network card only
+NETWORK_GENERIC = {"le-marche", "marche", "terroir", "terroirs", "du-terroir", "produits-du-terroir", "le-fromager",
+                   "fromager", "le-boucher", "le-charcutier", "le-traiteur", "le-poissonnier", "la-ferme", "nos-produits"}
+# retailers, 'sans-marque' and generic names tie a plant to hundreds of others
+NETWORK_SKIP = sorted(RETAILERS | {"sans-marque"} | NOT_A_BRAND | NETWORK_GENERIC)
+
+
+def _same_commune(a, b):
+    """An EMB packager code and an approved plant of the same French commune (EMB-25155 / FR-25-155-001): one site."""
+    def commune(c):
+        m = re.match(r"^EMB-(\d[0-9AB]\d{3})", c or "") or re.match(r"^FR-(\d{2}|2A|2B)-(\d{3})-", c or "")
+        return (m.group(1) + (m.group(2) if m.lastindex == 2 else "")) if m else None
+    ca, cb = commune(a), commune(b)
+    return bool(ca and cb and ca == cb)
+
+
+_OWN_LABELS = None
+
+
+def own_label_families():
+    """Family keys the front shows as supermarket own labels or retailers: the famType rule of static/sp.js (its RETAIL
+    list: the name, its first two words, or its first word) and the logos roles 'own-label' and 'retailer'. Read once."""
+    global _OWN_LABELS
+    if _OWN_LABELS is None:
+        import unicodedata
+        rset = set()
+        try:
+            m = re.search(r"const RETAIL = \[(.*?)\];", open(os.path.join(HERE, "static", "sp.js"), encoding="utf-8").read(), re.S)
+            rset = set(re.findall(r"'([^']*)'", m.group(1))) if m else set()
+        except OSError:
+            pass
+
+        def norm(x):
+            x = unicodedata.normalize("NFD", x or "")
+            x = "".join(ch for ch in x if not unicodedata.combining(ch)).lower()
+            return re.sub(r"[^a-z0-9+]+", " ", x).strip()
+
+        def retail(name):
+            n = norm(name)
+            if not n:
+                return False
+            w = n.split(" ")
+            return n in rset or " ".join(w[:2]) in rset or (len(w[0]) > 2 and w[0] in rset)
+        # corporate names of the big chains ('Groupe Carrefour', 'CMI (Carrefour Marchandises Internationales)',
+        # 'Marché Franprix'): the chain's key inside the family key; short or common chain names are not searched this way
+        chains = sorted(k for k in RETAILERS if len(k) >= 4 and k not in {
+            "plus", "match", "action", "real", "kiwi", "meny", "coop", "spar", "netto", "penny", "iceland", "centra",
+            "consum", "unes", "sisa", "selex", "maxi", "prisma", "alepa", "metro", "salling", "manor", "costco", "tegut"})
+        chain_re = re.compile(r"(?:^|-)(?:" + "|".join(map(re.escape, chains)) + r")(?:-|$)")
+        rows, _ = run("MATCH (f:BrandFamily) RETURN f.key AS key, f.name AS name")
+        keys = {r["key"] for r in rows if retail(r["name"]) or retail(r["key"].replace("-", " ")) or chain_re.search(r["key"])}
+        try:
+            logos = json.load(open(os.path.join(HERE, "static", "assets", "logos", "logos.json"))).get("logos", {})
+            brands, _ = run("MATCH (b:Brand)-[:IN_FAMILY]->(f:BrandFamily) RETURN b.key AS b, f.key AS f")
+            by_compact = {r["b"].replace("-", ""): r["f"] for r in brands}
+            fam_keys = {r["key"] for r in rows}
+            for k, v in logos.items():
+                if v.get("role") in ("own-label", "retailer"):
+                    fk = by_compact.get(k[2:]) if k.startswith("b:") else (k if k in fam_keys else None)
+                    if fk:
+                        keys.add(fk)
+        except (OSError, ValueError):
+            pass
+        _OWN_LABELS = keys
+    return _OWN_LABELS
+
+
+def plant_network(q, code):
+    """Plants that make products for the same brand families as this plant (retailers, supermarket own labels and
+    'sans-marque' left out: the card is about independent brands sharing plants),
+    with their notices of the last 180 days before the latest one, and no EMB code of the plant's own commune."""
+    last = q("MATCH (r:Recall) RETURN max(r.date) AS d")[0]["d"] or "2026-12-31"
+    since = (datetime.date.fromisoformat(str(last)[:10]) - datetime.timedelta(days=180)).isoformat()
+    skip = sorted(set(NETWORK_SKIP) | own_label_families())   # independent brands only: no retailer, no own label
+    rows = q(cascade_backtest.NETWORK_QUERY, {"code": code, "skip": skip, "since": since})
+    q.log[-1]["params"] = dict(q.log[-1]["params"], skip=f"[{len(skip)} family keys: retailers, own labels, generic names]")
+    rows = [r for r in rows if not _same_commune(code, r["plant"])]
+    # an EMB code in the commune of an approved plant already listed is the same site, seen through its packager code
+    rows = [r for r in rows if not (r["plant"].startswith("EMB-") and any(
+        o is not r and not o["plant"].startswith("EMB-") and _same_commune(o["plant"], r["plant"]) for o in rows))]
+    return {"since": since, "plants": rows[:16]}
+
+
 @app.get("/api/plant/{code}")
 def plant(code: str, lang: str = "en"):
     code = code.strip().upper()
@@ -339,16 +549,17 @@ ORDER BY CASE WHEN p.image = '' THEN 1 ELSE 0 END, size(countries) DESC, size(br
         recalls = q("""
 MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant {code: $code})
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.url AS url, r.image AS image,
-       'health mark' AS via
+       r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link, 'health mark' AS via
 UNION
 MATCH (r:Recall)-[:RECALLS]->(:Product)-[:MADE_AT]->(pl:Plant {code: $code})
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.url AS url, r.image AS image,
-       'barcode' AS via""", p)
+       r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link, 'barcode' AS via""", p)
         seen, recs = set(), []
         for r in sorted(recalls, key=lambda r: r["date"] or "", reverse=True):
             if r["id"] not in seen:
                 seen.add(r["id"]); recs.append(r)
-        return reply(q, plant=info[0], families=fams, links=links, products=prods, recalls=recs[:30],
+        net = plant_network(q, code)
+        return reply(q, plant=info[0], families=fams, links=links, products=prods, recalls=recs[:30], network=net,
                      scores=plant_scores(q, code), additives=_plant_additives_for(q, code, lang))
     return cached(("plant", code, lang), go)
 
@@ -364,14 +575,16 @@ MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant)
 WHERE r.n_siblings > 0
 WITH r, collect(pl.code) AS plants
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.image AS image,
-       r.n_siblings AS siblings, r.n_sibling_families AS families, r.n_sibling_countries AS countries, plants
+       r.n_siblings AS siblings, r.n_sibling_families AS families, r.n_sibling_countries AS countries, plants,
+       r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link
 ORDER BY siblings DESC, countries DESC LIMIT $limit""", {"limit": limit})
         feat = q("""
 MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant)
 WHERE r.id IN $ids
 WITH r, collect(pl.code) AS plants
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.image AS image,
-       r.n_siblings AS siblings, r.n_sibling_families AS families, r.n_sibling_countries AS countries, plants""",
+       r.n_siblings AS siblings, r.n_sibling_families AS families, r.n_sibling_countries AS countries, plants,
+       r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link""",
                  {"ids": FEATURED_RECALLS})
         for f in feat:
             f["featured"] = True
@@ -379,6 +592,48 @@ RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.image
         rows = feat + [r for r in rows if r["id"] not in ids]
         return reply(q, recalls=rows)
     return cached(("rtop", limit), go)
+
+
+# link filter of /api/recalls: a fixed list of conditions (never text from the request inside the Cypher)
+LINK_FILTERS = {"barcode": "r.link CONTAINS 'barcode'", "health_mark": "r.link CONTAINS 'health_mark'",
+                "graph": GRAPH_LINK, "brand_name": "r.link = 'brand_name'", "photo": "r.link CONTAINS 'photo'",
+                "likely_product": "r.link = 'likely_product'"}
+
+
+@app.get("/api/recalls")
+def recalls_list(country: str = "", link: str = "", limit: int = 30, offset: int = 0):
+    """Every notice in the graph, newest first, with its country and how it reaches the graph (r.link). Filters:
+    country (ISO code of the authority), link (barcode, health_mark, graph = barcode or mark, brand_name, photo).
+    Counts per country (for the current link filter) and per link type (for the current country) come with the list."""
+    country = re.sub(r"[^A-Za-z]", "", country or "")[:2].upper()
+    link = link if link in LINK_FILTERS else ""
+    limit, offset = max(1, min(limit, 100)), max(0, min(offset, 20000))
+
+    def go():
+        q = Q()
+        cond = " AND ".join(c for c in [("r.country = $country" if country else ""), LINK_FILTERS.get(link, "")] if c)
+        where = ("WHERE " + cond) if cond else ""
+        p = {"country": country or None, "limit": limit, "offset": offset}
+        rows = q(f"""
+MATCH (r:Recall) {where}
+OPTIONAL MATCH (r)-[:NAMES_BRAND]->(f:BrandFamily)
+WITH r, collect(f.name)[0..3] AS brands_named
+RETURN r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.reason AS reason, r.image AS image,
+       r.brand AS brand, r.country AS country, r.authority AS authority, r.lang AS lang, r.link AS link,
+       r.hazard AS hazard, r.n_siblings AS siblings, brands_named
+ORDER BY date DESC, id SKIP $offset LIMIT $limit""", p)
+        lw = ("WHERE " + LINK_FILTERS[link]) if link else ""
+        by_country = q(f"""
+MATCH (r:Recall) {lw}
+RETURN r.country AS code, count(r) AS n ORDER BY n DESC""")
+        cw = "WHERE r.country = $country" if country else ""
+        links = q(f"""
+MATCH (r:Recall) {cw}
+RETURN r.link AS link, count(r) AS n ORDER BY n DESC""", {"country": country or None})
+        total = sum(c["n"] for c in by_country if not country or c["code"] == country)
+        return reply(q, recalls=rows, total=total, offset=offset, limit=limit, by_country=by_country, by_link=links,
+                     filters={"country": country, "link": link})
+    return cached(("recalls", country, link, limit, offset), go)
 
 
 @app.get("/api/recall/{rid}")
@@ -394,9 +649,19 @@ def recall(rid: str, asof: str = "", country: str = ""):
 MATCH (r:Recall {id: $id})
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.risk AS risk, r.url AS url,
        r.image AS image, r.brand AS brand, r.category AS category, r.health_mark AS health_mark,
-       r.distributors AS distributors""", p)
+       r.distributors AS distributors, r.country AS country, r.authority AS authority, r.lang AS lang,
+       r.source AS source, r.hazard AS hazard, r.pathogen AS pathogen, r.allergen AS allergen, r.link AS link,
+       r.title_en AS title_en, r.gtins_n AS gtins_n, r.lots AS lots""", p)
         if not info:
             raise HTTPException(404, "recall not found")
+        # the weak links, kept apart: brand families the notice names, products a pack photo suggests (never "recalled")
+        named = q("""
+MATCH (r:Recall {id: $id})-[x:NAMES_BRAND]->(f:BrandFamily)
+RETURN f.key AS key, f.name AS name, x.how AS how, x.score AS score ORDER BY score DESC, name""", p)
+        likely = q("""
+MATCH (r:Recall {id: $id})-[x:LIKELY_PRODUCT]->(p:Product)
+RETURN p.code AS code, p.name AS name, p.image AS image, x.score AS score, x.method AS method
+ORDER BY score DESC LIMIT 24""", p)
         recalled = q("""
 MATCH (r:Recall {id: $id})-[:RECALLS]->(p:Product)
 OPTIONAL MATCH (p)-[:HAS_BRAND]->(b:Brand)
@@ -444,11 +709,12 @@ ORDER BY size(own_recalls) DESC, size(sold_in) DESC, CASE WHEN other.image = '' 
         others = q("""
 MATCH (r:Recall {id: $id})-[:AT_PLANT]->(pl:Plant)<-[:AT_PLANT]-(r2:Recall)
 WHERE r2.id <> $id
-RETURN DISTINCT r2.id AS id, r2.date AS date, r2.title AS title, r2.brand AS brand, r2.url AS url
+RETURN DISTINCT r2.id AS id, r2.date AS date, r2.title AS title, r2.brand AS brand, r2.url AS url,
+       r2.country AS country, r2.lang AS lang, r2.title_en AS title_en
 ORDER BY date DESC LIMIT 40""", p)
         allergen_ctx = recall_allergens(q, rid, info[0])
         return reply(q, recall=info[0], recalled=recalled, plants=plants, siblings=siblings, sibling_totals=t0, other_notices=others,
-                     allergen_context=allergen_ctx,
+                     allergen_context=allergen_ctx, names_brands=named, likely_products=likely,
                      cascade=_episode_for(rid), filters={"asof": asof, "country": country})
     return cached(("recall", rid, asof, country), go)
 
@@ -457,11 +723,18 @@ _DETAILS = None
 
 
 def recall_details():
-    """Lot lines, sale period and printed health mark of each notice (data/recall_details.json, from RappelConso)."""
+    """Lot lines, sale period and printed health mark of each notice: data/recall_details.json (RappelConso, made by
+    scripts/recall_details.py) and data/recall_details_eu.json (European notices, written by the build)."""
     global _DETAILS
     if _DETAILS is None:
-        f = os.path.join(HERE, "data", "recall_details.json")
-        _DETAILS = json.load(open(f)) if os.path.exists(f) else {}
+        d = {}
+        for f in (DETAILS_FR, DETAILS_EU):
+            if os.path.exists(f):
+                try:
+                    d.update(json.load(open(f)))
+                except ValueError as e:
+                    print("recall details not loaded:", f, e)
+        _DETAILS = d
     return _DETAILS
 
 
@@ -476,6 +749,7 @@ MATCH (r:Recall {id: $id})-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(o:Product {code:
 OPTIONAL MATCH (o)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
 OPTIONAL MATCH (o)-[:SOLD_IN]->(c:Country)
 RETURN r.id AS recall, r.date AS date, r.title AS title, r.brand AS recall_brand, r.health_mark AS printed_mark,
+       r.title_en AS recall_title_en, r.lang AS recall_lang, r.country AS recall_country, r.authority AS recall_authority,
        r.url AS url, pl.code AS plant, pl.country AS plant_country, pl.n_products AS plant_products,
        o.code AS code, o.name AS name, o.image AS image, o.nutriscore AS nutriscore, o.nova AS nova,
        o.greenscore AS greenscore, o.allergens AS allergens, o.traces AS traces, o.has_allergen_info AS has_allergen_info,
@@ -486,7 +760,8 @@ RETURN r.id AS recall, r.date AS date, r.title AS title, r.brand AS recall_brand
         own = q("""
 MATCH (o:Product {code: $code})<-[:RECALLS]-(r2:Recall)
 WHERE r2.id <> $id
-RETURN r2.id AS id, r2.date AS date, r2.title AS title, r2.reason AS reason, r2.brand AS brand, r2.url AS url
+RETURN r2.id AS id, r2.date AS date, r2.title AS title, r2.reason AS reason, r2.brand AS brand, r2.url AS url,
+       r2.country AS country, r2.lang AS lang, r2.title_en AS title_en, r2.authority AS authority
 ORDER BY date""", p)
         D = recall_details()
         d_ref = datetime.date.fromisoformat(str(d0["date"])[:10])
@@ -497,7 +772,9 @@ ORDER BY date""", p)
             n["days_after"] = (datetime.date.fromisoformat(str(n["date"])[:10]) - d_ref).days
             n["when"] = "before" if n["days_after"] <= 0 else "later"
         det0 = D.get(str(rid), {})
+        chain = q(cascade_backtest.WHY_QUERY, {"rid": rid, "code": code})
         return reply(q, path=d0, own_notices=own, plant_allergens=shared_allergens(q, d0["plant"], code, d0),
+                     chain=chain[0] if chain else None,
                      recall_notice={"fiche": det0.get("fiche", ""), "health_mark": det0.get("health_mark", ""),
                                     "sale_from": det0.get("sale_from", ""), "sale_to": det0.get("sale_to", ""),
                                     "lots": det0.get("lots", [])[:12]})
@@ -574,7 +851,8 @@ _GTIN_RECALLS = None
 
 
 def recalls_by_gtin():
-    """GTIN -> recall ids, from the lot lines of every RappelConso notice (covers products outside our graph too)."""
+    """GTIN -> recall ids, from the lot lines of every notice in the graph, French and European (covers products outside
+    our graph too: a scan of a barcode recalled abroad finds the notice)."""
     global _GTIN_RECALLS
     if _GTIN_RECALLS is None:
         idx = collections.defaultdict(set)
@@ -656,10 +934,10 @@ LIMIT 1""", {"codes": variants})
             rids |= idx.get(v.lstrip("0"), set())
         if prod:
             rids |= {r["id"] for r in q("MATCH (r:Recall)-[:RECALLS]->(p:Product {code: $code}) RETURN r.id AS id", {"code": prod["code"]})}
-        own = q("""
+        own = q(f"""
 MATCH (r:Recall) WHERE r.id IN $ids
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.risk AS risk, r.url AS url, r.image AS image,
-       r.brand AS brand ORDER BY date DESC""", {"ids": sorted(rids)}) if rids else []
+       r.brand AS brand, r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link ORDER BY date DESC""", {"ids": sorted(rids)}) if rids else []
         D = recall_details()
         for n in own:
             det = D.get(str(n["id"]), {})
@@ -668,7 +946,12 @@ RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.risk 
         if not prod:
             live = off_lookup(code)
             return reply(q, product=live, in_graph=False, plants=[], own_recalls=own, plant_recalls=[], sisters=[],
-                         sister_total=0, scores=None, plant_allergens=None)
+                         sister_total=0, scores=None, plant_allergens=None, likely_recalls=[])
+        # a pack photo of a notice suggests this product: shown apart, never as its own recall
+        likely = q(f"""
+MATCH (r:Recall)-[x:LIKELY_PRODUCT]->(p:Product {{code: $code}})
+RETURN r.id AS id, r.date AS date, r.title AS title, r.url AS url, r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link, x.score AS score, x.method AS method
+ORDER BY date DESC LIMIT 12""", {"code": prod["code"]})
         plants = q("""
 MATCH (p:Product {code: $code})-[:MADE_AT]->(pl:Plant)
 RETURN pl.code AS code, pl.country AS country, pl.kind AS kind, pl.n_products AS products, pl.n_families AS families,
@@ -678,7 +961,8 @@ ORDER BY CASE WHEN pl.kind = 'approved' THEN 0 ELSE 1 END, products DESC""", {"c
         prec = q("""
 MATCH (p:Product {code: $code})-[:MADE_AT]->(pl:Plant)<-[:AT_PLANT]-(r:Recall)
 WHERE NOT r.id IN $own
-RETURN DISTINCT r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.url AS url, r.brand AS brand, pl.code AS plant
+RETURN DISTINCT r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.url AS url, r.brand AS brand, pl.code AS plant,
+       r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link
 ORDER BY date DESC LIMIT 12""", {"code": prod["code"], "own": sorted(rids)}) if plants else []
         sis = q("""
 MATCH (p:Product {code: $code})-[:MADE_AT]->(pl:Plant)<-[:MADE_AT]-(o:Product)
@@ -697,6 +981,7 @@ RETURN count(DISTINCT o) AS n""", {"code": prod["code"]}) if plants else [{"n": 
         if add:
             prod.update({k: add[k] for k in ("additives_known", "additives_note", "additives", "our_score")})
         return reply(q, product=prod, in_graph=True, plants=plants, own_recalls=own, plant_recalls=prec, sisters=sis,
+                     likely_recalls=likely,
                      plant_additives=_plant_additives_for(q, main, lang) if main else None,
                      sister_total=tot[0]["n"] if tot else 0,
                      scores=plant_scores(q, main) if main else None,
@@ -724,7 +1009,7 @@ def assortment(body: Assortment):
             codes.append(c)
     if not codes:
         raise HTTPException(400, "barcodes expected")
-    rid = re.sub(r"[^0-9A-Za-z_-]", "", body.recall_id or "")[:20] or None
+    rid = (body.recall_id or "").strip()[:300] or None   # European ids are long and may hold any letter (a query parameter)
     q = Q()
     variants = {c: _gtin_variants(c) for c in codes}
     allv = sorted({v for vs in variants.values() for v in vs})
@@ -739,7 +1024,7 @@ RETURN p.code AS code, p.name AS name, collect(DISTINCT pl.code) AS plants, coll
     if rid:
         rr = q("""
 MATCH (r:Recall {id: $id}) OPTIONAL MATCH (r)-[:AT_PLANT]->(pl:Plant)
-RETURN r.id AS id, r.date AS date, r.title AS title, r.url AS url, collect(pl.code) AS plants""", {"id": rid})
+RETURN r.id AS id, r.date AS date, r.title AS title, r.url AS url, r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link, collect(pl.code) AS plants""", {"id": rid})
         if rr:
             rec = rr[0]
             rec_plants = set(rec["plants"] or [])
@@ -747,7 +1032,8 @@ RETURN r.id AS id, r.date AS date, r.title AS title, r.url AS url, collect(pl.co
     own_ids = {c: sorted({r for v in variants[c] for r in idx.get(v.lstrip("0"), set())}) for c in codes}
     all_ids = sorted({r for ids in own_ids.values() for r in ids})
     notices = {r["id"]: r for r in q("""
-MATCH (r:Recall) WHERE r.id IN $ids RETURN r.id AS id, r.date AS date, r.title AS title, r.url AS url""", {"ids": all_ids})} if all_ids else {}
+MATCH (r:Recall) WHERE r.id IN $ids RETURN r.id AS id, r.date AS date, r.title AS title, r.url AS url, r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link""",
+                 {"ids": all_ids})} if all_ids else {}
     plant_list = sorted({pl for p in prods for pl in p["plants"] or []})
     plant_recalls = collections.defaultdict(list)
     if plant_list:
@@ -804,12 +1090,21 @@ WHERE pl.code STARTS WITH $prefix
 RETURN pl.code AS plant, pl.country AS country, pl.kind AS kind, pl.n_products AS products,
        pl.n_families AS families, pl.n_countries AS countries
 ORDER BY products DESC LIMIT 15""", {"prefix": prefix})
+            if not plants and "-" in prefix:
+                # the same code written with other dashes in Open Food Facts ('DE-EV-1364' / 'DE-EV1364')
+                cc_, _, rest = prefix.partition("-")
+                plants = qq("""
+MATCH (pl:Plant)
+WHERE pl.code STARTS WITH $cc AND replace(pl.code, '-', '') STARTS WITH $compact
+RETURN pl.code AS plant, pl.country AS country, pl.kind AS kind, pl.n_products AS products,
+       pl.n_families AS families, pl.n_countries AS countries
+ORDER BY products DESC LIMIT 15""", {"cc": cc_ + "-", "compact": cc_ + rest.replace("-", "")})
         brands = qq("""
 MATCH (f:BrandFamily)
 WHERE f.key CONTAINS $key
 WITH f LIMIT 8
 MATCH (f)<-[:IN_FAMILY]-(:Brand)<-[:HAS_BRAND]-(p:Product)-[:MADE_AT]->(pl:Plant)
-RETURN f.name AS family, pl.code AS plant, pl.country AS country, pl.n_families AS plant_families,
+RETURN f.name AS family, f.key AS key, pl.code AS plant, pl.country AS country, pl.n_families AS plant_families,
        count(DISTINCT p) AS products
 ORDER BY products DESC LIMIT 20""", {"key": slug(term)}) if slug(term) else []
         products = []
@@ -896,7 +1191,7 @@ def _episode_for(rid):
 @app.get("/api/cascades/top")
 def cascades_top(limit: int = 30):
     q, eps = _all_episodes()
-    return JSONResponse({"data": {"cascades": [{k: v for k, v in e.items() if k != "ids"} for e in eps[:limit]]},
+    return JSONResponse({"data": _with_plant_names({"cascades": [{k: v for k, v in e.items() if k != "ids"} for e in eps[:limit]]}),
                          "queries": q.log})
 
 
@@ -918,7 +1213,7 @@ RETURN pl.code AS code, pl.country AS country, pl.kind AS kind, pl.n_products AS
 MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant {code: $code})
 WHERE r.date >= $start
 RETURN r.id AS id, r.date AS date, r.title AS title, r.brand AS brand, r.reason AS reason, r.url AS url,
-       r.image AS image
+       r.image AS image, r.country AS country, r.lang AS lang, r.title_en AS title_en, r.authority AS authority
 ORDER BY date""", {"code": code, "start": st})
         episode = []
         for r in recs:
@@ -961,3 +1256,4 @@ RETURN r.id AS recall, p.code AS code, p.name AS name, p.image AS image""", {"id
     return cached(("cascade", code, start), go)
 from mcp_tools import router as mcp_tools_router; app.include_router(mcp_tools_router)  # food tools over MCP, /tools/mcp
 from agent_api import router as agent_router; app.include_router(agent_router)  # recall agent (Claude Code + Relate MCP)
+from brands import router as brands_router; app.include_router(brands_router)  # brand pages and recall record, /api/brand(s)

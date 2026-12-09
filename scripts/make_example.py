@@ -5,6 +5,8 @@ Defaults: store/sameplant.rl -> examples/morbier.rl, plant FR-25-155-001.
 The example holds the plant, every product made there, their brands, brand families and countries,
 every recall linked to the plant or to one of those products (with the other plants those recalls name),
 and, when the full store has the additives layer, the additives of those products and their sources.
+From store v9 (recalls from across Europe): the country that issued each of those recalls (ISSUED_IN), the brand
+families of the example they name (NAMES_BRAND) and the products of the example they likely show (LIKELY_PRODUCT).
 The same indexes as the full store are created, so every API route works on the example.
 """
 import os, sys
@@ -33,7 +35,10 @@ pcodes = [x["n"]["code"] for x in plants]
 brands = rows("MATCH (p:Product)-[:HAS_BRAND]->(b:Brand) WHERE p.code IN $codes RETURN DISTINCT properties(b) AS n", {"codes": codes})
 bkeys = [x["n"]["key"] for x in brands]
 fams = rows("MATCH (b:Brand)-[:IN_FAMILY]->(f:BrandFamily) WHERE b.key IN $k RETURN DISTINCT properties(f) AS n", {"k": bkeys})
-countries = rows("MATCH (p:Product)-[:SOLD_IN]->(c:Country) WHERE p.code IN $codes RETURN DISTINCT properties(c) AS n", {"codes": codes})
+countries = rows("""MATCH (c:Country) WHERE EXISTS { MATCH (p:Product)-[:SOLD_IN]->(c) WHERE p.code IN $codes }
+   OR EXISTS { MATCH (r:Recall)-[:ISSUED_IN]->(c) WHERE r.id IN $rids }
+RETURN DISTINCT properties(c) AS n""", {"codes": codes, "rids": rids})
+fkeys = [x["n"]["key"] for x in fams]
 rel = lambda q, p: rows(q, p)
 made = rel("MATCH (p:Product)-[:MADE_AT]->(pl:Plant) WHERE p.code IN $codes AND pl.code IN $pc RETURN p.code AS a, pl.code AS b", {"codes": codes, "pc": pcodes})
 hasb = rel("MATCH (p:Product)-[:HAS_BRAND]->(b:Brand) WHERE p.code IN $codes RETURN p.code AS a, b.key AS b", {"codes": codes})
@@ -41,6 +46,11 @@ infam = rel("MATCH (b:Brand)-[:IN_FAMILY]->(f:BrandFamily) WHERE b.key IN $k RET
 sold = rel("MATCH (p:Product)-[:SOLD_IN]->(c:Country) WHERE p.code IN $codes RETURN p.code AS a, c.code AS b", {"codes": codes})
 rec = rel("MATCH (r:Recall)-[:RECALLS]->(p:Product) WHERE r.id IN $rids AND p.code IN $codes RETURN r.id AS a, p.code AS b", {"rids": rids, "codes": codes})
 atp = rel("MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant) WHERE r.id IN $rids AND pl.code IN $pc RETURN r.id AS a, pl.code AS b", {"rids": rids, "pc": pcodes})
+issued = rel("MATCH (r:Recall)-[:ISSUED_IN]->(c:Country) WHERE r.id IN $rids RETURN r.id AS a, c.code AS b", {"rids": rids})
+names = rel("""MATCH (r:Recall)-[e:NAMES_BRAND]->(f:BrandFamily) WHERE r.id IN $rids AND f.key IN $fk
+RETURN r.id AS a, f.key AS b, e.how AS how, e.score AS score""", {"rids": rids, "fk": fkeys})
+likely = rel("""MATCH (r:Recall)-[e:LIKELY_PRODUCT]->(p:Product) WHERE r.id IN $rids AND p.code IN $codes
+RETURN r.id AS a, p.code AS b, e.score AS score, e.method AS method""", {"rids": rids, "codes": codes})
 # additives layer (store v6 and later): Additive and Source nodes, CONTAINS and EVIDENCE edges
 labels = {x["l"] for x in rows("MATCH (n) RETURN DISTINCT labels(n)[0] AS l")}
 adds = srcs = cont = evid = []
@@ -73,6 +83,11 @@ for q, data in [("MATCH (a:Product {code: r.a}) MATCH (b:Plant {code: r.b}) CREA
                 ("MATCH (a:Product {code: r.a}) MATCH (b:Country {code: r.b}) CREATE (a)-[:SOLD_IN]->(b)", sold),
                 ("MATCH (a:Recall {id: r.a}) MATCH (b:Product {code: r.b}) CREATE (a)-[:RECALLS]->(b)", rec),
                 ("MATCH (a:Recall {id: r.a}) MATCH (b:Plant {code: r.b}) CREATE (a)-[:AT_PLANT]->(b)", atp),
+                ("MATCH (a:Recall {id: r.a}) MATCH (b:Country {code: r.b}) CREATE (a)-[:ISSUED_IN]->(b)", issued),
+                ("MATCH (a:Recall {id: r.a}) MATCH (b:BrandFamily {key: r.b}) "
+                 "CREATE (a)-[:NAMES_BRAND {how: r.how, score: r.score}]->(b)", names),
+                ("MATCH (a:Recall {id: r.a}) MATCH (b:Product {code: r.b}) "
+                 "CREATE (a)-[:LIKELY_PRODUCT {score: r.score, method: r.method}]->(b)", likely),
                 ("MATCH (a:Product {code: r.a}) MATCH (b:Additive {code: r.b}) CREATE (a)-[:CONTAINS]->(b)", cont),
                 ("MATCH (a:Additive {code: r.a}) MATCH (b:Source {id: r.b}) "
                  "CREATE (a)-[:EVIDENCE {role: r.role, signal: r.signal, via: r.via}]->(b)", evid)]:

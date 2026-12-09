@@ -1,12 +1,17 @@
-"""Build the Whopakit Relate store from Open Food Facts + RappelConso.
+"""Build the Whopakit Relate store from Open Food Facts + RappelConso + the European recall files.
 
 Usage: RELATE_TELEMETRY=0 python build.py [extract.tsv.gz]
 
 Inputs, all in data/extract/: off-plants-extract-v2.tsv.gz (Open Food Facts products with an EU plant code),
 rappelconso.json.gz (RappelConso notices) and, optional, off-scores.tsv.gz (Nutri-Score, NOVA, Green-Score,
 allergens; made by scripts/extract_scores.py) and off-additives.tsv.gz (additives, ingredient analysis; made by
-scripts/extract_additives.py). Side files in data/: additives_*.json (additive reference, risk levels, sources) and
-plants_eu.json, plants_fr.json (official names and towns of approved plants).
+scripts/extract_additives.py). Side files in data/: additives_*.json (additive reference, risk levels, sources),
+plants_eu.json, plants_fr.json (official names and towns of approved plants) and recall_titles_en.json (English
+titles of the notices in other languages).
+Optional, not in this repository (docs/EUROPE.md): the European recall files, one <cc>-<source>.jsonl per source in
+data/raw/recalls-eu/ (SP_RECALLS_EU to read another folder), and the links read on their pack photos,
+<cc>-<source>.links.jsonl in data/raw/recalls-links/ (SP_RECALLS_LINKS). Without them the build keeps the French
+notices only, and leaves data/recall_details_eu.json as it is.
 Output: store/sameplant.rl, or the path in SP_STORE_OUT.
 """
 import csv, gzip, json, os, re, sys, time, unicodedata, collections
@@ -33,6 +38,104 @@ FR_RE = re.compile(r"(?<![0-9a-z])(?:fr[\s.\-_]*)?(\d{2}|2a|2b)[\s.\-_]*(\d{3})[
 EMB_RE = re.compile(r"emb[\s.\-_]*([0-9][0-9ab][0-9]{3}[a-z]?)(?![0-9a-z])")
 GEN_RE = re.compile(r"^([a-z]{2})[\s.\-_/]+([a-z0-9][a-z0-9\s.\-_/]*?)[\s.\-_/]+" + SUFFIX + r"$")
 
+# v9, other European oval marks found anywhere in the string, several per string, EC suffix optional: German
+# "DE BY 12345 EG" / "DE NW-10234 EG", Austrian "AT 12345 EG", UK "UK AB123 EC" and post-Brexit "UK AB123" / "GB AB123",
+# Italian "IT 1234 L CE", Spanish "ES 10.12345/M CE", Polish "PL 12345678 WE", Belgian "BE B123 EG", Dutch "NL Z-3018 EG",
+# Swiss "CH 1234", EFTA "IS A973 EFTA", glued "PL22050601UE". French marks stay with FR_RE.
+EU_CC = set("at be bg ch cy cz de dk ee el es fi gb gr hr hu ie is it li lt lu lv mt nl no pl pt ro rs se si sk uk".split())
+MARK_END = set("ce ec eg ek ey es eu ue eb ez we ef ev eo ee eü ke eec ewg cee eeg efta eøs ees".split())
+# Cyrillic and Greek letters printed in marks (BG "ЕО", GR "ΕΚ", "GR 02-ΚΝ-07"), read as the Latin letters they look like
+LOOKALIKE = str.maketrans("еоскαβεζηικμνορτυχ", "eockabezhikmnoptyx")
+# Spanish registry number printed without ES and CE: "26.01038/SO", "RGSEAA 40.012345/B"
+ES_BARE = re.compile(r"(?<![0-9a-z])(\d{2})\.(\d{4,6})\s?/\s?([a-z]{1,3})(?![a-z])")
+# Polish veterinary number (WNI) printed without PL: "WNI 12190301", "weterynaryjny numer identyfikacyjny: 12190301"
+PL_LABEL = r"(?:wni|weterynaryjn\w*\s+numer\w*(?:\s+identyfikacyjn\w*)?|numer\w*\s+weterynaryjn\w*)"
+PL_BARE = re.compile(r"(?<![a-z0-9])" + PL_LABEL + r"\s*:?\s*(?:pl\s*)?(\d{8})(?!\d)")
+CC_ALIAS = {"GB": "UK", "UK": "GB", "EL": "GR", "GR": "EL"}  # OFF holds both spellings
+CC_WORDS = {"italia": "it"}   # the old oval, "ITALIA 42/012 CEE"
+IT_ACTIVITY = {"loa", "cdm", "csm", "gel"}   # 3-letter activity codes of the Italian register ("UE IT 1044 LOA")
+MARK_SPLIT = re.compile(r"[,;|+\n]|\s/\s|\s(?:et|und|and|oder|or|ou|y|en|e|i|og|och)\s")
+GLUED_CC = re.compile(r"^(" + "|".join(sorted(EU_CC)) + r")(\d[a-z0-9]*)$")
+GLUED_UK = re.compile(r"^(uk|gb)([a-z]{2}\d{2,4}[a-z]?)$")
+GLUED_IT = re.compile(r"^(it)([a-z][a-z0-9]*\d[a-z0-9]*)$")   # "ITK034XUE", "ITS5L51"
+GLUED_END = re.compile(r"^([a-z0-9]*\d)(ce|ec|eg|eu|ue|we|ek|eb|ez|ef)$")
+OTHER_CC_BEFORE = re.compile(r"(?<![a-z0-9])(?:" + "|".join(sorted(EU_CC)) + "|" + PL_LABEL + r")[\s.\-_:/]*$")
+
+
+def eu_marks(s):
+    """Oval marks of the other European countries in a lowercased string: [(key, country, 'approved')], keys written the
+    way the Open Food Facts tags are turned into plant codes (country, then the printed parts joined by dashes). When the
+    print splits letters and digits ("UK KU 006 EC"), the same code without its inner dashes follows ("UK-KU006"):
+    Open Food Facts holds both spellings."""
+    s = s.translate(LOOKALIKE)
+    res = [(f"ES-{m.group(1)}-{m.group(2)}-{m.group(3).upper()}", "ES", "approved") for m in ES_BARE.finditer(s)]
+    res += [(f"PL-{m.group(1)}", "PL", "approved") for m in PL_BARE.finditer(s)]
+    for seg in MARK_SPLIT.split(s):
+        toks = [(m.group(0), m.start(), m.end()) for m in re.finditer(r"[a-z0-9üøæå]+", seg)]
+        i = 0
+        while i < len(toks):
+            t, a, _ = toks[i]
+            cc, first = None, []
+            if t in EU_CC or t in CC_WORDS:
+                cc = CC_WORDS.get(t, t)
+            else:
+                g = GLUED_CC.match(t) or GLUED_UK.match(t)
+                if not g and len(t) >= 5:
+                    g = GLUED_IT.match(t)
+                if g:
+                    cc, first = g.group(1), [g.group(2)]
+            if not cc:
+                i += 1
+                continue
+            parts, end, j = list(first), False, i + 1
+            while j < len(toks) and len(parts) < 6:
+                u = toks[j][0]
+                has_digit = any(ch.isdigit() for p in parts for ch in p)
+                if u in MARK_END and has_digit:
+                    end = True; j += 1
+                    break
+                if u.isalpha() and len(u) > 2:
+                    # Italian activity codes after the number ("UE IT 1044 LOA", "IT 467 CDM"), at the end of the mark
+                    if cc == "it" and u in IT_ACTIVITY and has_digit and (j + 1 == len(toks) or toks[j + 1][0] in MARK_END):
+                        parts.append(u); j += 1
+                        continue
+                    break
+                if u in EU_CC and j + 1 < len(toks) and any(ch.isdigit() for ch in toks[j + 1][0]):
+                    if has_digit:
+                        break  # the next mark starts
+                    if cc != "de":  # German states keep their letters ("DE BE 10001 EG" is Berlin)
+                        parts = None  # "is IE 4008 EC": the first two letters were a word, the mark starts here
+                        break
+                parts.append(u); j += 1
+            if parts is None:
+                i = j
+                continue
+            if parts:
+                g = GLUED_END.match(parts[-1])
+                if g and len(g.group(1)) >= 3:
+                    parts[-1], end = g.group(1), True
+                elif first and cc == "it" and re.match(r"^[a-z0-9]{3,}(ue|ce)$", parts[-1]):
+                    parts[-1], end = parts[-1][:-2], True   # "ITK034XUE": IT K034X UE
+            if cc == "pl" and parts and all(p.isdigit() for p in parts) and sum(len(p) for p in parts) == 8:
+                parts = ["".join(parts)]   # "PL 1219 0301 WE": a Polish number is always 8 digits
+            digits = sum(ch.isdigit() for p in parts for ch in p)
+            before = seg[:a].rstrip()
+            prev = toks[i - 1][0] if i else ""
+            at_start = not before or before[-1] in ":(#" or (prev in MARK_END if i else True)
+            # any digit count after "UE IT" / "CE IT" ("UE IT 17"), and for an Italian mark that fills its field ("IT Q8C3N")
+            relaxed = prev in ("ue", "ce", "ec", "eu") or (cc == "it" and at_start and j == len(toks))
+            need = 1 if end or relaxed else 3
+            if parts and digits >= need and (end or at_start):
+                key = cc.upper() + "-" + "-".join(p.upper() for p in parts)
+                keys = [key] + ([cc.upper() + "-" + "".join(p.upper() for p in parts)] if len(parts) > 1 else [])
+                alias = CC_ALIAS.get(cc.upper())
+                for k in keys + ([alias + k[2:] for k in keys] if alias else []):
+                    res.append((k, k[:2], "approved"))
+                i = j
+            else:
+                i += 1
+    return res
+
 
 def normalize_plant_code(raw):
     """Return list of (key, country, kind) found in a raw health mark string."""
@@ -44,6 +147,9 @@ def normalize_plant_code(raw):
         out.append(("EMB-" + m.group(1).upper(), "FR", "packager"))
     s2 = EMB_RE.sub(" ", s)
     for m in FR_RE.finditer(s2):
+        if not m.group(0).startswith("fr") and (OTHER_CC_BEFORE.search(s2[:m.start()]) or (
+                re.search(r"\d{6}$", m.group(0)) and re.match(r"\s?/\s?[a-z]{1,3}(?![a-z])", s2[m.end():]))):
+            continue  # v9: "PL 12345678 WE" is Polish and "40.012345/B" Spanish, not FR-12-345-678 / FR-40-012-345
         out.append((f"FR-{m.group(1).upper()}-{m.group(2)}-{m.group(3)}", "FR", "approved"))
     if not out:
         m = GEN_RE.match(s2.strip())
@@ -51,6 +157,7 @@ def normalize_plant_code(raw):
             num = re.sub(r"[\s.\-_/]+", "-", m.group(2)).strip("-").upper()
             cc = m.group(1).upper()
             out.append((f"{cc}-{num}", cc, "approved"))
+    out += eu_marks(s2)  # v9: appended after the v8 keys, which keep their place (codes[0] is the search prefix)
     seen, res = set(), []
     for k in out:
         if k[0] not in seen:
@@ -294,6 +401,761 @@ def merge_additives(products, made_at):
             "plants": plant_agg, "n_scored": n_score}
 
 
+# ---------------------------------------------------------------- recalls: RappelConso + European sources (common format)
+# Every source is read as records of the common format (docs/EUROPE.md): RappelConso is converted on the fly, the
+# European collectors write one <cc>-<source>.jsonl per source. French ids stay the RappelConso ids (the app links by id).
+RAPPELCONSO = os.path.join(PREP, "rappelconso.json.gz")
+RECALLS_EU = os.environ.get("SP_RECALLS_EU") or os.path.join(HERE, "data", "raw", "recalls-eu")
+# extra links read on the notices' pack photos: <cc>-<source>.links.jsonl, merged when present
+RECALLS_LINKS = os.environ.get("SP_RECALLS_LINKS") or os.path.join(HERE, "data", "raw", "recalls-links")
+# English titles of the notices in other languages (scripts/translate_titles.py), keyed by notice id
+TITLES_EN = os.environ.get("SP_TITLES_EN") or os.path.join(HERE, "data", "recall_titles_en.json")
+# lot lines of the European notices for the app's barcode index; data/recall_details.json stays RappelConso only
+DETAILS_EU = os.environ.get("SP_DETAILS_EU_OUT") or (
+    os.path.splitext(STORE)[0] + "-recall_details_eu.json" if os.environ.get("SP_STORE_OUT")
+    else os.path.join(HERE, "data", "recall_details_eu.json"))
+RC_AUTHORITY = "DGCCRF / DGAL (RappelConso)"
+HAZARDS = ("microbiological", "allergen", "foreign_body", "chemical", "physical", "labelling", "other")
+# Keyword maps (fr, en, de, it, es, nl, pl, pt, nordic), tried in this order: the first family that matches wins.
+PATHOGEN_RE = [
+    ("listeria", r"list[eé]ri"), ("salmonella", r"salmonel"),
+    ("e_coli", r"\be\.?\s?coli|escherichia|\bstec\b|\bvtec\b|\behec\b|shiga"),
+    ("clostridium", r"botuli|clostridi"), ("norovirus", r"norovirus"),
+    ("hepatitis_a", r"h[ée]patit[ei]s?\s*a\b|hepatitis[\s-]a\b"), ("bacillus_cereus", r"bacillus|cereus"),
+    ("staphylococcus", r"staphylo"), ("vibrio", r"vibrio"), ("campylobacter", r"campylobact"),
+    ("cronobacter", r"cronobacter|sakazakii"), ("yersinia", r"yersinia"), ("brucella", r"brucell"),
+    ("shigella", r"shigell"), ("anisakis", r"anisaki"), ("toxoplasma", r"toxoplasm"),
+    ("mould", r"moisissure|\bmou?lds?\b|mouldy|schimmel|muffa|\bmoho|ple[śs][ńn]|bolor|mögel|skimmel")]
+HAZARD_RE = [
+    ("microbiological", "|".join(p for _, p in PATHOGEN_RE) +
+     r"|microbio|mikrobio|bact[ée]ri|bakteri|contaminants? biologiques|\bgerm(?:es|s)?\b|\bkeim|levure|yeast|\bhefe"
+     r"|lievit|levadura|enterobact|coliform|toxine botul|parasit"),
+    ("allergen", r"allerg|alerg|allergeen"),
+    ("foreign_body", r"corps [ée]trangers?|morceaux? de (?:verre|m[ée]tal|plastique|bois)|fragments? de|particules? de"
+     r"|inertes|insectes?|larves?|[ée]clats? de verre|foreign (?:body|bodies|matter|material|object)"
+     r"|pieces? of (?:glass|metal|plastic|wood|rubber)|(?:glass|metal|plastic|wood) (?:pieces|fragments|particles|shards)"
+     r"|\binsects?\b|fremdk[öo]rper|glassplitter|glasscherben|metallteil|metallsplitter|metallstück|kunststoffteil"
+     r"|kunststoffstück|plastikteil|insekt|corp[io] estrane|frammenti di|pezzi di (?:vetro|metallo|plastica)|insett"
+     r"|cuerpos? extra[ñn]|fragmentos? de|trozos? de|vreemde? (?:voorwerp|deeltje|bestandd)|stukjes? (?:glas|metaal|plastic)"
+     r"|glasscherf|ciał[oa] obc|corpos? estranho|främmande föremål|fremmedlegeme"),
+    ("chemical", r"chimi|chemi|qu[íi]mic|pesticid|pestizid|fitosanit|phytosanit|aflatox|mycotox|mykotox|ochratox|patulin"
+     r"|deoxyniv|zearal|alcalo[ïi]d|alkalo|datura|atropin|scopolamin|histamin|dioxin|\bpcb|m[ée]taux lourds|heavy metal"
+     r"|schwermetal|metalli pesanti|metales pesados|\bplomb\b|\blead\b|\bblei\b|cadmium|mercur|quecksilber|arsenic|arsen\b"
+     r"|ethylene oxide|oxyde d.?[ée]thyl|ethylenoxid|ossido di etilene|[óo]xido de etileno|chloro[ée]thanol|chlorethanol"
+     r"|substances? interdite|unauthori[sz]ed (?:substance|ingredient|novel)|nicht zugelassen|non autoris|m[ée]dicaments v[ée]t"
+     r"|veterinary|tierarzneimittel|additif|additive|zusatzstoff|hydrocarbures|\bpah\b|benzo\W?a\W?pyren|acrylamid"
+     r"|mineral oil|huile min[ée]rale|mineral[öo]l|biotox|toxines? (?:marines|endog)|ciguat|tetrodotox|toxin|nitrit|melamin"
+     r"|sudan|cbd|cannabidiol|\bthc\b|alcool m[ée]thylique|methanol"),
+    ("physical", r"blessure|injur|verletz|lesion|lesi[óo]n|[ée]touffement|chok|ersticken|erstick|soffoc|asfixia|suffocat"
+     r"|stikken|dommages internes|internal damage|d[ée]faut de fabrication|d[ée]faut d.[ée]tanch[ée]it[ée]|leak|undicht"
+     r"|bomb[ée]|gonfl|swollen|bloat|aufgebl|projectile|explos|sertissage|sharp|scharfkantig|tagliente|cortante|coupant"),
+    ("labelling", r"[ée]tiquet|label|kennzeichn|etikett|etichett|etiquet|etiket|oznakow|date limite|\bdlc\b|\bddm\b"
+     r"|best before|use by|\bmhd\b|mindesthaltbar|verbrauchsdatum|traduction|translation|[üu]bersetz")]
+ALLERGEN_RE = {
+    "milk": r"\blait\b|lactose|\bmilk|\bmilch|\blatte\b|\bleche\b|\bmelk\b|\bmlek[oa]|mj[öo]lk|m[æa]lk\b|\bleite\b|lapte|maito",
+    "eggs": r"\b(?:œ|oe)ufs?\b|\beggs?\b|\beier?\b|\buov[oa]|\bhuevos?\b|\beieren\b|\bjaj|\bägg|\bæg\b|\bovos?\b",
+    "gluten": r"gluten|\bbl[ée]\b|froment|wheat|weizen|frumento|\btrigo|tarwe|pszen|\bvete\b|hvede|\borge\b|barley|gerste"
+              r"|seigle|\brye\b|roggen|avoine|\boats?\b|hafer|[ée]peautre|spelt|dinkel",
+    "peanuts": r"arachide|cacahu|peanut|erdn[üu]ss|arachid|\bman[íi]\b|pinda|orzesz(?:ki|ek) ziem|jordn[öø]t|amendoim",
+    "nuts": r"fruits? [àa] coques?|noisette|\bnoix\b(?! de coco)|amande|pistache|cajou|tree nuts?|\bnuts?\b|hazelnut|almond"
+            r"|walnut|cashew|pecan|pistachio|macadamia|schalenfr|haseln[üu]ss|\bmandel|waln[üu]ss|nocciol|mandorl"
+            r"|frutta a guscio|frutos? de c[áa]scara|avellana|almendra|\bnoten\b|hazelno|amandel|orzech|migdał|n[öø]tter|n[øo]dder",
+    "soybeans": r"\bsoja|\bsoy|\bsoia|\bsója",
+    "sesame-seeds": r"s[ée]sam|sesam|sezam",
+    "mustard": r"moutarde|mustard|\bsenf\b|senape|mostaza|mosterd|gorczyc|\bsenap|sennep|mostarda",
+    "celery": r"c[ée]leri|celery|sellerie|sedano|\bapio\b|selderij|seler|selleri|\baipo\b",
+    "fish": r"\bpoissons?\b|\bfish\b|\bfisch\b|\bpesce\b|pescado|\bvis\b|\bryb|\bfisk\b|\bpeixe\b",
+    "crustaceans": r"crustac|krebstier|krustent|skorupiak|kr[äa]ftdjur|krebsdyr|shrimp|prawn|crevette|garnele",
+    "molluscs": r"mollus|weichtier|weekdier|mi[ęe]czak|bl[öø]tdjur|bl[øo]ddyr",
+    "lupin": r"lupin|lupine|lupino|altramuz|łubin",
+    "sulphur-dioxide-and-sulphites": r"sulfit|sulphit|sulphur dioxide|anhydride sulfureux|dioxyde de soufre|schwefel"
+                                     r"|solfit|sulfiet|siarczyn|\bso2\b"}
+# collectors may use the short SPEC names: map them to the EU 14 keys of the products (milk, soybeans, sesame-seeds...)
+ALLERGEN_KEY = {"soy": "soybeans", "soya": "soybeans", "soybean": "soybeans", "sesame": "sesame-seeds",
+                "sulphites": "sulphur-dioxide-and-sulphites", "sulfites": "sulphur-dioxide-and-sulphites",
+                "sulphite": "sulphur-dioxide-and-sulphites", "egg": "eggs", "nut": "nuts", "tree-nuts": "nuts",
+                "peanut": "peanuts", "mollusc": "molluscs", "mollusks": "molluscs", "crustacean": "crustaceans"}
+
+
+def pathogen_in(t):
+    return next((k for k, p in PATHOGEN_RE if re.search(p, t)), "")
+
+
+def allergens_in(t):
+    t = re.sub(r"noix de (?:saint|st)[- ]jacques", "", t)
+    return ",".join(a for a in EU14 if re.search(ALLERGEN_RE[a], t))
+
+
+def classify_hazard(text):
+    """(hazard, pathogen, allergen) from a notice's reason, risk or title, any of the languages above."""
+    t = (text or "").lower()
+    hazard = next((h for h, p in HAZARD_RE if re.search(p, t)), "other")
+    return (hazard, pathogen_in(t) if hazard == "microbiological" else "",
+            allergens_in(t) if hazard == "allergen" else "")
+
+
+def allergen_keys(v):
+    items = v if isinstance(v, list) else re.split(r"[,;|/]", str(v or ""))
+    out = []
+    for x in items:
+        k = re.sub(r"[^a-z]+", "-", str(x).strip().lower()).strip("-")
+        k = ALLERGEN_KEY.get(k, k)
+        if k in EU14 and k not in out:
+            out.append(k)
+    return ",".join(out)
+
+
+def rappelconso_records(path=RAPPELCONSO):
+    """RappelConso export -> common records (latest version of each notice). Extra keys keep the v8 Recall properties
+    exactly: risk (risques_encourus) and the v8 title rule (brand + model, else the label)."""
+    latest = {}
+    plain = path[:-3] if path.endswith(".gz") else path   # the committed extract is gzipped; a fresh export is not
+    src = gzip.open(path, "rt", encoding="utf-8") if os.path.exists(path) and path.endswith(".gz") else open(plain, encoding="utf-8")
+    for r in json.load(src):
+        k = r.get("numero_fiche") or r.get("id")
+        if k not in latest or (r.get("numero_version") or 0) > (latest[k].get("numero_version") or 0):
+            latest[k] = r
+    out = []
+    for r in latest.values():
+        gtins, lots, bbs = [], [], []
+        for ident in r.get("identification_produits") or []:
+            p = (str(ident).split("$") + ["", "", "", ""])[:4]
+            g = re.sub(r"\D", "", p[0])
+            if len(g) >= 8:
+                gtins.append(g)
+            if p[1].strip() and p[1].strip() not in lots:
+                lots.append(p[1].strip())
+            if p[3].strip() and p[3].strip()[:10] not in bbs:
+                bbs.append(p[3].strip()[:10])
+        imgs = re.split(r"[\s|]+", (r.get("liens_vers_les_images") or "").strip())
+        brand, model = (r.get("marque_produit") or "").strip(), (r.get("modeles_ou_references") or "").strip()
+        title = " ".join(x for x in [brand, model] if x)
+        reason, risk = r.get("motif_rappel") or "", r.get("risques_encourus") or ""
+        hz = classify_hazard(risk + " | " + reason)
+        out.append({"id": str(r.get("id")), "country": "FR", "authority": RC_AUTHORITY, "source": "rappelconso",
+                    "url": r.get("lien_vers_la_fiche_rappel") or "", "date": (r.get("date_publication") or "")[:10],
+                    "lang": "fr", "title": title or r.get("libelle") or "", "title_en": "", "brand": r.get("marque_produit") or "",
+                    "product": model, "category": r.get("sous_categorie_produit") or "", "gtins": gtins, "lots": lots,
+                    "best_before": bbs, "health_marks": [r["marque_salubrite"]] if r.get("marque_salubrite") else [],
+                    "reason": reason, "hazard": hz[0], "pathogen": hz[1], "allergen": hz[2],
+                    "image": imgs[0] if imgs and imgs[0] else "",
+                    "distributors": (r.get("distributeurs") or "").replace("¤", ", "), "countries_sold": [],
+                    "licence": "Licence Ouverte / Open Licence 2.0", "risk": risk,
+                    "_food": r.get("categorie_produit") == "alimentation"})
+    return out
+
+
+def _txt(v):
+    if isinstance(v, list):
+        return ", ".join(str(x).strip() for x in v if str(x).strip())
+    return "" if v is None else str(v).strip()
+
+
+def _lst(v):
+    if isinstance(v, list):
+        return [str(x).strip() for x in v if str(x).strip()]
+    return [x.strip() for x in str(v).split(",") if x.strip()] if v else []
+
+
+# Sources left out of the graph entirely (records, photo links and titles): their terms forbid re-use without the
+# authority's written consent.
+EXCLUDED_SOURCES = {
+    "at-ages": "AGES terms: all rights reserved, no re-use without written consent",
+    "lu-securite-alimentaire": "public.lu terms: personal and private use only, no reproduction without written consent",
+}
+
+
+NO_BRAND_SOURCES = {"rasff"}   # sources whose notices never print a brand (context only, see SUMMARY-central-west.md)
+
+
+def excluded_source(fn):
+    """'at-ages.jsonl' or 'at-ages.links.jsonl' -> the reason it is left out, else ''."""
+    return EXCLUDED_SOURCES.get(fn.split(".", 1)[0], "")
+
+
+def eu_records(folder=RECALLS_EU):
+    """Every <cc>-<source>.jsonl of the European collectors, cleaned to the common format. Returns (records, per-file
+    stats). Lines without an id or a two-letter country are skipped and counted; a repeated id keeps its last line.
+    Only the "health_marks" field is ever read as a plant code (never the free text, where company numbers, lot codes
+    and postcodes look like marks). The sources of EXCLUDED_SOURCES are counted and skipped."""
+    recs, stats = {}, {}
+    files = sorted(f for f in os.listdir(folder) if f.endswith(".jsonl") and not f.endswith(".links.jsonl")) \
+        if os.path.isdir(folder) else []
+    for fn in files:
+        if excluded_source(fn):
+            with open(os.path.join(folder, fn), encoding="utf-8", errors="replace") as f:
+                stats[fn] = collections.Counter({"excluded_reuse_terms": sum(1 for line in f if line.strip())})
+            continue
+        st = stats[fn] = collections.Counter()
+        with open(os.path.join(folder, fn), encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                st["lines"] += 1
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    st["bad_json"] += 1
+                    continue
+                rid, cc = _txt(r.get("id")), _txt(r.get("country")).upper()
+                cc = {"UK": "GB", "EL": "GR"}.get(cc, cc)
+                if not rid or not re.match(r"^[A-Z]{2}$", cc):
+                    st["no_id_or_country"] += 1
+                    continue
+                if rid in recs:
+                    st["duplicate_id"] += 1
+                title, reason, product = _txt(r.get("title")), _txt(r.get("reason")), _txt(r.get("product"))
+                text = " | ".join([reason, title, product]).lower()
+                hazard = _txt(r.get("hazard")).lower()
+                hazard = hazard if hazard in HAZARDS else classify_hazard(text)[0]
+                pathogen = re.sub(r"[^a-z_]+", "_", _txt(r.get("pathogen")).lower()).strip("_")
+                pathogen = pathogen_in(pathogen.replace("_", " ")) or pathogen  # "e. coli", "Listeria" -> our keys
+                if hazard == "microbiological" and not pathogen:
+                    pathogen = pathogen_in(text)
+                # lots and dates as printed, without the column labels some pages repeat ("Batch Code", "Use By Date");
+                # a barcode written in the lot field ("Barcode: 4061459455298") goes to the barcodes
+                lots = [x for x in _lst(r.get("lots")) if re.search(r"\d", x)]
+                gtins = _lst(r.get("gtins")) + [g for x in lots
+                                                for g in re.findall(r"(?:barcode|ean|gtin)\D{0,5}(\d{8,14})", x, re.I)]
+                allergen = allergen_keys(r.get("allergen"))
+                if hazard == "allergen" and not allergen:
+                    allergen = allergens_in(text)
+                hm = r.get("health_marks")
+                marks = _lst(hm) if isinstance(hm, list) else [_txt(hm)] if _txt(hm) else []
+                # an approval number copied into the barcodes ("PL 20041601 WE" -> "20041601") is not a barcode
+                mark_digits = {d for m in marks for d in re.findall(r"\d+", m) + [re.sub(r"\D", "", m)]}
+                recs[rid] = {
+                    "id": rid, "country": cc, "authority": _txt(r.get("authority")), "source": _txt(r.get("source")),
+                    "url": _txt(r.get("url")), "date": _txt(r.get("date"))[:10], "lang": _txt(r.get("lang")).lower(),
+                    "title": title or product, "title_en": _txt(r.get("title_en")), "brand": _txt(r.get("brand")),
+                    "product": product, "category": _txt(r.get("category")),
+                    "gtins": list(dict.fromkeys(g for g in (re.sub(r"\D", "", x) for x in gtins)
+                                                if 8 <= len(g) <= 14 and g not in mark_digits)),
+                    "lots": lots, "best_before": [x for x in _lst(r.get("best_before")) if re.search(r"\d", x)],
+                    "health_marks": marks,
+                    "reason": reason, "hazard": hazard, "pathogen": pathogen if hazard == "microbiological" else "",
+                    "allergen": allergen if hazard == "allergen" else "", "image": _txt(r.get("image")),
+                    "distributors": _txt(r.get("distributors")), "countries_sold": _lst(r.get("countries_sold")),
+                    "licence": _txt(r.get("licence")), "risk": "", "_file": fn, "_food": True}
+                st["records"] += 1
+    return list(recs.values()), stats
+
+
+def plant_matcher(plants):
+    """Raw health mark -> graph plant codes. Exact key first; for the other European countries also the same code
+    written without its inner dashes (OFF keeps the spacing of each pack: 'DE-BY-13049' and 'DE-BY13049' are one
+    plant split in two nodes, both are linked). French and EMB keys stay exact (FR_RE already writes them one way)."""
+    def compact(code):
+        cc, _, rest = code.partition("-")
+        return cc + "-" + rest.replace("-", "")
+    idx = collections.defaultdict(set)
+    for k in plants:
+        if not k.startswith(("FR-", "EMB-")):
+            idx[compact(k)].add(k)
+
+    def match(raw):
+        res = []
+        for k, cc, kind in normalize_plant_code(raw):
+            hits = [k] if k in plants else []
+            if cc != "FR" and kind == "approved":
+                hits += sorted(idx.get(compact(k), set()) - {k})
+            for h in hits:
+                if h not in res:
+                    res.append(h)
+        return res
+    return match
+
+
+BARE_MARK = re.compile(r"[A-Za-z]{0,3}[\s.\-]?\d{3,8}[A-Za-z]?")
+
+
+def recall_node(rec):
+    """Recall node properties. The v8 ones keep their v8 values for RappelConso; the v9 ones say where the notice
+    comes from (country, authority, lang, source) and what it is about (hazard, pathogen, allergen)."""
+    lots = ", ".join(rec["lots"])
+    return {"id": rec["id"], "date": rec["date"], "title": rec["title"][:200], "reason": rec["reason"][:400],
+            "risk": rec.get("risk", "")[:300], "url": rec["url"], "image": rec["image"], "brand": rec["brand"][:80],
+            "category": rec["category"], "health_mark": ", ".join(rec["health_marks"])[:60],
+            "distributors": rec["distributors"][:200], "country": rec["country"], "authority": rec["authority"],
+            "lang": rec["lang"], "source": rec["source"], "hazard": rec["hazard"], "pathogen": rec["pathogen"],
+            "allergen": rec["allergen"], "gtins_n": len(set(rec["gtins"])),
+            "lots": lots if len(lots) <= 120 else lots[:117].rsplit(", ", 1)[0] + " ...",
+            "title_en": rec.get("title_en", "")[:200]}
+
+
+def lot_lines(rec):
+    """recall_details-style lot lines of a European notice. The common format does not tie a lot to a barcode: every
+    barcode gets the notice's lots, one line per best-before date as printed."""
+    if not (rec["gtins"] or rec["lots"] or rec["best_before"]):
+        return []
+    lot = ", ".join(rec["lots"])[:120]
+    dates = rec["best_before"] or [""]
+    lines = [{"gtin": g, "lot": lot, "date_type": "best before" if d else "", "date": d[:10]}
+             for g in (rec["gtins"] or [""]) for d in dates]
+    # barcodes read on the pack photo (recalls-links): a line each, so that a scan of that barcode finds the notice
+    lines += [{"gtin": g, "lot": "", "date_type": "", "date": "", "photo": True}
+              for g in rec.get("_photo_gtins", []) if g not in rec["gtins"]]
+    return lines[:60]
+
+
+def _items(v, keys):
+    """A list of strings from a list of strings or of dicts (first key found among `keys`), or one string."""
+    out = []
+    for x in (v if isinstance(v, list) else [v] if v else []):
+        if isinstance(x, dict):
+            x = next((x[k] for k in keys if x.get(k)), "")
+        x = str(x or "").strip()
+        if x:
+            out.append(x)
+    return out
+
+
+def load_links(folder=RECALLS_LINKS):
+    """Links read on the pack photos of the notices, by notice id: barcodes and health marks (they
+    give RECALLS and AT_PLANT like the notice's own ones, the link type gets '+photo'), and likely products (a
+    LIKELY_PRODUCT edge with its score and method, never a RECALLS). Missing folder or files: nothing to merge."""
+    out, n = {}, collections.Counter()
+    files = sorted(f for f in os.listdir(folder) if f.endswith(".links.jsonl")) if os.path.isdir(folder) else []
+    for fn in files:
+        if excluded_source(fn):
+            n["excluded_files"] += 1
+            continue
+        with open(os.path.join(folder, fn), encoding="utf-8", errors="replace") as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    n["bad_json"] += 1
+                    continue
+                rid = str(r.get("id") or "").strip()
+                if not rid:
+                    continue
+                e = out.setdefault(rid, {"gtins": [], "marks": [], "likely": [], "lines": 0})
+                e["lines"] += 1
+                e["gtins"] += [g for g in (re.sub(r"\D", "", x) for x in _items(r.get("gtins"), ("gtin", "code", "value")))
+                               if 8 <= len(g) <= 14 and g not in e["gtins"]]
+                e["marks"] += [m for m in _items(r.get("health_marks"), ("mark", "raw", "text", "value")) if m not in e["marks"]]
+                for x in r.get("products_likely") or []:
+                    if isinstance(x, dict):
+                        code = re.sub(r"\D", "", str(x.get("code") or x.get("gtin") or ""))
+                        sc = x.get("score")
+                        e["likely"].append({"code": code, "score": float(sc) if isinstance(sc, (int, float)) else None,
+                                            "method": str(x.get("method") or "")[:60]})
+                    elif str(x).strip():
+                        e["likely"].append({"code": re.sub(r"\D", "", str(x)), "score": None, "method": ""})
+                n["lines"] += 1
+    if files:
+        print(f"  photo links: {len(files)} files, {n['lines']} lines, {len(out)} notices" +
+              (f", {n['bad_json']} bad lines" if n["bad_json"] else ""))
+    return out
+
+
+def load_recalls(products, plants, countries, brand_data=None):
+    """Recall nodes, RECALLS (barcode), AT_PLANT (health mark), ISSUED_IN and NAMES_BRAND edges from RappelConso and
+    the European files. A notice enters the graph when it links to a product or a plant (the v8 rule) or, with
+    brand_data (brands, families, in_family, has_brand), when its brand names a brand family (link = 'brand_name')."""
+    t = time.time()
+    rc = rappelconso_records()
+    eu, eu_stats = eu_records()
+    for fn, st in eu_stats.items():
+        print(f"  recalls file {fn}: " + ", ".join(f"{k} {v}" for k, v in sorted(st.items())))
+    by_stripped = {c.lstrip("0"): c for c in products}
+    match = plant_matcher(plants)
+    names = {}
+    for s, c in ISO.items():
+        if c and c not in names:
+            names[c] = s.replace("-", " ").title()
+    recalls, recalls_prod, recalls_plant, issued_in, details_eu = {}, set(), set(), set(), {}
+    per = collections.defaultdict(collections.Counter)
+    bmatch = brand_matcher(brand_index(*brand_data, products)) if brand_data else None
+    names_brand, fams_named = [], collections.defaultdict(set)
+    links, likely = load_links(), []
+    # photo-link lines whose notice id is not in the collector files (re-keyed ids, excluded sources): dropped, counted
+    known = {r["id"] for r in rc} | {r["id"] for r in eu}
+    unknown = [rid for rid in links if rid not in known]
+    links_unknown = {"ids": len(unknown), "lines": sum(links[rid]["lines"] for rid in unknown),
+                     "examples": sorted(unknown)[:10]}
+    for rid in unknown:
+        del links[rid]
+    if unknown:
+        print(f"  photo links dropped, id not in the collector files: {links_unknown['ids']} ids, "
+              f"{links_unknown['lines']} lines")
+    titles = {}
+    try:
+        titles = json.load(open(TITLES_EN, encoding="utf-8")).get("titles", {})
+    except (OSError, ValueError):
+        pass
+
+    def marks_to_plants(marks, cc, have):
+        res = []
+        for hm in marks:
+            ks = match(hm)
+            if not ks and cc != "FR" and BARE_MARK.fullmatch(hm.strip()):
+                ks = match(f"{cc} {hm}")  # an Irish notice printing "4008" for the mark IE 4008 EC
+            res += [k for k in ks if k not in have and k not in res]
+        return res
+    for rec in rc + eu:
+        cc = rec["country"]
+        per[cc]["notices"] += 1
+        gt = set()
+        for g in rec["gtins"]:
+            if len(g) >= 8 and g.lstrip("0") in by_stripped:
+                gt.add(by_stripped[g.lstrip("0")])
+        pls = marks_to_plants(rec["health_marks"], cc, [])
+        # the pack photos of the notice (recalls-links): more barcodes and marks, and likely products
+        ph = links.get(rec["id"])
+        pgt, ppl, lik = set(), [], {}
+        if ph:
+            rec["_photo_gtins"] = ph["gtins"]
+            pgt = {by_stripped[g.lstrip("0")] for g in ph["gtins"] if g.lstrip("0") in by_stripped} - gt
+            ppl = marks_to_plants(ph["marks"], cc, pls)
+            for x in ph["likely"]:
+                c = by_stripped.get(x["code"].lstrip("0"))
+                if c and c not in gt and c not in pgt and c not in lik:
+                    lik[c] = x
+        # RASFF prints no brand by design: its titles describe a hazard and an origin, never read as a brand
+        named = bmatch(rec) if bmatch and rec.get("_food") and rec["source"] not in NO_BRAND_SOURCES else []
+        if named:
+            per[cc]["names_brand_notices"] += 1
+            per[cc]["names_brand_edges"] += len(named)
+            fams_named[cc].update(fk for fk, _, _ in named)
+        if not gt and not pls and not pgt and not ppl and not named and not lik:
+            continue
+        rid = rec["id"]
+        tr = titles.get(rid) or {}
+        if not rec.get("title_en") and tr.get("en") and tr.get("src") == (rec["title"] or "")[:200]:
+            rec["title_en"] = tr["en"]
+        recalls[rid] = recall_node(rec)
+        kinds = (["barcode"] if gt or pgt else []) + (["health_mark"] if pls or ppl else [])
+        recalls[rid]["link"] = ("+".join(kinds) if kinds else "brand_name" if named else "likely_product") + \
+            ("+photo" if pgt or ppl else "")
+        for fk, how, score in named:
+            names_brand.append({"a": rid, "b": fk, "how": how, "score": score})
+        for c, x in lik.items():
+            likely.append({"a": rid, "b": c, "score": x["score"], "method": x["method"]})
+        if kinds:
+            per[cc]["linked"] += 1
+        elif named:
+            per[cc]["brand_only"] += 1
+        else:
+            per[cc]["likely_only"] += 1
+        per[cc]["photo_recalls_edges"] += len(pgt)
+        per[cc]["photo_at_plant_edges"] += len(ppl)
+        per[cc]["likely_edges"] += len(lik)
+        gt |= pgt
+        pls += ppl
+        per[cc]["recalls_edges"] += len(gt)
+        per[cc]["at_plant_edges"] += len(pls)
+        for c in gt:
+            recalls_prod.add((rid, c))
+        for k in pls:
+            recalls_plant.add((rid, k))
+        if cc not in countries:
+            countries[cc] = {"code": cc, "name": names.get(cc) or cc}
+        issued_in.add((rid, cc))
+        if rec["source"] != "rappelconso":
+            details_eu[rid] = {"fiche": "", "health_mark": ", ".join(rec["health_marks"])[:160], "sale_from": "",
+                               "sale_to": "", "area": ", ".join(rec["countries_sold"])[:160], "country": cc,
+                               "source": rec["source"], "link": recalls[rid]["link"], "lots": lot_lines(rec)}
+    print(f"recalls linked: {len(recalls)} ({len(recalls_prod)} to products, {len(recalls_plant)} to plants) "
+          f"from {len(rc)} RappelConso + {len(eu)} European notices in {time.time()-t:.1f}s")
+    for cc in sorted(per, key=lambda c: -per[c]["notices"]):
+        p = per[cc]
+        print(f"  {cc}: {p['notices']} notices, {p['linked']} linked, {p['recalls_edges']} RECALLS, "
+              f"{p['at_plant_edges']} AT_PLANT" + (f" | brand names: {p['names_brand_notices']} notices name "
+              f"{len(fams_named[cc])} families ({p['names_brand_edges']} NAMES_BRAND), {p['brand_only']} only by brand"
+                                                   if bmatch else ""))
+    keys = ("notices", "linked", "recalls_edges", "at_plant_edges")
+    by_cc = {cc: {k: p[k] for k in keys} for cc, p in per.items()}
+    brand_stats = None
+    if bmatch:
+        brand_stats = {
+            "edges": len(names_brand), "notices": sum(p["names_brand_notices"] for p in per.values()),
+            "brand_only_notices": sum(p["brand_only"] for p in per.values()),
+            "families": len(set().union(*fams_named.values())) if fams_named else 0,
+            "by_how": dict(collections.Counter(e["how"] for e in names_brand)),
+            "by_country": {cc: {"notices": p["notices"], "naming_a_family": p["names_brand_notices"],
+                                "edges": p["names_brand_edges"], "families": len(fams_named[cc]),
+                                "brand_only_notices": p["brand_only"]} for cc, p in per.items()}}
+    photo_stats = {"files_notices": len(links), "recalls_edges": sum(p["photo_recalls_edges"] for p in per.values()),
+                   "at_plant_edges": sum(p["photo_at_plant_edges"] for p in per.values()),
+                   "likely_product_edges": len(likely),
+                   "likely_only_notices": sum(p["likely_only"] for p in per.values()),
+                   "dropped_unknown_id": links_unknown} if links or unknown else None
+    if links:
+        print(f"  photo links: {photo_stats}")
+    return recalls, recalls_prod, recalls_plant, issued_in, details_eu, by_cc, (names_brand, brand_stats, likely,
+                                                                                  photo_stats)
+
+
+# ---------------------------------------------------------------- brand names: the weak link (A2)
+# (:Recall)-[:NAMES_BRAND {how, score}]->(:BrandFamily): the notice's brand field (or its title when the brand field is
+# empty) names a brand family of the graph. It says "a notice names this brand", never "this product was recalled".
+NOT_A_BRAND = {"sans-marque", "sans", "marque-distributeur", "neutre", "divers", "na", "n-a", "nc", "non", "aucune",
+               "aucun", "autre", "autres", "generique", "generic", "no-brand", "unbranded", "sin-marca", "ohne-marke",
+               "senza-marchio", "x", "none", "inconnu", "inconnue", "vrac", "non-concerne", "marque", "brand", "marke",
+               "marca", "merk", "various", "diverse", "verschiedene", "varios", "multiple", "several", "unknown",
+               "bio", "organic", "fresh", "frais", "premium", "gourmet", "classic", "classique", "original", "nature",
+               "naturel", "tradition", "traditionnel", "artisanal", "maison", "fermier", "ferme", "boucherie",
+               "charcuterie", "fromagerie", "boulangerie", "patisserie", "epicerie", "traiteur", "poissonnerie",
+               "extreme", "deluxe", "select", "selection", "excellence", "delice", "delices", "saveurs", "terroir",
+               "food", "foods", "group", "groupe", "market", "supermarket", "store", "shop", "import", "export",
+               "trading", "international", "europe", "plus-plus", "basic", "eco", "simple", "ready", "candy-canes"}
+RETAILERS = set("""aldi lidl carrefour auchan leclerc intermarche casino monoprix systeme-u tesco sainsbury-s asda
+    morrisons waitrose edeka rewe penny netto kaufland spar coop albert-heijn jumbo delhaize mercadona eroski dia
+    esselunga conad billa hofer migros cora franprix leader-price match picard thiriet biocoop naturalia metro
+    dunnes-stores supervalu centra marks-spencer co-op iceland farmfoods hema plus dekamarkt hoogvliet poiesz
+    dirk ica salling salling-group rema-1000 kiwi meny k-market k-supermarket s-market prisma alepa biedronka zabka
+    konzum dm rossmann action el-corte-ingles hipercor consum bonarea denner manor ocado costco real tegut
+    les-mousquetaires geant-casino simply-market colruyt eurospin mercator tus interspar eurospar plodine studenac
+    tommy ahorramas atac axfood basko bennet bofrost bonpreu condis coviran ekoplaza froiz il-gigante masymas maxidi
+    promocash selex sisa sklavenitis transgourmet unes vival la-grande-epicerie-de-paris""".split())
+SHORT_OWN_LABELS = {"u", "ah", "dia", "dm", "ica"}  # retailer names or own labels of 3 letters or less
+COMPANY_TAIL = re.compile(r"(?:-(?:a-s|aps|as|ab|oy|oyj|ky|gmbh|ag|kg|bv|b-v|nv|n-v|sa|s-a|sas|sarl|srl|s-r-l|spa|s-p-a"
+                          r"|ltd|limited|plc|inc|llc|sp-z-o-o|z-o-o|sp|d-o-o|kft|bt|zrt|s-r-o|ehf|k-s|co|cooperatief"
+                          r"|u-a|ug|e-k|ohg|amba|asa|sa-nv|slu|sl|s-l|ltda|lda|oy-ab|danmark|denmark|norge|norway|suomi"
+                          r"|finland|sverige|sweden|deutschland|deutchland|germany|nederland|netherlands|polska|poland"
+                          r"|hrvatska|croatia|uk|ireland|france|espana|spain|italia|italy|osterreich|austria|schweiz"
+                          r"|belgium|belgie|belgique|hungary|magyarorszag|europe|nordic|retail|international|group"
+                          r"|gruppen|groupe|holding|foods|food|supermarkten|supermarket|supermarkets|stores|partners|nord|sud|sued"
+                          r"|suisse|schweiz|hrvatska|magyarorszag|kft|cr|sk|gb|gmbh-co-kg))+$")
+# "Tesco recalls ...", "Lidl ruft ... zurück", "X kaller tilbake ...": the company named before the verb is the recaller
+RECALLER = re.compile(r"^(?:update\s*\(?\d*\)?\s*[-:]?\s*)?[^:]{2,80}?\s(?:recalls?|is recalling|are recalling|withdraws?"
+                      r"|ruft|kaller tilbake|tilbakekaller|trekker tilbake|tilbagekalder|kalder|vert kalla|wycofuje"
+                      r"|retira|richiama|roept|haalt|vont ki|stahuje)\s", re.I)
+# importers written in the brand field, whose name would split into a false brand ("Nathan og Olsen", Iceland's main
+# food importer, gave the family "Olsen")
+IMPORTERS = re.compile(r"\bnathan\s*(?:og|&|and)\s*olsen\b", re.I)
+# "sold at Tesco", "bei Aldi", "... - LIDL Hrvatska": a retailer named as the seller, cut from the product text
+SELLER = re.compile(r"(?:\s[-\u2013]\s.*$|\b(?:sold|available|bought) (?:at|in|from)\b.*$|\b(?:bei|chez|hos|bij|via|i butikker"
+                    r"|w sklepach|u trgovinama|magazinele|magazinul|verkauft|vendu|vendus|distribu\w+|im handel)\b.*$)", re.I)
+# certification and quality labels that Open Food Facts sometimes holds as brands
+LABEL_WORDS = {"demeter", "bioland", "naturland", "fairtrade", "ecocert", "rainforest-alliance", "msc", "asc", "halal",
+               "kosher", "vegan", "bio-suisse", "eu-organic", "label-rouge", "igp", "aop", "aoc", "dop", "pdo", "pgi",
+               "utz", "v-label", "sans-gluten", "gluten-free", "glutenfrei", "senza-glutine", "sin-gluten", "ab",
+               "agriculture-biologique", "bleu-blanc-coeur", "nutri-score", "krav", "debio", "nyckelhalet", "max-havelaar"}
+# common words (English and French spell-check dictionaries of the system, plus a few words of other languages that are
+# also brand names in Open Food Facts): a one-word name that is a common word needs a well-known family
+COMMON_WORDS = set("""scandinavian nordic european danish norwegian swedish finnish british irish polish german
+    french italian spanish dutch greek baltic oriental asian american continental mediterranean kinder natur gut
+    frisch vital edel feine beste welt land hof haus muhle gold sonne berg wald mein unser echt lecker zart fein
+    fit leben herz liebe klasse genuss heimat ja nein campos casa sol mar vida bueno buona dolce bella vero oro
+    mondo terra fresco natura sapori gusto smaak lekker goed vers huis boer zon lys sol vita""".split())
+
+
+ARTICLES = set("le la les l de du des d the of a an der die das den el los las il lo i et and y und".split())
+
+
+def _dictionary_words():
+    words = set(COMMON_WORDS)
+    for f in ("/usr/share/hunspell/en_US.dic", "/usr/share/hunspell/fr.dic"):
+        try:
+            with open(f, encoding="utf-8", errors="ignore") as fh:
+                for line in fh:
+                    w = line.split("/", 1)[0].strip()
+                    if w and w[0].islower() and len(w) >= 4:
+                        words.add(slug(w))
+        except OSError:
+            pass
+    return words
+
+# rules and scores of the link (score = share of correct matches in the hand-checked sample, see build report)
+BRAND_HOW = {"brand": 1.0, "brand_alias": 0.9, "brand_company": 0.8, "brand_prefix": 0.8, "title": 0.7}
+BRAND_PRECISION = ("hand check (9/12) on six fresh random samples drawn once the rules were set: 323/330 correct "
+                   "(97.9 %; French 90/90, European 233/240), then 88/90 on the sources added for the final build (IT 40/40, "
+                   "CZ 20/20, IS 9/10, RO 19/20); every error then fixed by a rule; score = rule strength")
+
+
+def brand_index(brands, families, in_family, has_brand, products):
+    """Names of the graph's brand families, as normalised names (slug: lower case, no accents, no punctuation) of
+    family keys and names, brand keys and names, family_of aliases and the logo aliases. Also the names that are
+    generic words: used in the product names of many products of OTHER families."""
+    fam_of = dict(in_family)
+    fam_prods = collections.defaultdict(set)
+    for c, b in has_brand:
+        fam_prods[fam_of[b]].add(c)
+    names = collections.defaultdict(set)
+    for fk, f in families.items():
+        names[fk].add(fk); names[slug(f["name"])].add(fk)
+    for bk, b in brands.items():
+        names[bk].add(fam_of[bk]); names[slug(b["name"])].add(fam_of[bk])
+    for a, fk in EXTRA_ALIAS.items():
+        if fk in families:
+            names[a] = {fk}
+    try:
+        logo_alias = json.load(open(os.path.join(HERE, "static", "assets", "logos", "logos.json"))).get("aliases", {})
+    except (OSError, ValueError):
+        logo_alias = {}
+    compact_brand = {k.replace("-", ""): k for k in brands}
+    for a, v in logo_alias.items():
+        fk = fam_of.get(compact_brand.get(v[2:], ""), None) if v.startswith("b:") else (v if v in families else None)
+        if fk:
+            names[slug(a)] = {fk}
+    names.pop("", None)
+    # generic words: how many products of OTHER families carry the name in their product name (1 to 4 word n-grams)
+    want = set(names)
+    df, df_own = collections.Counter(), collections.Counter()
+    prod_fams = collections.defaultdict(set)
+    for c, b in has_brand:
+        prod_fams[c].add(fam_of[b])
+    for c, p in products.items():
+        toks = slug(p["name"]).split("-")
+        grams = {"-".join(toks[i:i + n]) for n in (1, 2, 3, 4) for i in range(len(toks) - n + 1)} & want
+        for g in grams:
+            df[g] += 1
+            for fk in names[g] & prod_fams[c]:
+                df_own[(g, fk)] += 1
+    return {"names": names, "size": {k: len(v) for k, v in fam_prods.items()}, "df": df, "df_own": df_own}
+
+
+def brand_matcher(idx):
+    """Notice -> [(family key, how, score)]. Rules: normalised exact names and known aliases only, never a generic word,
+    a certification label or a name of 3 letters or less (except retailer own labels), never a name shared by several
+    families; retailers only when named as the brand of the product (not as the seller)."""
+    names, size, df, df_own = idx["names"], idx["size"], idx["df"], idx["df_own"]
+    WORDS = _dictionary_words()  # read here, not at import: the app imports this module
+
+    def generic(n, fk, limit):
+        other = df[n] - df_own[(n, fk)]  # products of other families whose name carries n
+        return other >= limit and other > df_own[(n, fk)]
+
+    def ok_name(n, fk, limit, strict=False):
+        if "-" not in n and n in WORDS and size.get(fk, 0) < (50 if strict else 20):
+            return False  # "premier", "vital", "bijou": a dictionary word names a brand only for a well-known family
+        if n in NOT_A_BRAND or fk in NOT_A_BRAND or n in LABEL_WORDS or fk in LABEL_WORDS:
+            return False
+        if all(t in NOT_A_BRAND or t in LABEL_WORDS or t in ARTICLES for t in n.split("-")):
+            return False  # "bio&bio", "le traiteur": stop words only
+        short = len(n.replace("-", ""))
+        if short <= 3 and n not in SHORT_OWN_LABELS:
+            return False
+        if short == 4 and fk not in RETAILERS and size.get(fk, 0) < 10:
+            return False  # "Ella" (one Dutch product) is not "Ella's Kitchen": short names need a known family
+        if size.get(fk, 0) <= 2:
+            limit = min(limit, 3)  # a family of one or two products: its name must not be a phrase ("le traiteur")
+        return not generic(n, fk, limit)
+
+    def resolve(n):
+        fks = names.get(n)
+        return next(iter(fks)) if fks and len(fks) == 1 else None  # a name of several families is ambiguous
+
+    def from_brand(part):
+        s = slug(part)
+        if not s:
+            return None
+        fk = resolve(s)
+        if fk and ok_name(s, fk, 40):
+            return fk, ("brand" if s == fk or slug(FAMILY_NAMES.get(fk, "")) == s else "brand_alias"), s
+        fa = family_of(s)
+        if fa != s and fa in size and ok_name(fa, fa, 40):
+            return fa, "brand_alias", s
+        s2 = COMPANY_TAIL.sub("", s)
+        if s2 and s2 != s:
+            fk = resolve(s2) or (family_of(s2) if family_of(s2) in size else None)
+            if fk and ok_name(s2, fk, 40, strict=True):
+                return fk, "brand_company", s2
+        toks = s.split("-")
+        for i in range(len(toks) - 1, 0, -1):
+            c = "-".join(toks[:i])
+            fk = resolve(c)
+            if fk and fk == c and len(c) >= 4 and size.get(fk, 0) >= 20 and ok_name(c, fk, 40, strict=True):
+                return fk, "brand_prefix", c
+        return None
+
+    def product_text(rec):
+        return " ".join(segments(rec))
+
+    def segments(rec):
+        """Title and product field, each cut into its parts (';'), without the recaller ('Migros ruft ... zurück')."""
+        out = []
+        for field in (rec["title"] or "", rec.get("product") or ""):
+            for seg in re.split(r"\s*;\s*", field):
+                m = RECALLER.match(seg)
+                if seg.strip():
+                    out.append(seg[m.end():] if m else seg)
+        return out
+
+    def own_label(n, fk):
+        """'Tesco Finest', 'Carrefour le marche', 'AH': a known own label of the retailer (a brand of the graph in its
+        family), not its company name ('Spar Slovenija', 'Spar Žalec', 'Lidl Northern Ireland')."""
+        plain = {COMPANY_TAIL.sub("", x).replace("-", "") for x in (fk, slug(FAMILY_NAMES.get(fk, ""))) if x}
+        base = COMPANY_TAIL.sub("", n).replace("-", "")
+        return bool(base) and base not in plain and names.get(n) == {fk}
+
+    def names_retailer(fk, text):
+        """The retailer, or one of its own labels, is named in the product text, not as the seller ('... - LIDL
+        Hrvatska', 'sold at Tesco', 'bei Aldi')."""
+        t = slug(SELLER.sub(" ", text))
+        al = [n for n, fks in names.items() if fks == {fk} and (len(n) > 3 or n in SHORT_OWN_LABELS)]
+        return any(re.search(r"(?:^|-)" + re.escape(n) + r"(?:-|$)", t) for n in al if n in t)
+
+    def title_words(text):
+        """Words of the product text, a hyphenated word kept whole ('Kinder-Porridge' is not the brand Kinder)."""
+        words = []
+        for w in re.split(r"[\s,;:/()\[\]\"'„“”«»|+.!?]+", text):
+            if slug(w):
+                words.append((slug(w), w))
+        return words
+
+    def brand_like(words, i, quoted):
+        """A single word names a brand at the head of the product text, in capitals ('GILLOT'), in camel case
+        ('dmBio'), in quotes, or after 'Marke' / 'marque' / 'brand'."""
+        w = words[i][1]
+        letters = [ch for ch in w if ch.isalpha()]
+        return (i == 0 or words[i][0] in quoted or (len(letters) >= 3 and all(ch.isupper() for ch in letters))
+                or any(ch.isupper() for ch in w[1:]) and not all(ch.isupper() for ch in letters)
+                or (i > 0 and words[i - 1][0] in ("marke", "marque", "brand", "marca", "merk", "marki", "marka", "marchio")))
+
+    def match(rec):
+        out = []
+        text = product_text(rec)
+        brand = IMPORTERS.sub(" ", rec["brand"] or "").strip(" ;,")
+        if brand:
+            parts = [p for p in re.split(r"\s*(?:[,;|+¤]|\s/\s|\bet\b|\band\b|\bund\b|\bog\b|\by\b|\bés\b"
+                                         r"|\boraz\b)\s*", brand, flags=re.I) if p.strip()]
+            if len(parts) > 1:  # the whole field first ("Marks and Spencer"), unless a retailer would hide in a list
+                m = from_brand(brand)
+                if m and m[0] not in RETAILERS:
+                    parts.insert(0, brand)
+            for p in parts:
+                m = from_brand(p)
+                if not m:
+                    continue
+                fk, how, n = m
+                if fk in RETAILERS and rec["country"] != "FR" and not own_label(n, fk) and not names_retailer(fk, text):
+                    continue  # the retailer recalls (sells) the product; it is not named as its brand
+                if fk not in [x[0] for x in out]:
+                    out.append((fk, how, BRAND_HOW[how]))
+        elif rec["country"] != "FR":
+            # title and product field read apart, so that no name is made across them ("... van Bio+" + "Bio+ ...")
+            for seg in segments(rec):
+                t = SELLER.sub(" ", seg)
+                words = title_words(t)
+                quoted = {slug(q) for q in re.findall(r"[\"„“”«»‚‘’']([^\"„“”«»‚‘’']{2,40})[\"„“”«»‚‘’']", t)}
+                i = 0
+                while i < len(words):
+                    hit = None
+                    for n_ in (4, 3, 2, 1):
+                        if i + n_ > len(words):
+                            continue
+                        g = "-".join(w for w, _ in words[i:i + n_])
+                        fk = resolve(g)
+                        if n_ == 1 and fk and not brand_like(words, i, quoted):
+                            continue  # "uno de los campos", "Spezialnahrung für Kinder": a word of the sentence
+                        if fk and len(g) >= 5 and size.get(fk, 0) >= 3 and ok_name(g, fk, 3, strict=True):
+                            hit = (fk, n_)
+                            break
+                    if hit:
+                        fk = hit[0]
+                        if (fk not in RETAILERS or i == 0) and fk not in [x[0] for x in out]:
+                            out.append((fk, "title", BRAND_HOW["title"]))
+                        i += hit[1]
+                    else:
+                        i += 1
+        return out
+    return match
+
+
 # ---------------------------------------------------------------- load
 def pick_extract():
     if len(sys.argv) > 1:
@@ -301,10 +1163,10 @@ def pick_extract():
     return os.path.join(PREP, "off-plants-extract-v2.tsv.gz")
 
 
-def main():
+def load_off(src):
+    """Open Food Facts extract -> products, plants, brands, families, countries and the MADE_AT, HAS_BRAND, IN_FAMILY,
+    SOLD_IN edge sets."""
     t0 = time.time()
-    src = pick_extract()
-    print("extract:", src)
     products, plants, brands, families, countries = {}, {}, {}, {}, {}
     made_at, has_brand, in_family, sold_in = set(), set(), set(), set()
     with gzip.open(src, "rt", encoding="utf-8", errors="replace") as f:
@@ -354,45 +1216,19 @@ def main():
                     countries.setdefault(c[0], {"code": c[0], "name": c[1]})
                     sold_in.add((code, c[0]))
     print(f"parsed OFF in {time.time()-t0:.1f}s: {len(products)} products, {len(plants)} plants")
+    return products, plants, brands, families, countries, made_at, has_brand, in_family, sold_in
 
-    # ---- recalls
-    rc = os.path.join(PREP, "rappelconso.json.gz")
-    recs = json.load(gzip.open(rc, "rt", encoding="utf-8") if os.path.exists(rc) else open(os.path.join(PREP, "rappelconso.json"), encoding="utf-8"))
-    latest = {}
-    for r in recs:
-        k = r.get("numero_fiche") or r.get("id")
-        if k not in latest or (r.get("numero_version") or 0) > (latest[k].get("numero_version") or 0):
-            latest[k] = r
-    by_stripped = {c.lstrip("0"): c for c in products}
-    recalls, recalls_prod, recalls_plant = {}, set(), set()
-    for r in latest.values():
-        rid = str(r.get("id"))
-        gt = set()
-        for ident in r.get("identification_produits") or []:
-            g = re.sub(r"\D", "", str(ident).split("$")[0])
-            if len(g) >= 8 and g.lstrip("0") in by_stripped:
-                gt.add(by_stripped[g.lstrip("0")])
-        pls = []
-        for k, cc, kind in normalize_plant_code(r.get("marque_salubrite") or ""):
-            if k in plants:
-                pls.append(k)
-        if not gt and not pls:
-            continue
-        imgs = re.split(r"[\s|]+", (r.get("liens_vers_les_images") or "").strip())
-        title = " ".join(x for x in [(r.get("marque_produit") or "").strip(),
-                                      (r.get("modeles_ou_references") or "").strip()] if x)
-        recalls[rid] = {"id": rid, "date": (r.get("date_publication") or "")[:10],
-                        "title": (title or r.get("libelle") or "")[:200], "reason": (r.get("motif_rappel") or "")[:400],
-                        "risk": (r.get("risques_encourus") or "")[:300], "url": r.get("lien_vers_la_fiche_rappel") or "",
-                        "image": imgs[0] if imgs and imgs[0] else "", "brand": (r.get("marque_produit") or "")[:80],
-                        "category": r.get("sous_categorie_produit") or "",
-                        "health_mark": (r.get("marque_salubrite") or "")[:60],
-                        "distributors": (r.get("distributeurs") or "").replace("¤", ", ")[:200]}
-        for c in gt:
-            recalls_prod.add((rid, c))
-        for k in pls:
-            recalls_plant.add((rid, k))
-    print(f"recalls linked: {len(recalls)} ({len(recalls_prod)} to products, {len(recalls_plant)} to plants)")
+
+def main():
+    t0 = time.time()
+    src = pick_extract()
+    print("extract:", src)
+    products, plants, brands, families, countries, made_at, has_brand, in_family, sold_in = load_off(src)
+
+    # ---- recalls (RappelConso + European sources, see load_recalls)
+    recalls, recalls_prod, recalls_plant, issued_in, details_eu, rec_per_country, (names_brand, brand_stats, likely,
+                                                                                   photo_stats) = load_recalls(
+        products, plants, countries, (brands, families, in_family, has_brand))
 
     # ---- precompute plant + recall stats (python, from the same edge lists)
     prod_brands = collections.defaultdict(set)
@@ -489,7 +1325,9 @@ def main():
          "n.risk = r.risk, n.url = r.url, n.image = r.image, n.brand = r.brand, n.category = r.category, "
          "n.health_mark = r.health_mark, n.distributors = r.distributors, n.n_siblings = r.n_siblings, "
          "n.n_sibling_families = r.n_sibling_families, n.n_sibling_countries = r.n_sibling_countries, "
-         "n.n_recalled_products = r.n_recalled_products", recalls.values(), "Recall")
+         "n.n_recalled_products = r.n_recalled_products, n.country = r.country, n.authority = r.authority, "
+         "n.lang = r.lang, n.source = r.source, n.hazard = r.hazard, n.pathogen = r.pathogen, n.allergen = r.allergen, "
+         "n.gtins_n = r.gtins_n, n.lots = r.lots, n.title_en = r.title_en, n.link = r.link", recalls.values(), "Recall")
     load("UNWIND $rows AS r MATCH (a:Product {code: r.a}) MATCH (b:Plant {code: r.b}) CREATE (a)-[:MADE_AT]->(b)",
          ({"a": a, "b": b} for a, b in made_at), "MADE_AT")
     load("UNWIND $rows AS r MATCH (a:Product {code: r.a}) MATCH (b:Brand {key: r.b}) CREATE (a)-[:HAS_BRAND]->(b)",
@@ -502,6 +1340,14 @@ def main():
          ({"a": a, "b": b} for a, b in recalls_prod), "RECALLS")
     load("UNWIND $rows AS r MATCH (a:Recall {id: r.a}) MATCH (b:Plant {code: r.b}) CREATE (a)-[:AT_PLANT]->(b)",
          ({"a": a, "b": b} for a, b in recalls_plant), "AT_PLANT")
+    load("UNWIND $rows AS r MATCH (a:Recall {id: r.a}) MATCH (b:Country {code: r.b}) CREATE (a)-[:ISSUED_IN]->(b)",
+         ({"a": a, "b": b} for a, b in issued_in), "ISSUED_IN")
+    # the weak link, kept apart from RECALLS: "a notice names this brand family", never "this product was recalled"
+    load("UNWIND $rows AS r MATCH (a:Recall {id: r.a}) MATCH (b:BrandFamily {key: r.b}) "
+         "CREATE (a)-[:NAMES_BRAND {how: r.how, score: r.score}]->(b)", names_brand, "NAMES_BRAND")
+    # read on a pack photo of the notice, not printed as a barcode or a mark: "likely this product", never RECALLS
+    load("UNWIND $rows AS r MATCH (a:Recall {id: r.a}) MATCH (b:Product {code: r.b}) "
+         "CREATE (a)-[:LIKELY_PRODUCT {score: r.score, method: r.method}]->(b)", likely, "LIKELY_PRODUCT")
     if add:
         load("UNWIND $rows AS r MATCH (n:Plant {code: r.code}) SET n.add_info_n = r.info, n.add_risky_n = r.risky, "
              "n.add_high_n = r.high, n.add_risky_share = r.share, n.score_n = r.score_n, n.score_avg = r.score_avg",
@@ -527,7 +1373,8 @@ def main():
         except Exception as e:
             print("index skipped:", q, e)
     n_nodes = len(products) + len(plants) + len(brands) + len(families) + len(countries) + len(recalls)
-    n_rels = len(made_at) + len(has_brand) + len(in_family) + len(sold_in) + len(recalls_prod) + len(recalls_plant)
+    n_rels = (len(made_at) + len(has_brand) + len(in_family) + len(sold_in) + len(recalls_prod) + len(recalls_plant)
+              + len(issued_in) + len(names_brand) + len(likely))
     if add:
         n_nodes += len(add["additives"]) + len(add["sources"])
         n_rels += len(add["contains"]) + len(add["evidence"])
@@ -537,7 +1384,22 @@ def main():
     meta = {"extract": os.path.basename(src), "nodes": n_nodes, "relationships": n_rels,
             "size_mb": round(size / 1e6, 1), "build_seconds": round(time.time() - t0, 1),
             "products": len(products), "plants": len(plants), "brands": len(brands), "families": len(families),
-            "countries": len(countries), "recalls": len(recalls)}
+            "countries": len(countries),
+            "recalls": sum(1 for r in recalls.values() if r["link"] not in ("brand_name", "likely_product")),  # product/plant
+            "recall_nodes": len(recalls),
+            "recall_titles_en": sum(1 for r in recalls.values() if r.get("title_en")),
+            "photo_links": photo_stats,
+            "recall_sources_excluded": EXCLUDED_SOURCES,
+            "recall_countries": sorted(cc for cc, p in rec_per_country.items() if p.get("linked")),
+            "recalls_by_country": rec_per_country,
+            # NAMES_BRAND is NOT a recall of a product: the notice's brand field or title names the brand family
+            "names_brand": dict(brand_stats or {}, meaning="the notice names this brand family; no product of the "
+                                "graph is said to be recalled", precision_hand_check=BRAND_PRECISION)}
+    if details_eu or os.environ.get("SP_DETAILS_EU_OUT"):
+        json.dump(details_eu, open(DETAILS_EU, "w"), ensure_ascii=False, separators=(",", ":"))
+        print(f"{DETAILS_EU}: {len(details_eu)} European notices, {sum(len(v['lots']) for v in details_eu.values())} lot lines")
+    else:
+        print(f"no European recall files in {RECALLS_EU}: French notices only, {DETAILS_EU} left as it is")
     if add:
         meta.update(additives=len(add["additives"]), sources=len(add["sources"]), contains=len(add["contains"]),
                     evidence=len(add["evidence"]), products_with_ingredients=sum(1 for p in products.values() if p["has_ingredients"]),
