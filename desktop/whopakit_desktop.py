@@ -18,7 +18,7 @@ import argparse, base64, collections, json, logging, logging.handlers, os, secre
 import time, urllib.request, webbrowser
 
 APP_NAME = "Whopakit"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 FROZEN = bool(getattr(sys, "frozen", False))
 ROOT = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PREFERRED_PORT = 47631        # a stable port keeps the same origin, so the window's local storage survives a restart

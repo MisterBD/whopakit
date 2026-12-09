@@ -4,7 +4,8 @@
 #   pyinstaller --noconfirm --clean desktop/whopakit.spec      -> dist/Whopakit/ (Windows, Linux) or dist/Whopakit.app
 #
 # WHOPAKIT_PAYLOAD points at another payload folder. The version comes from VERSION in whopakit_desktop.py.
-# The web app modules (app.py, build.py, additives.py, mcp_tools.py) come from the repository root; the live agent
+# The web app modules (app.py, build.py, additives.py, mcp_tools.py, brands.py, cascade_backtest.py) come from the
+# repository root; the live agent
 # modules stay out (the launcher answers "offline").
 import os
 import re
@@ -30,7 +31,7 @@ datas = [
     (os.path.join(PAYLOAD, "desktop-build.json"), "."),
 ]
 datas += copy_metadata("relate-db") + copy_metadata("fastapi") + copy_metadata("pywebview")
-hiddenimports = collect_submodules("uvicorn") + ["app", "build", "additives", "mcp_tools"]
+hiddenimports = collect_submodules("uvicorn") + ["app", "build", "additives", "mcp_tools", "brands", "cascade_backtest"]
 excludes = ["agent_api", "agent_core", "public_agent", "tkinter", "_tkinter", "pytest", "IPython", "pandas", "pyarrow",
             "matplotlib", "PySide2", "PySide6", "PyQt5", "gi", "cefpython3", "webview.platforms.gtk",
             "webview.platforms.cef", "webview.platforms.android"]

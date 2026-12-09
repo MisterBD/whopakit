@@ -8,9 +8,9 @@ on:
     inputs:
       release_tag:
         description: "Release (tag) to attach the builds to"
-        default: "desktop-v1.0.0"
+        default: "desktop-v1.1.0"
   push:
-    tags: ["v*", "desktop-v*"]
+    tags: ["desktop-v*"]   # only desktop tags: the store releases (v*-hackathon) carry the graph, not the apps
 
 permissions:
   contents: write
@@ -75,7 +75,7 @@ jobs:
             libxcb-keysyms1 libxcb-render-util0 libxcb-util1 libxcb-xinerama0 libxcb-shape0 libxcb-randr0 libxcb-xkb1 \
             libxkbcommon-x11-0 libxkbfile1 libegl1 libgl1 libnss3 libgbm1 libasound2 libxcomposite1 libxdamage1 \
             libxrandr2 libxtst6 libdbus-1-3 libfontconfig1 2>&1 | tee -a "$CI_LOGS/syslibs.log" | tail -3
-      - name: Graph store from release v1.0.0-hackathon (sha256 checked by the script)
+      - name: Graph store from the release named in scripts/fetch_store.sh (sha256 checked by the script)
         id: fetch
         run: |
           mkdir -p "$CI_LOGS"

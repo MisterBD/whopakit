@@ -39,8 +39,8 @@ without use.
 ## Good to know
 
 - The graph opens in a few seconds. Closing the window stops everything. Launching it twice brings the window back.
-- Offline, everything that comes from the graph works: recalls, plants, sister products, search, scores, galaxy,
-  Relate in the browser, the pitch deck, and the MCP tools at `http://127.0.0.1:47631/tools/mcp` (that port unless
+- Offline, everything that comes from the graph works: recalls (France and 23 other European countries), plants,
+  sister products, brand pages, backtests, search, scores, galaxy, Relate in the browser (the whole graph), the pitch deck, and the MCP tools at `http://127.0.0.1:47631/tools/mcp` (that port unless
   it is busy).
 - The brand logos are all in the app, including the ones the website shows live from Wikimedia Commons (licence and
   page of each in `logos.json` and `files/commons/CREDITS.tsv`, under `static/assets/logos/` inside the app).
@@ -51,5 +51,6 @@ without use.
   `~/.local/share/whopakit/logs` (Linux). `--browser` opens it in your browser, `--serve` only serves.
 - To remove it: delete the app and its data folder (the one that holds `logs`, above), and on macOS also
   `~/Library/WebKit/org.whopakit.desktop`.
-- Data: Open Food Facts (ODbL) and RappelConso (Licence Ouverte 2.0), as of the graph's build date. Logos: Wikimedia
+- Data: Open Food Facts (ODbL), RappelConso (Licence Ouverte 2.0) and the recall notices of other European food safety
+  authorities, each under its own terms (docs/EUROPE.md in the repository), as of the graph's build date. Logos: Wikimedia
   Commons via Wikidata, and brand websites. Trademarks belong to their owners.
