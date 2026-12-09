@@ -87,7 +87,7 @@ curl -s $API/api/product/3760074963249 | python3 -c "import json,sys; d=json.loa
 
 ## What you can do with it
 
-- **Scan** a barcode (camera, with `BarcodeDetector` or a fallback decoder) or type it. The product page says whether an official notice names it (the barcode is looked up in the lot lines of every RappelConso notice, including products outside the graph), which plant packed it, its other recalls, its sister products, scores, additives and the allergens handled in its plant.
+- **Scan** a barcode (camera, with `BarcodeDetector` or a fallback decoder) or type it. The product page says whether an official notice names it (the barcode is looked up in the lot lines of every RappelConso notice and of the European notices in the graph, including products outside the graph), which plant packed it, its other recalls, its sister products, scores, additives and the allergens handled in its plant.
 - **Recall check**: every sister product of a recall, sorted into before, later and check, with an **as of** date (only the notices published by then count) and a **sold in** country filter, both plain Cypher parameters.
 - **Why this product?**: the graph path from a recall to one product, link by link, then the product's own notices with lots, sale period and days before or after.
 - **Assortment check** for quality teams: paste up to 500 barcodes, optionally against one recall: recalled, same plant as this recall, plant with other notices, no notice, unknown. CSV export.
@@ -144,7 +144,7 @@ French notices (RappelConso) print the health mark and the barcodes in fields of
 |---|---|---|
 | `barcode` (`RECALLS`) or `health_mark` (`AT_PLANT`), from the notice's own fields | 6,128 | that product is recalled; the plant's other products are sister products |
 | `+photo`: the barcode or the oval mark read on the pack photo of the notice | 223 | the same; a mark is kept only when that plant is in the graph, and was read right on 44 of 50 photos checked by hand |
-| `brand_name` (`NAMES_BRAND`): the notice only names a brand family | 5,155 | no product and no plant is said to be concerned; right for 323 of 330 notices checked by hand (97.9 %) |
+| `brand_name` (`NAMES_BRAND`): the notice only names a brand family | 5,155 | no product and no plant is said to be concerned; right for 323 of 330 notices checked by hand (97.9%) |
 | `likely_product` (`LIKELY_PRODUCT`): a name match, with a score | 18 | a lead to check, never a recall |
 
 8,206 French notices are in the graph (5,620 tied to a product or a plant) and 3,318 from 23 other countries (731 tied). Few authorities print the oval mark (Italy, Poland, Ireland, Czechia and Slovakia do) and Open Food Facts holds mostly French products, so most notices from other countries link by brand name only. Austria and Luxembourg are left out: their terms forbid re-use. Sources, terms, counts per country and how each link was measured: [docs/EUROPE.md](docs/EUROPE.md).
@@ -157,9 +157,9 @@ In the committed example, the Morbier's plant `FR-25-155-001` is also named by f
 
 Both use the French notices (RappelConso); plant size and allergen data come from today's Open Food Facts snapshot. A lead, not a prediction.
 
-**What happened next at the same plant** (`GET /api/recalls/cascade-backtest`, [cascade_backtest.py](cascade_backtest.py), MCP tool `recall_cascade_backtest`, [in the app](https://whopakit.org/#/allergens?casc)). After a first recall at a plant (no notice in the 180 days before, picked with only what was published by that day), **about 3 in 10 plants get another notice within 90 days** (357 of 1,222, 29.2 %), **against fewer than 1 in 25 similar plants** (same country, code type and size, quiet on the same day: 3.5 %). That is **about 8 times more often** (x8.3, 95 % interval 7.4 to 9.2), and **still about 4 times** (x4.2, 3.8 to 4.7) against similar plants that also had recalls before, the conservative figure. In 49 % of these follow-ups the later notice names another brand: other brands, same plant. RappelConso notices from 2021 to December 2026, 1,222 first recalls at 799 plants; the 30 and 180 day windows, hazards, plant sizes, years and robustness checks are in the same answer.
+**What happened next at the same plant** (`GET /api/recalls/cascade-backtest`, [cascade_backtest.py](cascade_backtest.py), MCP tool `recall_cascade_backtest`, [in the app](https://whopakit.org/#/allergens?casc)). After a first recall at a plant (no notice in the 180 days before, picked with only what was published by that day), **about 3 in 10 plants get another notice within 90 days** (357 of 1,222, 29.2%), **against fewer than 1 in 25 similar plants** (same country, code type and size, quiet on the same day: 3.5%). That is **about 8 times more often** (x8.3, 95% interval 7.4 to 9.2), and **still about 4 times** (x4.2, 3.8 to 4.7) against similar plants that also had recalls before, the conservative figure. In 49% of these follow-ups the later notice names another brand: other brands, same plant. RappelConso notices from 2021 to December 2026, 1,222 first recalls at 799 plants; the 30 and 180 day windows, hazards, plant sizes, years and robustness checks are in the same answer.
 
-**Shared-plant allergens** (`GET /api/allergens/backtest`, MCP tool `allergen_backtest`). Of the 94 "undeclared allergen" recalls tied to a plant whose other products have allergen data, **80 (85.1 %)** had another product of the same plant that already listed the allergen in Open Food Facts. Baselines: 74.1 % for plants with about as many products with allergen data, 46.6 % for a plant picked at random.
+**Shared-plant allergens** (`GET /api/allergens/backtest`, MCP tool `allergen_backtest`). Of the 94 "undeclared allergen" recalls tied to a plant whose other products have allergen data, **80 (85.1%)** had another product of the same plant that already listed the allergen in Open Food Facts. Baselines: 74.1% for plants with about as many products with allergen data, 46.6% for a plant picked at random.
 
 ## How Relate is used, and why a single file
 
@@ -266,7 +266,7 @@ python scripts/verify.py store/sameplant.rl
 ./run.sh                                   # http://127.0.0.1:8000 (PORT=... to change it)
 ```
 
-`fetch_store.sh` ends with `OK: store/sameplant.rl (103M, sha256 549dfbd9...)`; `verify.py` prints three `PASS` lines and `All checks passed.` While the repository is private, the download goes through the GitHub CLI (`gh auth login` first).
+`fetch_store.sh` ends with `OK: store/sameplant.rl (112M, sha256 e968902c...)`; `verify.py` prints three `PASS` lines and `All checks passed.` While the repository is private, the download goes through the GitHub CLI (`gh auth login` first).
 
 **Or rebuild the store from the committed extracts** instead of downloading it (measured in a fresh copy: 2 min 14 s, 1.6 GB of memory at peak): `python build.py`. It reads `data/extract/` (Open Food Facts and RappelConso extracts) and `data/*.json` (additives, plant names), and gives the French part of the release file exactly: 229,111 nodes and 721,761 relationships, the same 8,206 French notices and their links. The notices of the other European authorities are not redistributed here: the release file adds them (3,318 notices, 1 country, 7,268 relationships), and `build.py` merges them when their files are in `data/raw/` ([docs/EUROPE.md](docs/EUROPE.md)).
 
@@ -284,7 +284,7 @@ python scripts/crosscheck.py examples/morbier.rl   # 29 of 29 French recalls agr
 
 ## Download the desktop app
 
-Prefer not to set anything up? The desktop app is the same web app with the whole graph inside, in its own window, fully offline (no account, no key, no server): download, unpack, double-click. Builds for macOS (Apple Silicon and Intel), Windows and Linux are on the [desktop release](https://github.com/MisterBD/whopakit/releases/tag/desktop-v1.0.0) (about 90 MB for macOS and Windows, 270 MB for Linux).
+Prefer not to set anything up? The desktop app is the same web app with the whole graph inside, in its own window, fully offline (no account, no key, no server): download, unpack, double-click. Builds for macOS (Apple Silicon and Intel), Windows and Linux are on the [desktop release](https://github.com/MisterBD/whopakit/releases/tag/desktop-v1.1.0) (about 125 MB for macOS and Windows, 305 MB for Linux).
 
 - **macOS:** before unzipping, `xattr -d com.apple.quarantine ~/Downloads/Whopakit-macOS-arm64.zip` in Terminal, then unzip and double-click; otherwise, after the first refusal: System Settings > Privacy & Security > **Open Anyway**.
 - **Windows:** zip > Properties > tick **Unblock**, then Extract All and run `Whopakit.exe`; otherwise, on "Windows protected your PC": **More info** > **Run anyway**.

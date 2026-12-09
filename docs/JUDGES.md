@@ -152,7 +152,7 @@ python scripts/verify.py store/sameplant.rl
 python scripts/crosscheck.py store/sameplant.rl
 ```
 ```text
-OK: store/sameplant.rl (103M, sha256 549dfbd9fe7dc432edd2a17dc704094c261842f89667815ec0293bd85d8004f1)
+OK: store/sameplant.rl (112M, sha256 e968902c673244b4d1c1d603a9c463a7d9b30aac5a3d10ac8bf2da61ade5e595)
 ...
 All checks passed.
 store/sameplant.rl: 4613 of 4613 French recalls that name a plant agree with the plain-Python recount (289,412 sister products compared)
