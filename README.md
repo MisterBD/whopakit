@@ -21,7 +21,7 @@
 </p>
 
 <h3 align="center">Live app: <a href="https://whopakit.org">https://whopakit.org</a></h3>
-<p align="center"><sub>Also at <a href="https://same-plant.vercel.app">same-plant.vercel.app</a> while the new domain propagates. API and MCP: <code>https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud</code></sub></p>
+<p align="center"><sub>Also at <a href="https://same-plant.vercel.app">same-plant.vercel.app</a>. API and MCP: <code>https://mcp.whopakit.org</code></sub></p>
 
 <p align="center">
   <a href="#try-it-in-60-seconds">Try it in 60 seconds</a> ·
@@ -30,6 +30,7 @@
   <a href="#how-relate-is-used-and-why-a-single-file">How Relate is used</a> ·
   <a href="#setup-in-5-minutes">Setup</a> ·
   <a href="#mcp-plug-your-own-ai-into-the-graph">MCP</a> ·
+  <a href="#graph-versus-web-search-benchmark">Graph vs web benchmark</a> ·
   <a href="#what-was-checked">What was checked</a> ·
   <a href="#limits">Limits</a>
 </p>
@@ -41,6 +42,8 @@ Every food of animal origin sold in the EU carries a small oval **health mark**,
 Whopakit follows the mark. From a barcode or a recall, it walks to the plant, then back out to every other product made there (its **sister products**), their brands, the countries they are sold in, their own recalls (before or after this one), their scores, additives and allergens. It is a graph question, so it lives in a graph: one [Relate](https://relatedb.ai) file, queried in-process by the app, by the CLI, by the tests and by any AI client over MCP.
 
 **Same plant does not mean affected.** It means "look here next".
+
+> **Measured:** with these graph tools (MCP), GPT-6.2 answers 24 of 25 food questions right; with web search only, 13 of 25 (and 2 of 12 when the answer needs a join or a count). [Benchmark](#graph-versus-web-search-benchmark).
 
 <p align="center">
   <img src="docs/screenshots/cascade.gif" alt="Replay of a real recall cascade: plant FR 79.299.001 sits in the middle of its 36 brand families; from 9 to 21 September 2022 the recalled brands turn red, day by day, while the official notices scroll on the right." width="900">
@@ -55,12 +58,12 @@ No install, no account, no key. Each step is one link (on a phone, the app insta
 2. **Open a recall.** [Recall 17265, a Morbier recalled on 29 January 2025](https://whopakit.org/#/recall/17265): **142 sister products**. **7** already had a recall of their own (before), **8** got one in the next three weeks (later), **127** were never named (check first). Switch "as of" to 29 January 2025 to see the list as it stood that day: 7 before, 135 to check.
 3. **Ask why.** [Why is this Morbier on the list?](https://whopakit.org/#/why/17265/3760074963249): the path recall, health mark, plant, product, then its own two notices, kept apart, 21 and 22 days after the first one, with their lot numbers.
 4. **Check a whole range (quality teams).** [Assortment check](https://whopakit.org/#/assortment?recall=17265), then "Load the demo" and "Check my range": 5 barcodes against recall 17265 give 3 recalled, 1 with no notice, 1 not in the graph, with a CSV export. Plain Cypher, no AI.
-5. **Ask with your own AI.** In Claude Code: `claude mcp add --transport http whopakit https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud/tools/mcp`, then ask "Is barcode 3760074963249 recalled, and what else comes out of its plant?". [More below](#mcp-plug-your-own-ai-into-the-graph).
+5. **Ask with your own AI.** In Claude Code: `claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp`, then ask "Is barcode 3760074963249 recalled, and what else comes out of its plant?". [More below](#mcp-plug-your-own-ai-into-the-graph).
 
 The same answers as JSON, each with the Cypher that produced it:
 
 ```bash
-API=https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud
+API=https://mcp.whopakit.org
 curl -s $API/api/recall/17265 | python3 -c "import json,sys; print(json.load(sys.stdin)['data']['sibling_totals'])"
 # {'total': 142, 'with_own': 15, 'before': 7, 'later': 8, 'to_check': 127}
 curl -s $API/api/product/3760074963249 | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print([r['id'] for r in d['own_recalls']], d['plants'][0]['code'], d['sister_total'])"
@@ -94,22 +97,22 @@ curl -s $API/api/product/3760074963249 | python3 -c "import json,sys; d=json.loa
 
 | Criterion (weight) | Where to look | Rerun it |
 |---|---|---|
-| **Relate and connected context** (30) | [How Relate is used](#how-relate-is-used-and-why-a-single-file): one `.rl` file, 8 labels, 8 relationship types, every API answer carries its Cypher (`queries`). The core question is a path: recall `AT_PLANT` plant `<-MADE_AT-` product `<-RECALLS-` recall. Relate's own MCP server and CLI serve the same file; the agent writes its memory back into it. | `python scripts/verify.py` (3 Cypher checks on the committed example, the CLI command in [docs/JUDGES.md](docs/JUDGES.md)) |
+| **Relate and connected context** (30) | [How Relate is used](#how-relate-is-used-and-why-a-single-file): one `.rl` file, 8 labels, 8 relationship types, every API answer carries its Cypher (`queries`). The core question is a path: recall `AT_PLANT` plant `<-MADE_AT-` product `<-RECALLS-` recall. Relate's own MCP server and CLI serve the same file; the agent writes its memory back into it. [Benchmark](#graph-versus-web-search-benchmark): an AI with these graph tools answers 24/25 questions right, 13/25 with web search only. | `python scripts/verify.py` (3 Cypher checks on the committed example, the CLI command in [docs/JUDGES.md](docs/JUDGES.md)) |
 | **Functionality and completeness** (25) | [Try it in 60 seconds](#try-it-in-60-seconds): scan, product page, recall check with as-of and country filters, why this product, assortment check with CSV, plant profile, cascade replay, Galaxy, agent, 8 languages, installable PWA, 2 MCP servers. 34 tests in CI on the committed example store. | `python -m pytest` ([tests/](tests)) |
-| **Usefulness** (20) | [What was checked](#what-was-checked): 8 of the Morbier's sister products were recalled in the 3 weeks after it; for 58 of 73 undeclared-allergen recalls (79%), another product of the plant already listed the allergen (71% for plants of the same size, 44% for a random plant); a daily job compares new official notices with the graph. Built for quality teams, inspectors, journalists and shoppers. | `curl $API/api/allergens/backtest`, `python scripts/daily_check.py` |
+| **Usefulness** (20) | [What was checked](#what-was-checked): 8 of the Morbier's sister products were recalled in the 3 weeks after it; for 78 of 92 undeclared-allergen recalls (85%), another product of the plant already listed the allergen (74% for plants of the same size, 47% for a random plant); a daily job compares new official notices with the graph. Built for quality teams, inspectors, journalists and shoppers. | `curl $API/api/allergens/backtest`, `python scripts/daily_check.py` |
 | **Documentation and reproducibility** (15) | This README, [docs/JUDGES.md](docs/JUDGES.md), [DATA.md](DATA.md) (every source, licence and side file), [AGENTS.md](AGENTS.md), CI on every push, the full store as a [release asset with its sha256](https://github.com/MisterBD/whopakit/releases/tag/v1.0.0-hackathon), and the store rebuilt from the committed extracts by `python build.py`. A plain-Python recount without Relate agrees with the Cypher on all 4,555 recalls that name a plant. | `./scripts/fetch_store.sh`, `python scripts/crosscheck.py store/sameplant.rl` |
 | **Creativity** (10) | The join key is printed on the pack: a 2-hop question nobody answers today. Time travel ("as of" a date), shared-plant allergens, a cascade replay, an agent that remembers in the graph, and tools that let any chat assistant answer "who packs it?" | [MCP](#mcp-plug-your-own-ai-into-the-graph) |
 
 ## What was checked
 
-All numbers below were re-run on 9 December 2026 against the store in the [release](https://github.com/MisterBD/whopakit/releases/tag/v1.0.0-hackathon) (sha256 `f75c81a1...2409`) and the live API, with the commands given.
+All numbers below were re-run on 9 December 2026 against the store in the [release](https://github.com/MisterBD/whopakit/releases/tag/v1.0.0-hackathon) (sha256 `549dfbd9...04f1`) and the live API, with the commands given.
 
 - **The graph.** 226,478 nodes and 707,065 relationships: 160,710 products, 18,959 plants (14,508 EU approved plants and 4,451 French packager codes), 20,551 brands in 20,118 brand families, 128 countries, 5,573 recalls, 407 additives and 32 scientific or regulatory sources. Same counts from `GET /api/stats` on the live API and from the release file.
 - **The demo case, three ways.** Recall 17265 names plant `FR-25-155-001`; the plant makes 142 other products; 15 of them have a recall of their own, 7 on or before 29 January 2025 and 8 only after. `scripts/verify.py` checks it with Cypher on the committed example and on the full store; `GET /api/recall/17265` gives the same totals live; Relate's MCP server (`read_cypher`) gives the same 142.
 - **An independent recount, without Relate.** `scripts/crosscheck.py` rebuilds the sister lists of every recall from the raw files in plain Python (only the health mark parser is shared with the build) and compares them with the app's Cypher: **4,555 of 4,555 recalls that name a plant agree**, 287,830 sister products compared. CI runs it on the example store (29 of 29).
 - **Rebuilt from scratch.** In a fresh clone, `python build.py` on the committed extracts gives the same 226,478 nodes and 707,065 relationships, and `verify.py` and `crosscheck.py` pass on the rebuilt file.
 - **Recall links.** 4,555 recalls are tied to a plant by the health mark printed in the notice, 2,162 to a product by barcode. 4,548 recalls have at least one sister product.
-- **Shared-plant allergens, backtested.** Of the 73 "undeclared allergen" recalls tied to a plant whose other products have allergen data, 58 (79.5%) had another product of the same plant that already listed the allergen in Open Food Facts. Baselines: 70.9% for plants with about as many products with allergen data, 43.8% for a plant picked at random. `GET /api/allergens/backtest`.
+- **Shared-plant allergens, backtested.** Of the 92 "undeclared allergen" recalls tied to a plant whose other products have allergen data, 78 (84.8%) had another product of the same plant that already listed the allergen in Open Food Facts. Baselines: 74.2% for plants with about as many products with allergen data, 46.7% for a plant picked at random. `GET /api/allergens/backtest`.
 - **Official plant names.** 9,468 plants carry their official name or town from the national lists of approved establishments (France: Ministry of Agriculture; other countries: national lists and the EU TRACES directory). 561 of them are shown by town only, because the operator is a person.
 - **Additives and our score.** 101,821 products have an ingredient list in Open Food Facts, 157,668 `CONTAINS` links to 407 additives; each additive's risk level (286 none known, 65 limited, 43 moderate, 13 high) points to its sources through `EVIDENCE` links; 99,834 products get our score (at least 2 of its 3 parts known).
 - **Fresh data, every morning.** [daily-check.yml](.github/workflows/daily-check.yml) asks the RappelConso open data API for notices published since the store was built (8 December 2026, 15:32 UTC) and counts those that carry the health mark of a plant in the graph or a barcode in the graph. On 9 December 2026 at 11:50 UTC: 7 new notices, 2 of them food notices with a health mark, and 1 notice the graph can already link (two of its barcodes are in it). It never fails on a source outage.
@@ -207,7 +210,7 @@ python scripts/verify.py store/sameplant.rl
 ./run.sh                                   # http://127.0.0.1:8000 (PORT=... to change it)
 ```
 
-`fetch_store.sh` ends with `OK: store/sameplant.rl (111M, sha256 f75c81a1...)`; `verify.py` prints three `PASS` lines and `All checks passed.` While the repository is private, the download goes through the GitHub CLI (`gh auth login` first).
+`fetch_store.sh` ends with `OK: store/sameplant.rl (103M, sha256 549dfbd9...)`; `verify.py` prints three `PASS` lines and `All checks passed.` While the repository is private, the download goes through the GitHub CLI (`gh auth login` first).
 
 **Or rebuild the store from the committed extracts** instead of downloading it (measured in a fresh clone: 2 min 24 s, 1.6 GB of memory at peak): `python build.py`. It reads `data/extract/` (Open Food Facts and RappelConso extracts) and `data/*.json` (additives, plant names), and ends with the same counts: `"nodes": 226478, "relationships": 707065`.
 
@@ -229,19 +232,19 @@ Two public endpoints, read-only, no account and no key (streamable HTTP), served
 
 | Endpoint | Server | Tools | For |
 |---|---|---|---|
-| `https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud/tools/mcp` | Whopakit food tools ([mcp_tools.py](mcp_tools.py)) | `check_barcode`, `recall_sister_products`, `plant_profile`, `why_on_list`, `search`, `allergen_backtest` | a chat assistant answering shoppers and quality teams; each answer includes the Cypher behind it |
-| `https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud/mcp` | Relate's own MCP server (`relate serve --read-only --safe`) | `get_schema`, `read_cypher` | an agent writing its own Cypher on the full graph (every read needs a `LIMIT` or an aggregate) |
+| `https://mcp.whopakit.org/tools/mcp` | Whopakit food tools ([mcp_tools.py](mcp_tools.py)) | `check_barcode`, `recall_sister_products`, `plant_profile`, `why_on_list`, `search`, `allergen_backtest` | a chat assistant answering shoppers and quality teams; each answer includes the Cypher behind it |
+| `https://mcp.whopakit.org/mcp` | Relate's own MCP server (`relate serve --read-only --safe`) | `get_schema`, `read_cypher` | an agent writing its own Cypher on the full graph (every read needs a `LIMIT` or an aggregate) |
 
 **Claude Code:**
 
 ```bash
-claude mcp add --transport http whopakit https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud/tools/mcp
-claude mcp add --transport http whopakit-graph https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud/mcp
+claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp
+claude mcp add --transport http whopakit-graph https://mcp.whopakit.org/mcp
 ```
 
 **Claude app (web or desktop):** Settings, Connectors, Add custom connector, give it a name (Whopakit), paste the `/tools/mcp` URL, Add. In a new chat, enable it from the tools menu and ask: "Is barcode 3760074963249 recalled? Which plant packed it, and what else comes out of that plant?"
 
-**Other clients (Cursor and others):** `{"mcpServers": {"whopakit": {"url": "https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud/tools/mcp"}}}`.
+**Other clients (Cursor and others):** `{"mcpServers": {"whopakit": {"url": "https://mcp.whopakit.org/tools/mcp"}}}`.
 
 **Local, on your own copy of the file:**
 
@@ -255,7 +258,19 @@ A store the app has open is locked: stop the app, or serve a copy. `--mcp 8765` 
 
 ## Graph versus web search benchmark
 
-> **Placeholder: results pending.** A benchmark comparing an AI assistant with this graph (over MCP) and the same assistant with web search only, on the same questions about recalls, plants and sister products, is running. This section will give the questions, the grading key, the scores and the commands to rerun it.
+Does an AI answer food questions better with this graph than with web search? Same model, same 25 questions a shopper, a quality team or a journalist would ask, two arms, graded automatically and strictly against the graph ([bench/RESULTS.md](bench/RESULTS.md), run on 9 December 2026).
+
+| Model | Arm | Right | List and count questions | Single facts | "Don't know" | Confident wrong | Cost per question | Median latency |
+|---|---|---|---|---|---|---|---|---|
+| GPT-6.2 Sol | graph tools (MCP) | **24/25** | **11/12** | 13/13 | 0 | 1 | 0.012 USD | 4.3 s |
+| GPT-6.2 Sol | web search | 13/25 | 2/12 | 11/13 | 7 | 5 | 0.042 USD | 13.9 s |
+| Claude Sonnet 5.5 (6 questions) | graph tools (MCP) | 6/6 | 6/6 | | 0 | 0 | 0.045 USD | 7.3 s |
+| Claude Sonnet 5.5 (6 questions) | web search | 2/6 | 2/6 | | 2 | 2 | 0.072 USD | 14.8 s |
+
+- Web search does fine on one fact that sits on one public page (a recall date, a Nutri-Score). It fails as soon as the answer needs a join or a count across sources: how many products come from the plant a recall names, which of them were recalled later, which are sold in Germany, which list the recalled allergen. The graph answers those in one tool call, 3 times cheaper and 3 times faster.
+- Our own pages were excluded from the web arm after a pilot run quoted this README's numbers back (contamination, kept as evidence in the report).
+- The graph is not the world: the audit lists where the web found real facts the graph misses. One of them (Q20) exposed a real bug in how we read allergens from the Open Food Facts export; it is fixed (allergen data went from 21% to 49% of products).
+- Rerun: `cd bench && OPENROUTER_API_KEY=... python3 run.py --force` (about 1.35 USD); `python3 questions.py --live` recomputes the ground truth against the public API.
 
 ## What it does
 
@@ -285,7 +300,7 @@ Extract dates, sizes, how health marks are read and how to rebuild every side fi
 
 - **Same plant does not mean affected.** A sister product shares the plant, not necessarily the line, the recipe or the batch. It is a list of things to check first, not a list of things to throw away. Always read the lot numbers and dates on each official notice.
 - **A plant code can be a repacking or cutting site**, not the original maker.
-- **Open Food Facts is contributor data**, a snapshot of 8 December 2026, not the state on each recall date. The "as of" filter applies to recall notices, not to Open Food Facts. 21% of the products have allergen data, 63% an ingredient list.
+- **Open Food Facts is contributor data**, a snapshot of 8 December 2026, not the state on each recall date. The "as of" filter applies to recall notices, not to Open Food Facts. 49% of the products have allergen data, 63% an ingredient list.
 - **The allergen backtest is a lead, not a prediction.** It uses today's allergen data, and allergens are read from the French notice text by simple patterns.
 - **Our score is ours.** It is built from public sources with a published method; it is not medical advice and not an official score. "None known" means no concern found in the sources we read.
 - **Only French recalls** (RappelConso) for now, and only notices that print a health mark or a barcode can be linked. The store is not updated live: the daily check says how many new notices a rebuild would link.

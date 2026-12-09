@@ -6,7 +6,7 @@ Facts about this repository for AI assistants and coding agents. Humans: start w
 
 Whopakit (formerly Same Plant) links food products to the EU plants that packed them, read from the oval health mark printed on packs (for example `FR 25.155.001 CE`, stored as plant `FR-25-155-001`), and links official French recall notices (RappelConso) to those plants and products. The graph is one [Relate](https://relatedb.ai) file (Relate is Neo4j's embedded graph database, Cypher, version 1.5.0). A FastAPI app (`app.py`) serves a web app and a JSON API over it; two MCP servers expose it to AI clients.
 
-Entry for the Relate by Neo4j hackathon (December 2026). Live app: https://whopakit.org (also https://same-plant.vercel.app). Public API and MCP host: https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud.
+Entry for the Relate by Neo4j hackathon (December 2026). Live app: https://whopakit.org (also https://same-plant.vercel.app). Public API and MCP host: https://mcp.whopakit.org.
 
 ## Data model
 
@@ -32,7 +32,7 @@ Full store: `./scripts/fetch_store.sh` (GitHub release asset, sha256 checked) or
 |---|---|
 | Recall 17265: 142 sister products, 7 recalled before, 8 later, 127 never | `scripts/verify.py`, `tests/test_api_example.py`, `GET /api/recall/17265` |
 | The Cypher agrees with an independent plain-Python recount | `scripts/crosscheck.py` (29 of 29 recalls on the example, 4,555 of 4,555 on the full store) |
-| Allergen backtest: 58 of 73 (79.5%), same-size baseline 70.9%, random 43.8% | `GET /api/allergens/backtest`, `app.py` (`allergen_backtest`) |
+| Allergen backtest: 78 of 92 (84.8%), same-size baseline 74.2%, random 46.7% | `GET /api/allergens/backtest`, `app.py` (`allergen_backtest`) |
 | Graph counts | `GET /api/stats`, `store/build-meta.json` |
 | New official notices vs the graph, daily | `scripts/daily_check.py`, `.github/workflows/daily-check.yml` |
 | Sources, licences, extract dates | [DATA.md](DATA.md) |

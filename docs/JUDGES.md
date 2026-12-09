@@ -3,7 +3,7 @@
 Every command below was run on 9 December 2026; the expected output is printed under it. Nothing needs an account or a key. Steps 1 to 3 need only a browser and `curl` with `python3`; step 4 needs `git` and Python 3.10 or later.
 
 ```bash
-API=https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud
+API=https://mcp.whopakit.org
 ```
 
 ## Minute 1: the app
@@ -47,7 +47,7 @@ curl -s $API/api/allergens/backtest | python3 -c "import json,sys; d=json.load(s
 73 58 0.795 0.709 0.438
 ```
 
-(73 undeclared-allergen recalls tested; in 58, another product of the same plant already listed the allergen: 79.5%, against 70.9% for plants of the same size and 43.8% for a random plant.)
+(92 undeclared-allergen recalls tested; in 78, another product of the same plant already listed the allergen: 84.8%, against 74.2% for plants of the same size and 46.7% for a random plant.)
 
 Every answer has a `queries` array: the Cypher, its parameters, the row count and the milliseconds. Add `| python3 -m json.tool | less` to read it.
 
@@ -126,7 +126,7 @@ python scripts/verify.py store/sameplant.rl
 python scripts/crosscheck.py store/sameplant.rl
 ```
 ```text
-OK: store/sameplant.rl (111M, sha256 f75c81a175c91260a781ae4fc5ff30b81b9cb5ff6beabcd3efe2f8d074122409)
+OK: store/sameplant.rl (103M, sha256 549dfbd9fe7dc432edd2a17dc704094c261842f89667815ec0293bd85d8004f1)
 ...
 All checks passed.
 store/sameplant.rl: 4555 of 4555 recalls that name a plant agree with the plain-Python recount (287,830 sister products compared)

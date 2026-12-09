@@ -8,7 +8,7 @@ Facts:
 - Sister products of a recall: other products made at a plant the recall names. Same plant does not mean affected.
 - Demo case: recall 17265 (Morbier, 29 January 2025), plant FR-25-155-001, 142 sister products, 7 recalled before, 8 later, 127 never.
 - Checks: scripts/verify.py (3 Cypher checks), python -m pytest (API on the example store), scripts/crosscheck.py (plain-Python recount without Relate agrees on 4,555 of 4,555 recalls on the full store), daily comparison with the live RappelConso feed.
-- Live app: https://whopakit.org (also https://same-plant.vercel.app). API and MCP host: https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud (/api, /tools/mcp food tools, /mcp Relate's MCP server, read-only).
+- Live app: https://whopakit.org (also https://same-plant.vercel.app). API and MCP host: https://mcp.whopakit.org (/api, /tools/mcp food tools, /mcp Relate's MCP server, read-only).
 - Data licences: Open Food Facts ODbL, RappelConso Licence Ouverte 2.0. Code MIT.
 
 ## Docs
