@@ -1,7 +1,7 @@
-"""README screenshots of a running Same Plant app, 1440 px wide, cropped to the useful part, each under 400 KB.
+"""README screenshots of a running Whopakit app, 1440 px wide, cropped to the useful part, each under 400 KB.
 
 Usage: python scripts/screenshots.py [base_url] [out_dir]
-Default base_url: http://127.0.0.1:3064 (pass http://127.0.0.1:8000 for an app started with ./run.sh).
+Default base_url: http://127.0.0.1:8000 (the app started with ./run.sh).
 Output: docs/screenshots/*.png and cascade.gif (a cascade replayed day by day), overwritten.
 Needs Playwright for Python and Pillow:
     pip install playwright pillow && playwright install chromium
@@ -11,7 +11,7 @@ import io, os, sys, time
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3064").rstrip("/")
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000").rstrip("/")
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "docs", "screenshots")
 W, MAX_BYTES, PAD = 1440, 400_000, 28

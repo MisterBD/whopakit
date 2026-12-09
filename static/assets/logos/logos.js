@@ -1,4 +1,4 @@
-/* Same Plant brand logos.
+/* Whopakit brand logos.
    Two kinds of entries in logos.json:
    - Wikidata P154 ("logo image") or Wikimedia Commons files, displayed live from Commons (source "wikidata" or "commons",
      and the original entries without a source field): logos.json only stores the Commons file name and its URLs.

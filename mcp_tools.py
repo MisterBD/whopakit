@@ -1,0 +1,191 @@
+"""Food tools over MCP (streamable HTTP, stateless JSON responses), mounted at /tools/mcp.
+
+Relate's own MCP server (`relate serve --mcp`, at /mcp on the VM) gives an AI the raw graph: schema + read-only Cypher.
+This one gives a chat assistant the questions people actually ask, each answered by graph queries on the same store:
+is this barcode recalled, which plant made it, what else comes out of that plant, which allergens are handled there.
+No extra dependency: JSON-RPC 2.0 handled by hand (initialize, ping, tools/list, tools/call), one JSON answer per POST.
+"""
+import json
+
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse, Response
+
+PROTOCOL = "2025-06-18"
+SERVER = {"name": "whopakit-food-tools", "title": "Whopakit food tools", "version": "1.0.0"}
+INSTRUCTIONS = (
+    "Tools over an open graph of 160,710 food products (Open Food Facts), 18,959 EU plants read from the oval health mark "
+    "printed on packs, and 5,573 official French recalls (RappelConso). Same plant does not mean affected: sister products "
+    "share the plant, not necessarily the line or the batch. Always give the official recall link when a recall is found, "
+    "and say when data is missing. Data: Open Food Facts (ODbL), RappelConso (Licence Ouverte 2.0)."
+)
+
+TOOLS = [
+    {"name": "check_barcode",
+     "description": "Scan-style lookup of one food barcode (EAN/UPC): is it recalled (official notices, lots, dates), which EU plant "
+                    "made it (from the health mark), how many sister products come out of that plant under other brands, "
+                    "Nutri-Score/NOVA/Green-Score, allergens of the product and of its plant, and the plant's other recalls.",
+     "inputSchema": {"type": "object", "properties": {"barcode": {"type": "string", "description": "8 to 14 digits"}},
+                     "required": ["barcode"]}},
+    {"name": "recall_sister_products",
+     "description": "For an official recall id (RappelConso), the plant it names and ALL its sister products: same plant, other "
+                    "brands and countries, split into recalled before, recalled later, and never recalled (check first). "
+                    "Optional filters: as_of date (only notices known that day) and country where the sister is sold.",
+     "inputSchema": {"type": "object", "properties": {
+         "recall_id": {"type": "string"}, "as_of": {"type": "string", "description": "YYYY-MM-DD"},
+         "country": {"type": "string", "description": "country name in English, e.g. France, Germany"}},
+         "required": ["recall_id"]}},
+    {"name": "plant_profile",
+     "description": "Profile of an EU plant from its health mark code (e.g. FR-25-155-001 or 'FR 25.155.001 CE'): brand families "
+                    "it packs for, countries, number of products, its recalls, score profile, allergens handled there.",
+     "inputSchema": {"type": "object", "properties": {"plant_code": {"type": "string"}}, "required": ["plant_code"]}},
+    {"name": "why_on_list",
+     "description": "Explain why a product is a sister of a recall: the graph path recall -> plant -> product, and the product's own "
+                    "notices (with lots and how many days after the first recall).",
+     "inputSchema": {"type": "object", "properties": {"recall_id": {"type": "string"}, "barcode": {"type": "string"}},
+                     "required": ["recall_id", "barcode"]}},
+    {"name": "search",
+     "description": "Find products (by name), brand families (and the plants that make them) or plants (by code prefix).",
+     "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
+    {"name": "allergen_backtest",
+     "description": "How often an undeclared-allergen recall came from a plant whose other products already listed that allergen, "
+                    "compared with a random plant, with examples. A lead to check, not a prediction.",
+     "inputSchema": {"type": "object", "properties": {}}},
+]
+
+
+def _data(resp):
+    """Our API routes return JSONResponse({'data': ..., 'queries': ...}); tools reuse them as is."""
+    body = json.loads(bytes(resp.body).decode())
+    return body.get("data", body), body.get("queries", [])
+
+
+def _short(s, n=160):
+    s = str(s or "")
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+def _cypher(queries, k=2):
+    return [q.get("cypher", "")[:600] for q in (queries or [])[:k]]
+
+
+def _call(name, args):
+    import app as sp  # the data app (already imported by the server process)
+    a = args or {}
+    if name == "check_barcode":
+        d, qs = _data(sp.product(str(a.get("barcode", ""))))
+        p = d.get("product") or {}
+        out = {
+            "barcode": a.get("barcode"), "found": bool(p), "in_graph": d.get("in_graph"),
+            "product": {k: p.get(k) for k in ("code", "name", "brands", "nutriscore", "nova", "greenscore", "allergens", "traces") if p},
+            "recalled": bool(d.get("own_recalls")),
+            "own_recalls": [{"id": r["id"], "date": r["date"], "title": _short(r.get("title"), 120), "reason": _short(r.get("reason")),
+                             "official_notice": r.get("url"), "lots": [l.get("lot") for l in (r.get("lots") or [])][:4]}
+                            for r in d.get("own_recalls") or []],
+            "plants": [{"code": x["code"], "country": x.get("country"), "products": x.get("products"),
+                        "brand_families": x.get("families"), "recalls": x.get("recalls")} for x in d.get("plants") or []],
+            "sister_products_total": d.get("sister_total"),
+            "sister_products_sample": [{"barcode": s["code"], "name": _short(s.get("name"), 80), "brands": s.get("brands"),
+                                        "recalls": s.get("recalls")} for s in (d.get("sisters") or [])[:10]],
+            "plant_recalls": [{"id": r["id"], "date": r["date"], "title": _short(r.get("title"), 100), "official_notice": r.get("url")}
+                              for r in (d.get("plant_recalls") or [])[:8]],
+            "plant_allergens": [{"allergen": x["k"], "other_products": x["products"], "on_this_pack": x["on_pack"]}
+                                for x in ((d.get("plant_allergens") or {}).get("list") or [])],
+            "note": None if d.get("in_graph") else "No health mark for this product in Open Food Facts: plant unknown. Recalls are still checked by barcode in the official notices.",
+            "cypher": _cypher(qs),
+        }
+        for k in ("additives", "our_score"):
+            if p.get(k) is not None:
+                out[k] = p.get(k)
+        return out
+    if name == "recall_sister_products":
+        d, qs = _data(sp.recall(str(a.get("recall_id", "")), asof=a.get("as_of") or "", country=a.get("country") or ""))
+        r = d.get("recall") or {}
+        return {"recall": {"id": r.get("id"), "date": r.get("date"), "title": r.get("title"), "reason": r.get("reason"),
+                           "official_notice": r.get("url"), "health_mark_printed": r.get("health_mark")},
+                "plants": [x["code"] for x in d.get("plants") or []],
+                "totals": d.get("sibling_totals"), "filters": d.get("filters"),
+                "sisters": [{"barcode": s["code"], "name": _short(s.get("name"), 80), "brands": s.get("brands"), "sold_in": s.get("sold_in"),
+                             "status": s.get("status"), "own_recalls": [o.get("id") for o in (s.get("own") or [])]}
+                            for s in (d.get("siblings") or [])[:30]],
+                "allergen_context": d.get("allergen_context"),
+                "caution": "Same plant does not mean affected: check lots and dates on each official notice.",
+                "cypher": _cypher(qs)}
+    if name == "plant_profile":
+        raw = str(a.get("plant_code", "")).strip()
+        codes = sp.normalize_plant_code(raw)
+        code = codes[0][0] if codes else raw.upper().replace(" ", "-").replace(".", "-")
+        d, qs = _data(sp.plant(code))
+        return {"plant": d.get("plant"), "brand_families": [f["name"] for f in (d.get("families") or [])][:20],
+                "products_sample": [{"barcode": p["code"], "name": _short(p.get("name"), 80), "brands": p.get("brands")}
+                                    for p in (d.get("products") or [])[:12]],
+                "recalls": [{"id": r["id"], "date": r["date"], "title": _short(r.get("title"), 100), "official_notice": r.get("url")}
+                            for r in (d.get("recalls") or [])[:12]],
+                "scores": d.get("scores"), "cypher": _cypher(qs)}
+    if name == "why_on_list":
+        d, qs = _data(sp.why(str(a.get("recall_id", "")), str(a.get("barcode", ""))))
+        return {"path": d.get("path"), "own_notices": d.get("own_notices"), "plant_allergens": d.get("plant_allergens"),
+                "cypher": _cypher(qs)}
+    if name == "search":
+        d, qs = _data(sp.search(str(a.get("query", ""))))
+        return {"plants": (d.get("plants") or [])[:10], "brands": (d.get("brands") or [])[:12],
+                "products": [{"barcode": p["code"], "name": _short(p.get("name"), 80), "plant": p.get("plant"), "brands": p.get("brands")}
+                             for p in (d.get("products") or [])[:15]]}
+    if name == "allergen_backtest":
+        d, qs = _data(sp.allergen_backtest())
+        return {k: d.get(k) for k in ("tested", "hits", "share", "baseline", "by_allergen", "examples")}
+    raise KeyError(name)
+
+
+def _rpc(msg):
+    mid, method, params = msg.get("id"), msg.get("method"), msg.get("params") or {}
+    if mid is None:  # notification (e.g. notifications/initialized): no answer
+        return None
+    if method == "initialize":
+        return {"jsonrpc": "2.0", "id": mid, "result": {
+            "protocolVersion": params.get("protocolVersion") or PROTOCOL,
+            "capabilities": {"tools": {"listChanged": False}}, "serverInfo": SERVER, "instructions": INSTRUCTIONS}}
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": mid, "result": {}}
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": mid, "result": {"tools": TOOLS}}
+    if method == "tools/call":
+        name = params.get("name")
+        if name not in {t["name"] for t in TOOLS}:
+            return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": f"unknown tool {name}"}}
+        try:
+            out = _call(name, params.get("arguments") or {})
+            return {"jsonrpc": "2.0", "id": mid, "result": {
+                "content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False, default=str)}],
+                "structuredContent": out, "isError": False}}
+        except Exception as e:  # tool errors go back to the model, not as protocol errors
+            msg_ = getattr(e, "detail", None) or str(e) or e.__class__.__name__
+            return {"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": f"Error: {msg_}"}], "isError": True}}
+    return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": f"method not found: {method}"}}
+
+
+router = APIRouter()
+
+
+@router.post("/tools/mcp")
+async def mcp_post(request: Request):
+    try:
+        msg = await request.json()
+    except Exception:
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}}, status_code=400)
+    from starlette.concurrency import run_in_threadpool
+    if isinstance(msg, list):
+        out = [r for r in [await run_in_threadpool(_rpc, m) for m in msg] if r is not None]
+        return JSONResponse(out) if out else Response(status_code=202)
+    r = await run_in_threadpool(_rpc, msg)
+    return JSONResponse(r) if r is not None else Response(status_code=202)
+
+
+@router.get("/tools/mcp")
+async def mcp_get():
+    # No server-initiated stream: allowed by the spec (405 on GET).
+    return Response(status_code=405, headers={"Allow": "POST"})
+
+
+@router.delete("/tools/mcp")
+async def mcp_delete():
+    return Response(status_code=405, headers={"Allow": "POST"})

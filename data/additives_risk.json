@@ -1,0 +1,6150 @@
+{
+ "_meta": {
+  "built": "2026-12-09",
+  "rules": {
+   "levels": [
+    "none known",
+    "limited",
+    "moderate",
+    "high"
+   ],
+   "high": "banned or restricted in EU law for a safety reason, or an authority (EFSA, ANSES, IARC group 1 or 2A for the agent as consumed) concluded a health concern",
+   "moderate": "an EFSA opinion we read states that the AVERAGE intake of at least one age group exceeds the acceptable daily intake, or an EU mandatory warning label, or two different kinds of evidence among: exposure above the ADI (EFSA data as compiled by Open Food Facts), an authority caution (IARC 2B, temporary ADI), an experimental study (animal or human trial), an observational cohort association",
+   "limited": "exactly one of those kinds of evidence, for example a single kind of observational association",
+   "none known": "none of the sources we track flags it; this is not a statement that it is safe",
+   "inheritance": "a sub-code (E322i, E450iii...) inherits the signals of its parent entry (E322, E450...)",
+   "taxonomy_flags": "Open Food Facts overexposure flags count as one exposure signal; flags contradicted or superseded by the EFSA text are dropped (see dropped_taxonomy_flag)",
+   "context": "context sources (reassuring opinions, classifications of a food rather than of the additive) are shown but never raise the level"
+  },
+  "method": "see METHOD.md",
+  "counts": {
+   "none known": 289,
+   "moderate": 44,
+   "limited": 65,
+   "high": 13
+  },
+  "counts_present": {
+   "none known": 289,
+   "moderate": 43,
+   "limited": 65,
+   "high": 13
+  }
+ },
+ "additives": {
+  "carbonat-acid-de-sodi-i-difosfat-de-disodi": {
+   "code": "carbonat-acid-de-sodi-i-difosfat-de-disodi",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 20
+  },
+  "amino-acids": {
+   "code": "amino-acids",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "di-and-triphosphates": {
+   "code": "di-and-triphosphates",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E450"
+    },
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E451"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E450)",
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E451)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 152
+  },
+  "diphosphates-and-sodium-carbonates": {
+   "code": "diphosphates-and-sodium-carbonates",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E450"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E450)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 14
+  },
+  "E100": {
+   "code": "E100",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare"
+   ],
+   "context_sources": [],
+   "n_products": 860
+  },
+  "E100ii": {
+   "code": "E100ii",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)",
+     "via": "E100"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association) (via E100)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare"
+   ],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E101": {
+   "code": "E101",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 237
+  },
+  "E101i": {
+   "code": "E101i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 145
+  },
+  "E101ii": {
+   "code": "E101ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E102": {
+   "code": "E102",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "experimental",
+     "source": "mccann-2007-lancet",
+     "text": "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+    },
+    {
+     "signal": "warning_label",
+     "source": "eu-1333-2008-annex-v",
+     "text": "EU mandatory label: may have an adverse effect on activity and attention in children"
+    }
+   ],
+   "reasons": [
+    "EU mandatory label: may have an adverse effect on activity and attention in children",
+    "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+   ],
+   "sources": [
+    "eu-1333-2008-annex-v",
+    "mccann-2007-lancet"
+   ],
+   "context_sources": [],
+   "n_products": 49
+  },
+  "E104": {
+   "code": "E104",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "experimental",
+     "source": "mccann-2007-lancet",
+     "text": "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+    },
+    {
+     "signal": "warning_label",
+     "source": "eu-1333-2008-annex-v",
+     "text": "EU mandatory label: may have an adverse effect on activity and attention in children"
+    }
+   ],
+   "reasons": [
+    "EU mandatory label: may have an adverse effect on activity and attention in children",
+    "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+   ],
+   "sources": [
+    "eu-1333-2008-annex-v",
+    "mccann-2007-lancet"
+   ],
+   "context_sources": [],
+   "n_products": 10
+  },
+  "E110": {
+   "code": "E110",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "experimental",
+     "source": "mccann-2007-lancet",
+     "text": "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+    },
+    {
+     "signal": "warning_label",
+     "source": "eu-1333-2008-annex-v",
+     "text": "EU mandatory label: may have an adverse effect on activity and attention in children"
+    }
+   ],
+   "reasons": [
+    "EU mandatory label: may have an adverse effect on activity and attention in children",
+    "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+   ],
+   "sources": [
+    "eu-1333-2008-annex-v",
+    "mccann-2007-lancet"
+   ],
+   "context_sources": [],
+   "n_products": 24
+  },
+  "E1100": {
+   "code": "E1100",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 25
+  },
+  "E1101": {
+   "code": "E1101",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 27
+  },
+  "E1103": {
+   "code": "E1103",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 17
+  },
+  "E1104": {
+   "code": "E1104",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 9
+  },
+  "E1105": {
+   "code": "E1105",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 574
+  },
+  "E120": {
+   "code": "E120",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare"
+   ],
+   "context_sources": [],
+   "n_products": 1569
+  },
+  "E1200": {
+   "code": "E1200",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 59
+  },
+  "E1201": {
+   "code": "E1201",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E1202": {
+   "code": "E1202",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E1210": {
+   "code": "E1210",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 4
+  },
+  "E122": {
+   "code": "E122",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "experimental",
+     "source": "mccann-2007-lancet",
+     "text": "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+    },
+    {
+     "signal": "warning_label",
+     "source": "eu-1333-2008-annex-v",
+     "text": "EU mandatory label: may have an adverse effect on activity and attention in children"
+    }
+   ],
+   "reasons": [
+    "EU mandatory label: may have an adverse effect on activity and attention in children",
+    "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+   ],
+   "sources": [
+    "eu-1333-2008-annex-v",
+    "mccann-2007-lancet"
+   ],
+   "context_sources": [],
+   "n_products": 12
+  },
+  "E123": {
+   "code": "E123",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E124": {
+   "code": "E124",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "experimental",
+     "source": "mccann-2007-lancet",
+     "text": "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+    },
+    {
+     "signal": "warning_label",
+     "source": "eu-1333-2008-annex-v",
+     "text": "EU mandatory label: may have an adverse effect on activity and attention in children"
+    }
+   ],
+   "reasons": [
+    "EU mandatory label: may have an adverse effect on activity and attention in children",
+    "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+   ],
+   "sources": [
+    "eu-1333-2008-annex-v",
+    "mccann-2007-lancet"
+   ],
+   "context_sources": [],
+   "n_products": 27
+  },
+  "E127": {
+   "code": "E127",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 54
+  },
+  "E129": {
+   "code": "E129",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "experimental",
+     "source": "mccann-2007-lancet",
+     "text": "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+    },
+    {
+     "signal": "warning_label",
+     "source": "eu-1333-2008-annex-v",
+     "text": "EU mandatory label: may have an adverse effect on activity and attention in children"
+    }
+   ],
+   "reasons": [
+    "EU mandatory label: may have an adverse effect on activity and attention in children",
+    "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+   ],
+   "sources": [
+    "eu-1333-2008-annex-v",
+    "mccann-2007-lancet"
+   ],
+   "context_sources": [],
+   "n_products": 22
+  },
+  "E131": {
+   "code": "E131",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2013.2818",
+     "efsa_date": "2013/03/01"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 99
+  },
+  "E132": {
+   "code": "E132",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 20
+  },
+  "E133": {
+   "code": "E133",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1853",
+     "efsa_date": "2010/11/22"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 90
+  },
+  "E140": {
+   "code": "E140",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 51
+  },
+  "E1400": {
+   "code": "E1400",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 265
+  },
+  "E1404": {
+   "code": "E1404",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E1405": {
+   "code": "E1405",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 6
+  },
+  "E140i": {
+   "code": "E140i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 21
+  },
+  "E140ii": {
+   "code": "E140ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 24
+  },
+  "E141": {
+   "code": "E141",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 242
+  },
+  "E1410": {
+   "code": "E1410",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E1412": {
+   "code": "E1412",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 23
+  },
+  "E1414": {
+   "code": "E1414",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 35
+  },
+  "E141i": {
+   "code": "E141i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 77
+  },
+  "E141ii": {
+   "code": "E141ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 60
+  },
+  "E142": {
+   "code": "E142",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2010.1851",
+     "efsa_date": "2010/11/22"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 11
+  },
+  "E1420": {
+   "code": "E1420",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 16
+  },
+  "E1422": {
+   "code": "E1422",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 200
+  },
+  "E1440": {
+   "code": "E1440",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E1442": {
+   "code": "E1442",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 189
+  },
+  "E1450": {
+   "code": "E1450",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 7
+  },
+  "E14xx": {
+   "code": "E14xx",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 9645
+  },
+  "E150": {
+   "code": "E150",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 267
+  },
+  "E1505": {
+   "code": "E1505",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 30
+  },
+  "E150a": {
+   "code": "E150a",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-eurjepidemiol",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare",
+    "shah-2026-eurjepidemiol"
+   ],
+   "context_sources": [],
+   "n_products": 1387
+  },
+  "E150b": {
+   "code": "E150b",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 91
+  },
+  "E150c": {
+   "code": "E150c",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adults, toddlers",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2012.3030",
+     "efsa_date": "2012-12-03"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adults, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 253
+  },
+  "E150d": {
+   "code": "E150d",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare"
+   ],
+   "context_sources": [],
+   "n_products": 240
+  },
+  "E151": {
+   "code": "E151",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 22
+  },
+  "E1510": {
+   "code": "E1510",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 188
+  },
+  "E1519": {
+   "code": "E1519",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 6
+  },
+  "E1520": {
+   "code": "E1520",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 16
+  },
+  "E1521": {
+   "code": "E1521",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E153": {
+   "code": "E153",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 254
+  },
+  "E155": {
+   "code": "E155",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2014.3719",
+     "efsa_date": "2014/05/28"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E160": {
+   "code": "E160",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 905
+  },
+  "E160a": {
+   "code": "E160a",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-eurjepidemiol",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare",
+    "shah-2026-eurjepidemiol"
+   ],
+   "context_sources": [],
+   "n_products": 1957
+  },
+  "E160ai": {
+   "code": "E160ai",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-eurjepidemiol",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association)",
+     "via": "E160a"
+    },
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)",
+     "via": "E160a"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association) (via E160a)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association) (via E160a)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare",
+    "shah-2026-eurjepidemiol"
+   ],
+   "context_sources": [],
+   "n_products": 681
+  },
+  "E160aii": {
+   "code": "E160aii",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-eurjepidemiol",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association)",
+     "via": "E160a"
+    },
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)",
+     "via": "E160a"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association) (via E160a)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association) (via E160a)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare",
+    "shah-2026-eurjepidemiol"
+   ],
+   "context_sources": [],
+   "n_products": 20
+  },
+  "E160aiii": {
+   "code": "E160aiii",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-eurjepidemiol",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association)",
+     "via": "E160a"
+    },
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)",
+     "via": "E160a"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association) (via E160a)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association) (via E160a)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare",
+    "shah-2026-eurjepidemiol"
+   ],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E160aiv": {
+   "code": "E160aiv",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-eurjepidemiol",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association)",
+     "via": "E160a"
+    },
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)",
+     "via": "E160a"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer, exploratory (association) (via E160a)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association) (via E160a)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare",
+    "shah-2026-eurjepidemiol"
+   ],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E160b": {
+   "code": "E160b",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1283
+  },
+  "E160bi": {
+   "code": "E160bi",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 22
+  },
+  "E160bii": {
+   "code": "E160bii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 288
+  },
+  "E160c": {
+   "code": "E160c",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare"
+   ],
+   "context_sources": [],
+   "n_products": 2016
+  },
+  "E160d": {
+   "code": "E160d",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 28
+  },
+  "E160e": {
+   "code": "E160e",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 38
+  },
+  "E161b": {
+   "code": "E161b",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare"
+   ],
+   "context_sources": [],
+   "n_products": 329
+  },
+  "E162": {
+   "code": "E162",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 310
+  },
+  "E163": {
+   "code": "E163",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "shah-2026-diabetescare",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "shah-2026-diabetescare"
+   ],
+   "context_sources": [],
+   "n_products": 346
+  },
+  "E164": {
+   "code": "E164",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 14
+  },
+  "E166": {
+   "code": "E166",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E170": {
+   "code": "E170",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 180
+  },
+  "E170i": {
+   "code": "E170i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 147
+  },
+  "E171": {
+   "code": "E171",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2021-e171",
+     "text": "EFSA (2021): genotoxicity concern cannot be ruled out, no longer considered safe"
+    },
+    {
+     "signal": "ban",
+     "source": "eu-2022-63",
+     "text": "Banned as a food additive in the EU since 2022 (Regulation (EU) 2022/63)"
+    }
+   ],
+   "reasons": [
+    "Banned as a food additive in the EU since 2022 (Regulation (EU) 2022/63)",
+    "EFSA (2021): genotoxicity concern cannot be ruled out, no longer considered safe"
+   ],
+   "sources": [
+    "efsa-2021-e171",
+    "eu-2022-63"
+   ],
+   "context_sources": [],
+   "n_products": 96
+  },
+  "E172": {
+   "code": "E172",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 131
+  },
+  "E172ii": {
+   "code": "E172ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 14
+  },
+  "E172iii": {
+   "code": "E172iii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E173": {
+   "code": "E173",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E174": {
+   "code": "E174",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E175": {
+   "code": "E175",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 6
+  },
+  "E180": {
+   "code": "E180",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E181": {
+   "code": "E181",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E200": {
+   "code": "E200",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "context",
+     "source": "efsa-2019-sorbates",
+     "text": "EFSA (2019): group ADI raised from a temporary 3 to 11 mg/kg body weight per day"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+    "EFSA (2019): group ADI raised from a temporary 3 to 11 mg/kg body weight per day"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj"
+   ],
+   "context_sources": [
+    "efsa-2019-sorbates"
+   ],
+   "n_products": 486,
+   "dropped_taxonomy_flag": {
+    "why": "superseded",
+    "detail": "EFSA 2019 follow-up (doi 10.2903/j.efsa.2019.5625) replaced the temporary group ADI of 3 mg/kg body weight per day used in the 2015 exposure comparison by a group ADI of 11 mg/kg"
+   }
+  },
+  "E201": {
+   "code": "E201",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 8
+  },
+  "E202": {
+   "code": "E202",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    },
+    {
+     "signal": "context",
+     "source": "efsa-2019-sorbates",
+     "text": "EFSA (2019): group ADI raised from a temporary 3 to 11 mg/kg body weight per day"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)",
+    "EFSA (2019): group ADI raised from a temporary 3 to 11 mg/kg body weight per day"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj",
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [
+    "efsa-2019-sorbates"
+   ],
+   "n_products": 3975,
+   "dropped_taxonomy_flag": {
+    "why": "superseded",
+    "detail": "EFSA 2019 follow-up (doi 10.2903/j.efsa.2019.5625) replaced the temporary group ADI of 3 mg/kg body weight per day used in the 2015 exposure comparison by a group ADI of 11 mg/kg"
+   }
+  },
+  "E203": {
+   "code": "E203",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 30
+  },
+  "E210": {
+   "code": "E210",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adolescents, children, toddlers, infants",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2016.4433",
+     "efsa_date": "2016-03-31"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adolescents, children, toddlers, infants"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 35
+  },
+  "E211": {
+   "code": "E211",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "experimental",
+     "source": "mccann-2007-lancet",
+     "text": "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adolescents, children, toddlers, infants",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2016.4433",
+     "efsa_date": "2016-03-31"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adolescents, children, toddlers, infants",
+    "Randomised trial in children (2007): mixes with this additive increased hyperactivity scores"
+   ],
+   "sources": [
+    "mccann-2007-lancet",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 528
+  },
+  "E215": {
+   "code": "E215",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E216": {
+   "code": "E216",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E218": {
+   "code": "E218",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E219": {
+   "code": "E219",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E220": {
+   "code": "E220",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2022-sulfites",
+     "text": "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+     "efsa_date": "2016-04-14"
+    }
+   ],
+   "reasons": [
+    "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern",
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "efsa-2022-sulfites",
+    "hasenbohler-2026-bmj",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 361
+  },
+  "E221": {
+   "code": "E221",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2022-sulfites",
+     "text": "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+     "efsa_date": "2016-04-14"
+    }
+   ],
+   "reasons": [
+    "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern",
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "efsa-2022-sulfites",
+    "hasenbohler-2026-bmj",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 69
+  },
+  "E222": {
+   "code": "E222",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2022-sulfites",
+     "text": "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+     "efsa_date": "2016-04-14"
+    }
+   ],
+   "reasons": [
+    "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern",
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "efsa-2022-sulfites",
+    "hasenbohler-2026-bmj",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 223
+  },
+  "E223": {
+   "code": "E223",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2022-sulfites",
+     "text": "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+     "efsa_date": "2016-04-14"
+    }
+   ],
+   "reasons": [
+    "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern",
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "efsa-2022-sulfites",
+    "hasenbohler-2026-bmj",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 843
+  },
+  "E224": {
+   "code": "E224",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2022-sulfites",
+     "text": "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+     "efsa_date": "2016-04-14"
+    }
+   ],
+   "reasons": [
+    "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern",
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "efsa-2022-sulfites",
+    "hasenbohler-2026-bmj",
+    "hasenbohler-2026-natcommun",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 662
+  },
+  "E225": {
+   "code": "E225",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2022-sulfites",
+     "text": "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    }
+   ],
+   "reasons": [
+    "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "efsa-2022-sulfites",
+    "hasenbohler-2026-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E226": {
+   "code": "E226",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2022-sulfites",
+     "text": "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+     "efsa_date": "2016-04-14"
+    }
+   ],
+   "reasons": [
+    "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern",
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "efsa-2022-sulfites",
+    "hasenbohler-2026-bmj",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E228": {
+   "code": "E228",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2022-sulfites",
+     "text": "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+     "efsa_date": "2016-04-14"
+    }
+   ],
+   "reasons": [
+    "EFSA (2022): temporary ADI withdrawn, current exposure raises a safety concern",
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "efsa-2022-sulfites",
+    "hasenbohler-2026-bmj",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 36
+  },
+  "E230": {
+   "code": "E230",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E231": {
+   "code": "E231",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E232": {
+   "code": "E232",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E233": {
+   "code": "E233",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E234": {
+   "code": "E234",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 39
+  },
+  "E235": {
+   "code": "E235",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 774
+  },
+  "E236": {
+   "code": "E236",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E239": {
+   "code": "E239",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E242": {
+   "code": "E242",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E243": {
+   "code": "E243",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 25
+  },
+  "E249": {
+   "code": "E249",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "context",
+     "source": "iarc-2015-processed-meat",
+     "text": "IARC (2015): processed meat, often cured with nitrites, is carcinogenic to humans (Group 1); classification of the food, not of the additive"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "iarc-2010-nitrate-nitrite",
+     "text": "IARC: ingested nitrite or nitrate, under conditions that form N-nitroso compounds in the body, probably carcinogenic (Group 2A)"
+    },
+    {
+     "signal": "exposure",
+     "source": "efsa-2017-nitrites",
+     "text": "EFSA (2017): slight exceedance of the ADI in children at high exposure; nitrosamine margin below 10,000 in meat products at high exposure"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2023-nitrosamines",
+     "text": "EFSA (2023): nitrosamines in food raise a health concern, meat products are the main contributor"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "anses-2022-nitrites",
+     "text": "ANSES (2022): association between nitrites or nitrates and colorectal cancer confirmed; exposure should be reduced"
+    },
+    {
+     "signal": "restriction",
+     "source": "eu-2023-2108",
+     "text": "EU lowered the maximum permitted amounts in 2023 (Regulation (EU) 2023/2108), applicable from October 2025"
+    },
+    {
+     "signal": "cohort",
+     "source": "chazelas-2022-ije",
+     "text": "Cohort study (NutriNet-Santé, 2022): additive nitrites associated with prostate cancer, additive nitrates with breast cancer (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "srour-2023-plosmed",
+     "text": "Cohort study (NutriNet-Santé, 2023): additive nitrites associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "EU lowered the maximum permitted amounts in 2023 (Regulation (EU) 2023/2108), applicable from October 2025",
+    "EFSA (2023): nitrosamines in food raise a health concern, meat products are the main contributor",
+    "ANSES (2022): association between nitrites or nitrates and colorectal cancer confirmed; exposure should be reduced",
+    "IARC: ingested nitrite or nitrate, under conditions that form N-nitroso compounds in the body, probably carcinogenic (Group 2A)",
+    "EFSA (2017): slight exceedance of the ADI in children at high exposure; nitrosamine margin below 10,000 in meat products at high exposure",
+    "Cohort study (NutriNet-Santé, 2023): additive nitrites associated with type 2 diabetes (association)",
+    "Cohort study (NutriNet-Santé, 2022): additive nitrites associated with prostate cancer, additive nitrates with breast cancer (association)",
+    "IARC (2015): processed meat, often cured with nitrites, is carcinogenic to humans (Group 1); classification of the food, not of the additive"
+   ],
+   "sources": [
+    "anses-2022-nitrites",
+    "chazelas-2022-ije",
+    "efsa-2017-nitrites",
+    "efsa-2023-nitrosamines",
+    "eu-2023-2108",
+    "iarc-2010-nitrate-nitrite",
+    "srour-2023-plosmed"
+   ],
+   "context_sources": [
+    "iarc-2015-processed-meat"
+   ],
+   "n_products": 41
+  },
+  "E250": {
+   "code": "E250",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "context",
+     "source": "iarc-2015-processed-meat",
+     "text": "IARC (2015): processed meat, often cured with nitrites, is carcinogenic to humans (Group 1); classification of the food, not of the additive"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "iarc-2010-nitrate-nitrite",
+     "text": "IARC: ingested nitrite or nitrate, under conditions that form N-nitroso compounds in the body, probably carcinogenic (Group 2A)"
+    },
+    {
+     "signal": "exposure",
+     "source": "efsa-2017-nitrites",
+     "text": "EFSA (2017): slight exceedance of the ADI in children at high exposure; nitrosamine margin below 10,000 in meat products at high exposure"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2023-nitrosamines",
+     "text": "EFSA (2023): nitrosamines in food raise a health concern, meat products are the main contributor"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "anses-2022-nitrites",
+     "text": "ANSES (2022): association between nitrites or nitrates and colorectal cancer confirmed; exposure should be reduced"
+    },
+    {
+     "signal": "restriction",
+     "source": "eu-2023-2108",
+     "text": "EU lowered the maximum permitted amounts in 2023 (Regulation (EU) 2023/2108), applicable from October 2025"
+    },
+    {
+     "signal": "cohort",
+     "source": "chazelas-2022-ije",
+     "text": "Cohort study (NutriNet-Santé, 2022): additive nitrites associated with prostate cancer, additive nitrates with breast cancer (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "srour-2023-plosmed",
+     "text": "Cohort study (NutriNet-Santé, 2023): additive nitrites associated with type 2 diabetes (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "EU lowered the maximum permitted amounts in 2023 (Regulation (EU) 2023/2108), applicable from October 2025",
+    "EFSA (2023): nitrosamines in food raise a health concern, meat products are the main contributor",
+    "ANSES (2022): association between nitrites or nitrates and colorectal cancer confirmed; exposure should be reduced",
+    "IARC: ingested nitrite or nitrate, under conditions that form N-nitroso compounds in the body, probably carcinogenic (Group 2A)",
+    "EFSA (2017): slight exceedance of the ADI in children at high exposure; nitrosamine margin below 10,000 in meat products at high exposure",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)",
+    "Cohort study (NutriNet-Santé, 2023): additive nitrites associated with type 2 diabetes (association)",
+    "Cohort study (NutriNet-Santé, 2022): additive nitrites associated with prostate cancer, additive nitrates with breast cancer (association)",
+    "IARC (2015): processed meat, often cured with nitrites, is carcinogenic to humans (Group 1); classification of the food, not of the additive"
+   ],
+   "sources": [
+    "anses-2022-nitrites",
+    "chazelas-2022-ije",
+    "efsa-2017-nitrites",
+    "efsa-2023-nitrosamines",
+    "eu-2023-2108",
+    "hasenbohler-2026-bmj",
+    "hasenbohler-2026-natcommun",
+    "iarc-2010-nitrate-nitrite",
+    "srour-2023-plosmed"
+   ],
+   "context_sources": [
+    "iarc-2015-processed-meat"
+   ],
+   "n_products": 13524,
+   "dropped_taxonomy_flag": {
+    "why": "replaced",
+    "detail": "the EFSA 2017 nitrite opinion is used directly (source efsa-2017-nitrites)"
+   }
+  },
+  "E251": {
+   "code": "E251",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "context",
+     "source": "iarc-2015-processed-meat",
+     "text": "IARC (2015): processed meat, often cured with nitrites, is carcinogenic to humans (Group 1); classification of the food, not of the additive"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "iarc-2010-nitrate-nitrite",
+     "text": "IARC: ingested nitrite or nitrate, under conditions that form N-nitroso compounds in the body, probably carcinogenic (Group 2A)"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2023-nitrosamines",
+     "text": "EFSA (2023): nitrosamines in food raise a health concern, meat products are the main contributor"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "anses-2022-nitrites",
+     "text": "ANSES (2022): association between nitrites or nitrates and colorectal cancer confirmed; exposure should be reduced"
+    },
+    {
+     "signal": "restriction",
+     "source": "eu-2023-2108",
+     "text": "EU lowered the maximum permitted amounts in 2023 (Regulation (EU) 2023/2108), applicable from October 2025"
+    },
+    {
+     "signal": "cohort",
+     "source": "chazelas-2022-ije",
+     "text": "Cohort study (NutriNet-Santé, 2022): additive nitrites associated with prostate cancer, additive nitrates with breast cancer (association)"
+    }
+   ],
+   "reasons": [
+    "EU lowered the maximum permitted amounts in 2023 (Regulation (EU) 2023/2108), applicable from October 2025",
+    "EFSA (2023): nitrosamines in food raise a health concern, meat products are the main contributor",
+    "ANSES (2022): association between nitrites or nitrates and colorectal cancer confirmed; exposure should be reduced",
+    "IARC: ingested nitrite or nitrate, under conditions that form N-nitroso compounds in the body, probably carcinogenic (Group 2A)",
+    "Cohort study (NutriNet-Santé, 2022): additive nitrites associated with prostate cancer, additive nitrates with breast cancer (association)",
+    "IARC (2015): processed meat, often cured with nitrites, is carcinogenic to humans (Group 1); classification of the food, not of the additive"
+   ],
+   "sources": [
+    "anses-2022-nitrites",
+    "chazelas-2022-ije",
+    "efsa-2023-nitrosamines",
+    "eu-2023-2108",
+    "iarc-2010-nitrate-nitrite"
+   ],
+   "context_sources": [
+    "iarc-2015-processed-meat"
+   ],
+   "n_products": 399,
+   "dropped_taxonomy_flag": {
+    "why": "contradicted",
+    "detail": "EFSA 2017 re-evaluation of nitrates (doi 10.2903/j.efsa.2017.4787): exposure from additive use alone did not exceed the ADI; the ADI is exceeded only when all dietary sources of nitrate are added"
+   }
+  },
+  "E252": {
+   "code": "E252",
+   "risk": "high",
+   "rank": 3,
+   "signals": [
+    {
+     "signal": "context",
+     "source": "iarc-2015-processed-meat",
+     "text": "IARC (2015): processed meat, often cured with nitrites, is carcinogenic to humans (Group 1); classification of the food, not of the additive"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "iarc-2010-nitrate-nitrite",
+     "text": "IARC: ingested nitrite or nitrate, under conditions that form N-nitroso compounds in the body, probably carcinogenic (Group 2A)"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "efsa-2023-nitrosamines",
+     "text": "EFSA (2023): nitrosamines in food raise a health concern, meat products are the main contributor"
+    },
+    {
+     "signal": "authority_concern",
+     "source": "anses-2022-nitrites",
+     "text": "ANSES (2022): association between nitrites or nitrates and colorectal cancer confirmed; exposure should be reduced"
+    },
+    {
+     "signal": "restriction",
+     "source": "eu-2023-2108",
+     "text": "EU lowered the maximum permitted amounts in 2023 (Regulation (EU) 2023/2108), applicable from October 2025"
+    },
+    {
+     "signal": "cohort",
+     "source": "chazelas-2022-ije",
+     "text": "Cohort study (NutriNet-Santé, 2022): additive nitrites associated with prostate cancer, additive nitrates with breast cancer (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    }
+   ],
+   "reasons": [
+    "EU lowered the maximum permitted amounts in 2023 (Regulation (EU) 2023/2108), applicable from October 2025",
+    "EFSA (2023): nitrosamines in food raise a health concern, meat products are the main contributor",
+    "ANSES (2022): association between nitrites or nitrates and colorectal cancer confirmed; exposure should be reduced",
+    "IARC: ingested nitrite or nitrate, under conditions that form N-nitroso compounds in the body, probably carcinogenic (Group 2A)",
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+    "Cohort study (NutriNet-Santé, 2022): additive nitrites associated with prostate cancer, additive nitrates with breast cancer (association)",
+    "IARC (2015): processed meat, often cured with nitrites, is carcinogenic to humans (Group 1); classification of the food, not of the additive"
+   ],
+   "sources": [
+    "anses-2022-nitrites",
+    "chazelas-2022-ije",
+    "efsa-2023-nitrosamines",
+    "eu-2023-2108",
+    "hasenbohler-2026-bmj",
+    "iarc-2010-nitrate-nitrite"
+   ],
+   "context_sources": [
+    "iarc-2015-processed-meat"
+   ],
+   "n_products": 2889,
+   "dropped_taxonomy_flag": {
+    "why": "contradicted",
+    "detail": "EFSA 2017 re-evaluation of nitrates (doi 10.2903/j.efsa.2017.4787): exposure from additive use alone did not exceed the ADI; the ADI is exceeded only when all dietary sources of nitrate are added"
+   }
+  },
+  "E260": {
+   "code": "E260",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj",
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 556
+  },
+  "E261": {
+   "code": "E261",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 283
+  },
+  "E261ii": {
+   "code": "E261ii",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+     "via": "E261"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association) (via E261)"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E262": {
+   "code": "E262",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj",
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 2818
+  },
+  "E262i": {
+   "code": "E262i",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+     "via": "E262"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)",
+     "via": "E262"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association) (via E262)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association) (via E262)"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj",
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 758
+  },
+  "E262ii": {
+   "code": "E262ii",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+     "via": "E262"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)",
+     "via": "E262"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association) (via E262)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association) (via E262)"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj",
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 156
+  },
+  "E263": {
+   "code": "E263",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 85
+  },
+  "E265": {
+   "code": "E265",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E267": {
+   "code": "E267",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 164
+  },
+  "E270": {
+   "code": "E270",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1824
+  },
+  "E280": {
+   "code": "E280",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E281": {
+   "code": "E281",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 24
+  },
+  "E282": {
+   "code": "E282",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 486
+  },
+  "E283": {
+   "code": "E283",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E285": {
+   "code": "E285",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 17
+  },
+  "E290": {
+   "code": "E290",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 107
+  },
+  "E296": {
+   "code": "E296",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 266
+  },
+  "E297": {
+   "code": "E297",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E300": {
+   "code": "E300",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 6371
+  },
+  "E301": {
+   "code": "E301",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 7861
+  },
+  "E302": {
+   "code": "E302",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 7
+  },
+  "E304": {
+   "code": "E304",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 124
+  },
+  "E304i": {
+   "code": "E304i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 51
+  },
+  "E306": {
+   "code": "E306",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 337
+  },
+  "E307": {
+   "code": "E307",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 62
+  },
+  "E307c": {
+   "code": "E307c",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E310": {
+   "code": "E310",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 13
+  },
+  "E311": {
+   "code": "E311",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E313": {
+   "code": "E313",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E314": {
+   "code": "E314",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E315": {
+   "code": "E315",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 88
+  },
+  "E316": {
+   "code": "E316",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with cancer incidence (association)",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-bmj",
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 3571
+  },
+  "E317": {
+   "code": "E317",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E318": {
+   "code": "E318",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E319": {
+   "code": "E319",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E320": {
+   "code": "E320",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 35
+  },
+  "E321": {
+   "code": "E321",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 26
+  },
+  "E322": {
+   "code": "E322",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3774
+  },
+  "E322i": {
+   "code": "E322i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2875
+  },
+  "E325": {
+   "code": "E325",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 863
+  },
+  "E326": {
+   "code": "E326",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1385
+  },
+  "E327": {
+   "code": "E327",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 254
+  },
+  "E329": {
+   "code": "E329",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E330": {
+   "code": "E330",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 10914
+  },
+  "E331": {
+   "code": "E331",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 4456
+  },
+  "E331i": {
+   "code": "E331i",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)",
+     "via": "E331"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association) (via E331)"
+   ],
+   "sources": [
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 45
+  },
+  "E331ii": {
+   "code": "E331ii",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)",
+     "via": "E331"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association) (via E331)"
+   ],
+   "sources": [
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 16
+  },
+  "E331iii": {
+   "code": "E331iii",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)",
+     "via": "E331"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association) (via E331)"
+   ],
+   "sources": [
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 264
+  },
+  "E332": {
+   "code": "E332",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 89
+  },
+  "E332ii": {
+   "code": "E332ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 16
+  },
+  "E333": {
+   "code": "E333",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 299
+  },
+  "E333iii": {
+   "code": "E333iii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 8
+  },
+  "E334": {
+   "code": "E334",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 245
+  },
+  "E335": {
+   "code": "E335",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 7
+  },
+  "E335i": {
+   "code": "E335i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E336": {
+   "code": "E336",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 121
+  },
+  "E336i": {
+   "code": "E336i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 34
+  },
+  "E338": {
+   "code": "E338",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates"
+    },
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates",
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates",
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 70
+  },
+  "E339": {
+   "code": "E339",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+    },
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates",
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates",
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 678
+  },
+  "E339i": {
+   "code": "E339i",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)",
+     "via": "E339"
+    },
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E339"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E339)",
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association) (via E339)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates",
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 9
+  },
+  "E339ii": {
+   "code": "E339ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 44
+  },
+  "E339iii": {
+   "code": "E339iii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)",
+     "via": "E339"
+    },
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E339"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E339)",
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association) (via E339)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates",
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 11
+  },
+  "E340": {
+   "code": "E340",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+    },
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates",
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates",
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 139
+  },
+  "E340i": {
+   "code": "E340i",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)",
+     "via": "E340"
+    },
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E340"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E340)",
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association) (via E340)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates",
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 8
+  },
+  "E340ii": {
+   "code": "E340ii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)",
+     "via": "E340"
+    },
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E340"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E340)",
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association) (via E340)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates",
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 24
+  },
+  "E340iii": {
+   "code": "E340iii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)",
+     "via": "E340"
+    },
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E340"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E340)",
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association) (via E340)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates",
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E341": {
+   "code": "E341",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 270
+  },
+  "E341i": {
+   "code": "E341i",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E341"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E341)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 43
+  },
+  "E341ii": {
+   "code": "E341ii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E341"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E341)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 21
+  },
+  "E341iii": {
+   "code": "E341iii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E341"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E341)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 14
+  },
+  "E343": {
+   "code": "E343",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 8
+  },
+  "E343i": {
+   "code": "E343i",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E343"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E343)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 4
+  },
+  "E343ii": {
+   "code": "E343ii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E343"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E343)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E350": {
+   "code": "E350",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 20
+  },
+  "E350i": {
+   "code": "E350i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E350ii": {
+   "code": "E350ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E352": {
+   "code": "E352",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E353": {
+   "code": "E353",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 6
+  },
+  "E363": {
+   "code": "E363",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E370": {
+   "code": "E370",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E380": {
+   "code": "E380",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E385": {
+   "code": "E385",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 122
+  },
+  "E391": {
+   "code": "E391",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E392": {
+   "code": "E392",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-natcommun",
+     "text": "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-natcommun"
+   ],
+   "context_sources": [],
+   "n_products": 745
+  },
+  "E400": {
+   "code": "E400",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 9
+  },
+  "E401": {
+   "code": "E401",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 832
+  },
+  "E402": {
+   "code": "E402",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 4
+  },
+  "E404": {
+   "code": "E404",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 12
+  },
+  "E405": {
+   "code": "E405",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 10
+  },
+  "E406": {
+   "code": "E406",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 385
+  },
+  "E407": {
+   "code": "E407",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2024-plosmed",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with cancer (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+    },
+    {
+     "signal": "caution",
+     "source": "efsa-2018-carrageenan",
+     "text": "EFSA (2018): group ADI made temporary because of data gaps"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, adolescents, children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5238",
+     "efsa_date": "2018/04/26"
+    }
+   ],
+   "reasons": [
+    "EFSA (2018): group ADI made temporary because of data gaps",
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, adolescents, children, toddlers",
+    "Cohort study (NutriNet-Santé, 2024): associated with cancer (association)",
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "efsa-2018-carrageenan",
+    "off-additives-taxonomy",
+    "salame-2024-lancetde",
+    "sellem-2024-plosmed"
+   ],
+   "context_sources": [],
+   "n_products": 6720
+  },
+  "E407a": {
+   "code": "E407a",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2024-plosmed",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with cancer (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+    },
+    {
+     "signal": "caution",
+     "source": "efsa-2018-carrageenan",
+     "text": "EFSA (2018): group ADI made temporary because of data gaps"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5238",
+     "efsa_date": "2018/04/26"
+    }
+   ],
+   "reasons": [
+    "EFSA (2018): group ADI made temporary because of data gaps",
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, elderly, adolescents, children, toddlers, infants",
+    "Cohort study (NutriNet-Santé, 2024): associated with cancer (association)",
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "efsa-2018-carrageenan",
+    "off-additives-taxonomy",
+    "salame-2024-lancetde",
+    "sellem-2024-plosmed"
+   ],
+   "context_sources": [],
+   "n_products": 385
+  },
+  "E408": {
+   "code": "E408",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E410": {
+   "code": "E410",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 683
+  },
+  "E411": {
+   "code": "E411",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E412": {
+   "code": "E412",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 5472
+  },
+  "E413": {
+   "code": "E413",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E414": {
+   "code": "E414",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 399
+  },
+  "E415": {
+   "code": "E415",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+   ],
+   "sources": [
+    "salame-2024-lancetde"
+   ],
+   "context_sources": [],
+   "n_products": 5523
+  },
+  "E416": {
+   "code": "E416",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E417": {
+   "code": "E417",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 198
+  },
+  "E418": {
+   "code": "E418",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 177
+  },
+  "E420": {
+   "code": "E420",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 764
+  },
+  "E420i": {
+   "code": "E420i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E420ii": {
+   "code": "E420ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 67
+  },
+  "E421": {
+   "code": "E421",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E422": {
+   "code": "E422",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 507
+  },
+  "E425": {
+   "code": "E425",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 32
+  },
+  "E425i": {
+   "code": "E425i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 13
+  },
+  "E428": {
+   "code": "E428",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2241
+  },
+  "E432": {
+   "code": "E432",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adults, elderly, children, toddlers",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+     "efsa_date": "2015-07-17"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adults, elderly, children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E433": {
+   "code": "E433",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "experimental",
+     "source": "chassaing-2015-nature",
+     "text": "Animal study (2015): low-grade gut inflammation and metabolic syndrome in mice"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adults, elderly, children, toddlers",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+     "efsa_date": "2015-07-17"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adults, elderly, children, toddlers",
+    "Animal study (2015): low-grade gut inflammation and metabolic syndrome in mice"
+   ],
+   "sources": [
+    "chassaing-2015-nature",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 21
+  },
+  "E435": {
+   "code": "E435",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adults, elderly, children, toddlers",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+     "efsa_date": "2015-07-17"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adults, elderly, children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 23
+  },
+  "E440": {
+   "code": "E440",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 4517
+  },
+  "E440a": {
+   "code": "E440a",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 32
+  },
+  "E440i": {
+   "code": "E440i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 10
+  },
+  "E440ii": {
+   "code": "E440ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 48
+  },
+  "E441": {
+   "code": "E441",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E442": {
+   "code": "E442",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 35
+  },
+  "E444": {
+   "code": "E444",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 9
+  },
+  "E445": {
+   "code": "E445",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 105
+  },
+  "E450": {
+   "code": "E450",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 5342
+  },
+  "E450i": {
+   "code": "E450i",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E450"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E450)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 753
+  },
+  "E450ii": {
+   "code": "E450ii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E450"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E450)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 13
+  },
+  "E450iii": {
+   "code": "E450iii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E450"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E450)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 89
+  },
+  "E450v": {
+   "code": "E450v",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E450"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E450)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 18
+  },
+  "E450vi": {
+   "code": "E450vi",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E450"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E450)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 0
+  },
+  "E451": {
+   "code": "E451",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 3134
+  },
+  "E451i": {
+   "code": "E451i",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E451"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E451)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 214
+  },
+  "E451ii": {
+   "code": "E451ii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E451"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E451)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 18
+  },
+  "E452": {
+   "code": "E452",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 1837
+  },
+  "E452i": {
+   "code": "E452i",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E452"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E452)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 108
+  },
+  "E452ii": {
+   "code": "E452ii",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E452"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E452)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 8
+  },
+  "E452vi": {
+   "code": "E452vi",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "exposure_mean",
+     "source": "efsa-2019-phosphates",
+     "text": "EFSA (2019): average intake of children above the group ADI for phosphates",
+     "via": "E452"
+    }
+   ],
+   "reasons": [
+    "EFSA (2019): average intake of children above the group ADI for phosphates (via E452)"
+   ],
+   "sources": [
+    "efsa-2019-phosphates"
+   ],
+   "context_sources": [],
+   "n_products": 11
+  },
+  "E457": {
+   "code": "E457",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E460": {
+   "code": "E460",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 475
+  },
+  "E460i": {
+   "code": "E460i",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)",
+     "via": "E460"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association) (via E460)"
+   ],
+   "sources": [
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 31
+  },
+  "E460ii": {
+   "code": "E460ii",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)",
+     "via": "E460"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association) (via E460)"
+   ],
+   "sources": [
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 24
+  },
+  "E461": {
+   "code": "E461",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 441
+  },
+  "E462": {
+   "code": "E462",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E463": {
+   "code": "E463",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E464": {
+   "code": "E464",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 95
+  },
+  "E466": {
+   "code": "E466",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+    },
+    {
+     "signal": "experimental",
+     "source": "chassaing-2015-nature",
+     "text": "Animal study (2015): low-grade gut inflammation and metabolic syndrome in mice"
+    },
+    {
+     "signal": "experimental",
+     "source": "chassaing-2022-gastro",
+     "text": "Small human feeding trial (2022): gut microbiota diversity reduced"
+    }
+   ],
+   "reasons": [
+    "Small human feeding trial (2022): gut microbiota diversity reduced",
+    "Animal study (2015): low-grade gut inflammation and metabolic syndrome in mice",
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "chassaing-2015-nature",
+    "chassaing-2022-gastro",
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 560
+  },
+  "E468": {
+   "code": "E468",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E470": {
+   "code": "E470",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E470a": {
+   "code": "E470a",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E470aiii": {
+   "code": "E470aiii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E470b": {
+   "code": "E470b",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 16
+  },
+  "E470ii": {
+   "code": "E470ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E471": {
+   "code": "E471",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "sellem-2024-plosmed",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with cancer (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with cancer (association)",
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "sellem-2023-bmj",
+    "sellem-2024-plosmed"
+   ],
+   "context_sources": [],
+   "n_products": 3561
+  },
+  "E472": {
+   "code": "E472",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 16
+  },
+  "E472a": {
+   "code": "E472a",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 37
+  },
+  "E472b": {
+   "code": "E472b",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 551
+  },
+  "E472c": {
+   "code": "E472c",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 181
+  },
+  "E472e": {
+   "code": "E472e",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "salame-2024-lancetde",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with type 2 diabetes (association)",
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "salame-2024-lancetde",
+    "sellem-2023-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 373
+  },
+  "E473": {
+   "code": "E473",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5087",
+     "efsa_date": "2018/01/05"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 31
+  },
+  "E475": {
+   "code": "E475",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 46
+  },
+  "E476": {
+   "code": "E476",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 211
+  },
+  "E477": {
+   "code": "E477",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 14
+  },
+  "E481": {
+   "code": "E481",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adolescents, children, toddlers",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2013.3144",
+     "efsa_date": "2013-05-13"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adolescents, children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 113
+  },
+  "E482": {
+   "code": "E482",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adolescents, children, toddlers",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2013.3144",
+     "efsa_date": "2013-05-13"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adolescents, children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 16
+  },
+  "E484": {
+   "code": "E484",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E486": {
+   "code": "E486",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E487": {
+   "code": "E487",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E491": {
+   "code": "E491",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 23,
+   "dropped_taxonomy_flag": {
+    "why": "contradicted",
+    "detail": "EFSA 2017 re-evaluation of sorbitan esters (doi 10.2903/j.efsa.2017.4788): mean and 95th percentile exposure (non-brand-loyal scenario) did not exceed the ADI in any population group"
+   }
+  },
+  "E492": {
+   "code": "E492",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5,
+   "dropped_taxonomy_flag": {
+    "why": "contradicted",
+    "detail": "EFSA 2017 re-evaluation of sorbitan esters (doi 10.2903/j.efsa.2017.4788): mean and 95th percentile exposure (non-brand-loyal scenario) did not exceed the ADI in any population group"
+   }
+  },
+  "E493": {
+   "code": "E493",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1,
+   "dropped_taxonomy_flag": {
+    "why": "contradicted",
+    "detail": "EFSA 2017 re-evaluation of sorbitan esters (doi 10.2903/j.efsa.2017.4788): mean and 95th percentile exposure (non-brand-loyal scenario) did not exceed the ADI in any population group"
+   }
+  },
+  "E500": {
+   "code": "E500",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3220
+  },
+  "E500i": {
+   "code": "E500i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 242
+  },
+  "E500ii": {
+   "code": "E500ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 955
+  },
+  "E500iii": {
+   "code": "E500iii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E501": {
+   "code": "E501",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 90
+  },
+  "E501i": {
+   "code": "E501i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 38
+  },
+  "E501ii": {
+   "code": "E501ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 4
+  },
+  "E502": {
+   "code": "E502",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 95
+  },
+  "E503": {
+   "code": "E503",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 921
+  },
+  "E503i": {
+   "code": "E503i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 54
+  },
+  "E503ii": {
+   "code": "E503ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 199
+  },
+  "E504": {
+   "code": "E504",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 34
+  },
+  "E504i": {
+   "code": "E504i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 8
+  },
+  "E504ii": {
+   "code": "E504ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E507": {
+   "code": "E507",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adolescents, children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+     "efsa_date": "2019/07/06"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adolescents, children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 4
+  },
+  "E508": {
+   "code": "E508",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adolescents, children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+     "efsa_date": "2019/07/06"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adolescents, children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 180
+  },
+  "E509": {
+   "code": "E509",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adolescents, children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+     "efsa_date": "2019/07/06"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adolescents, children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 820
+  },
+  "E510": {
+   "code": "E510",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E511": {
+   "code": "E511",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adolescents, children, toddlers",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+     "efsa_date": "2019/07/06"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for adolescents, children, toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 9
+  },
+  "E514": {
+   "code": "E514",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 5
+  },
+  "E514i": {
+   "code": "E514i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E514ii": {
+   "code": "E514ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E515": {
+   "code": "E515",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E516": {
+   "code": "E516",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 61
+  },
+  "E520": {
+   "code": "E520",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E521": {
+   "code": "E521",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E522": {
+   "code": "E522",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E524": {
+   "code": "E524",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 191
+  },
+  "E525": {
+   "code": "E525",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 43
+  },
+  "E526": {
+   "code": "E526",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E528": {
+   "code": "E528",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E530": {
+   "code": "E530",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E535": {
+   "code": "E535",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 39
+  },
+  "E536": {
+   "code": "E536",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 7
+  },
+  "E540": {
+   "code": "E540",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E541": {
+   "code": "E541",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 6
+  },
+  "E541i": {
+   "code": "E541i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E542": {
+   "code": "E542",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E543": {
+   "code": "E543",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E550": {
+   "code": "E550",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E550ii": {
+   "code": "E550ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E551": {
+   "code": "E551",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 82
+  },
+  "E552": {
+   "code": "E552",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E553": {
+   "code": "E553",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 60
+  },
+  "E553b": {
+   "code": "E553b",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 60
+  },
+  "E554": {
+   "code": "E554",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E555": {
+   "code": "E555",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E558": {
+   "code": "E558",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E559": {
+   "code": "E559",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E570": {
+   "code": "E570",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 26
+  },
+  "E572": {
+   "code": "E572",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 6
+  },
+  "E573": {
+   "code": "E573",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E575": {
+   "code": "E575",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 241
+  },
+  "E576": {
+   "code": "E576",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 12
+  },
+  "E577": {
+   "code": "E577",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E578": {
+   "code": "E578",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E579": {
+   "code": "E579",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 131
+  },
+  "E580": {
+   "code": "E580",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E585": {
+   "code": "E585",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 7
+  },
+  "E620": {
+   "code": "E620",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-ajcn",
+     "text": "Cohort study (NutriNet-Santé, 2026): additive glutamate associated with ischaemic heart disease (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): additive glutamate associated with ischaemic heart disease (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-ajcn"
+   ],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E621": {
+   "code": "E621",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-ajcn",
+     "text": "Cohort study (NutriNet-Santé, 2026): additive glutamate associated with ischaemic heart disease (association)"
+    },
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, adolescents, children, toddlers, infants",
+     "efsa_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.4910",
+     "efsa_date": "2017/07/12"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: average intake above the acceptable daily intake for adults, adolescents, children, toddlers, infants",
+    "Cohort study (NutriNet-Santé, 2026): additive glutamate associated with ischaemic heart disease (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-ajcn",
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 1552
+  },
+  "E622": {
+   "code": "E622",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "hasenbohler-2026-ajcn",
+     "text": "Cohort study (NutriNet-Santé, 2026): additive glutamate associated with ischaemic heart disease (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2026): additive glutamate associated with ischaemic heart disease (association)"
+   ],
+   "sources": [
+    "hasenbohler-2026-ajcn"
+   ],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E627": {
+   "code": "E627",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 139
+  },
+  "E630": {
+   "code": "E630",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E631": {
+   "code": "E631",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 158
+  },
+  "E635": {
+   "code": "E635",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 123
+  },
+  "E637": {
+   "code": "E637",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E640": {
+   "code": "E640",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 28
+  },
+  "E640i": {
+   "code": "E640i",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 4
+  },
+  "E641": {
+   "code": "E641",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 8
+  },
+  "E900": {
+   "code": "E900",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 16
+  },
+  "E900a": {
+   "code": "E900a",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 9
+  },
+  "E901": {
+   "code": "E901",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 47
+  },
+  "E902": {
+   "code": "E902",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E903": {
+   "code": "E903",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 95
+  },
+  "E904": {
+   "code": "E904",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 123
+  },
+  "E905": {
+   "code": "E905",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 9
+  },
+  "E905a": {
+   "code": "E905a",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E905c": {
+   "code": "E905c",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 6
+  },
+  "E905ci": {
+   "code": "E905ci",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E905cii": {
+   "code": "E905cii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E914": {
+   "code": "E914",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E916": {
+   "code": "E916",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E917": {
+   "code": "E917",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 7
+  },
+  "E920": {
+   "code": "E920",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 131
+  },
+  "E921": {
+   "code": "E921",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E927": {
+   "code": "E927",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E927b": {
+   "code": "E927b",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E932": {
+   "code": "E932",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E941": {
+   "code": "E941",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 201
+  },
+  "E942": {
+   "code": "E942",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 71
+  },
+  "E943a": {
+   "code": "E943a",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E943b": {
+   "code": "E943b",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E944": {
+   "code": "E944",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E948": {
+   "code": "E948",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "E949": {
+   "code": "E949",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E950": {
+   "code": "E950",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "debras-2022-plosmed",
+     "text": "Cohort study (NutriNet-Santé, 2022): associated with cancer (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "debras-2022-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2022): associated with cardiovascular disease (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2022): associated with cancer (association)",
+    "Cohort study (NutriNet-Santé, 2022): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "debras-2022-bmj",
+    "debras-2022-plosmed"
+   ],
+   "context_sources": [],
+   "n_products": 999
+  },
+  "E951": {
+   "code": "E951",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "debras-2022-plosmed",
+     "text": "Cohort study (NutriNet-Santé, 2022): associated with cancer (association)"
+    },
+    {
+     "signal": "cohort",
+     "source": "debras-2022-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2022): associated with cardiovascular disease (association)"
+    },
+    {
+     "signal": "caution",
+     "source": "iarc-2023-aspartame",
+     "text": "IARC (2023): possibly carcinogenic to humans (Group 2B), limited evidence"
+    },
+    {
+     "signal": "context",
+     "source": "who-2023-aspartame",
+     "text": "JECFA (2023): acceptable daily intake of 40 mg/kg body weight maintained"
+    }
+   ],
+   "reasons": [
+    "IARC (2023): possibly carcinogenic to humans (Group 2B), limited evidence",
+    "Cohort study (NutriNet-Santé, 2022): associated with cancer (association)",
+    "Cohort study (NutriNet-Santé, 2022): associated with cardiovascular disease (association)",
+    "JECFA (2023): acceptable daily intake of 40 mg/kg body weight maintained"
+   ],
+   "sources": [
+    "debras-2022-bmj",
+    "debras-2022-plosmed",
+    "iarc-2023-aspartame"
+   ],
+   "context_sources": [
+    "who-2023-aspartame"
+   ],
+   "n_products": 272
+  },
+  "E952": {
+   "code": "E952",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 58
+  },
+  "E952ii": {
+   "code": "E952ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E953": {
+   "code": "E953",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 36
+  },
+  "E954": {
+   "code": "E954",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 125
+  },
+  "E954iv": {
+   "code": "E954iv",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E955": {
+   "code": "E955",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "debras-2022-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2022): associated with cardiovascular disease (association)"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2022): associated with cardiovascular disease (association)"
+   ],
+   "sources": [
+    "debras-2022-bmj"
+   ],
+   "context_sources": [],
+   "n_products": 985
+  },
+  "E957": {
+   "code": "E957",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 2
+  },
+  "E959": {
+   "code": "E959",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 20
+  },
+  "E960": {
+   "code": "E960",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "exposure",
+     "source": "off-additives-taxonomy",
+     "text": "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for toddlers",
+     "efsa_url": "http://dx.doi.org/10.2903/j.efsa.2015.4146",
+     "efsa_date": "2015-06-30"
+    }
+   ],
+   "reasons": [
+    "EFSA exposure data compiled by Open Food Facts: high consumers (95th percentile) above the acceptable daily intake for toddlers"
+   ],
+   "sources": [
+    "off-additives-taxonomy"
+   ],
+   "context_sources": [],
+   "n_products": 113
+  },
+  "E960a": {
+   "code": "E960a",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 74
+  },
+  "E960c": {
+   "code": "E960c",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E961": {
+   "code": "E961",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E962": {
+   "code": "E962",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E965": {
+   "code": "E965",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 110
+  },
+  "E965ii": {
+   "code": "E965ii",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 33
+  },
+  "E966": {
+   "code": "E966",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 10
+  },
+  "E967": {
+   "code": "E967",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 11
+  },
+  "E968": {
+   "code": "E968",
+   "risk": "moderate",
+   "rank": 2,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "witkowski-2023-natmed",
+     "text": "Cohorts and experiments (2023): blood erythritol associated with cardiovascular events, enhanced platelet reactivity in vitro and in animals"
+    },
+    {
+     "signal": "experimental",
+     "source": "witkowski-2023-natmed",
+     "text": "Cohorts and experiments (2023): blood erythritol associated with cardiovascular events, enhanced platelet reactivity in vitro and in animals"
+    }
+   ],
+   "reasons": [
+    "Cohorts and experiments (2023): blood erythritol associated with cardiovascular events, enhanced platelet reactivity in vitro and in animals"
+   ],
+   "sources": [
+    "witkowski-2023-natmed"
+   ],
+   "context_sources": [],
+   "n_products": 83
+  },
+  "isomaltose": {
+   "code": "isomaltose",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "methylsulfonylmethane": {
+   "code": "methylsulfonylmethane",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "mono-and-diglycerides-of-vegetable-fatty-acids": {
+   "code": "mono-and-diglycerides-of-vegetable-fatty-acids",
+   "risk": "limited",
+   "rank": 1,
+   "signals": [
+    {
+     "signal": "cohort",
+     "source": "sellem-2023-bmj",
+     "text": "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association)",
+     "via": "E471"
+    },
+    {
+     "signal": "cohort",
+     "source": "sellem-2024-plosmed",
+     "text": "Cohort study (NutriNet-Santé, 2024): associated with cancer (association)",
+     "via": "E471"
+    }
+   ],
+   "reasons": [
+    "Cohort study (NutriNet-Santé, 2024): associated with cancer (association) (via E471)",
+    "Cohort study (NutriNet-Santé, 2023): associated with cardiovascular disease (association) (via E471)"
+   ],
+   "sources": [
+    "sellem-2023-bmj",
+    "sellem-2024-plosmed"
+   ],
+   "context_sources": [],
+   "n_products": 3
+  },
+  "potassium-iodide": {
+   "code": "potassium-iodide",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 33
+  },
+  "difosfati-si-trifosfati-de-sodiu": {
+   "code": "difosfati-si-trifosfati-de-sodiu",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  },
+  "E389": {
+   "code": "E389",
+   "risk": "none known",
+   "rank": 0,
+   "signals": [],
+   "reasons": [],
+   "sources": [],
+   "context_sources": [],
+   "n_products": 1
+  }
+ }
+}

@@ -20,3 +20,7 @@ runs/
 agent-public-runs.jsonl
 static/galaxy/shots/
 static/assets/logo-proposals/
+
+.pytest_cache/
+data/extract/off-additives-stats.json
+daily-check.json

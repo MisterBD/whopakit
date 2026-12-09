@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Example store, API tests, texts
+    runs-on: ubuntu-latest
+    env:
+      RELATE_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install (relate-db, FastAPI, uvicorn; pytest, httpx)
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Demo case on the example store (scripts/verify.py, 3 Cypher checks)
+        run: python scripts/verify.py examples/morbier.rl
+      - name: Independent recount without Relate (scripts/crosscheck.py, plain Python on the raw extracts)
+        run: python scripts/crosscheck.py examples/morbier.rl
+      - name: Tests (API on a copy of the example store, helpers, MCP protocol, i18n)
+        run: python -m pytest -v
+      - name: JSON files parse (i18n, agent schema, manifest, side data)
+        run: |
+          for f in static/i18n/*.json agent_schema.json static/assets/manifest.json static/assets/logos/logos.json data/*.json; do
+            python -m json.tool "$f" > /dev/null || { echo "invalid JSON: $f"; exit 1; }
+          done
+          echo "all JSON files parse"
+      - name: No em or en dash in the files we wrote
+        run: python scripts/check_dashes.py
+      - name: Shell scripts parse
+        run: bash -n run.sh run_public.sh scripts/fetch_store.sh

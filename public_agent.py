@@ -1,4 +1,4 @@
-"""Same Plant recall agent, PUBLIC instance (127.0.0.1, port 8001 by default). Run with ./run_public.sh.
+"""Whopakit recall agent, PUBLIC instance (127.0.0.1, port 8001 by default). Run with ./run_public.sh.
 
 Only four routes, all under /api/agent/: POST ask, GET run/{id}, GET status, GET memory. No static files, no docs.
 Model: OpenRouter (OPENROUTER_MODEL, DeepSeek by default). No path to Claude Code. The only subprocess is the Relate CLI in
@@ -83,7 +83,7 @@ def memory_context():
 SVC = core.AgentService("openrouter", core.openrouter_worker(KEY, DATA_STORE, memory_context),
                         queue_max=3, per_hour=30, per_client_hour=6, on_done=remember, journal=JOURNAL)
 
-app = FastAPI(title="Same Plant agent", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Whopakit agent", docs_url=None, redoc_url=None, openapi_url=None)
 from fastapi.middleware.cors import CORSMiddleware
 # ALLOWED_ORIGINS: comma-separated origins allowed to call this API from a browser (e.g. a static copy of the
 # app on another domain). Empty by default: same-origin only.

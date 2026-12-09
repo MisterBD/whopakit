@@ -1,10 +1,13 @@
-"""Build the Same Plant Relate store from Open Food Facts + RappelConso.
+"""Build the Whopakit Relate store from Open Food Facts + RappelConso.
 
 Usage: RELATE_TELEMETRY=0 python build.py [extract.tsv.gz]
 
 Inputs, all in data/extract/: off-plants-extract-v2.tsv.gz (Open Food Facts products with an EU plant code),
 rappelconso.json.gz (RappelConso notices) and, optional, off-scores.tsv.gz (Nutri-Score, NOVA, Green-Score,
-allergens; made by scripts/extract_scores.py). Output: store/sameplant.rl, or the path in SP_STORE_OUT.
+allergens; made by scripts/extract_scores.py) and off-additives.tsv.gz (additives, ingredient analysis; made by
+scripts/extract_additives.py). Side files in data/: additives_*.json (additive reference, risk levels, sources) and
+plants_eu.json, plants_fr.json (official names and towns of approved plants).
+Output: store/sameplant.rl, or the path in SP_STORE_OUT.
 """
 import csv, gzip, json, os, re, sys, time, unicodedata, collections
 
@@ -15,6 +18,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PREP = os.path.join(HERE, "data", "extract")
 STORE = os.environ.get("SP_STORE_OUT") or os.path.join(HERE, "store", "sameplant.rl")
 SCORES = os.path.join(PREP, "off-scores.tsv.gz")  # Nutri-Score, NOVA, Green-Score, allergens (extract_scores.py)
+ADDITIVES = os.path.join(PREP, "off-additives.tsv.gz")  # additives, ingredient analysis (extract_additives.py)
+ADD_DATA = {k: os.path.join(HERE, "data", f"additives_{k}.json") for k in ("ref", "risk", "sources")}
+# build-meta.json is read by the live server: a build into another store (SP_STORE_OUT) writes its meta beside it
+META = os.environ.get("SP_META_OUT") or (os.path.splitext(STORE)[0] + "-build-meta.json" if os.environ.get("SP_STORE_OUT")
+                                         else os.path.join(HERE, "store", "build-meta.json"))
 BATCH = 5000
 
 csv.field_size_limit(sys.maxsize)
@@ -163,6 +171,120 @@ def merge_scores(products):
     print("scores merged:", n)
 
 
+ANALYSIS = {"palm_oil": {"en:palm-oil": "yes", "en:palm-oil-free": "no", "en:may-contain-palm-oil": "maybe",
+                        "en:palm-oil-content-unknown": "unknown"},
+            "vegan": {"en:vegan": "yes", "en:non-vegan": "no", "en:maybe-vegan": "maybe", "en:vegan-status-unknown": "unknown"},
+            "vegetarian": {"en:vegetarian": "yes", "en:non-vegetarian": "no", "en:maybe-vegetarian": "maybe",
+                           "en:vegetarian-status-unknown": "unknown"}}
+
+
+def merge_additives(products, made_at):
+    """Additives layer (extract_additives.py side file + data/additives_*.json). Sets additive and score fields on the
+    products and returns the Additive and Source nodes, CONTAINS and EVIDENCE edges, and per-plant aggregates.
+    Missing files: returns None and the store is built exactly as before."""
+    if not all(os.path.exists(f) for f in [ADDITIVES] + list(ADD_DATA.values())):
+        print("additives: none")
+        return None
+    from additives import score_parts, LEVELS  # pure python, same folder
+    ref = json.load(open(ADD_DATA["ref"], encoding="utf-8"))["additives"]
+    risk = json.load(open(ADD_DATA["risk"], encoding="utf-8"))["additives"]
+    sources = json.load(open(ADD_DATA["sources"], encoding="utf-8"))["sources"]
+
+    def canon(tag):
+        k = tag.split(":", 1)[1] if ":" in tag else tag
+        c = "E" + k[1:] if re.match(r"^e\d", k) else k
+        return c if c in ref else None
+
+    rank = {lvl: i for i, lvl in enumerate(LEVELS)}
+    prod_add, seen = {}, set()
+    with gzip.open(ADDITIVES, "rt", encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            code = row["code"]
+            p = products.get(code)
+            if not p or code in seen:  # the OFF dump repeats a few codes: keep the first row
+                continue
+            seen.add(code)
+            has = row.get("has_ingredients") == "1"
+            codes = {canon(t.strip()) for t in (row.get("additives_tags") or "").split(",") if t.strip()} - {None}
+            codes -= {par for c in codes for par in ref[c]["parents"]}  # E450 listed with E450i counts once
+            p["has_ingredients"] = has
+            if has:
+                prod_add[code] = sorted(codes)
+            tags = {t.strip() for t in (row.get("ingredients_analysis_tags") or "").split(",")}
+            for k, m in ANALYSIS.items():
+                p[k] = next((v for t, v in m.items() if t in tags), "")
+    n_score = 0
+    for code, p in products.items():
+        has = p.setdefault("has_ingredients", False)
+        for k in ANALYSIS:
+            p.setdefault(k, "")
+        codes = prod_add.get(code, [])
+        risks = [risk[c]["risk"] if c in risk else "none known" for c in codes]
+        p["additive_codes"] = codes
+        p["additives_n"] = len(codes) if has else None
+        p["additive_risk_max"] = (max(risks, key=rank.get) if risks else "none known") if has else ""
+        sc = score_parts(p["nutriscore"], p["nova"], risks, has)
+        p.update(our_score=sc["score"], our_score_band=sc["band"], our_score_parts=sc["parts_known"],
+                 our_score_nutrition=sc["parts"]["nutrition"], our_score_additives=sc["parts"]["additives"],
+                 our_score_processing=sc["parts"]["processing"])
+        n_score += sc["score"] is not None
+    contains = {(c, a) for c, codes in prod_add.items() for a in codes}
+    # ---- per-plant aggregates (products with a known ingredient list only)
+    plant_prods = collections.defaultdict(set)
+    for c, k in made_at:
+        plant_prods[k].add(c)
+    plant_agg = {}
+    for k, ps in plant_prods.items():
+        info = [products[c] for c in ps if products[c]["has_ingredients"]]
+        risky = sum(1 for p in info if p["additive_risk_max"] in ("moderate", "high"))
+        scored = [products[c]["our_score"] for c in ps if products[c]["our_score"] is not None]
+        plant_agg[k] = {"code": k, "info": len(info), "risky": risky,
+                        "high": sum(1 for p in info if p["additive_risk_max"] == "high"),
+                        "share": round(risky / len(info), 4) if info else None,
+                        "score_n": len(scored), "score_avg": round(sum(scored) / len(scored), 1) if scored else None}
+    # ---- Additive nodes (only those found in our products), Source nodes, EVIDENCE edges
+    add_prods, add_plants = collections.Counter(), collections.defaultdict(set)
+    for c, a in contains:
+        add_prods[a] += 1
+    prod_plants = collections.defaultdict(set)
+    for c, k in made_at:
+        prod_plants[c].add(k)
+    for c, a in contains:
+        add_plants[a] |= prod_plants[c]
+    additives = []
+    for a in sorted(add_prods):
+        r, rk = ref[a], risk.get(a, {})
+        node = {"code": a, "tag": r["tag"], "name": r["names"].get("en") or a, "classes": r["classes"],
+                "risk": rk.get("risk", "none known"), "risk_rank": rk.get("rank", 0), "reasons": rk.get("reasons", []),
+                "efsa_url": r["efsa"]["url"] or "", "efsa_adi": r["efsa"]["adi_mg_per_kg_bw"] or "",
+                "efsa_overexposure": r["efsa"]["overexposure_risk"] or "",
+                "n_products": add_prods[a], "n_plants": len(add_plants[a])}
+        for lg in ("fr", "de", "es", "it", "pl", "nl", "pt"):
+            node["name_" + lg] = r["names"].get(lg) or ""
+        additives.append(node)
+    keep = {a["code"] for a in additives}
+    src_rows = [{"id": s["id"], "title": s["title"], "year": s["year"], "url": s.get("url") or "", "kind": s["kind"],
+                 "body": s.get("body") or "", "journal": s.get("journal") or "", "doi": s.get("doi") or "",
+                 "finding": s.get("finding") or "", "verified_via": s.get("verified_via") or ""} for s in sources]
+    ev = {}
+    for a in keep:
+        for sg in risk.get(a, {}).get("signals", []):
+            key = (a, sg["source"])
+            e = ev.setdefault(key, {"a": a, "s": sg["source"], "role": "context", "signals": set(), "via": ""})
+            e["signals"].add(sg["signal"])
+            if sg["signal"] != "context":
+                e["role"] = "concern"
+            if sg.get("via"):
+                e["via"] = sg["via"]
+    evidence = [dict(e, signals=None, signal=",".join(sorted(e["signals"]))) for e in ev.values()]
+    for e in evidence:
+        e.pop("signals")
+    print(f"additives merged: {len(prod_add)} products with ingredient list, {len(contains)} CONTAINS, "
+          f"{len(additives)} additives, {len(src_rows)} sources, {len(evidence)} EVIDENCE, {n_score} scored")
+    return {"contains": contains, "additives": additives, "sources": src_rows, "evidence": evidence,
+            "plants": plant_agg, "n_scored": n_score}
+
+
 # ---------------------------------------------------------------- load
 def pick_extract():
     if len(sys.argv) > 1:
@@ -301,6 +423,7 @@ def main():
                   n_recalled_products=len(rec_prods[rid]))
 
     merge_scores(products)
+    add = merge_additives(products, made_at)
     # ---- write store
     os.makedirs(os.path.dirname(STORE), exist_ok=True)
     for ext in ("", "-wal", "-shm", ".lock"):
@@ -315,6 +438,10 @@ def main():
               "CREATE CONSTRAINT country_code IF NOT EXISTS FOR (n:Country) REQUIRE n.code IS UNIQUE",
               "CREATE CONSTRAINT recall_id IF NOT EXISTS FOR (n:Recall) REQUIRE n.id IS UNIQUE"]:
         db.execute(q)
+    if add:
+        for q in ["CREATE CONSTRAINT additive_code IF NOT EXISTS FOR (n:Additive) REQUIRE n.code IS UNIQUE",
+                  "CREATE CONSTRAINT source_id IF NOT EXISTS FOR (n:Source) REQUIRE n.id IS UNIQUE"]:
+            db.execute(q)
 
     def load(cypher, rows, label):
         t = time.time()
@@ -323,10 +450,27 @@ def main():
             db.execute(cypher, {"rows": rows[i:i + BATCH]})
         print(f"  {label}: {len(rows)} in {time.time()-t:.1f}s")
 
+    add_set = ("" if not add else
+               ", n.has_ingredients = r.has_ingredients, n.additives_n = r.additives_n, n.additive_codes = r.additive_codes, "
+               "n.additive_risk_max = r.additive_risk_max, n.palm_oil = r.palm_oil, n.vegan = r.vegan, "
+               "n.vegetarian = r.vegetarian, n.our_score = r.our_score, n.our_score_band = r.our_score_band, "
+               "n.our_score_parts = r.our_score_parts, n.our_score_nutrition = r.our_score_nutrition, "
+               "n.our_score_additives = r.our_score_additives, n.our_score_processing = r.our_score_processing")
     load("UNWIND $rows AS r MERGE (n:Product {code: r.code}) SET n.name = r.name, n.image = r.image, "
          "n.nutriscore = r.nutriscore, n.category = r.category, n.nova = r.nova, n.greenscore = r.greenscore, "
-         "n.allergens = r.allergens, n.traces = r.traces, n.has_allergen_info = r.has_allergen_info", products.values(), "Product")
-    load("UNWIND $rows AS r MERGE (n:Plant {code: r.code}) SET n.country = r.country, n.kind = r.kind, "
+         "n.allergens = r.allergens, n.traces = r.traces, n.has_allergen_info = r.has_allergen_info" + add_set,
+         products.values(), "Product")
+    # official name and town of approved plants (national lists, data/plants_fr.json and plants_eu.json)
+    names = {}
+    for fn in ("plants_eu.json", "plants_fr.json"):
+        f = os.path.join(HERE, "data", fn)
+        if os.path.exists(f):
+            names.update(json.load(open(f)).get("plants", {}))
+    for k, pl in plants.items():
+        m = names.get(k) or {}
+        pl["name"], pl["town"] = m.get("name"), m.get("town")
+    print("plant names:", sum(1 for pl in plants.values() if pl["name"]), "named,", sum(1 for pl in plants.values() if pl["town"]), "with a town")
+    load("UNWIND $rows AS r MERGE (n:Plant {code: r.code}) SET n.country = r.country, n.kind = r.kind, n.name = r.name, n.town = r.town, "
          "n.n_products = r.n_products, n.n_brands = r.n_brands, n.n_families = r.n_families, "
          "n.n_countries = r.n_countries, n.n_recalls = r.n_recalls", plants.values(), "Plant")
     load("UNWIND $rows AS r MERGE (n:Brand {key: r.key}) SET n.name = r.name", brands.values(), "Brand")
@@ -349,6 +493,23 @@ def main():
          ({"a": a, "b": b} for a, b in recalls_prod), "RECALLS")
     load("UNWIND $rows AS r MATCH (a:Recall {id: r.a}) MATCH (b:Plant {code: r.b}) CREATE (a)-[:AT_PLANT]->(b)",
          ({"a": a, "b": b} for a, b in recalls_plant), "AT_PLANT")
+    if add:
+        load("UNWIND $rows AS r MATCH (n:Plant {code: r.code}) SET n.add_info_n = r.info, n.add_risky_n = r.risky, "
+             "n.add_high_n = r.high, n.add_risky_share = r.share, n.score_n = r.score_n, n.score_avg = r.score_avg",
+             add["plants"].values(), "Plant additive stats")
+        load("UNWIND $rows AS r MERGE (n:Additive {code: r.code}) SET n.tag = r.tag, n.name = r.name, "
+             "n.name_fr = r.name_fr, n.name_de = r.name_de, n.name_es = r.name_es, n.name_it = r.name_it, "
+             "n.name_pl = r.name_pl, n.name_nl = r.name_nl, n.name_pt = r.name_pt, n.classes = r.classes, "
+             "n.risk = r.risk, n.risk_rank = r.risk_rank, n.reasons = r.reasons, n.efsa_url = r.efsa_url, "
+             "n.efsa_adi = r.efsa_adi, n.efsa_overexposure = r.efsa_overexposure, n.n_products = r.n_products, "
+             "n.n_plants = r.n_plants", add["additives"], "Additive")
+        load("UNWIND $rows AS r MERGE (n:Source {id: r.id}) SET n.title = r.title, n.year = r.year, n.url = r.url, "
+             "n.kind = r.kind, n.body = r.body, n.journal = r.journal, n.doi = r.doi, n.finding = r.finding, "
+             "n.verified_via = r.verified_via", add["sources"], "Source")
+        load("UNWIND $rows AS r MATCH (a:Product {code: r.a}) MATCH (b:Additive {code: r.b}) CREATE (a)-[:CONTAINS]->(b)",
+             ({"a": a, "b": b} for a, b in add["contains"]), "CONTAINS")
+        load("UNWIND $rows AS r MATCH (a:Additive {code: r.a}) MATCH (b:Source {id: r.s}) "
+             "CREATE (a)-[:EVIDENCE {role: r.role, signal: r.signal, via: r.via}]->(b)", add["evidence"], "EVIDENCE")
     for q in ["CREATE INDEX plant_kind IF NOT EXISTS FOR (n:Plant) ON (n.kind)",
               "CREATE FULLTEXT INDEX product_text IF NOT EXISTS FOR (n:Product) ON EACH [n.name]",
               "CREATE FULLTEXT INDEX family_text IF NOT EXISTS FOR (n:BrandFamily) ON EACH [n.name]"]:
@@ -358,6 +519,9 @@ def main():
             print("index skipped:", q, e)
     n_nodes = len(products) + len(plants) + len(brands) + len(families) + len(countries) + len(recalls)
     n_rels = len(made_at) + len(has_brand) + len(in_family) + len(sold_in) + len(recalls_prod) + len(recalls_plant)
+    if add:
+        n_nodes += len(add["additives"]) + len(add["sources"])
+        n_rels += len(add["contains"]) + len(add["evidence"])
     db.close()
     size = sum(os.path.getsize(os.path.join(os.path.dirname(STORE), f)) for f in os.listdir(os.path.dirname(STORE))
                if f.startswith(os.path.basename(STORE)))
@@ -365,7 +529,11 @@ def main():
             "size_mb": round(size / 1e6, 1), "build_seconds": round(time.time() - t0, 1),
             "products": len(products), "plants": len(plants), "brands": len(brands), "families": len(families),
             "countries": len(countries), "recalls": len(recalls)}
-    json.dump(meta, open(os.path.join(os.path.dirname(STORE), "build-meta.json"), "w"), indent=1)
+    if add:
+        meta.update(additives=len(add["additives"]), sources=len(add["sources"]), contains=len(add["contains"]),
+                    evidence=len(add["evidence"]), products_with_ingredients=sum(1 for p in products.values() if p["has_ingredients"]),
+                    products_scored=add["n_scored"])
+    json.dump(meta, open(META, "w"), indent=1)
     print(json.dumps(meta))
 
 

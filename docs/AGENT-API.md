@@ -1,4 +1,4 @@
-# Same Plant agent API (`/api/agent/`)
+# Whopakit agent API (`/api/agent/`)
 
 Two servers expose the same routes and the same response shapes:
 

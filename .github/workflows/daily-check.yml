@@ -1,0 +1,36 @@
+name: Daily data check
+
+# Every morning: which official French recall notices (RappelConso) came out since the store was built, and how many
+# carry the health mark of a plant in the graph or a barcode in the graph. Read-only, never fails on a source outage.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rappelconso:
+    name: New RappelConso notices vs the graph
+    runs-on: ubuntu-latest
+    env:
+      RELATE_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Compare the live source with the build
+        run: python scripts/daily_check.py --json daily-check.json
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-check
+          path: daily-check.json
+          if-no-files-found: ignore
+          retention-days: 30

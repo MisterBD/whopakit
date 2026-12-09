@@ -1,4 +1,4 @@
-"""Same Plant recall agent, LOCAL app (./run.sh). Two providers:
+"""Whopakit recall agent, LOCAL app (./run.sh). Two providers:
 - AGENT_PROVIDER=openrouter (default): shared core in agent_core.py, Relate CLI --read-only on store/agent-ro.rl.
 - AGENT_PROVIDER=claude: Claude Code headless on Relate's MCP server (read-only copy), built-in tools disabled.
 

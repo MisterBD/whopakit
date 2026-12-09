@@ -1,5 +1,54 @@
 {
-  "project": "Same Plant",
+  "_comment": "Web app manifest (PWA, linked from index.html) and asset inventory. Brand name: name and short_name here, plus <title> and the application-name meta in index.html (sp.js reads that meta).",
+  "name": "Whopakit",
+  "short_name": "Whopakit",
+  "description": "Scan a food barcode: is it recalled, which plant really made it, its other brands, its scores and allergens.",
+  "id": "/",
+  "start_url": "/#/recalls",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F8F4",
+  "theme_color": "#F7F8F4",
+  "categories": [
+    "food",
+    "health",
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "/static/assets/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/assets/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/assets/app-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan a product",
+      "short_name": "Scan",
+      "url": "/#/scan",
+      "icons": [
+        {
+          "src": "/static/assets/app-shortcut-scan-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "project": "Whopakit",
   "generated": "2026-12-08",
   "ready": true,
   "palette": {
@@ -21,13 +70,14 @@
   "fonts": {
     "titles": "Fraunces (v4)",
     "text": "Nunito Sans (v4)",
-    "svg_outlines": "Fraunces SOFT 100 WONK 1 wght 700 (logo.svg), Space Grotesk Bold (oval-mark.svg, logo-mono.svg)"
+    "svg_outlines": "Fraunces SOFT 100 WONK 1 wght 700 (logo.svg), Space Grotesk Bold (oval-mark.svg, logo-mono.svg, *-dark)"
   },
   "notes": [
     "currentColor SVGs render black when used through <img>: inline them, or use them as CSS mask-image with background-color.",
     "Responsive images: srcset=\"/static/assets/hero-800.webp 800w, /static/assets/hero.webp 1600w\".",
     "Images contain no real brand, logo or plant number; the hero oval reads the fictional code FR 00.000.000 CE.",
-    "The former v1 dark series (*-dark files) is not included in this repository."
+    "hero/plant/shelf/cascade are the v4 terroir daylight photos (2026-12-08, 17h50). The former dark versions are kept as *-dark.webp and *-dark-800.webp.",
+    "logo.svg, favicon.svg and og-image.png are v4 terroir (light) since 2026-12-08 18h; the v1 dark versions are kept as logo-dark.svg, favicon-dark.svg, og-image-dark.png."
   ],
   "files": [
     {
@@ -109,6 +159,86 @@
       "width": 800,
       "height": 447,
       "source": "ai:google/gemini-nano-banana-2.1 (v4 terroir)"
+    },
+    {
+      "file": "hero-dark.webp",
+      "path": "/static/assets/hero-dark.webp",
+      "bytes": 57718,
+      "usage": "Previous dark version (v1, night palette), kept as backup.",
+      "alt": "Close-up of a sealed pack of cured ham on a dark surface, its oval EU identification mark in sharp focus, lit with pink and turquoise edge light.",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "hero-dark-800.webp",
+      "path": "/static/assets/hero-dark-800.webp",
+      "bytes": 23276,
+      "usage": "Previous dark version, 800 px.",
+      "alt": "Close-up of a sealed pack of cured ham with its oval EU identification mark in sharp focus.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "plant-dark.webp",
+      "path": "/static/assets/plant-dark.webp",
+      "bytes": 119274,
+      "usage": "Previous dark version (v1), kept as backup.",
+      "alt": "Night aerial view of a food factory with truck light trails in pink and turquoise radiating out to many roads.",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "plant-dark-800.webp",
+      "path": "/static/assets/plant-dark-800.webp",
+      "bytes": 44146,
+      "usage": "Previous dark version, 800 px.",
+      "alt": "Night aerial view of a food factory with light trails radiating to many roads.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "shelf-dark.webp",
+      "path": "/static/assets/shelf-dark.webp",
+      "bytes": 115248,
+      "usage": "Previous dark version (v1), kept as backup.",
+      "alt": "Dark supermarket refrigerated aisle where some packs are circled in red light (recalled) and others in grey (to check).",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "shelf-dark-800.webp",
+      "path": "/static/assets/shelf-dark-800.webp",
+      "bytes": 49902,
+      "usage": "Previous dark version, 800 px.",
+      "alt": "Dark supermarket aisle with some packs circled in red and others in grey.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "cascade-dark.webp",
+      "path": "/static/assets/cascade-dark.webp",
+      "bytes": 22322,
+      "usage": "Previous dark version (v1), kept as backup.",
+      "alt": "A row of food packages on a reflective black floor, turning red one after another like glowing dominoes.",
+      "width": 1600,
+      "height": 893,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
+    },
+    {
+      "file": "cascade-dark-800.webp",
+      "path": "/static/assets/cascade-dark-800.webp",
+      "bytes": 9336,
+      "usage": "Previous dark version, 800 px.",
+      "alt": "A row of food packages turning red one after another like dominoes.",
+      "width": 800,
+      "height": 447,
+      "source": "ai:google/gemini-nano-banana-2.1 (v1 dark)"
     },
     {
       "file": "icon-plant.svg",
@@ -195,7 +325,7 @@
       "path": "/static/assets/logo.svg",
       "bytes": 11601,
       "usage": "Header logo for light backgrounds (v4 terroir): stamp-like oval in #3F5E45, apricot #E3AE62 and linen blue #8FAAC8 nodes linked in sage #8FB08F, wordmark in Fraunces soft (outlined) #2F3A2F. 273x64, fixed colors, works as <img>.",
-      "alt": "Same Plant",
+      "alt": "Whopakit",
       "color": "fixed"
     },
     {
@@ -203,8 +333,16 @@
       "path": "/static/assets/logo-mono.svg",
       "bytes": 4786,
       "usage": "Single-color logo in currentColor (inline it). v1 geometry and Space Grotesk wordmark.",
-      "alt": "Same Plant",
+      "alt": "Whopakit",
       "color": "currentColor"
+    },
+    {
+      "file": "logo-dark.svg",
+      "path": "/static/assets/logo-dark.svg",
+      "bytes": 4761,
+      "usage": "Previous v1 logo for dark backgrounds (off-white wordmark, pink and turquoise nodes), kept as backup.",
+      "alt": "Whopakit",
+      "color": "fixed"
     },
     {
       "file": "favicon.svg",
@@ -215,11 +353,29 @@
       "color": "fixed"
     },
     {
+      "file": "favicon-dark.svg",
+      "path": "/static/assets/favicon-dark.svg",
+      "bytes": 422,
+      "usage": "Previous v1 favicon (dark square), kept as backup.",
+      "alt": "",
+      "color": "fixed"
+    },
+    {
       "file": "og-image.png",
       "path": "/static/assets/og-image.png",
       "bytes": 252009,
       "usage": "Open Graph / Twitter card (v4 terroir, chalk white): <meta property=\"og:image\">, twitter:card summary_large_image.",
-      "alt": "Same Plant logo and the line Every recall has sister products, with 160,710 products, 18,959 plants, one Relate file; on the right, a framed photo of a farmhouse cheese next to an oval mark card.",
+      "alt": "Whopakit logo and the line Every recall has sister products, with 160,710 products, 18,959 plants, one Relate file; on the right, a framed photo of a farmhouse cheese next to an oval mark card.",
+      "width": 1200,
+      "height": 630,
+      "source": "composed (Playwright)"
+    },
+    {
+      "file": "og-image-dark.png",
+      "path": "/static/assets/og-image-dark.png",
+      "bytes": 579241,
+      "usage": "Previous v1 dark Open Graph card, kept as backup.",
+      "alt": "Whopakit. Every recall has sister products. 160,710 products, 18,959 plants.",
       "width": 1200,
       "height": 630,
       "source": "composed (Playwright)"
@@ -230,6 +386,56 @@
       "bytes": 2191,
       "usage": "Credits: AI model and date for images, hand-made SVGs.",
       "alt": ""
+    },
+    {
+      "file": "app-icon-192.png",
+      "path": "/static/assets/app-icon-192.png",
+      "bytes": 8989,
+      "usage": "PWA icon, purpose any (manifest).",
+      "alt": "",
+      "width": 192,
+      "height": 192,
+      "source": "rendered from favicon.svg (2026-12-09)"
+    },
+    {
+      "file": "app-icon-512.png",
+      "path": "/static/assets/app-icon-512.png",
+      "bytes": 24804,
+      "usage": "PWA icon, purpose any (manifest).",
+      "alt": "",
+      "width": 512,
+      "height": 512,
+      "source": "rendered from favicon.svg (2026-12-09)"
+    },
+    {
+      "file": "app-icon-maskable-512.png",
+      "path": "/static/assets/app-icon-maskable-512.png",
+      "bytes": 14279,
+      "usage": "PWA icon, purpose maskable: full-bleed chalk-green background, mark inside the safe zone.",
+      "alt": "",
+      "width": 512,
+      "height": 512,
+      "source": "rendered from favicon.svg (2026-12-09)"
+    },
+    {
+      "file": "apple-touch-icon.png",
+      "path": "/static/assets/apple-touch-icon.png",
+      "bytes": 5721,
+      "usage": "iOS home screen icon (opaque).",
+      "alt": "",
+      "width": 180,
+      "height": 180,
+      "source": "rendered from favicon.svg (2026-12-09)"
+    },
+    {
+      "file": "app-shortcut-scan-96.png",
+      "path": "/static/assets/app-shortcut-scan-96.png",
+      "bytes": 2502,
+      "usage": "Icon of the app shortcut \"Scan a product\" (/#/scan).",
+      "alt": "",
+      "width": 96,
+      "height": 96,
+      "source": "rendered from favicon.svg (2026-12-09)"
     }
   ]
 }

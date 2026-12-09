@@ -70,6 +70,38 @@
    },
    "n_recalls": {
     "type": "Integer"
+   },
+   "name": {
+    "type": "String",
+    "note": "official operator name from national approved-establishment lists (null for individuals: town only)"
+   },
+   "town": {
+    "type": "String",
+    "note": "town of the plant (official lists)"
+   },
+   "add_info_n": {
+    "type": "Integer",
+    "note": "products with a known ingredient list"
+   },
+   "add_risky_n": {
+    "type": "Integer",
+    "note": "of those, with at least one moderate or high risk additive"
+   },
+   "add_high_n": {
+    "type": "Integer",
+    "note": "with at least one high risk additive"
+   },
+   "add_risky_share": {
+    "type": "Float",
+    "note": "add_risky_n / add_info_n"
+   },
+   "score_avg": {
+    "type": "Float",
+    "note": "average of our_score over scored products"
+   },
+   "score_n": {
+    "type": "Integer",
+    "note": "products with our_score"
    }
   }
  },
@@ -112,6 +144,52 @@
    "has_allergen_info": {
     "type": "Boolean",
     "note": "true when Open Food Facts has allergen or trace data for this product"
+   },
+   "has_ingredients": {
+    "type": "Boolean",
+    "note": "an ingredient list exists in Open Food Facts (false = additives unknown, not absent)"
+   },
+   "additives_n": {
+    "type": "Integer",
+    "note": "number of additives, null when unknown"
+   },
+   "additive_codes": {
+    "type": "List<String>",
+    "note": "E-numbers, e.g. E250"
+   },
+   "additive_risk_max": {
+    "type": "String",
+    "note": "highest additive risk: high, moderate, limited, none known, or empty when unknown"
+   },
+   "our_score": {
+    "type": "Integer",
+    "note": "our score 0-100: 50% Nutri-Score, 30% additives, 20% NOVA; null when fewer than 2 parts known"
+   },
+   "our_score_band": {
+    "type": "String",
+    "note": "very good, good, average, poor, very poor"
+   },
+   "our_score_nutrition": {
+    "type": "Integer"
+   },
+   "our_score_additives": {
+    "type": "Integer"
+   },
+   "our_score_processing": {
+    "type": "Integer"
+   },
+   "our_score_parts": {
+    "type": "Integer",
+    "note": "number of known parts (2 or 3)"
+   },
+   "palm_oil": {
+    "type": "String"
+   },
+   "vegan": {
+    "type": "String"
+   },
+   "vegetarian": {
+    "type": "String"
    }
   },
   "relationships": {
@@ -131,6 +209,12 @@
     "direction": "out",
     "labels": [
      "Country"
+    ]
+   },
+   "CONTAINS": {
+    "direction": "out",
+    "labels": [
+     "Additive"
     ]
    }
   }
@@ -199,5 +283,121 @@
     ]
    }
   }
+ },
+ "Additive": {
+  "type": "node",
+  "count": 407,
+  "properties": {
+   "code": {
+    "type": "String",
+    "note": "E-number, e.g. E250"
+   },
+   "name": {
+    "type": "String",
+    "note": "English name"
+   },
+   "name_fr": {
+    "type": "String"
+   },
+   "name_de": {
+    "type": "String"
+   },
+   "name_es": {
+    "type": "String"
+   },
+   "name_it": {
+    "type": "String"
+   },
+   "name_nl": {
+    "type": "String"
+   },
+   "name_pl": {
+    "type": "String"
+   },
+   "name_pt": {
+    "type": "String"
+   },
+   "classes": {
+    "type": "List<String>",
+    "note": "e.g. preservative, emulsifier"
+   },
+   "risk": {
+    "type": "String",
+    "note": "high, moderate, limited, none known (our rule set, see sources)"
+   },
+   "risk_rank": {
+    "type": "Integer",
+    "note": "3 high .. 0 none"
+   },
+   "reasons": {
+    "type": "List<String>"
+   },
+   "efsa_url": {
+    "type": "String"
+   },
+   "efsa_overexposure": {
+    "type": "String"
+   },
+   "efsa_adi": {
+    "type": "String"
+   },
+   "n_products": {
+    "type": "Integer"
+   },
+   "n_plants": {
+    "type": "Integer"
+   },
+   "tag": {
+    "type": "String"
+   }
+  },
+  "relationships": {
+   "EVIDENCE": {
+    "direction": "out",
+    "labels": [
+     "Source"
+    ]
+   }
+  }
+ },
+ "Source": {
+  "type": "node",
+  "count": 32,
+  "properties": {
+   "id": {
+    "type": "String"
+   },
+   "title": {
+    "type": "String"
+   },
+   "year": {
+    "type": "Integer"
+   },
+   "kind": {
+    "type": "String",
+    "note": "authority, regulation, cohort, experimental, dataset"
+   },
+   "body": {
+    "type": "String",
+    "note": "EFSA, ANSES, IARC, journal"
+   },
+   "journal": {
+    "type": "String"
+   },
+   "doi": {
+    "type": "String"
+   },
+   "url": {
+    "type": "String"
+   },
+   "finding": {
+    "type": "String",
+    "note": "one neutral line; associations are not causation"
+   },
+   "verified_via": {
+    "type": "String"
+   }
+  },
+  "relationships": {}
  }
 }

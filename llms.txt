@@ -1,0 +1,28 @@
+# Whopakit
+
+> Whopakit (who packs it?, formerly Same Plant) links 160,710 food products (Open Food Facts) to the 18,959 EU plants that packed them, read from the oval health mark printed on packs, and links 5,573 official French recall notices (RappelConso) to those plants and products. One Relate file (Neo4j's embedded graph database), served by a FastAPI app, the Relate CLI and two MCP servers. Entry for the Relate by Neo4j hackathon, December 2026.
+
+Facts:
+- Mode: a single Relate file, store/sameplant.rl (115 MB, release asset with sha256, or rebuilt by python build.py). A 446 KB cut, examples/morbier.rl, is committed and used by the tests.
+- Graph: 226,478 nodes, 707,065 relationships. Labels: Product, Plant, Brand, BrandFamily, Country, Recall, Additive, Source. Relationships: MADE_AT, HAS_BRAND, IN_FAMILY, SOLD_IN, AT_PLANT, RECALLS, CONTAINS, EVIDENCE.
+- Sister products of a recall: other products made at a plant the recall names. Same plant does not mean affected.
+- Demo case: recall 17265 (Morbier, 29 January 2025), plant FR-25-155-001, 142 sister products, 7 recalled before, 8 later, 127 never.
+- Checks: scripts/verify.py (3 Cypher checks), python -m pytest (API on the example store), scripts/crosscheck.py (plain-Python recount without Relate agrees on 4,555 of 4,555 recalls on the full store), daily comparison with the live RappelConso feed.
+- Live app: https://whopakit.org (also https://same-plant.vercel.app). API and MCP host: https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud (/api, /tools/mcp food tools, /mcp Relate's MCP server, read-only).
+- Data licences: Open Food Facts ODbL, RappelConso Licence Ouverte 2.0. Code MIT.
+
+## Docs
+
+- [README](README.md): pitch, try it, criteria, how Relate is used, setup, MCP, what was checked, limits
+- [Judges path](docs/JUDGES.md): commands with expected outputs
+- [AGENTS.md](AGENTS.md): facts and code map for AI assistants
+- [DATA.md](DATA.md): sources, licences, extract dates, rebuild commands
+- [Agent API](docs/AGENT-API.md): the in-app agent's routes, limits and settings
+- [Graph schema](agent_schema.json): labels, properties, relationships
+
+## Code
+
+- [app.py](app.py): API routes, each answered by Cypher returned with the answer
+- [build.py](build.py): raw extracts to one Relate file
+- [mcp_tools.py](mcp_tools.py): food tools MCP server
+- [scripts/verify.py](scripts/verify.py), [scripts/crosscheck.py](scripts/crosscheck.py), [tests/](tests): checks

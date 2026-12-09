@@ -1,4 +1,4 @@
-/* Same Plant pitch deck. Stage 1600x900, scaled to the window. Palette v3 tokens from ../theme.css */
+/* Whopakit pitch deck. Stage 1600x900, scaled to the window. Palette v3 tokens from ../theme.css */
 :root{
   /* palette v4 "terroir" (PALETTE-V4.md), hardcoded so the deck never inherits an older theme */
   --bg:#F7F8F4; --surface:#EEF2EA; --surface2:#E4EBE0; --line:#D8E0D2; --line2:#C3CDBD;

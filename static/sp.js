@@ -1,4 +1,4 @@
-/* Same Plant v2 front end: vanilla JS + cytoscape.js. Routes: #/recalls #/recall/<id>[?asof=YYYY-MM-DD&country=<name>] #/why/<recall>/<product> #/plants #/plant/<code> #/cascades #/cascade/<plant>/<start> #/search/<q> (and legacy #plant/<code>). */
+/* Whopakit v2 front end: vanilla JS + cytoscape.js. Routes: #/recalls #/recall/<id>[?asof=YYYY-MM-DD&country=<name>] #/why/<recall>/<product> #/plants #/plant/<code> #/cascades #/cascade/<plant>/<start> #/search/<q> #/product/<barcode> #/scan (the scanner over the home page) (and legacy #plant/<code>). */
 (function(){
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -185,14 +185,15 @@ const backtest = () => btP || (btP = api('/api/allergens/backtest').then(j => j 
 function btSection(j){
   const d = j.data, tested = Number(d.tested), hits = Number(d.hits) || 0;
   const share = hits / tested, base = d.baseline != null ? Number(d.baseline) : null;   /* from the counts, so the bar says 79% like 58 of 73 */
+  const size = d.baseline_same_size != null && isFinite(Number(d.baseline_same_size)) ? Number(d.baseline_same_size) : null;   /* plants with as many products: the honest baseline */
   const pct = x => I.num(x, {style: 'percent', maximumFractionDigits: 0});
   const bar = (cls, label, v) => `<div class="bt-bar ${cls}"><span class="l">${label}</span><span class="tr"><i style="width:${Math.max(1, Math.min(100, 100 * v)).toFixed(1)}%"></i></span><b>${esc(pct(v))}</b></div>`;
   const ex = algList(d.examples).filter(e => e.id).slice(0, 3);
   return `<div class="shead"><div><div class="eyebrow"><i></i>${T('bt.eyebrow')}</div><h2>${T('bt.title')}</h2><p>${T('bt.intro')}</p></div></div>
     <section class="card btcard">
       <div class="bt-main">
-        <p class="bt-lead">${T('bt.lead_html', {k: hits, n: tested, base: base != null ? pct(base) : '?'})}</p>
-        <div class="bt-bars">${bar('same', T('bt.same'), share)}${base != null ? bar('rnd', T('bt.random'), base) : ''}</div>
+        <p class="bt-lead">${size != null ? T('bt.lead_size_html', {k: hits, n: tested, share: pct(share), size: pct(size)}) : T('bt.lead_html', {k: hits, n: tested, base: base != null ? pct(base) : '?'})}</p>
+        <div class="bt-bars">${bar('same', T('bt.same'), share)}${size != null ? bar('size', T('bt.same_size'), size) : ''}${base != null ? bar('rnd', T('bt.random'), base) : ''}</div>
         <p class="fnote">${T('bt.caveat')}</p>
       </div>
       ${ex.length ? `<div class="bt-ex"><div class="h3">${T('bt.examples_h')}${srcFr()}</div>${ex.map(e => `<a class="list-item" href="#/recall/${encodeURIComponent(e.id)}">
@@ -536,7 +537,7 @@ async function viewRecalls(){
         <div class="stats3"><div class="mini pink"><b>${fmt(feat.siblings)}</b><span>${lbl(feat.siblings,'sisters')}</span></div><div class="mini"><b>${fmt(feat.families)}</b><span>${lbl(feat.families,'families')}</span></div><div class="mini"><b>${fmt(feat.countries)}</b><span>${lbl(feat.countries,'countries')}</span></div></div>
       </div></a>` : '';
   const SHOW = 9;
-  view.innerHTML = wrap(`${hero()}
+  view.innerHTML = wrap(`${scanBand()}${hero()}
     <div class="shead"><div><div class="eyebrow"><i></i>${T('recalls.eyebrow')}</div><h2>${T('recalls.title')}</h2>
       <p>${T('recalls.intro')}</p></div></div>
     ${caution(T('caution.list_strong'), T('caution.list_rest'))}
@@ -695,11 +696,12 @@ async function viewRecall(id, qs){
           <dt>${T('recall.reason')}</dt><dd lang="fr">${esc(cap(r.reason))}</dd>
           ${r.risk && r.risk !== r.reason ? `<dt>${T('recall.risk')}</dt><dd lang="fr">${esc(cap(r.risk))}</dd>` : ''}
           ${r.distributors ? `<dt>${T('recall.sold_by')}</dt><dd>${esc(cap(r.distributors))}</dd>` : ''}
-          <dt>${T('recall.plant')}</dt><dd>${d.plants.length ? d.plants.map(p => `<span class="ovrow">${picon('sm')}${oval(p.code, 'blue', '#/plant/'+encodeURIComponent(p.code))}<span class="pmeta">${cnt(p.products,'products')} · ${cnt(p.families,'families')} · ${cnt(p.countries,'countries')}</span></span>`).join(' ') : `<span class="mono">${esc(r.health_mark)}</span>`}</dd>
+          <dt>${T('recall.plant')}</dt><dd>${d.plants.length ? d.plants.map(p => `<span class="ovrow">${picon('sm')}${oval(p.code, 'blue', '#/plant/'+encodeURIComponent(p.code))}<span class="pmeta">${plantSite(p.name, p.town) ? `<span class="psite">${plantSite(p.name, p.town)}</span>` : ''}${cnt(p.products,'products')} · ${cnt(p.families,'families')} · ${cnt(p.countries,'countries')}</span></span>`).join(' ') : `<span class="mono">${esc(r.health_mark)}</span>`}</dd>
         </dl>
         <div class="row-end">
           ${r.url ? `<a class="btn red sm" href="${esc(r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}
           ${d.cascade ? `<a class="btn sm" href="#/cascade/${encodeURIComponent(d.cascade.plant)}/${d.cascade.start}">${T('recall.replay', {n: d.cascade.notices})} ▸</a>` : ''}
+          <a class="btn sm" href="#/assortment?recall=${encodeURIComponent(r.id || id)}">${T('as.from_recall')} →</a>
         </div>
       </div>
     </article>
@@ -832,6 +834,7 @@ async function viewWhy(rid, code){
       <div class="wstep wplant">
         <div class="wk"><span class="wn">2</span>${T('why.step_plant')}</div>
         <div class="ovrow">${picon('sm')}${oval(p.plant, 'blue', '#/plant/'+encodeURIComponent(p.plant))}</div>
+        ${plantSite(p.plant_name, p.plant_town) ? `<div class="wsite">${plantSite(p.plant_name, p.plant_town)}</div>` : ''}
         <div class="wsub">${esc(country(p.plant_country))}${p.plant_products ? ` · ${T('why.plant_sub', {products: I.raw(cnt(p.plant_products,'products'))})}` : ''}</div>
         <p class="wnote">${T('why.plant_note')}</p>
         <a class="plink" href="#/plant/${encodeURIComponent(p.plant)}">${T('why.open_plant')} →</a>
@@ -879,7 +882,7 @@ async function viewPlant(code){
   setTab('plants');
   loading(t('plant.loading', {code}));
   let j;
-  try{ j = await api('/api/plant/'+encodeURIComponent(code)); }catch(e){ view.innerHTML = wrap(`<a class="back" href="#/plants">← ${T('plant.back')}</a><div class="empty">${T('plant.not_found')}</div>`); return; }
+  try{ j = await api('/api/plant/'+encodeURIComponent(code)+'?lang='+encodeURIComponent(I.lang())); }catch(e){ view.innerHTML = wrap(`<a class="back" href="#/plants">← ${T('plant.back')}</a><div class="empty">${T('plant.not_found')}</div>`); return; }
   const d = j.data, p = d.plant;
   const famCounts = {}; d.families.forEach(f => famCounts[f.name] = f.products);
   const keyToName = {}; d.families.forEach(f => keyToName[f.key] = f.name);
@@ -890,8 +893,9 @@ async function viewPlant(code){
   const fbars = d.families.slice(0, 14).map(f => `<div class="fbar ${famType(f.name)}"><div class="nm"><span class="fn">${flogo(f.name)}<span class="t">${esc(f.name)}</span></span><div class="track"><i style="width:${Math.max(3, 100*f.products/maxN).toFixed(1)}%"></i></div></div><b>${fmt(f.products)}</b></div>`).join('');
   const recalls = d.recalls.length ? d.recalls.map(r => `<a class="list-item" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${fdate(r.date)}</div><div class="t" lang="fr">${esc(r.title || t('plant.recall_fallback'))}</div><div class="r" lang="fr">${esc(cap(r.reason))}</div></a>`).join('') : `<div class="empty" style="padding:4px 0 0">${T('plant.no_recall')}</div>`;
   const kind = T(p.kind === 'packager' ? 'plant.kind_packager' : 'plant.kind_approved');
+  const site = plantSite(p.name, p.town);
   view.innerHTML = wrap(`<a class="back" href="#/plants">← ${T('plant.back')}</a>
-    <div class="phead"><div class="ovrow">${picon('lg')}${oval(p.code, 'lg blue')}</div><div class="k"><div class="eyebrow"><i></i>${kind} · ${esc(country(p.country))} · <a href="/static/map/index.html#${encodeURIComponent(p.code)}">${T('plant.see_map')}</a></div>
+    <div class="phead"><div class="ph-mark"><div class="ovrow">${picon('lg')}${oval(p.code, 'lg blue')}</div>${site ? `<div class="ph-site">${site}</div>` : ''}</div><div class="k"><div class="eyebrow"><i></i>${kind} · ${esc(country(p.country))} · <a href="/static/map/index.html#${encodeURIComponent(p.code)}">${T('plant.see_map')}</a></div>
       <h1>${T('plant.title', {families: I.raw(cnt(p.families,'families')), countries: I.raw(cnt(p.countries,'countries'))})}</h1></div></div>
     <div class="card kpis">
       <div class="kpi pink"><b data-count="${p.families}">${fmt(p.families)}</b><span>${lbl(p.families,'families')}</span></div>
@@ -906,6 +910,7 @@ async function viewPlant(code){
         <div class="h3" style="margin-top:26px">${T('plant.recalls_h')}${d.recalls.length ? srcFr() : ''} ${d.recalls.length ? `<span class="n">${d.recalls.length}</span>` : ''}</div>${recalls}</aside>
     </div>
     ${plantScores(d.scores)}
+    ${plantAdditives(d.additives, true) ? `<section class="card psc pv-add pl-add"><h3 class="psc-h">${T('add.here_h')}</h3>${plantAdditives(d.additives, true)}</section>` : ''}
     <div class="shead" style="padding-top:40px"><div><div class="eyebrow"><i></i>${T('plant.products_eyebrow')}</div><h2>${T('plant.products_title', {products: I.raw(cnt(p.products,'products'))})}</h2></div></div>
     ${prodGrid(d.products, '', false)}
     ${terminal(j.queries)}`);
@@ -1027,33 +1032,454 @@ async function viewCascade(code, start){
   show(-1, false);
 }
 
+/* ---------- the consumer entry point: scan a barcode (scan.js), then its product page #/product/<barcode> ---------- */
+/* Answer of /api/product: verdict (recalled or not), the product, the plant that made it, its sister products under other
+   brands, allergens, scores, additives (when the API sends them), the plant's recalls, then the Cypher terminal.
+   Without the route (older API, static copy): a search fallback, never a broken page. */
+const ICON_SCAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg>';
+const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+/* the brand name lives in index.html (meta application-name, next to the title) and in assets/manifest.json */
+const brandName = () => { const m = document.querySelector('meta[name="application-name"]'); return (m && m.content) || document.title; };
+let routeSeq = 0;
+const prodCache = new Map();
+const OFF_URL = code => 'https://world.openfoodfacts.org/product/' + encodeURIComponent(code);
+/* official name and town of a French plant (DGAL lists), when the API sends them; the name is null on purpose for farms */
+function plantSite(name, town){
+  name = String(name ?? '').trim(); town = String(town ?? '').trim();
+  if(!town) return name ? esc(name) : '';
+  return name ? T('plant.site', {name, town}) : T('plant.site_town', {town});
+}
+function madeBy(pl){
+  const name = String(pl.name ?? '').trim(), town = String(pl.town ?? '').trim();
+  if(!town) return name ? esc(name) : '';
+  return name ? T('plant.made_by', {name, town}) : T('plant.made_in', {town});
+}
+/* the plant's recalls other than this barcode's own: the list is capped by the API, the plant count is not */
+const plantOtherRecalls = d => Math.max(algList(d.plant_recalls).length, algList(d.plants).reduce((a, p) => a + (Number(p.recalls) || 0), 0) - algList(d.own_recalls).length);
+const pvHead = (eyebrow, h, sub, rec) => `<div class="pv-head"><div class="eyebrow"><i${rec ? ' class="rec"' : ''}></i>${eyebrow}</div><h2>${h}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
+const pvTwo = (a, b) => a && b ? `<div class="pv-two">${a}${b}</div>` : (a || b);
+
+function scanBand(){
+  return `<section class="scanband" aria-labelledby="sb-t">
+    <div class="sb-ic" aria-hidden="true">${ICON_SCAN}</div>
+    <div class="sb-tx"><div class="eyebrow"><i></i>${T('scan.home_eyebrow')}</div><h2 id="sb-t">${T('scan.home_title')}</h2><p>${T('scan.home_sub')}</p></div>
+    <div class="sb-acts">
+      <button type="button" class="btn primary sb-cta" data-scan="camera">${ICON_SCAN}<span>${T('scan.cta')}</span></button>
+      <div class="sb-alt"><button type="button" class="lnkbtn" data-scan="type">${T('scan.type')}</button><button type="button" class="lnkbtn" data-scan="photo">${T('scan.photo_short')}</button></div>
+      <button type="button" class="lnkbtn sb-install" data-install>${T('scan.install')}</button>
+      <p class="sb-ios">${T('scan.install_ios')}</p>
+    </div></section>`;
+}
+
+/* the recalled lots, as published: the first four, the others behind a button (a notice can list dozens) */
+function lotsTable(lots){
+  const FIRST = 4, extra = lots.length - FIRST > 1 ? lots.length - FIRST : 0;
+  return `<div class="lots-wrap${extra ? ' cut' : ''}"><table class="lots"><thead><tr><th>${T('why.lot')}</th><th>${T('why.date_type')}</th><th>${T('why.date')}</th></tr></thead><tbody>${lots.map((l, i) => `<tr${extra && i >= FIRST ? ' class="x"' : ''}><td class="mono">${l.lot ? `<span lang="fr">${esc(l.lot)}</span>` : `<span class="blank">${T('why.lot_blank')}</span>`}</td><td lang="fr">${esc(l.date_type)}</td><td class="mono">${fdate(l.date)}</td></tr>`).join('')}</tbody></table></div>${extra ? `<button type="button" class="lnkbtn vd-lots" data-lotsall>${T('verdict.lots_all', {n: lots.length})}</button>` : ''}`;
+}
+function verdictCard(d, code){
+  const own = algList(d.own_recalls).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const other = plantOtherRecalls(d);
+  const plantLine = other > 0 ? `<p class="vd-plant">${picon('xs')}<span>${T('verdict.plant_other', {n: other})}</span>${algList(d.plant_recalls).length ? `<button type="button" class="lnkbtn" data-jump="pv-precalls">${T('verdict.plant_other_btn')}</button>` : ''}</p>` : '';
+  if(!own.length) return `<section class="card verdict ok">
+      <div class="vd-top"><span class="vd-ic">${ICON_OK}</span><div><h1 class="vd-t">${T('verdict.none')}</h1><p class="vd-s">${T('verdict.none_sub')}</p></div></div>${plantLine}</section>`;
+  const r = own[0], lots = algList(r.lots), today = isoDay(new Date());
+  const lastLot = lots.map(l => String(l.date || '').slice(0, 10)).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop() || '';
+  const recent = (r.date && dayDiff(String(r.date).slice(0, 10), today) <= 60) || (lastLot && lastLot >= today);
+  const sale = r.sale_from && r.sale_to ? T('why.sale_range', {from: I.raw(fdate(r.sale_from)), to: I.raw(fdate(r.sale_to))}) : r.sale_from ? T('verdict.sale_from', {from: I.raw(fdate(r.sale_from))}) : '';
+  const risk = String(r.risk || '').split('|').map(x => x.trim()).filter(Boolean).join(', ');
+  const earlier = own.slice(1);
+  return `<section class="card verdict rec${recent ? ' now' : ''}">
+    <div class="vd-top"><span class="vd-ic">${svgIcon(RECALL_PATHS, 2.1)}</span><div class="vd-hd">
+      ${own.length > 1 ? `<span class="vd-tag">${T('verdict.times', {n: own.length})}</span>` : ''}
+      <h1 class="vd-t">${r.date ? T('verdict.recalled', {date: I.date(r.date)}) : T('recall.tag')}</h1>
+      <p class="vd-s">${T('verdict.recalled_lead')}</p>
+      ${!recent && lastLot ? `<p class="vd-old">${T('verdict.old', {date: I.date(lastLot)})}</p>` : ''}</div></div>
+    <div class="vd-body${r.image ? '' : ' noimg'}">
+      <div class="vd-main">
+        ${r.title ? `<h2 class="vd-nt"><span lang="fr">${esc(cap(r.title))}</span>${srcFr()}</h2>` : ''}
+        ${r.reason || sale || risk ? `<dl class="facts">
+          ${r.reason ? `<dt>${T('recall.reason')}</dt><dd lang="fr">${esc(cap(r.reason))}</dd>` : ''}
+          ${risk && risk !== r.reason ? `<dt>${T('recall.risk')}</dt><dd lang="fr">${esc(cap(risk))}</dd>` : ''}
+          ${sale ? `<dt>${T('why.sale')}</dt><dd>${sale}</dd>` : ''}
+        </dl>` : ''}
+        ${lots.length ? `<div class="vd-lh">${T('verdict.lots_h')}</div>${lotsTable(lots)}` : `<p class="nolots">${T('why.no_lots')}</p>`}
+        ${r.url ? `<div class="vd-acts"><a class="btn red sm" href="${esc(r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a></div>` : ''}
+      </div>
+      ${r.image ? `<div class="vd-img">${pimg(r.image)}</div>` : ''}
+    </div>
+    ${earlier.length ? `<div class="vd-earlier"><div class="vd-lh">${T('verdict.earlier_h')}${srcFr()}</div>${earlier.map(o => `<a class="list-item" href="${esc(o.url || OFF_URL(code))}" target="_blank" rel="noopener"><div class="d">${fdate(o.date)}</div><div class="t" lang="fr">${esc(cap(o.title))} ↗</div>${o.reason ? `<div class="r" lang="fr">${esc(cap(o.reason))}</div>` : ''}</a>`).join('')}</div>` : ''}
+    ${plantLine}
+  </section>`;
+}
+function productCard(d, code){
+  const p = d.product, r0 = algList(d.own_recalls)[0];
+  const fromNotice = !p && !!r0;
+  const name = p ? (cap(p.name) || t('product.unnamed')) : fromNotice ? cap(r0.title) : t('product.unnamed');
+  const brands = algList(p && p.brands), sold = algList(p && p.countries);
+  const badges = p ? scoreBadges(p) : '';
+  return `<section class="card pv-prod">
+    <div class="pv-img">${pimg((p && p.image) || (r0 && r0.image) || '')}</div>
+    <div class="pv-info">
+      ${fromNotice ? `<div class="pv-k">${T('product.from_notice')}${srcFr()}</div>` : ''}
+      <h2 class="pv-name"${fromNotice ? ' lang="fr"' : ''}>${esc(name)}</h2>
+      ${brands.length ? `<div class="chips">${brands.slice(0, 3).map(b => chip(b)).join('')}</div>` : ''}
+      ${badges || (p ? `<p class="pv-nosc">${T('score.no_score')}</p>` : '')}
+      <dl class="wfacts">
+        ${p && p.category ? `<dt>${T('product.category')}</dt><dd>${esc(cap(p.category))}</dd>` : ''}
+        ${sold.length ? `<dt>${T('why.sold_in')}</dt><dd>${sold.slice(0, 6).map(x => esc(country(x))).join(', ')}${sold.length > 6 ? ` +${sold.length - 6}` : ''}</dd>` : ''}
+        <dt>${T('why.barcode')}</dt><dd class="mono">${esc(code)}</dd>
+      </dl>
+      ${p ? `<a class="plink" href="${OFF_URL(code)}" target="_blank" rel="noopener">${T('why.off_link')} ↗</a>` : ''}
+    </div></section>`;
+}
+function madeAt(d, code){
+  const plants = algList(d.plants).filter(pl => pl.code);
+  const eb = `<div class="eyebrow"><i></i>${T('product.made_eyebrow')}</div>`;
+  if(!d.in_graph || !plants.length) return `<section class="card pv-made unknown">${eb}
+      <div class="pv-mrow"><span class="oval qm" aria-hidden="true"><span class="o-n">?</span></span>
+      <div class="pv-mt"><h3 class="pv-h3">${T('product.plant_unknown_h')}</h3><p>${T('product.plant_unknown')}</p>
+      ${d.product ? `<a class="plink" href="${OFF_URL(code)}" target="_blank" rel="noopener">${T('product.plant_unknown_add')} ↗</a>` : ''}</div></div></section>`;
+  return plants.map(pl => { const by = madeBy(pl), href = '#/plant/' + encodeURIComponent(pl.code);
+    return `<section class="card pv-made">${eb}
+      <div class="ovrow">${picon('sm')}${oval(pl.code, 'blue', href)}</div>
+      ${by ? `<p class="pv-by">${by}</p>` : ''}
+      <div class="pv-kind">${T(pl.kind === 'packager' ? 'plant.kind_packager' : 'plant.kind_approved')}${pl.country ? ` · ${esc(country(pl.country))}` : ''}</div>
+      <div class="pv-nums"><div class="mini"><b>${fmt(pl.products)}</b><span>${lbl(pl.products, 'products')}</span></div><div class="mini"><b>${fmt(pl.families)}</b><span>${lbl(pl.families, 'families')}</span></div><div class="mini"><b>${fmt(pl.countries)}</b><span>${lbl(pl.countries, 'countries')}</span></div><div class="mini${pl.recalls ? ' red' : ''}"><b>${fmt(pl.recalls)}</b><span>${lbl(pl.recalls, 'recalls')}</span></div></div>
+      <p class="wnote">${T('why.plant_note')}</p>
+      <a class="btn sm pv-go" href="${href}">${T('why.open_plant')} →</a>
+    </section>`; }).join('');
+}
+function sisterCard(s){
+  const rec = Number(s.recalls) || 0, brands = algList(s.brands).slice(0, 2);
+  return `<a class="card pcard sis${rec ? ' red' : ''}" href="#/product/${encodeURIComponent(s.code)}">
+    <div class="ph-wrap">${pimg(s.image)}${rec ? `<span class="st red">${T('product.sister_recalled', {n: rec})}</span>` : ''}</div>
+    <div class="body"><div class="nm">${esc(cap(s.name) || t('product.unnamed'))}</div>
+      <div class="chips">${brands.length ? brands.map(b => chip(b)).join('') : `<span class="chip">${T('brand.none')}</span>`}</div>
+      ${scoreBadges(s)}</div></a>`;
+}
+function sisterSection(d){
+  const sis = algList(d.sisters).filter(s => s.code);
+  if(!sis.length) return '';
+  const tot = Math.max(Number(d.sister_total) || 0, sis.length), main = algList(d.plants)[0];
+  const FIRST = 8, id = 'sg' + Math.random().toString(36).slice(2, 7);
+  if(sis.length > FIRST) setTimeout(() => { const b = document.querySelector(`[data-sismore="${id}"]`); if(b) b.addEventListener('click', () => { const g = document.getElementById(id); if(g) g.insertAdjacentHTML('beforeend', sis.slice(FIRST).map(sisterCard).join('')); b.remove(); }); });
+  return `<section class="pv-sec">${pvHead(T('product.sisters_eyebrow'), T('product.sisters_h', {n: tot}), T('product.sisters_sub'))}
+    ${caution(T('caution.list_strong'), T('product.caution_rest'))}
+    <div class="grid g4 prods pv-sis" id="${id}">${sis.slice(0, FIRST).map(sisterCard).join('')}</div>
+    <div class="more pv-more">${sis.length > FIRST ? `<button class="btn sm" type="button" data-sismore="${id}">${T('product.sisters_more', {n: sis.length - FIRST})}</button>` : ''}${main ? `<a class="btn sm" href="#/plant/${encodeURIComponent(main.code)}">${T('product.sisters_all', {n: Number(main.products) || tot + 1})} →</a>` : ''}</div>
+  </section>`;
+}
+function allergenSection(d){
+  const p = d.product;
+  if(!p) return '';
+  const viaPlant = whyAllergens(d.plant_allergens, p);   /* this pack + what the other products of the plant list */
+  if(viaPlant) return viaPlant;
+  const c = algList(p.allergens), tr = algList(p.traces);
+  const info = p.has_allergen_info != null ? !!p.has_allergen_info : (c.length + tr.length > 0);
+  return `<section class="card walg"><h3 class="psc-h">${T('product.alg_h')}</h3>
+    ${!info ? `<p class="fnote">${T('alg.w_noinfo')}</p>` : `<div class="wpack"><span class="wpk">${T('alg.w_pack')}</span>${c.length || tr.length ? `<span class="chips">${c.map(a => algChip(a, 'c')).join('')}${tr.map(a => algChip(a, 't')).join('')}</span>` : `<span class="wpn">${T('alg.w_pack_none')}</span>`}</div>${c.length || tr.length ? algLegend() : ''}`}
+  </section>`;
+}
+/* our own score (API: product.our_score): letter, 0..100, band, its three parts (null = no data) and the weights it uses */
+const pctF = x => I.num(x, {style: 'percent', maximumFractionDigits: 0});
+const srcEn = () => I.lang() === 'en' ? '' : `<span class="sp-src" title="${T('lang.src_en')}">EN</span>`;
+function ourScore(o){
+  if(!o || typeof o !== 'object') return '';
+  const s = Number(o.score), L = String(o.letter || '').trim().toUpperCase();
+  if(o.score == null || !isFinite(s) || !/^[A-E]$/.test(L)) return '';
+  const parts = o.parts || {}, w = (o.method && o.method.weights) || {};
+  const wt = (k, d) => isFinite(Number(w[k])) ? Number(w[k]) : d;
+  const band = String(o.band || '').trim().toLowerCase().replace(/\s+/g, '_');
+  const row = (k, key) => { const v = parts[k], ok = v != null && v !== '' && isFinite(Number(v));
+    return `<div class="our-p"><span class="l">${T(key)}</span><span class="tr">${ok ? `<i style="width:${Math.max(2, Math.min(100, Number(v))).toFixed(0)}%"></i>` : ''}</span><b>${ok ? fmt(Math.round(Number(v))) : `<span class="nd">${T('our.nodata')}</span>`}</b></div>`; };
+  return `<div class="our" role="group" aria-label="${T('our.title', {score: Math.round(s), letter: L})}">
+    <div class="our-b ns-${L.toLowerCase()}"><b>${esc(L)}</b><span>${fmt(Math.round(s))}/100</span></div>
+    <div class="our-m"><div class="our-h">${T('our.h')}${I.has('our.band_' + band) ? ` <span class="our-band">${T('our.band_' + band)}</span>` : ''}</div>
+      <p class="our-s">${T('our.how', {n: pctF(wt('nutrition', .5)), a: pctF(wt('additives', .3)), p: pctF(wt('processing', .2))})}</p>
+      <div class="our-ps">${row('nutrition', 'our.nutrition')}${row('additives', 'our.additives')}${row('processing', 'our.processing')}</div></div></div>`;
+}
+function scoreSection(d){
+  const p = d.product || {}, sc = d.scores;
+  const rows = [['nutriscore', 'score.ns_expl'], ['nova', 'score.nova_expl'], ['greenscore', 'score.gs_expl']]
+    .map(([k, key]) => { const b = scoreBadges({[k]: p[k]}); return b ? `<li>${b}<span>${T(key)}</span></li>` : ''; }).join('');
+  const our = ourScore(p.our_score);
+  const dists = sc && typeof sc === 'object' ? [['ns', sc.nutriscore], ['nova', sc.nova], ['gs', sc.greenscore]].map(([k, l]) => scoreDist(k, l, sc.products)).join('') : '';
+  if(!rows && !our && !dists) return '';
+  return `<section class="card psc pv-scores"><h3 class="psc-h">${T('product.scores_h')}</h3><p class="psc-s">${T('score.sub')}</p>
+    ${our}
+    ${rows ? `<ul class="pv-sl">${rows}</ul>` : `<p class="pv-nosc">${T('product.scores_none')}</p>`}
+    ${dists ? `<div class="pv-sd"><div class="vd-lh">${T('product.scores_plant')}</div>${dists}<div class="alg-leg dleg"><span><i class="unk"></i>${T('score.no_score')}</span></div></div>` : ''}
+  </section>`;
+}
+/* additives: product.additives (+ additives_known: false = no ingredient list) and the plant's profile (data.plant_additives,
+   or data.additives on the plant page). Each additive opens #/additive/<code>: its reasons and sources */
+const RISK = ['high', 'moderate', 'limited', 'none'];
+const addClass = k => { k = String(k ?? '').replace(/^\w\w:/, ''); return I.has('addc.' + k) ? t('addc.' + k) : cap(k.replace(/-/g, ' ')); };
+const riskOf = r => { const i = RISK.indexOf(String(r ?? '').trim().toLowerCase()); return i < 0 ? '' : RISK[i]; };
+const riskPill = r => r ? `<span class="rk rk-${r}">${T('add.risk_' + r)}</span>` : '';
+const addHref = code => '#/additive/' + encodeURIComponent(String(code || ''));
+function plantAdditives(pa, here){
+  if(!pa || typeof pa !== 'object') return '';
+  const share = Number(pa.share_risky), med = Number(pa.median_share), n = Number(pa.with_ingredient_list), k = Number(pa.with_moderate_or_high);
+  const comparable = pa.comparable !== false, perc = Number(pa.percentile), avg = Number(pa.score_avg), mavg = Number(pa.median_score_avg);
+  const top = algList(pa.top).filter(x => x && x.code);
+  if(!(pa.share_risky != null && isFinite(share)) && !top.length) return '';
+  const bar = (cls, label, v) => `<div class="bt-bar ${cls}"><span class="l">${label}</span><span class="tr"><i style="width:${Math.max(1, Math.min(100, 100 * v)).toFixed(1)}%"></i></span><b>${esc(pctF(v))}</b></div>`;
+  return `<div class="add-plant${here ? ' here' : ''}">${here ? '' : `<div class="vd-lh">${T('add.plant_h')}</div>`}
+    ${n > 0 && isFinite(k) ? `<p class="add-ps">${T('add.plant_count', {k, n})}</p>` : isFinite(share) ? `<p class="add-ps">${T('add.plant_sub')}</p>` : ''}
+    ${isFinite(share) ? `<div class="bt-bars">${bar('same', T(here ? 'add.this_plant' : 'add.its_plant'), share)}${comparable && isFinite(med) ? bar('rnd', T('add.median_plant'), med) : ''}</div>` : ''}
+    ${comparable && pa.percentile != null && isFinite(perc) && perc > 0 ? `<p class="add-ps">${T('add.plant_pct', {p: pctF(perc / 100)})}</p>` : ''}
+    ${pa.score_avg != null && isFinite(avg) && isFinite(mavg) ? `<p class="add-ps">${T('add.plant_score', {avg: Math.round(avg), med: Math.round(mavg)})}</p>` : ''}
+    ${top.length ? `<div class="add-top"><span class="vd-lh">${T('add.top_h')}</span><div class="chips">${top.slice(0, 8).map(x => `<a class="add-chip" href="${addHref(x.code)}">${riskOf(x.risk) ? `<i class="rkd rk-${riskOf(x.risk)}" title="${T('add.risk_' + riskOf(x.risk))}"></i>` : ''}<b>${esc(x.code)}</b> ${esc(cap(x.name || ''))}${x.products != null ? ` <small>${cnt(x.products, 'products')}</small>` : ''}</a>`).join('')}</div></div>` : ''}
+  </div>`;
+}
+function additiveSection(d){
+  const p = d.product || {}, known = p.additives_known;
+  const list = Array.isArray(p.additives) ? p.additives.filter(a => a && a.code) : null;
+  const plantHtml = plantAdditives(d.plant_additives, false);
+  const mine = known === false || known === true || (list && list.length);
+  if(!mine && !plantHtml) return '';
+  const rank = a => { const r = riskOf(a.risk); return r ? RISK.indexOf(r) : 4; };
+  const rows = (list || []).slice().sort((a, b) => rank(a) - rank(b)).map(a => {
+    const cls = algList(a.classes).map(addClass), ns = algList(a.sources).length;
+    return `<li class="add"><a class="add-row" href="${addHref(a.code)}"><span class="add-code">${esc(a.code)}</span><span class="add-nm">${esc(cap(a.name || ''))}${cls.length || ns ? `<small>${cls.map(esc).join(', ')}${cls.length && ns ? ' · ' : ''}${ns ? T('add.n_sources', {n: ns}) : ''}</small>` : ''}</span>${riskPill(riskOf(a.risk))}<span class="add-chev" aria-hidden="true">›</span></a></li>`; }).join('');
+  const mineHtml = known === false ? `<p class="fnote">${T('add.unknown')}</p>`
+    : list && list.length ? `<p class="psc-s">${T('add.sub', {n: list.length})}</p><ul class="add-list">${rows}</ul>`
+    : mine ? `<p class="psc-s">${T('add.none')}</p>` : '';
+  return `<section class="card psc pv-add"><h3 class="psc-h">${T('add.h')}</h3>
+    ${mineHtml}
+    ${plantHtml}
+  </section>`;
+}
+/* ---------- one additive: #/additive/<E code>, its rating, reasons and sources ---------- */
+function sourceCard(s){
+  const url = /^https?:\/\//.test(String(s.url || '')) ? s.url : '';
+  const meta = [s.kind ? cap(s.kind) : '', s.year || ''].filter(Boolean).map(esc).join(' · ');
+  return `<article class="card av-src">${meta ? `<div class="av-sk">${meta}</div>` : ''}
+    <h3 lang="en">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.title || url)} ↗</a>` : esc(s.title)}</h3>
+    ${s.journal || s.body ? `<p class="av-j" lang="en">${esc(s.journal || s.body)}</p>` : ''}
+    ${s.finding ? `<p class="av-f" lang="en">${esc(s.finding)}</p>` : ''}</article>`;
+}
+async function viewAdditive(code, seq){
+  setTab('');
+  const c = String(code || '').trim().replace(/[^A-Za-z0-9]/g, '');
+  loading(t('add.loading'));
+  let j = null, st = 0;
+  let nf = false;   /* 404 "additive not found" (live API) vs a route that does not exist (older API, static copy) */
+  try{ const r = await fetch('/api/additive/' + encodeURIComponent(c) + '?lang=' + I.lang()); st = r.status; const body = await r.json().catch(() => null);
+    if(r.ok) j = body; else nf = st === 404 && !!body && /additive/i.test(String(body.detail || '')); }catch(e){ j = null; }
+  if(seq !== routeSeq) return;
+  const back = `<button type="button" class="back" data-back>← ${T('add.back')}</button>`;
+  const a = j && j.data && j.data.additive;
+  if(!a){ view.innerHTML = wrap(`<div class="pv">${back}<section class="card pv-off"><h1 class="pv-offh">${esc(c)}</h1><p>${T(nf ? 'add.not_found' : 'add.off')}</p></section></div>`); return; }
+  const risk = riskOf(a.risk), reasons = algList(a.reasons), srcs = algList(a.sources).filter(s => s && (s.title || s.url));
+  const plants = algList(a.top_plants).filter(x => x.plant), ctry = algList(a.by_country).filter(x => x.country);
+  document.title = `${a.code} ${a.name || ''} · ${brandName()}`;
+  view.innerHTML = wrap(`<div class="pv av">${back}
+    <header class="whead av-head"><div class="eyebrow"><i></i>${T('add.eyebrow')}</div>
+      <h1><span class="av-code">${esc(a.code)}</span> ${esc(cap(a.name || ''))}</h1>
+      <div class="av-tags">${riskPill(risk)}${algList(a.classes).map(k => `<span class="chip plain">${esc(addClass(k))}</span>`).join('')}</div>
+      ${Number(a.products) > 0 ? `<p class="lead">${T('add.found_in', {products: I.raw(cnt(a.products, 'products')), plants: I.raw(cnt(a.plants, 'plants'))})}</p>` : ''}
+    </header>
+    ${reasons.length ? `<section class="card psc av-why"><h3 class="psc-h">${T('add.why_h')}${srcEn()}</h3><ul class="add-why" lang="en">${reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+    ${srcs.length ? `<section class="pv-sec">${pvHead(T('add.sources'), T('add.n_sources', {n: srcs.length}), T('add.sources_sub'))}<div class="av-srcs">${srcs.map(sourceCard).join('')}</div></section>` : ''}
+    ${plants.length ? `<section class="pv-sec">${pvHead(T('add.plants_eyebrow'), T('add.plants_h'), '')}
+      <div class="card pv-rlist">${plants.map(pl => { const site = plantSite(pl.plant_name, pl.plant_town);
+        return `<a class="list-item av-pl" href="#/plant/${encodeURIComponent(pl.plant)}">${oval(pl.plant)}<span class="av-pt"><span class="t">${site || esc(country(pl.country))}</span><span class="r">${cnt(pl.products, 'products')}${site && pl.country ? ` · ${esc(country(pl.country))}` : ''}</span></span></a>`; }).join('')}</div></section>` : ''}
+    ${ctry.length ? `<section class="pv-sec">${pvHead(T('add.plants_eyebrow'), T('add.countries_h'), '')}<div class="chips av-ctry">${ctry.map(x => `<span class="chip plain">${esc(country(x.country))} <b>${fmt(x.products)}</b></span>`).join('')}</div></section>` : ''}
+    <p class="fnote av-note">${T('add.disclaimer')}</p>
+    ${terminal(j.queries)}
+  </div>`);
+}
+/* ---------- for pros: check a range of barcodes (POST /api/assortment), optionally against one recall ---------- */
+const AS_DEMO = {codes: ['3760074963249', '3324440440361', '3017620422003', '3564709006031', '0206229009255'], recall: '17265'};
+const AS_ORDER = ['recalled', 'same_plant', 'plant_history', 'no_notice', 'unknown'];
+const asCodes = s => [...new Set((String(s || '').match(/\d{8,14}/g) || []))];
+let asLast = null;   /* the last answer, so that a language switch redraws it without asking again */
+function asTable(d){
+  const items = algList(d.items), counts = d.counts || {}, r = d.recall;
+  const act = a => AS_ORDER.includes(a) ? a : 'unknown';
+  const sum = AS_ORDER.filter(a => Number(counts[a]) > 0).map(a => `<span class="as-c ac-${a}"><b>${fmt(counts[a])}</b> ${T('as.a_' + a)}</span>`).join('');
+  const rows = items.map(it => { const a = act(it.action), plants = algList(it.plants), own = algList(it.own_notices), pn = algList(it.plant_notices), same = algList(it.same_plant_as_recall);
+    return `<tr class="ar-${a}">
+      <td class="as-act"><span class="as-a ac-${a}">${T('as.a_' + a)}</span><small>${T('as.d_' + a)}</small></td>
+      <td class="as-prod"><a href="#/product/${encodeURIComponent(it.barcode)}">${esc(cap(it.name) || t('product.unnamed'))}</a>${algList(it.brands).length ? `<span class="as-br">${algList(it.brands).slice(0, 2).map(esc).join(', ')}</span>` : ''}<span class="mono as-bc">${esc(it.barcode)}</span></td>
+      <td class="as-pl">${plants.map(c => `<a class="as-ov${same.includes(c) ? ' hit' : ''}" href="#/plant/${encodeURIComponent(c)}">${esc(c)}</a>`).join('')}</td>
+      <td class="as-no">${own.map(o => `<a class="as-n1" href="${esc(o.url || '#/recall/' + encodeURIComponent(o.id))}"${o.url ? ' target="_blank" rel="noopener"' : ''}><span class="mono">${fdate(o.date)}</span> <span lang="fr">${esc(cap(o.title))}</span>${o.url ? ' ↗' : ''}</a>`).join('')}
+        ${pn.length ? `<a class="as-pn" href="#/plant/${encodeURIComponent(plants[0] || '')}">${T('as.plant_notices', {n: pn.length})}</a>` : ''}</td></tr>`; }).join('');
+  return `${r && r.id ? `<p class="as-ctx">${T('as.against', {date: I.date(r.date)})} <a href="#/recall/${encodeURIComponent(r.id)}"><span lang="fr">${esc(cap(r.title))}</span></a>${srcFr()} ${algList(r.plants).map(c => `<span class="as-ov hit">${esc(c)}</span>`).join(' ')}</p>` : ''}
+    <div class="as-sum">${sum}</div>
+    <div class="as-wrap"><table class="as-tab"><thead><tr><th>${T('as.th_action')}</th><th>${T('as.th_product')}</th><th>${T('as.th_plant')}</th><th>${T('as.th_notices')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="more"><button type="button" class="btn sm" data-ascsv>${T('as.csv_out')}</button></div>`;
+}
+function asCsv(d){
+  const q = v => { const s = String(v ?? ''); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [['barcode', 'name', 'brands', 'action', 'plants', 'own_notices', 'plant_notices'].join(',')].concat(algList(d.items).map(it =>
+    [it.barcode, it.name || '', algList(it.brands).join(' | '), it.action, algList(it.plants).join(' | '), algList(it.own_notices).map(o => o.id).join(' | '), algList(it.plant_notices).length].map(q).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n') + '\n'], {type: 'text/csv;charset=utf-8'}));
+  a.download = 'range-check.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+async function viewAssortment(qs){
+  setTab('');
+  const q = new URLSearchParams(qs || ''), rid0 = (q.get('recall') || '').replace(/\D/g, '');
+  view.innerHTML = wrap(`<div class="pv as">
+    <header class="whead"><div class="eyebrow"><i></i>${T('as.eyebrow')}</div><h1>${T('as.title')}</h1><p class="lead">${T('as.lead')}</p></header>
+    <form class="card as-form" id="asform" novalidate autocomplete="off">
+      <label class="vd-lh" for="as-codes">${T('as.codes_label')}</label>
+      <textarea id="as-codes" rows="6" spellcheck="false" inputmode="numeric" placeholder="3760074963249&#10;3017620422003"></textarea>
+      <div class="as-row"><label class="btn sm as-file">${T('as.csv')}<input type="file" id="as-file" accept=".csv,.txt,text/csv,text/plain"></label>
+        <button type="button" class="lnkbtn" id="as-demo">${T('as.demo')}</button><span class="as-n" id="as-n" aria-live="polite"></span></div>
+      <label class="vd-lh" for="as-rid">${T('as.recall_label')}</label>
+      <input id="as-rid" class="as-rid" inputmode="numeric" maxlength="8" value="${esc(rid0)}">
+      <p class="as-hint">${T('as.recall_hint')}</p>
+      <div class="as-acts"><button class="btn primary" type="submit">${T('as.go')}</button></div>
+      <p class="scan-err" id="as-err" role="alert"></p>
+    </form>
+    <div id="as-out" class="as-out"></div>
+  </div>`);
+  const ta = $('#as-codes'), rid = $('#as-rid'), nEl = $('#as-n'), err = $('#as-err'), out = $('#as-out');
+  const count = () => { const n = asCodes(ta.value).length; nEl.textContent = n ? t('as.count', {n}) : ''; };
+  if(asLast){ ta.value = asLast.codes.join('\n'); if(!rid0) rid.value = asLast.rid || ''; count(); out.innerHTML = asTable(asLast.data) + terminal(asLast.queries); }
+  ta.addEventListener('input', count);
+  $('#as-demo').addEventListener('click', () => { ta.value = AS_DEMO.codes.join('\n'); rid.value = AS_DEMO.recall; count(); err.textContent = ''; });
+  $('#as-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if(!f) return;
+    f.text().then(s => { const c = asCodes(s); ta.value = c.join('\n'); count(); err.textContent = ''; }).catch(() => {}); e.target.value = ''; });
+  $('#asform').addEventListener('submit', async e => {
+    e.preventDefault();
+    let codes = asCodes(ta.value);
+    err.textContent = '';
+    if(!codes.length){ err.textContent = t('as.none'); return; }
+    if(codes.length > 500){ codes = codes.slice(0, 500); err.textContent = t('as.too_many'); }
+    const body = {barcodes: codes}; const r0 = rid.value.replace(/\D/g, ''); if(r0) body.recall_id = r0;
+    out.innerHTML = `<div class="loading"><i></i>${T('as.loading')}</div>`;
+    let j = null, st = 0;
+    try{ const r = await fetch('/api/assortment', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}); st = r.status; if(r.ok) j = await r.json(); }catch(e2){ j = null; }
+    if(!document.body.contains(out)) return;
+    if(!j || !j.data || !Array.isArray(j.data.items)){ out.innerHTML = `<p class="fnote">${T(st === 404 || st === 405 || st === 501 ? 'as.off' : 'as.fail')}</p>`; return; }
+    asLast = {codes, rid: r0, data: j.data, queries: j.queries};
+    out.innerHTML = asTable(j.data) + terminal(j.queries);
+    out.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'});
+  });
+  out.addEventListener('click', e => { if(e.target.closest('[data-ascsv]') && asLast) asCsv(asLast.data); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-back]');
+  if(!b) return;
+  e.preventDefault();
+  if(history.length > 1) history.back(); else location.hash = '#/recalls';
+});
+function plantRecallSection(d){
+  const list = algList(d.plant_recalls).filter(r => r.id);
+  if(!list.length) return '';
+  const main = algList(d.plants)[0];
+  return `<section class="pv-sec" id="pv-precalls">${pvHead(T('precall.eyebrow'), T('precall.h'), T('precall.sub', {n: plantOtherRecalls(d)}), true)}
+    <div class="card pv-rlist">${list.map(r => `<a class="list-item" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${fdate(r.date)}${r.brand ? ` · ${esc(cap(r.brand))}` : ''}${srcFr()}</div><div class="t" lang="fr">${esc(r.title || t('plant.recall_fallback'))}</div>${r.reason ? `<div class="r" lang="fr">${esc(cap(r.reason))}</div>` : ''}</a>`).join('')}</div>
+    ${main ? `<div class="more"><a class="btn sm" href="#/plant/${encodeURIComponent(main.code)}">${T('precall.all')} →</a></div>` : ''}
+  </section>`;
+}
+const pvSearch = () => `<form class="pv-search" data-pvsearch role="search" autocomplete="off"><label class="vd-lh" for="pv-q">${T('product.search_label')}</label><div class="pv-srow"><input id="pv-q" type="search" placeholder="${T('search.placeholder')}"><button class="btn primary sm" type="submit">${T('product.search_go')}</button></div></form>`;
+const scanAgain = cls => `<button type="button" class="btn ${cls || ''}" data-scan="camera">${ICON_SCAN}<span>${T('product.scan_another')}</span></button>`;
+function viewProductSoft(kind, c){
+  /* kind: bad (not a barcode), off (no product route on this API), unknown (nobody knows this barcode) */
+  if(kind === 'bad') return `<section class="card pv-off"><h1 class="pv-offh">${T('product.bad_h')}</h1><p>${T('product.bad_code')}</p>
+      <div class="pv-offacts">${scanAgain('primary sm')}<button type="button" class="btn sm" data-scan="type">${T('scan.type')}</button></div></section>`;
+  if(kind === 'off') return `<section class="card pv-off"><div class="eyebrow"><i></i>${T('product.eyebrow', {code: c})}</div><h1 class="pv-offh">${T('product.api_off_h')}</h1><p>${T('product.api_off')}</p>
+      ${pvSearch()}
+      <div class="pv-offacts"><a class="btn sm" href="${OFF_URL(c)}" target="_blank" rel="noopener">${T('why.off_link')} ↗</a>${scanAgain('sm')}</div></section>`;
+  return `<section class="card pv-off"><h2 class="pv-offh">${T('product.unknown_h')}</h2><p>${T('product.unknown')}</p>
+      <div class="pv-offacts"><a class="btn sm" href="${OFF_URL(c)}" target="_blank" rel="noopener">${T('product.unknown_add')} ↗</a></div>
+      ${pvSearch()}</section>`;
+}
+async function viewProduct(code, seq){
+  setTab('');
+  const c = String(code || '').replace(/[\s.-]/g, '');
+  if(!/^\d{6,14}$/.test(c) || /^0+$/.test(c)){ view.innerHTML = wrap(`<div class="pv">${viewProductSoft('bad', c)}</div>`); return; }
+  loading(t('product.loading'));
+  const key = c + '|' + I.lang();   /* additive names come in the active language */
+  let j = prodCache.get(key) || null, off = false, bad = false;
+  if(!j){
+    try{
+      const r = await fetch('/api/product/' + c + '?lang=' + encodeURIComponent(I.lang()));
+      if(r.ok) j = await r.json(); else if(r.status === 400) bad = true; else off = true;
+    }catch(e){ off = true; }
+    if(seq !== routeSeq) return;
+    if(j && j.data && typeof j.data === 'object'){ prodCache.set(key, j); if(prodCache.size > 30) prodCache.delete(prodCache.keys().next().value); }
+    else if(!bad) off = true;
+  }
+  if(bad){ view.innerHTML = wrap(`<div class="pv">${viewProductSoft('bad', c)}</div>`); return; }
+  if(off){ view.innerHTML = wrap(`<div class="pv">${viewProductSoft('off', c)}</div>`); return; }
+  const d = j.data, p = d.product, own = algList(d.own_recalls);
+  const unknown = !p && !own.length;
+  const name = p && p.name ? cap(p.name) : own[0] && own[0].title ? cap(own[0].title) : c;
+  document.title = `${name} · ${brandName()}`;
+  view.innerHTML = wrap(`<div class="pv">
+    ${verdictCard(d, c)}
+    ${unknown ? viewProductSoft('unknown', c) : `<div class="pv-two pv-top">${productCard(d, c)}${madeAt(d, c)}</div>`}
+    ${sisterSection(d)}
+    ${pvTwo(allergenSection(d), scoreSection(d))}
+    ${additiveSection(d)}
+    ${plantRecallSection(d)}
+    <div class="pv-end">${scanAgain('primary')}</div>
+    <p class="pv-api">${T('product.api_line')} <a class="mono" href="/api/product/${c}" target="_blank" rel="noopener">/api/product/${c}</a></p>
+    ${terminal(j.queries)}
+  </div>`);
+}
+view.addEventListener('click', e => {
+  const la = e.target.closest && e.target.closest('[data-lotsall]');
+  if(la){ const w = la.previousElementSibling; if(w) w.classList.remove('cut'); la.remove(); return; }
+  const b = e.target.closest && e.target.closest('[data-jump]');
+  if(!b) return;
+  const el = document.getElementById(b.dataset.jump);
+  if(el){ e.preventDefault(); el.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'}); }
+});
+view.addEventListener('submit', e => {
+  const f = e.target.closest && e.target.closest('form[data-pvsearch]');
+  if(!f) return;
+  e.preventDefault();
+  const q = String((f.querySelector('input') || {}).value || '').trim();
+  if(q.length > 1) location.hash = '#/search/' + encodeURIComponent(q);
+});
+
 /* ---------- search ---------- */
 async function viewSearch(q){
   setTab('');
   $('#q').value = q;
   loading(t('search.loading'));
-  const j = await api('/api/search?q='+encodeURIComponent(q));
-  const d = j.data;
+  /* all digits (8 to 14): it is a barcode, its product page comes first (and stays there if the search fails) */
+  const code = String(q).replace(/[\s.-]/g, ''), isCode = /^\d{8,14}$/.test(code);
+  const open = isCode ? `<a class="card srow pv-open" href="#/product/${code}"><div class="thumb">${ICON_SCAN}</div><div><div class="nm">${T('search.open_product', {code})}</div><div class="sub">${T('search.open_product_sub')}</div></div><div class="pv-oa">${ICON_ARROW}</div></a>` : '';
+  let j = null;
+  try{ j = await api('/api/search?q='+encodeURIComponent(q)); }catch(e){ if(!isCode) throw e; }
+  const d = j ? j.data : {plants: [], brands: [], products: []};
   const plants = d.plants.map(p => `<a class="card srow" href="#/plant/${encodeURIComponent(p.plant)}"><div class="ovrow">${picon('sm')}${oval(p.plant)}</div><div style="padding-left:70px"><div class="nm">${T(p.kind === 'approved' ? 'search.kind_approved' : p.kind === 'packager' ? 'search.kind_packager' : 'search.kind_other')} · ${esc(country(p.country))}</div><div class="sub">${cnt(p.families,'families')} · ${cnt(p.countries,'countries')} · ${cnt(p.products,'products')}</div></div><div></div></a>`).join('');
   const brands = d.brands.map(b => `<a class="card srow" href="#/plant/${encodeURIComponent(b.plant)}"><div class="ovrow">${picon('sm')}${oval(b.plant)}</div><div style="padding-left:70px"><div class="nm">${chip(b.family)} ${T('search.made_here', {n: b.products})}</div><div class="sub">${esc(country(b.country))} · ${T('search.in_plant', {families: I.raw(cnt(b.plant_families,'families'))})}</div></div><div></div></a>`).join('');
   const prods = d.products.map(p => `<a class="card srow" href="#/plant/${encodeURIComponent(p.plant)}"><div class="thumb">${pimg(p.image)}</div><div><div class="nm">${esc(cap(p.name))}</div><div class="sub">${(p.brands||[]).map(esc).join(', ')}</div>${scoreBadges(p)}</div><div class="mono" style="font-size:12.5px;color:var(--muted)">${esc(p.plant)}</div></a>`).join('');
-  const none = !plants && !brands && !prods;
+  const none = !plants && !brands && !prods && !isCode;
   view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i></i>${T('search.eyebrow')}</div><h2>${T('search.title', {q})}</h2><p>${T('search.intro')}</p></div></div>
+    ${open ? `<div class="sgroup">${open}</div>` : ''}
     ${plants ? `<div class="sgroup"><div class="h3">${T('search.plants_h')}</div><div class="grid" style="gap:10px">${plants}</div></div>` : ''}
     ${brands ? `<div class="sgroup"><div class="h3">${T('search.brands_h')}</div><div class="grid" style="gap:10px">${brands}</div></div>` : ''}
     ${prods ? `<div class="sgroup"><div class="h3">${T('search.products_h')}</div><div class="grid g2" style="gap:10px">${prods}</div></div>` : ''}
     ${none ? `<div class="empty">${T('search.none')}</div>` : ''}
-    ${terminal(j.queries)}`);
+    ${j ? terminal(j.queries) : ''}`);
 }
 
 /* ---------- router ---------- */
 async function route(){
+  const seq = ++routeSeq;
+  document.title = brandName();
   /* the recall filters ride after a "?" in the hash (#/recall/17265?asof=2025-01-29&country=Germany): split before decoding */
   const rawH = location.hash.replace(/^#\/?/, ''), qi = rawH.indexOf('?');
   const qs = qi >= 0 ? rawH.slice(qi + 1) : '';
   try{
     const h = decodeURIComponent(qi >= 0 ? rawH.slice(0, qi) : rawH);
     if(!h.startsWith('search/')) $('#q').value = '';
+    if(h.startsWith('product/')) return await viewProduct(h.slice(8), seq);
+    if(h.startsWith('additive/')) return await viewAdditive(h.slice(9), seq);
+    if(h === 'assortment') return await viewAssortment(qs);
+    if(h === 'scan'){ await viewRecalls(); if(seq === routeSeq && window.SPScan && !window.SPScan.isOpen()) window.SPScan.open('camera'); return; }
     if(h.startsWith('plant/')) return await viewPlant(h.slice(6));
     if(h.startsWith('recall/')) return await viewRecall(h.slice(7), qs);
     if(h.startsWith('why/')){ const [rid, code] = h.slice(4).split('/'); return await viewWhy(rid, code || ''); }

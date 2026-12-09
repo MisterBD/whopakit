@@ -1,4 +1,4 @@
-/* Same Plant galaxy: sigma.js v3 + graphology, data from galaxy.json (scripts/galaxy/export_galaxy.py). */
+/* Whopakit galaxy: sigma.js v3 + graphology, data from galaxy.json (scripts/galaxy/export_galaxy.py). */
 (function () {
   "use strict";
   // palette v4 "terroir" (PALETTE-V4.md): sage plants, apricot own labels, linen blue big brands, stone countries

@@ -1,4 +1,4 @@
-/* Same Plant pitch deck engine: scale to window, keys, click, swipe, #n, fullscreen, print. No dependency. */
+/* Whopakit pitch deck engine: scale to window, keys, click, swipe, #n, fullscreen, print. No dependency. */
 (function(){
   var stage = document.getElementById('stage');
   var slides = Array.prototype.slice.call(stage.querySelectorAll('.slide'));
@@ -26,7 +26,7 @@
   function ui(n){
     count.textContent = (n + 1) + ' / ' + N;
     bar.style.width = ((n + 1) / N * 100) + '%';
-    document.title = 'Same Plant · ' + (slides[n].getAttribute('data-title') || 'Pitch deck');
+    document.title = 'Whopakit · ' + (slides[n].getAttribute('data-title') || 'Pitch deck');
   }
 
   function go(n, opts){

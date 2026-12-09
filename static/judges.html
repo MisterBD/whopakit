@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whopakit · For judges</title>
+<meta name="description" content="Whopakit in 5 minutes: what to open, what to run, what you should see. Live checks against the API in this page.">
+<link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/theme.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--sp-bg);color:var(--sp-text);font:16px/1.55 var(--sp-sans)}
+  a{color:var(--sp-plant-ink)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 16px 64px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  header img{height:44px}
+  h1,h2{font-family:var(--sp-display);font-variation-settings:var(--sp-display-axes);line-height:1.15;margin:0}
+  h1{font-size:clamp(28px,5vw,42px)}
+  h2{font-size:24px;margin:36px 0 12px;display:flex;align-items:baseline;gap:10px}
+  h2 .t{font:600 13px var(--sp-mono);color:var(--sp-text-2);background:var(--sp-surface);border:1px solid var(--sp-border);border-radius:99px;padding:2px 10px}
+  .lead{font-size:18px;color:var(--sp-text-2);max-width:760px}
+  .card{background:#fff;border:1px solid var(--sp-border);border-radius:var(--sp-radius);box-shadow:var(--sp-shadow);padding:18px 20px;margin:12px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .grid .card{margin:0}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card p{margin:0;color:var(--sp-text-2)}
+  .card a.go{display:inline-block;margin-top:10px;font-weight:700;text-decoration:none}
+  .num{font-weight:800;color:var(--sp-text)}
+  .rec{color:var(--sp-recall-ink);font-weight:800}
+  pre{background:var(--sp-code-bg);color:var(--sp-code-text);font:13px/1.5 var(--sp-mono);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:8px 0 0;white-space:pre}
+  pre.out{background:var(--sp-surface);color:var(--sp-text);border:1px solid var(--sp-border)}
+  code{font-family:var(--sp-mono);font-size:.92em}
+  .checks{width:100%;border-collapse:collapse;font-size:15px}
+  .checks td,.checks th{padding:9px 8px;border-bottom:1px solid var(--sp-border);text-align:left;vertical-align:top}
+  .checks th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--sp-text-2)}
+  .st{font:700 12px var(--sp-mono);border-radius:99px;padding:3px 9px;white-space:nowrap}
+  .st.wait{background:var(--sp-check-soft);color:var(--sp-check-ink)}
+  .st.pass{background:var(--sp-plant-soft);color:var(--sp-plant-ink)}
+  .st.fail{background:var(--sp-recall-soft);color:var(--sp-recall-ink)}
+  button{font:700 15px var(--sp-sans);background:var(--sp-plant-ink);color:#fff;border:0;border-radius:99px;padding:10px 20px;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--sp-plant);outline-offset:2px}
+  .tbl{overflow-x:auto}
+  footer{margin-top:40px;font-size:14px;color:var(--sp-text-2)}
+  @media (max-width:560px){.checks td:nth-child(3),.checks th:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/"><img src="/static/assets/logo.svg" alt="Whopakit home"></a>
+  </header>
+  <h1>Whopakit in 5 minutes</h1>
+  <p class="lead">For judges: what to open, what to run, and what you should see. Every number here is checked live against the API below, and again in the repository's CI.</p>
+
+  <h2>Live checks <span class="t">this page, now</span></h2>
+  <div class="card">
+    <div class="tbl"><table class="checks" aria-live="polite">
+      <thead><tr><th>Check</th><th>Expected</th><th>API route</th><th>Result</th></tr></thead>
+      <tbody id="checks"></tbody>
+    </table></div>
+    <p style="margin-top:12px"><button type="button" id="run">Run the checks again</button></p>
+  </div>
+
+  <h2>Minute 1: the app <span class="t">browser</span></h2>
+  <div class="grid">
+    <div class="card"><h3>A product page</h3><p>A Morbier sold by Lidl: recalled twice in February 2025, packed at plant <code>FR-25-155-001</code>, <span class="num">141</span> sister products, additives with sources, our score 42 (C).</p><a class="go" href="/#/product/3760074963249">Open barcode 3760074963249</a></div>
+    <div class="card"><h3>A recall</h3><p>Morbier, 29 January 2025: <span class="num">142</span> sister products, <span class="rec">7</span> before, <span class="rec">8</span> later, <span class="num">127</span> to check. Set "as of" to 29 January 2025: 135 to check.</p><a class="go" href="/#/recall/17265">Open recall 17265</a></div>
+    <div class="card"><h3>Why this product?</h3><p>The path from the notice to the product, link by link, then its own notices, 21 and 22 days later, with their lots.</p><a class="go" href="/#/why/17265/3760074963249">Open the path</a></div>
+    <div class="card"><h3>A range, for quality teams</h3><p>"Load the demo", then "Check my range": 3 recalled, 1 with no notice, 1 not in the graph. CSV export.</p><a class="go" href="/#/assortment?recall=17265">Open the assortment check</a></div>
+  </div>
+
+  <h2>Minute 2 and 3: API and MCP <span class="t">terminal</span></h2>
+  <div class="card">
+    <p>Every answer carries the Cypher that produced it (<code>queries</code>). The food tools MCP server and Relate's own MCP server are public and read-only.</p>
+<pre>API=https://f932c460-880c-4579-b63a-57c8745766cf.pub.instances.scw.cloud
+curl -s $API/api/recall/17265 | python3 -c "import json,sys; print(json.load(sys.stdin)['data']['sibling_totals'])"</pre>
+<pre class="out">{'total': 142, 'with_own': 15, 'before': 7, 'later': 8, 'to_check': 127}</pre>
+<pre>claude mcp add --transport http whopakit $API/tools/mcp        # food tools: check_barcode, recall_sister_products, ...
+claude mcp add --transport http whopakit-graph $API/mcp        # Relate's MCP: get_schema, read_cypher (read-only)</pre>
+    <p style="margin-top:10px">In the Claude app: Settings, Connectors, Add custom connector, paste the <code>/tools/mcp</code> URL, then ask "Is barcode 3760074963249 recalled, and what else comes out of its plant?"</p>
+  </div>
+
+  <h2>Minutes 4 and 5: on your machine <span class="t">git, Python 3.10+</span></h2>
+  <div class="card">
+<pre>git clone https://github.com/MisterBD/whopakit.git &amp;&amp; cd whopakit
+python3 -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+python scripts/verify.py           # 3 Cypher checks on the committed example store
+python -m pytest                   # API tests on a copy of the example store
+python scripts/crosscheck.py       # plain-Python recount, no Relate, vs the app's Cypher
+./scripts/fetch_store.sh           # the full graph, 115 MB, sha256 checked
+./run.sh                           # http://127.0.0.1:8000</pre>
+<pre class="out">All checks passed.
+34 passed
+examples/morbier.rl: 29 of 29 recalls that name a plant agree with the plain-Python recount
+OK: store/sameplant.rl (111M, sha256 f75c81a1...2409)</pre>
+    <p style="margin-top:10px">On the full store, <code>crosscheck.py store/sameplant.rl</code> gives 4,555 of 4,555 recalls in agreement (287,830 sister products compared). Full commands and outputs: <a href="https://github.com/MisterBD/whopakit/blob/main/docs/JUDGES.md">docs/JUDGES.md</a>.</p>
+  </div>
+
+  <footer>
+    Data: <a href="https://world.openfoodfacts.org/">Open Food Facts</a> (ODbL), <a href="https://rappel.conso.gouv.fr/">RappelConso</a> (Licence Ouverte 2.0), national lists of approved establishments. Same plant does not mean affected: always check lots and dates on the official notice.
+    <br><a href="/">Back to the app</a> · <a href="https://github.com/MisterBD/whopakit">Repository</a>
+  </footer>
+</div>
+<script>
+(function(){
+  'use strict';
+  var CHECKS = [
+    {label: 'The graph: nodes and relationships', want: '226,478 nodes, 707,065 relationships', url: '/api/stats',
+     got: function(d){ var n = 0; for(var k in d.counts) n += d.counts[k]; return n.toLocaleString('en') + ' nodes, ' + d.relationships.toLocaleString('en') + ' relationships'; }},
+    {label: 'Recall 17265: sister products', want: '142 total, 7 before, 8 later, 127 to check', url: '/api/recall/17265',
+     got: function(d){ var t = d.sibling_totals; return t.total + ' total, ' + t.before + ' before, ' + t.later + ' later, ' + t.to_check + ' to check'; }},
+    {label: 'Same recall, as of 29 January 2025', want: '142 total, 7 before, 0 later, 135 to check', url: '/api/recall/17265?asof=2025-01-29',
+     got: function(d){ var t = d.sibling_totals; return t.total + ' total, ' + t.before + ' before, ' + t.later + ' later, ' + t.to_check + ' to check'; }},
+    {label: 'Barcode 3760074963249: own recalls, plant, sisters', want: '17473 17495, FR-25-155-001, 141', url: '/api/product/3760074963249',
+     got: function(d){ return d.own_recalls.map(function(r){ return r.id; }).sort().join(' ') + ', ' + (d.plants[0] || {}).code + ', ' + d.sister_total; }},
+    {label: 'Allergen backtest: hits of tested', want: '58 of 73', url: '/api/allergens/backtest',
+     got: function(d){ return d.hits + ' of ' + d.tested; }}
+  ];
+  var body = document.getElementById('checks');
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function run(){
+    body.innerHTML = CHECKS.map(function(c, i){
+      return '<tr><td>' + esc(c.label) + '</td><td>' + esc(c.want) + '</td><td><code>' + esc(c.url) + '</code></td><td><span class="st wait" id="ck' + i + '">checking</span></td></tr>';
+    }).join('');
+    CHECKS.forEach(function(c, i){
+      var el = document.getElementById('ck' + i);
+      fetch(c.url).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(j){
+        var got = c.got(j.data), ok = got === c.want;
+        el.className = 'st ' + (ok ? 'pass' : 'fail');
+        el.textContent = ok ? 'PASS' : 'got ' + got;
+      }).catch(function(e){ el.className = 'st fail'; el.textContent = 'API not reachable (' + e.message + ')'; });
+    });
+  }
+  document.getElementById('run').addEventListener('click', run);
+  run();
+})();
+</script>
+</body>
+</html>

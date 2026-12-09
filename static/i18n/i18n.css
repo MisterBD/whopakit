@@ -1,4 +1,4 @@
-/* Same Plant language switcher and source-language badge (palette v4, with fallbacks for pages without theme.css) */
+/* Whopakit language switcher and source-language badge (palette v4, with fallbacks for pages without theme.css) */
 .sp-lang{position:relative;flex:none;font-family:var(--sp-sans,'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif)}
 .sp-lang-btn{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 10px 0 11px;border-radius:999px;border:1px solid var(--sp-border,#D8E0D2);background:var(--sp-surface,#EEF2EA);color:var(--sp-text,#2F3A2F);font-family:inherit;font-weight:800;font-size:13px;line-height:1;letter-spacing:.06em;cursor:pointer;transition:border-color .15s,background .15s}
 .sp-lang-btn svg{width:16px;height:16px;flex:none;color:var(--sp-plant-ink,#3F5E45)}

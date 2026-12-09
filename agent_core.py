@@ -1,4 +1,4 @@
-"""Same Plant recall agent: shared core (OpenRouter model loop, read-only Cypher guard, run queue).
+"""Whopakit recall agent: shared core (OpenRouter model loop, read-only Cypher guard, run queue).
 
 Nothing here knows about Claude Code. Used by agent_api.py (local app, ./run.sh) and by public_agent.py
 (public instance, ./run_public.sh). The only subprocess started here is the Relate CLI with --read-only.
@@ -20,7 +20,7 @@ MAX_RESULT_CHARS = 8000
 MAX_TOKENS_CALL = 1400  # completion tokens per model call
 MAX_TOKENS_RUN = 90000  # prompt + completion tokens over a whole run
 
-SYSTEM = """You are a food-safety quality analyst. You investigate food recalls with the Same Plant graph, a Relate graph database built from Open Food Facts products and French RappelConso recall notices.
+SYSTEM = """You are a food-safety quality analyst. You investigate food recalls with the Whopakit graph, a Relate graph database built from Open Food Facts products and French RappelConso recall notices.
 Graph: (:Product)-[:MADE_AT]->(:Plant), (:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(:BrandFamily), (:Product)-[:SOLD_IN]->(:Country), (:Recall)-[:RECALLS]->(:Product), (:Recall)-[:AT_PLANT]->(:Plant).
 Method: call get_schema first, then answer only from read_cypher results. Keep it to 6 queries or fewer, use LIMIT, and do not guess property names: read them from the schema.
 Rules:
@@ -43,11 +43,11 @@ Graph details (read get_schema for the full list):
 OR_TOOLS = [
     {"type": "function", "function": {
         "name": "get_schema",
-        "description": "Return the Same Plant graph schema: node labels with counts and properties, relationship types.",
+        "description": "Return the Whopakit graph schema: node labels with counts and properties, relationship types.",
         "parameters": {"type": "object", "properties": {}, "required": []}}},
     {"type": "function", "function": {
         "name": "read_cypher",
-        "description": "Run ONE read-only Cypher query on the Same Plant graph and return rows as JSON (50 rows max).",
+        "description": "Run ONE read-only Cypher query on the Whopakit graph and return rows as JSON (50 rows max).",
         "parameters": {"type": "object", "properties": {
             "statement": {"type": "string", "description": "A read-only Cypher query (MATCH ... RETURN ...)."}},
             "required": ["statement"]}}},
@@ -202,7 +202,7 @@ def _or_call(messages, key, tool_choice="auto"):
     body = {"model": OR_MODEL, "messages": messages, "tools": OR_TOOLS, "tool_choice": tool_choice,
             "temperature": 0.1, "max_tokens": MAX_TOKENS_CALL}
     req = urllib.request.Request(OR_URL, data=json.dumps(body).encode(), method="POST", headers={
-        "Authorization": "Bearer " + key, "Content-Type": "application/json", "X-Title": "Same Plant recall agent"})
+        "Authorization": "Bearer " + key, "Content-Type": "application/json", "X-Title": "Whopakit recall agent"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read().decode())

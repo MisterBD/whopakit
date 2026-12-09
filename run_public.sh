@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the PUBLIC Same Plant agent API (routes under /api/agent/ only) on 127.0.0.1:${PORT:-8001}.
+# Start the PUBLIC Whopakit agent API (routes under /api/agent/ only) on 127.0.0.1:${PORT:-8001}.
 # Clean environment: only HOME, PATH, LANG, RELATE_TELEMETRY and the OpenRouter key settings get through.
 # Optional: RELATE_BIN, OPENROUTER_MODEL, ALLOWED_ORIGINS (see docs/AGENT-API.md).
 cd "$(dirname "$0")" || exit 1

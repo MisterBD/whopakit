@@ -1,4 +1,4 @@
-/* Same Plant i18n: no framework, works on the FastAPI app and on the static copy.
+/* Whopakit i18n: no framework, works on the FastAPI app and on the static copy.
    Dictionaries: static/i18n/<lang>.json, flat keys, English (en.json) is the reference and the fallback.
    Plurals: key.one / key.few / key.many / key.other, chosen with Intl.PluralRules from vars.n.
    SPI18n.t(key, vars)  plain text (for textContent, attributes set through the DOM)
@@ -224,7 +224,7 @@
       window.dispatchEvent(new CustomEvent('sp:langchange', { detail: { lang: l } }));
     });
   }
-  // when the browser refuses localStorage, carry ?lang= on links to the other Same Plant pages
+  // when the browser refuses localStorage, carry ?lang= on links to the other Whopakit pages
   function keepLangInLinks() {
     if (storeSet(lang)) return;
     document.querySelectorAll('a[href]').forEach((a) => {
