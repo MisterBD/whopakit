@@ -126,6 +126,14 @@ curl -s $API/api/product/3760074963249 | python3 -c "import json,sys; d=json.loa
 
 ## How Relate is used, and why a single file
 
+<picture>
+  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/graph-schema-compact-dark.svg">
+  <source media="(max-width: 700px)" srcset="docs/graph-schema-compact.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/graph-schema-dark.svg">
+  <img src="docs/graph-schema.svg" alt="Whopakit's graph schema, read from the store. Plant sits at the centre. A Recall points to its Plant (AT_PLANT) and to the Products it names (RECALLS); a Product points to its Plant (MADE_AT), its Brand (HAS_BRAND), which belongs to a BrandFamily (IN_FAMILY), the Countries where it is sold (SOLD_IN) and its Additives (CONTAINS), each backed by Sources (EVIDENCE). The core walk, recall to plant to the plant's other products to their own recalls, and the scan path, product to brand to brand family, are highlighted. Every label shows its node count and key properties, every arrow its relationship count, as counted in the store.">
+</picture>
+<p align="center"><sub>Drawn from the store itself: <code>python scripts/schema_figure.py store/sameplant.rl</code> rewrites the four SVGs in <code>docs/</code> (light, dark, and a narrow version for phones) after each build.</sub></p>
+
 **Mode: single file.** The whole graph is one Relate store, `store/sameplant.rl` (about 115 MB, opened in-process by the `relate` Python package). It is not committed (too big for git): get it with `./scripts/fetch_store.sh` (the [release asset](https://github.com/MisterBD/whopakit/releases/tag/v1.0.0-hackathon), 36 MB gzipped, sha256 checked) or rebuild it from the committed extracts with `python build.py`. A 446 KB cut of it, [examples/morbier.rl](examples/morbier.rl) (the story's plant, its 142 products, 29 recalls), is committed and is what CI and the tests run on.
 
 **Why a single file, and not a server.**
