@@ -71,18 +71,31 @@ def setup_logging(folder, also_console):
     fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
     fh = logging.handlers.RotatingFileHandler(path, maxBytes=1_000_000, backupCount=3, encoding="utf-8")
     fh.setFormatter(fmt)
+    fh.addFilter(_quiet_shutdown)
     root = logging.getLogger()
     root.setLevel(logging.INFO)
     root.addHandler(fh)
-    if sys.stderr is None or sys.stdout is None:  # windowed build on Windows: no console, print() must not fail
+    no_console = sys.stderr is None or sys.stdout is None
+    if no_console:  # windowed build on Windows: no console, print() must not fail
         stream = open(path, "a", encoding="utf-8", buffering=1)
         sys.stdout = sys.stdout or stream
         sys.stderr = sys.stderr or stream
-    if also_console:
+    if also_console and not no_console:  # (with no console, stderr is the log file itself: no double lines)
         ch = logging.StreamHandler(sys.stderr)
         ch.setFormatter(fmt)
+        ch.addFilter(_quiet_shutdown)
         root.addHandler(ch)
     return path
+
+
+def _quiet_shutdown(record):
+    """Closing the window drops the page's open connections: asyncio on Windows reports ConnectionResetError and
+    uvicorn reports the cancelled requests (a video still streaming). Harmless at that point; keep them out of the log."""
+    exc = record.exc_info[1] if record.exc_info else None
+    if exc is not None and type(exc).__name__ in ("ConnectionResetError", "CancelledError"):
+        return False
+    msg = record.getMessage() if record.name == "asyncio" else ""
+    return not ("ConnectionResetError" in msg or "WinError 10054" in msg)
 
 
 # ---------------------------------------------------------------- one instance at a time
@@ -559,17 +572,36 @@ def smoke(srv, out):
     check("agent page says offline", "/api/agent/status", lambda r: J(r).get("available") is False)
     check("app script", "/static/sp.js", lambda r: len(r) > 10000)
     check("galaxy page", "/static/galaxy/index.html", lambda r: b"sigma" in r)
-    vend = bundle_info().get("vendored", [])
-    bad = []
-    for v in vend:
-        try:
-            st, raw, _ = get(v["local"])
-            if st != 200 or len(raw) != v["bytes"]:
+    info = bundle_info()
+
+    def not_served(files):
+        bad = []
+        for v in files:
+            try:
+                st, raw, _ = get(v["local"])
+                if st != 200 or len(raw) != v["bytes"]:
+                    bad.append(v["local"])
+            except Exception:  # noqa: BLE001
                 bad.append(v["local"])
-        except Exception:  # noqa: BLE001
-            bad.append(v["local"])
+        return bad
+
+    vend = info.get("vendored", [])
+    bad = not_served(vend)
     res["checks"].append({"name": f"vendored assets served locally ({len(vend)})", "ok": not bad and bool(vend) or not FROZEN,
                           "required": FROZEN, "missing": bad[:10]})
+    if "logos" in info:  # brand logos: every entry local except the downloads that failed at build time
+        lg, copied = info["logos"], info.get("logos_bundled", [])
+        bad = not_served(copied)
+        try:
+            _, raw, _ = get("/static/assets/logos/logos.json")
+            entries = json.loads(raw).get("logos", {}).values()
+            left = sum(1 for e in entries if any(str(e.get(k) or "").startswith(("http:", "https:")) for k in ("url", "src")))
+        except Exception:  # noqa: BLE001
+            left = -1
+        res["checks"].append({"name": f"brand logos in the app ({lg['entries'] - left if left >= 0 else '?'} of "
+                                      f"{lg['entries']}, {len(copied)} copied from Wikimedia Commons)",
+                              "ok": not bad and left == lg.get("failed", 0), "required": FROZEN, "missing": bad[:10],
+                              "remote_left": left})
     # a barcode outside the graph: Open Food Facts live lookup, a missing network must not break the answer
     check("barcode outside the graph (live lookup or graceful miss)", "/api/product/3017620422003",
           lambda r: "product" in D(r), required=False)

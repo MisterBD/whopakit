@@ -15,16 +15,22 @@ works without internet. The live site is https://whopakit.org.
 
 The builds are not signed with a paid certificate, so your system warns you the first time. That is expected.
 
-**macOS.** Unzip, then move `Whopakit.app` to Applications if you like.
-- Right-click (or Control-click) `Whopakit.app`, choose **Open**, then **Open** again.
-- On macOS 15 Sequoia and later: double-click once and close the warning, then open **System Settings > Privacy &
-  Security**, scroll down and click **Open Anyway**.
-- Or in Terminal: `xattr -dr com.apple.quarantine /Applications/Whopakit.app`
+**macOS.** The easiest way: before unzipping, clear the download flag of the zip in Terminal, then unzip and
+double-click `Whopakit.app` (move it to Applications first if you like). macOS then opens it without a warning.
+```
+xattr -d com.apple.quarantine ~/Downloads/Whopakit-macOS-arm64.zip
+```
+(`Whopakit-macOS-x64.zip` on an Intel Mac.) Without that step, macOS refuses the first double-click: close the
+message, open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. Once macOS has refused
+the app, `xattr` on the app itself can answer "Operation not permitted": use **Open Anyway**, or delete the app and
+unzip it again from the cleared zip. On macOS 14 and earlier, right-click > **Open** also works.
 
-**Windows.** Right-click the zip, **Extract All**, then double-click `Whopakit.exe` inside the extracted folder (keep
-the `_internal` folder next to it). If SmartScreen says "Windows protected your PC", click **More info**, then
-**Run anyway**. The window uses Microsoft Edge WebView2, already part of Windows 10 and 11; without it, Whopakit opens
-in your browser.
+**Windows.** The easiest way: right-click the zip > **Properties**, tick **Unblock** at the bottom, **OK**; then
+right-click > **Extract All** and double-click `Whopakit.exe` in the extracted folder (keep the `_internal` folder next
+to it). Windows then opens it without a warning. Without **Unblock**, SmartScreen says "Windows protected your PC":
+click **More info**, then **Run anyway**. If Smart App Control is on, Windows may block the app with no Run anyway
+button; use the website then. The first launch can take 15 seconds while the antivirus checks the files. The window
+uses Microsoft Edge WebView2, already part of Windows 10 and 11; without it, Whopakit opens in your browser.
 
 **Linux.** `tar xzf Whopakit-Linux-x64.tar.gz && ./Whopakit/Whopakit`. If no window can open (for example a missing
 system library), Whopakit opens in your browser instead; stop it with Ctrl+C, or it stops by itself after two hours
@@ -36,10 +42,14 @@ without use.
 - Offline, everything that comes from the graph works: recalls, plants, sister products, search, scores, galaxy,
   Relate in the browser, the pitch deck, and the MCP tools at `http://127.0.0.1:47631/tools/mcp` (that port unless
   it is busy).
-- What needs the internet is skipped quietly: product photos, brand logos shown live from Wikimedia Commons (the
-  others are in the app), barcodes that are not in the graph (live Open Food Facts lookup) and the map. The agent page
-  plays recorded runs: live questions need an AI provider key, try them on the website.
+- The brand logos are all in the app, including the ones the website shows live from Wikimedia Commons (licence and
+  page of each in `logos.json` and `files/commons/CREDITS.tsv`, under `static/assets/logos/` inside the app).
+- What needs the internet is skipped quietly: product photos, barcodes that are not in the graph (live Open Food Facts
+  lookup) and the map. The agent page plays recorded runs: live questions need an AI provider key, try them on the
+  website.
 - Logs: `~/Library/Application Support/Whopakit/logs` (macOS), `%LOCALAPPDATA%\Whopakit\logs` (Windows),
   `~/.local/share/whopakit/logs` (Linux). `--browser` opens it in your browser, `--serve` only serves.
-- Data: Open Food Facts (ODbL) and RappelConso (Licence Ouverte 2.0), as of the graph's build date. Trademarks belong
-  to their owners.
+- To remove it: delete the app and its data folder (the one that holds `logs`, above), and on macOS also
+  `~/Library/WebKit/org.whopakit.desktop`.
+- Data: Open Food Facts (ODbL) and RappelConso (Licence Ouverte 2.0), as of the graph's build date. Logos: Wikimedia
+  Commons via Wikidata, and brand websites. Trademarks belong to their owners.

@@ -246,11 +246,11 @@ python scripts/crosscheck.py examples/morbier.rl   # 29 of 29 recalls agree with
 
 Prefer not to set anything up? The desktop app is the same web app with the whole graph inside, in its own window, fully offline (no account, no key, no server): download, unpack, double-click. Builds for macOS (Apple Silicon and Intel), Windows and Linux are on the [desktop release](https://github.com/MisterBD/whopakit/releases/tag/desktop-v1.0.0) (about 90 MB for macOS and Windows, 270 MB for Linux).
 
-- **macOS:** right-click `Whopakit.app` > **Open** (on macOS 15 and later: System Settings > Privacy & Security > **Open Anyway**), or `xattr -dr com.apple.quarantine Whopakit.app`.
-- **Windows:** extract the zip, run `Whopakit.exe`; on "Windows protected your PC", click **More info** > **Run anyway**.
+- **macOS:** before unzipping, `xattr -d com.apple.quarantine ~/Downloads/Whopakit-macOS-arm64.zip` in Terminal, then unzip and double-click; otherwise, after the first refusal: System Settings > Privacy & Security > **Open Anyway**.
+- **Windows:** zip > Properties > tick **Unblock**, then Extract All and run `Whopakit.exe`; otherwise, on "Windows protected your PC": **More info** > **Run anyway**.
 - **Linux:** `tar xzf Whopakit-Linux-x64.tar.gz && ./Whopakit/Whopakit` (glibc 2.35 or newer).
 
-The builds are unsigned, hence these one-time warnings. Offline, product photos, some brand logos, live lookups of barcodes outside the graph and the map are skipped, and the agent page plays recorded runs. Details: [desktop/FIRST-LAUNCH.md](desktop/FIRST-LAUNCH.md). Built by [.github/workflows/desktop.yml](.github/workflows/desktop.yml) with PyInstaller and pywebview; to run the launcher from a checkout: `pip install -r desktop/requirements-desktop.txt && python desktop/whopakit_desktop.py`.
+The builds are unsigned, hence these one-time warnings. All brand logos are inside; offline, product photos, live lookups of barcodes outside the graph and the map are skipped, and the agent page plays recorded runs. Details: [desktop/FIRST-LAUNCH.md](desktop/FIRST-LAUNCH.md). Built by [.github/workflows/desktop.yml](.github/workflows/desktop.yml) with PyInstaller and pywebview; to run the launcher from a checkout: `pip install -r desktop/requirements-desktop.txt && python desktop/whopakit_desktop.py`.
 
 ## MCP: plug your own AI into the graph
 

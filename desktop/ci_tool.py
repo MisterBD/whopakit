@@ -164,6 +164,16 @@ def cmd_report(target, archive):
     if cs:
         w(f"codesign: {cs}")
     try:
+        bi = json.load(open(os.path.join(ROOT, "desktop", "build", "payload", "desktop-build.json"), encoding="utf-8"))
+        lg = bi.get("logos", {})
+        w(f"payload: {len(bi.get('vendored', []))} CDN files vendored ({len(bi.get('failed', []))} failed); logos "
+          f"{lg.get('entries')} entries, {lg.get('local')} local, {lg.get('bundled')} copied from Wikimedia Commons, "
+          f"{lg.get('failed')} failed")
+        for x in bi.get("logos_failed", [])[:8]:
+            w(f"  logo not copied: {x['key']} {x['error']}")
+    except (OSError, ValueError):
+        w("payload: no desktop-build.json")
+    try:
         r = json.load(open(os.path.join(OUT, "smoke.json"), encoding="utf-8"))
         w(f"SMOKE (headless): {'PASSED' if r.get('passed') else 'FAILED'}, graph open in {r.get('startup_seconds')} s, "
           f"all checks {r.get('total_seconds')} s, store {os.path.basename(r.get('store', ''))}, "
