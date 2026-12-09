@@ -1,0 +1,397 @@
+{
+ "benchmark": "Whopakit sealed benchmark v10",
+ "store_sha256": "14b23fed2d2c081be6ce3483836b52eff2d6a0be5938fa52993ca7de531bd009",
+ "computed_utc": "2026-12-09T23:21:02Z",
+ "questions": [
+  {
+   "id": "Q01",
+   "persona": "shopper",
+   "kind": "barcode recall status (recalled)",
+   "layer": "v9",
+   "type": "yesno",
+   "category": "single_fact",
+   "question": "I have a Morbier cheese with barcode 3760074963249. Has this exact product (this barcode) been the subject of an official French product recall notice (RappelConso)?",
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "Q02",
+   "persona": "shopper",
+   "kind": "recall notices of a barcode",
+   "layer": "v9",
+   "type": "list_id",
+   "category": "list_or_count",
+   "question": "Which RappelConso recall notice numbers cover the Morbier cheese with barcode 3760074963249? List every notice number.",
+   "format": "a JSON list of notice numbers as strings, e.g. [\"12345\", \"23456\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q03",
+   "persona": "shopper",
+   "kind": "barcode recall status (clean)",
+   "layer": "v9",
+   "type": "yesno",
+   "category": "single_fact",
+   "question": "Is there an official French recall notice (RappelConso) for Lidl's cheese 'Mont du Massif Jurassien', barcode 4056489515876?",
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "Q04",
+   "persona": "shopper",
+   "kind": "barcode recall status (clean)",
+   "layer": "v9",
+   "type": "yesno",
+   "category": "single_fact",
+   "question": "Has E.Leclerc's Eco+ crème fraîche épaisse 15% (barcode 3450970060455) ever been the subject of an official French recall notice (RappelConso)?",
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "Q05",
+   "persona": "shopper",
+   "kind": "Nutri-Score of a product",
+   "layer": "v9",
+   "type": "nutriscore",
+   "category": "single_fact",
+   "question": "What is the Nutri-Score of the Morbier cheese with barcode 3760074963249?",
+   "format": "one letter from \"a\" to \"e\""
+  },
+  {
+   "id": "Q06",
+   "persona": "shopper",
+   "kind": "NOVA group of a product",
+   "layer": "v9",
+   "type": "nova",
+   "category": "single_fact",
+   "question": "What NOVA group (1 to 4) is Yoplait Skyr nature 0%, barcode 3329770077003?",
+   "format": "an integer"
+  },
+  {
+   "id": "Q07",
+   "persona": "shopper",
+   "kind": "additives rated high risk in a product",
+   "layer": "v9",
+   "type": "list_additive",
+   "category": "list_or_count",
+   "question": "Which additives in Panzani 'Le Ravioli Carbonara' (barcode 3261052884407) are rated high risk (the highest health-concern tier)? Give their E-numbers.",
+   "format": "a JSON list of E-numbers as strings, e.g. [\"E330\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q08",
+   "persona": "shopper",
+   "kind": "plant behind a barcode (code)",
+   "layer": "v9",
+   "type": "plant_code",
+   "category": "single_fact",
+   "question": "Which plant made the Morbier cheese with barcode 3760074963249? Give the plant's EU health-mark (oval stamp) code.",
+   "format": "the health-mark code as a string, e.g. \"FR 00.000.000 CE\""
+  },
+  {
+   "id": "Q09",
+   "persona": "journalist",
+   "kind": "company behind a store brand",
+   "layer": "v9",
+   "type": "name",
+   "category": "single_fact",
+   "question": "Lidl's cheese 'Mont du Massif Jurassien' (barcode 4056489515876) is a store brand. Which company's plant actually makes it? Give the company name.",
+   "format": "a string"
+  },
+  {
+   "id": "Q10",
+   "persona": "journalist",
+   "kind": "company behind a store brand",
+   "layer": "v9",
+   "type": "name",
+   "category": "single_fact",
+   "question": "E.Leclerc's Eco+ crème fraîche épaisse 15% (barcode 3450970060455) is a store brand. Which company's plant actually makes it? Give the company name.",
+   "format": "a string"
+  },
+  {
+   "id": "Q11",
+   "persona": "shopper",
+   "kind": "town of the plant behind a barcode",
+   "layer": "v9",
+   "type": "name",
+   "category": "single_fact",
+   "question": "In which town is the plant that makes REWE ja! Hähnchen Schnitzel (barcode 4337256240260)?",
+   "format": "a string"
+  },
+  {
+   "id": "Q12",
+   "persona": "shopper",
+   "kind": "same plant, two barcodes",
+   "layer": "v9",
+   "type": "yesno",
+   "category": "single_fact",
+   "question": "Do the Morbier cheese with barcode 3760074963249 and Lidl's 'Mont du Massif Jurassien' with barcode 4056489515876 come out of the same plant?",
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "Q13",
+   "persona": "quality team",
+   "kind": "date of a recall",
+   "layer": "v9",
+   "type": "date",
+   "category": "single_fact",
+   "question": "On what date was RappelConso recall notice 17265 (Petit Prix Morbier AOP raw milk 180 g) published?",
+   "format": "a date as \"YYYY-MM-DD\""
+  },
+  {
+   "id": "Q14",
+   "persona": "quality team",
+   "kind": "plant named on a recall (code)",
+   "layer": "v9",
+   "type": "plant_code",
+   "category": "single_fact",
+   "question": "RappelConso recall notice 23907 (Carrefour Le Marché salmon teriyaki onigiri) identifies the plant by its health mark. What is that plant's health-mark code?",
+   "format": "the health-mark code as a string, e.g. \"FR 00.000.000 CE\""
+  },
+  {
+   "id": "Q15",
+   "persona": "quality team",
+   "kind": "company behind a recall",
+   "layer": "v9",
+   "type": "name",
+   "category": "single_fact",
+   "question": "Which company operates the plant named on RappelConso recall notice 23907 (Carrefour Le Marché salmon teriyaki onigiri)? Give the company name.",
+   "format": "a string"
+  },
+  {
+   "id": "Q16",
+   "persona": "quality team",
+   "kind": "sister products count for a recall",
+   "layer": "v9",
+   "type": "count",
+   "category": "list_or_count",
+   "question": "RappelConso recall notice 17265 (Petit Prix Morbier) names a plant by its health mark. How many other products (distinct barcodes listed in Open Food Facts) come from that same plant, not counting the product the notice recalls?",
+   "format": "an integer"
+  },
+  {
+   "id": "Q17",
+   "persona": "quality team",
+   "kind": "sister products already recalled",
+   "layer": "v9",
+   "type": "count",
+   "category": "list_or_count",
+   "question": "Among the products made at the plant named on RappelConso recall notice 17265 (other than the product that notice recalls), how many had already been the subject of their own RappelConso notice on or before the date of notice 17265?",
+   "format": "an integer"
+  },
+  {
+   "id": "Q18",
+   "persona": "quality team",
+   "kind": "sister products recalled later",
+   "layer": "v9",
+   "type": "list_barcode",
+   "category": "list_or_count",
+   "question": "Among the products made at the plant named on RappelConso recall notice 17265 (other than the product that notice recalls), which ones were recalled only later: they have RappelConso notices of their own, all published after notice 17265? List their barcodes.",
+   "format": "a JSON list of barcodes as strings, e.g. [\"3017620422003\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q19",
+   "persona": "quality team",
+   "kind": "sister products sold in Germany",
+   "layer": "v9",
+   "type": "list_barcode",
+   "category": "list_or_count",
+   "question": "RappelConso recall notice 17265 (Petit Prix Morbier) names a plant. Which products from that plant, other than the product the notice recalls, are sold in Germany? List their barcodes.",
+   "format": "a JSON list of barcodes as strings, e.g. [\"3017620422003\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q20",
+   "persona": "quality team",
+   "kind": "sister products of an allergen recall that contain the allergen",
+   "layer": "v9",
+   "type": "list_barcode",
+   "category": "list_or_count",
+   "question": "RappelConso notice 8761 (Blini tarama saumon offre découverte) was a recall for undeclared milk. Which other products made at the same plant list milk among their allergens (as an ingredient, not just 'may contain' traces)? List their barcodes.",
+   "format": "a JSON list of barcodes as strings, e.g. [\"3017620422003\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q21",
+   "persona": "quality team",
+   "kind": "other recalls at the same plant",
+   "layer": "v9",
+   "type": "list_id",
+   "category": "list_or_count",
+   "question": "Which other RappelConso recall notices name the same plant as recall notice 23907 (Carrefour Le Marché salmon teriyaki onigiri)? List the notice numbers.",
+   "format": "a JSON list of notice numbers as strings, e.g. [\"12345\", \"23456\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q22",
+   "persona": "quality team",
+   "kind": "sister products count for a recall",
+   "layer": "v9",
+   "type": "count",
+   "category": "list_or_count",
+   "question": "How many products (distinct barcodes listed in Open Food Facts) come from the plant named on RappelConso recall notice 23907, not counting the product the notice recalls?",
+   "format": "an integer"
+  },
+  {
+   "id": "Q23",
+   "persona": "journalist",
+   "kind": "recall count of a plant",
+   "layer": "v9",
+   "type": "count",
+   "category": "list_or_count",
+   "question": "How many RappelConso recall notices name the plant with health mark FR 25.155.001 CE?",
+   "format": "an integer"
+  },
+  {
+   "id": "Q24",
+   "persona": "journalist",
+   "kind": "brands out of one plant",
+   "layer": "v9",
+   "type": "list_text",
+   "category": "list_or_count",
+   "question": "Which brands have products made at the plant with health mark FR 17.421.007 CE? List the brand names.",
+   "format": "a JSON list of names as strings"
+  },
+  {
+   "id": "Q25",
+   "persona": "journalist",
+   "kind": "products of a plant sold in Germany",
+   "layer": "v9",
+   "type": "list_barcode",
+   "category": "list_or_count",
+   "question": "Which products made at the plant with health mark FR 72.181.001 CE are sold in Germany? List their barcodes.",
+   "format": "a JSON list of barcodes as strings, e.g. [\"3017620422003\"] (use [] if there are none)"
+  },
+  {
+   "id": "V01",
+   "persona": "quality team",
+   "kind": "group behind the plant of a recall",
+   "layer": "groups",
+   "type": "name",
+   "category": "single_fact",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes with cayenne pepper, October 2021) names a plant by its health mark. The company that operates that plant belongs to a corporate group. What is the name of that group (the company at the top of the ownership chain)?",
+   "format": "a string"
+  },
+  {
+   "id": "V02",
+   "persona": "journalist",
+   "kind": "group that owns a brand",
+   "layer": "groups",
+   "type": "name",
+   "category": "single_fact",
+   "question": "Which corporate group owns the Président brand of cheese and butter?",
+   "format": "a string"
+  },
+  {
+   "id": "V03",
+   "persona": "quality team",
+   "kind": "other plants of the group that use the contaminated ingredient",
+   "layer": "groups+ingredients",
+   "type": "list_plant",
+   "category": "list_or_count",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes, October 2021) was a recall for ethylene oxide in cayenne pepper. The plant it names is operated by a company that belongs to a corporate group. Which OTHER plants of that same group make products that list chili pepper, cayenne pepper, or a kind of either, among their ingredients? Give their health-mark codes.",
+   "format": "a JSON list of health-mark codes as strings, e.g. [\"FR 00.000.000 CE\"] (use [] if there are none)"
+  },
+  {
+   "id": "V04",
+   "persona": "quality team",
+   "kind": "products of the group's other plants with the ingredient",
+   "layer": "groups+ingredients",
+   "type": "count",
+   "category": "list_or_count",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes, October 2021) was a recall for ethylene oxide in cayenne pepper. The plant it names is operated by a company that belongs to a corporate group. How many products (distinct barcodes in Open Food Facts) made at the OTHER plants of that group list chili pepper, cayenne pepper, or a kind of either, among their ingredients?",
+   "format": "an integer"
+  },
+  {
+   "id": "V05",
+   "persona": "quality team",
+   "kind": "contaminated ingredient named by a recall",
+   "layer": "ingredients",
+   "type": "name",
+   "category": "single_fact",
+   "question": "RappelConso recall notice 1674 (Campagne de France crème de Normandie 18% fat, 1 L, July 2021) was a recall for ethylene oxide in one raw material. Which raw material? Give its name or its E-number.",
+   "format": "a string"
+  },
+  {
+   "id": "V06",
+   "persona": "quality team",
+   "kind": "ring 1 of a recall (same plant)",
+   "layer": "rings",
+   "type": "count",
+   "category": "list_or_count",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes with cayenne pepper, October 2021) recalls one barcode. How many other products (distinct barcodes in Open Food Facts) are made at the plant the notice names by its health mark, or at a plant that Open Food Facts gives for the recalled barcode? Do not count the recalled product itself.",
+   "format": "an integer"
+  },
+  {
+   "id": "V07",
+   "persona": "quality team",
+   "kind": "ring 2 of a recall (same ingredient)",
+   "layer": "rings",
+   "type": "count",
+   "category": "list_or_count",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes, October 2021) was a recall for ethylene oxide in cayenne pepper. How many products (distinct barcodes in Open Food Facts) list chili pepper, cayenne pepper, or a kind of either, among their ingredients, once you leave out the recalled product and every product made at the plant the notice names or at a plant that Open Food Facts gives for the recalled barcode?",
+   "format": "an integer"
+  },
+  {
+   "id": "V08",
+   "persona": "quality team",
+   "kind": "ring 3 of a recall (same group)",
+   "layer": "rings",
+   "type": "count",
+   "category": "list_or_count",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes, October 2021) names a plant whose operating company belongs to a corporate group. Following only links found in official company registers, how many products (distinct barcodes in Open Food Facts) are made at the plants run by the companies of that group, once you leave out the recalled product, every product made at the named plant or at a plant that Open Food Facts gives for the recalled barcode, and every product that lists chili pepper, cayenne pepper, or a kind of either, among its ingredients?",
+   "format": "an integer"
+  },
+  {
+   "id": "V09",
+   "persona": "shopper",
+   "kind": "plant Open Food Facts gives for a recalled barcode",
+   "layer": "oval",
+   "type": "plant_code",
+   "category": "single_fact",
+   "question": "RappelConso recall notice 17265 recalls Petit Prix Morbier AOP raw milk 180 g, barcode 3250392551063. Which plant does Open Food Facts give for that barcode? Give the plant's EU health-mark code.",
+   "format": "the health-mark code as a string, e.g. \"FR 00.000.000 CE\""
+  },
+  {
+   "id": "V10",
+   "persona": "shopper",
+   "kind": "is my pack covered (oval scope)",
+   "layer": "oval",
+   "type": "yesno",
+   "category": "single_fact",
+   "question": "A shopper holds a pack of Petit Prix Morbier AOP raw milk 180 g, barcode 3250392551063, whose oval health mark reads FR 25.041.001 CE. Is this pack covered by RappelConso recall notice 17265?",
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "V11",
+   "persona": "journalist",
+   "kind": "foreign authorities naming a plant",
+   "layer": "eu",
+   "type": "list_text",
+   "category": "list_or_count",
+   "question": "Apart from France's RappelConso, the food authorities of which countries have published recall notices that name the plant with health mark FR 25.155.001 CE? List the countries (English names).",
+   "format": "a JSON list of names as strings"
+  },
+  {
+   "id": "V12",
+   "persona": "journalist",
+   "kind": "plant behind a product recalled abroad",
+   "layer": "eu",
+   "type": "name",
+   "category": "single_fact",
+   "question": "Jumbo's Gorgonzola Dolce, barcode 8718452637508, was recalled in August 2026. According to its health mark in Open Food Facts, which company's plant makes it? Give the company name.",
+   "format": "a string"
+  },
+  {
+   "id": "V13",
+   "persona": "journalist",
+   "kind": "countries recalling one barcode",
+   "layer": "eu",
+   "type": "list_text",
+   "category": "list_or_count",
+   "question": "The food authorities of which countries published recall notices listing barcode 8718452637508 (Jumbo Gorgonzola Dolce)? List the countries (English names).",
+   "format": "a JSON list of names as strings"
+  },
+  {
+   "id": "V14",
+   "persona": "quality team",
+   "kind": "date of a recall",
+   "layer": "simple",
+   "type": "date",
+   "category": "single_fact",
+   "question": "On what date was RappelConso recall notice 16784 (Blédina Blédiner broccoli, peas and rice with mild curry, 200 g) published?",
+   "format": "a date as \"YYYY-MM-DD\""
+  }
+ ]
+}

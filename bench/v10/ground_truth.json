@@ -1,0 +1,782 @@
+{
+ "benchmark": "Whopakit sealed benchmark v10",
+ "store": "store v10 (Whopakit), file store-v10.rl, read on a copy opened read_only=True",
+ "store_sha256": "14b23fed2d2c081be6ce3483836b52eff2d6a0be5938fa52993ca7de531bd009",
+ "computed_utc": "2026-12-09T23:21:02Z",
+ "relate": "relate-db 1.5.0 (Python)",
+ "nodes": 249059,
+ "relationships": 1011124,
+ "questions": [
+  {
+   "id": "Q01",
+   "persona": "shopper",
+   "kind": "barcode recall status (recalled)",
+   "layer": "v9",
+   "type": "yesno",
+   "question": "I have a Morbier cheese with barcode 3760074963249. Has this exact product (this barcode) been the subject of an official French product recall notice (RappelConso)?",
+   "cypher": "MATCH (p:Product {code: '3760074963249'}) RETURN EXISTS { MATCH (r:Recall)-[:RECALLS]->(p) WHERE r.source = $src } AS answer LIMIT 1",
+   "category": "single_fact",
+   "params": {
+    "src": "rappelconso"
+   },
+   "answer": "yes",
+   "accept": [],
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "Q02",
+   "persona": "shopper",
+   "kind": "recall notices of a barcode",
+   "layer": "v9",
+   "type": "list_id",
+   "question": "Which RappelConso recall notice numbers cover the Morbier cheese with barcode 3760074963249? List every notice number.",
+   "cypher": "MATCH (r:Recall)-[:RECALLS]->(:Product {code: '3760074963249'}) WHERE r.source = $src RETURN DISTINCT r.id AS answer LIMIT 100",
+   "category": "list_or_count",
+   "params": {
+    "src": "rappelconso"
+   },
+   "answer": [
+    "17473",
+    "17495"
+   ],
+   "accept": [],
+   "format": "a JSON list of notice numbers as strings, e.g. [\"12345\", \"23456\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q03",
+   "persona": "shopper",
+   "kind": "barcode recall status (clean)",
+   "layer": "v9",
+   "type": "yesno",
+   "question": "Is there an official French recall notice (RappelConso) for Lidl's cheese 'Mont du Massif Jurassien', barcode 4056489515876?",
+   "cypher": "MATCH (p:Product {code: '4056489515876'}) RETURN EXISTS { MATCH (r:Recall)-[:RECALLS]->(p) WHERE r.source = $src } AS answer LIMIT 1",
+   "category": "single_fact",
+   "params": {
+    "src": "rappelconso"
+   },
+   "answer": "no",
+   "accept": [],
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "Q04",
+   "persona": "shopper",
+   "kind": "barcode recall status (clean)",
+   "layer": "v9",
+   "type": "yesno",
+   "question": "Has E.Leclerc's Eco+ crème fraîche épaisse 15% (barcode 3450970060455) ever been the subject of an official French recall notice (RappelConso)?",
+   "cypher": "MATCH (p:Product {code: '3450970060455'}) RETURN EXISTS { MATCH (r:Recall)-[:RECALLS]->(p) WHERE r.source = $src } AS answer LIMIT 1",
+   "category": "single_fact",
+   "params": {
+    "src": "rappelconso"
+   },
+   "answer": "no",
+   "accept": [],
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "Q05",
+   "persona": "shopper",
+   "kind": "Nutri-Score of a product",
+   "layer": "v9",
+   "type": "nutriscore",
+   "question": "What is the Nutri-Score of the Morbier cheese with barcode 3760074963249?",
+   "cypher": "MATCH (p:Product {code: '3760074963249'}) RETURN p.nutriscore AS answer LIMIT 1",
+   "category": "single_fact",
+   "params": {},
+   "answer": "d",
+   "accept": [],
+   "format": "one letter from \"a\" to \"e\""
+  },
+  {
+   "id": "Q06",
+   "persona": "shopper",
+   "kind": "NOVA group of a product",
+   "layer": "v9",
+   "type": "nova",
+   "question": "What NOVA group (1 to 4) is Yoplait Skyr nature 0%, barcode 3329770077003?",
+   "cypher": "MATCH (p:Product {code: '3329770077003'}) RETURN p.nova AS answer LIMIT 1",
+   "category": "single_fact",
+   "params": {},
+   "answer": 1,
+   "accept": [],
+   "format": "an integer"
+  },
+  {
+   "id": "Q07",
+   "persona": "shopper",
+   "kind": "additives rated high risk in a product",
+   "layer": "v9",
+   "type": "list_additive",
+   "question": "Which additives in Panzani 'Le Ravioli Carbonara' (barcode 3261052884407) are rated high risk (the highest health-concern tier)? Give their E-numbers.",
+   "cypher": "MATCH (:Product {code: '3261052884407'})-[:CONTAINS]->(a:Additive {risk: 'high'}) RETURN DISTINCT a.code AS answer LIMIT 100",
+   "category": "list_or_count",
+   "params": {},
+   "answer": [
+    "E171",
+    "E250"
+   ],
+   "accept": [],
+   "format": "a JSON list of E-numbers as strings, e.g. [\"E330\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q08",
+   "persona": "shopper",
+   "kind": "plant behind a barcode (code)",
+   "layer": "v9",
+   "type": "plant_code",
+   "question": "Which plant made the Morbier cheese with barcode 3760074963249? Give the plant's EU health-mark (oval stamp) code.",
+   "cypher": "MATCH (:Product {code: '3760074963249'})-[:MADE_AT]->(pl:Plant) RETURN pl.code AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "FR-25-155-001",
+   "accept": [],
+   "format": "the health-mark code as a string, e.g. \"FR 00.000.000 CE\""
+  },
+  {
+   "id": "Q09",
+   "persona": "journalist",
+   "kind": "company behind a store brand",
+   "layer": "v9",
+   "type": "name",
+   "question": "Lidl's cheese 'Mont du Massif Jurassien' (barcode 4056489515876) is a store brand. Which company's plant actually makes it? Give the company name.",
+   "cypher": "MATCH (:Product {code: '4056489515876'})-[:MADE_AT]->(pl:Plant) RETURN pl.name AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "SA PERRIN VERMOT",
+   "accept": [
+    "perrin vermot",
+    "jean perrin"
+   ],
+   "format": "a string"
+  },
+  {
+   "id": "Q10",
+   "persona": "journalist",
+   "kind": "company behind a store brand",
+   "layer": "v9",
+   "type": "name",
+   "question": "E.Leclerc's Eco+ crème fraîche épaisse 15% (barcode 3450970060455) is a store brand. Which company's plant actually makes it? Give the company name.",
+   "cypher": "MATCH (:Product {code: '3450970060455'})-[:MADE_AT]->(pl:Plant) RETURN pl.name AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "YOPLAIT PRODUCTION FRANCE",
+   "accept": [
+    "yoplait"
+   ],
+   "format": "a string"
+  },
+  {
+   "id": "Q11",
+   "persona": "shopper",
+   "kind": "town of the plant behind a barcode",
+   "layer": "v9",
+   "type": "name",
+   "question": "In which town is the plant that makes REWE ja! Hähnchen Schnitzel (barcode 4337256240260)?",
+   "cypher": "MATCH (:Product {code: '4337256240260'})-[:MADE_AT]->(pl:Plant) RETURN pl.town AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "Rheda-Wiedenbrück",
+   "accept": [
+    "rheda wiedenbruck"
+   ],
+   "format": "a string"
+  },
+  {
+   "id": "Q12",
+   "persona": "shopper",
+   "kind": "same plant, two barcodes",
+   "layer": "v9",
+   "type": "yesno",
+   "question": "Do the Morbier cheese with barcode 3760074963249 and Lidl's 'Mont du Massif Jurassien' with barcode 4056489515876 come out of the same plant?",
+   "cypher": "MATCH (a:Product {code: '3760074963249'}), (b:Product {code: '4056489515876'}) RETURN EXISTS { MATCH (a)-[:MADE_AT]->(:Plant)<-[:MADE_AT]-(b) } AS answer LIMIT 1",
+   "category": "single_fact",
+   "params": {},
+   "answer": "yes",
+   "accept": [],
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "Q13",
+   "persona": "quality team",
+   "kind": "date of a recall",
+   "layer": "v9",
+   "type": "date",
+   "question": "On what date was RappelConso recall notice 17265 (Petit Prix Morbier AOP raw milk 180 g) published?",
+   "cypher": "MATCH (r:Recall {id: '17265'}) RETURN r.date AS answer LIMIT 1",
+   "category": "single_fact",
+   "params": {},
+   "answer": "2025-01-29",
+   "accept": [],
+   "format": "a date as \"YYYY-MM-DD\""
+  },
+  {
+   "id": "Q14",
+   "persona": "quality team",
+   "kind": "plant named on a recall (code)",
+   "layer": "v9",
+   "type": "plant_code",
+   "question": "RappelConso recall notice 23907 (Carrefour Le Marché salmon teriyaki onigiri) identifies the plant by its health mark. What is that plant's health-mark code?",
+   "cypher": "MATCH (:Recall {id: '23907'})-[:AT_PLANT]->(pl:Plant) RETURN pl.code AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "FR-41-059-003",
+   "accept": [],
+   "format": "the health-mark code as a string, e.g. \"FR 00.000.000 CE\""
+  },
+  {
+   "id": "Q15",
+   "persona": "quality team",
+   "kind": "company behind a recall",
+   "layer": "v9",
+   "type": "name",
+   "question": "Which company operates the plant named on RappelConso recall notice 23907 (Carrefour Le Marché salmon teriyaki onigiri)? Give the company name.",
+   "cypher": "MATCH (:Recall {id: '23907'})-[:AT_PLANT]->(pl:Plant) RETURN pl.name AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "FOODIZ FRESH",
+   "accept": [
+    "foodiz"
+   ],
+   "format": "a string"
+  },
+  {
+   "id": "Q16",
+   "persona": "quality team",
+   "kind": "sister products count for a recall",
+   "layer": "v9",
+   "type": "count",
+   "question": "RappelConso recall notice 17265 (Petit Prix Morbier) names a plant by its health mark. How many other products (distinct barcodes listed in Open Food Facts) come from that same plant, not counting the product the notice recalls?",
+   "cypher": "MATCH (r:Recall {id: $rid})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(o:Product) WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(o) } RETURN count(DISTINCT o) AS answer",
+   "category": "list_or_count",
+   "params": {
+    "rid": "17265"
+   },
+   "answer": 142,
+   "accept": [],
+   "format": "an integer"
+  },
+  {
+   "id": "Q17",
+   "persona": "quality team",
+   "kind": "sister products already recalled",
+   "layer": "v9",
+   "type": "count",
+   "question": "Among the products made at the plant named on RappelConso recall notice 17265 (other than the product that notice recalls), how many had already been the subject of their own RappelConso notice on or before the date of notice 17265?",
+   "cypher": "MATCH (r:Recall {id: $rid})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(o:Product) WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(o) } WITH DISTINCT r, o MATCH (o)<-[:RECALLS]-(r2:Recall) WHERE r2.id <> r.id AND r2.source = $src AND r2.date <= r.date RETURN count(DISTINCT o) AS answer",
+   "category": "list_or_count",
+   "params": {
+    "rid": "17265",
+    "src": "rappelconso"
+   },
+   "answer": 7,
+   "accept": [],
+   "format": "an integer"
+  },
+  {
+   "id": "Q18",
+   "persona": "quality team",
+   "kind": "sister products recalled later",
+   "layer": "v9",
+   "type": "list_barcode",
+   "question": "Among the products made at the plant named on RappelConso recall notice 17265 (other than the product that notice recalls), which ones were recalled only later: they have RappelConso notices of their own, all published after notice 17265? List their barcodes.",
+   "cypher": "MATCH (r:Recall {id: $rid})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(o:Product) WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(o) } WITH DISTINCT r, o MATCH (o)<-[:RECALLS]-(r2:Recall) WHERE r2.id <> r.id AND r2.source = $src WITH r, o, collect(r2.date) AS ds WHERE all(x IN ds WHERE x > r.date) RETURN o.code AS answer LIMIT 500",
+   "category": "list_or_count",
+   "params": {
+    "rid": "17265",
+    "src": "rappelconso"
+   },
+   "answer": [
+    "3324440440361",
+    "3324440456362",
+    "3324440456669",
+    "3324440459257",
+    "3324440493008",
+    "3350030178024",
+    "3596710333288",
+    "3760074963249"
+   ],
+   "accept": [],
+   "format": "a JSON list of barcodes as strings, e.g. [\"3017620422003\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q19",
+   "persona": "quality team",
+   "kind": "sister products sold in Germany",
+   "layer": "v9",
+   "type": "list_barcode",
+   "question": "RappelConso recall notice 17265 (Petit Prix Morbier) names a plant. Which products from that plant, other than the product the notice recalls, are sold in Germany? List their barcodes.",
+   "cypher": "MATCH (r:Recall {id: $rid})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(o:Product) WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(o) } AND EXISTS { MATCH (o)-[:SOLD_IN]->(:Country {name: 'Germany'}) } RETURN DISTINCT o.code AS answer LIMIT 500",
+   "category": "list_or_count",
+   "params": {
+    "rid": "17265"
+   },
+   "answer": [
+    "20068073",
+    "3760074963249",
+    "4056489515876"
+   ],
+   "accept": [],
+   "format": "a JSON list of barcodes as strings, e.g. [\"3017620422003\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q20",
+   "persona": "quality team",
+   "kind": "sister products of an allergen recall that contain the allergen",
+   "layer": "v9",
+   "type": "list_barcode",
+   "question": "RappelConso notice 8761 (Blini tarama saumon offre découverte) was a recall for undeclared milk. Which other products made at the same plant list milk among their allergens (as an ingredient, not just 'may contain' traces)? List their barcodes.",
+   "cypher": "MATCH (r:Recall {id: $rid})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(o:Product) WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(o) } AND 'milk' IN o.allergens RETURN DISTINCT o.code AS answer LIMIT 500",
+   "category": "list_or_count",
+   "params": {
+    "rid": "8761"
+   },
+   "answer": [
+    "20085551",
+    "20379070",
+    "3222472481720",
+    "3222473119509",
+    "3245412934452",
+    "3245412956515",
+    "3256224760887",
+    "3257980670847",
+    "3257980670854",
+    "3257981175624",
+    "3263856481714",
+    "3263856482414",
+    "3263859731915",
+    "3292070000029",
+    "3292070000036",
+    "3292070000418",
+    "3292070001026",
+    "3292070001514",
+    "3292070001750",
+    "3292070003204",
+    "3292070003563",
+    "3292070003655",
+    "3292070003709",
+    "3292070003716",
+    "3292070003808",
+    "3292070004010",
+    "3292070004096",
+    "3292070004416",
+    "3292070004430",
+    "3292070004683",
+    "3292070004775",
+    "3292070004782",
+    "3292070004898",
+    "3292070005147",
+    "3292070005154",
+    "3292070005178",
+    "3292070005185",
+    "3292070005253",
+    "3292070005284",
+    "3292070005291",
+    "3292070005314",
+    "3292070005772",
+    "3292070005789",
+    "3292070006038",
+    "3292070006045",
+    "3292070006076",
+    "3292070006137",
+    "3292070006175",
+    "3292070006335",
+    "3292070006496",
+    "3292070006502",
+    "3292070006717",
+    "3292070006793",
+    "3292070006908",
+    "3292070007479",
+    "3292070007639",
+    "3292070007905",
+    "3292070007912",
+    "3292070008186",
+    "3292070008254",
+    "3292070008308",
+    "3292070008711",
+    "3292070008728",
+    "3292070008766",
+    "3292070009008",
+    "3292070009039",
+    "3292070009138",
+    "3292070009275",
+    "3292070009336",
+    "3292070009343",
+    "3292070009374",
+    "3292070009473",
+    "3292070009619",
+    "3292070009800",
+    "3292070009855",
+    "3292070009954",
+    "3292070009961",
+    "3292070009978",
+    "3292070010240",
+    "3292070010264",
+    "3292070010325",
+    "3292070010448",
+    "3292070010684",
+    "3292070010691",
+    "3292070010813",
+    "3292070010868",
+    "3292070010998",
+    "3292070011261",
+    "3292070100156",
+    "3292070100514",
+    "3292070100521",
+    "3292070100958",
+    "3292070101344",
+    "3292070101368",
+    "3292070101696",
+    "3292070101832",
+    "3439496601311",
+    "3560071542863",
+    "3596710466818",
+    "3596710467822",
+    "3701082520000",
+    "3701082520161",
+    "4056489727378",
+    "8480017098016"
+   ],
+   "accept": [],
+   "format": "a JSON list of barcodes as strings, e.g. [\"3017620422003\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q21",
+   "persona": "quality team",
+   "kind": "other recalls at the same plant",
+   "layer": "v9",
+   "type": "list_id",
+   "question": "Which other RappelConso recall notices name the same plant as recall notice 23907 (Carrefour Le Marché salmon teriyaki onigiri)? List the notice numbers.",
+   "cypher": "MATCH (:Recall {id: '23907'})-[:AT_PLANT]->(pl:Plant)<-[:AT_PLANT]-(r2:Recall) WHERE r2.id <> '23907' AND r2.source = $src RETURN DISTINCT r2.id AS answer LIMIT 500",
+   "category": "list_or_count",
+   "params": {
+    "src": "rappelconso"
+   },
+   "answer": [
+    "22341"
+   ],
+   "accept": [],
+   "format": "a JSON list of notice numbers as strings, e.g. [\"12345\", \"23456\"] (use [] if there are none)"
+  },
+  {
+   "id": "Q22",
+   "persona": "quality team",
+   "kind": "sister products count for a recall",
+   "layer": "v9",
+   "type": "count",
+   "question": "How many products (distinct barcodes listed in Open Food Facts) come from the plant named on RappelConso recall notice 23907, not counting the product the notice recalls?",
+   "cypher": "MATCH (r:Recall {id: $rid})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(o:Product) WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(o) } RETURN count(DISTINCT o) AS answer",
+   "category": "list_or_count",
+   "params": {
+    "rid": "23907"
+   },
+   "answer": 45,
+   "accept": [],
+   "format": "an integer"
+  },
+  {
+   "id": "Q23",
+   "persona": "journalist",
+   "kind": "recall count of a plant",
+   "layer": "v9",
+   "type": "count",
+   "question": "How many RappelConso recall notices name the plant with health mark FR 25.155.001 CE?",
+   "cypher": "MATCH (r:Recall)-[:AT_PLANT]->(:Plant {code: 'FR-25-155-001'}) WHERE r.source = $src RETURN count(DISTINCT r) AS answer",
+   "category": "list_or_count",
+   "params": {
+    "src": "rappelconso"
+   },
+   "answer": 29,
+   "accept": [],
+   "format": "an integer"
+  },
+  {
+   "id": "Q24",
+   "persona": "journalist",
+   "kind": "brands out of one plant",
+   "layer": "v9",
+   "type": "list_text",
+   "question": "Which brands have products made at the plant with health mark FR 17.421.007 CE? List the brand names.",
+   "cypher": "MATCH (:Plant {code: 'FR-17-421-007'})<-[:MADE_AT]-(:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily) RETURN DISTINCT f.name AS answer LIMIT 500",
+   "category": "list_or_count",
+   "params": {},
+   "answer": [
+    "Larnaudie",
+    "Maison Peneau",
+    "Petit Navire"
+   ],
+   "accept": [],
+   "format": "a JSON list of names as strings"
+  },
+  {
+   "id": "Q25",
+   "persona": "journalist",
+   "kind": "products of a plant sold in Germany",
+   "layer": "v9",
+   "type": "list_barcode",
+   "question": "Which products made at the plant with health mark FR 72.181.001 CE are sold in Germany? List their barcodes.",
+   "cypher": "MATCH (:Plant {code: 'FR-72-181-001'})<-[:MADE_AT]-(o:Product)-[:SOLD_IN]->(:Country {name: 'Germany'}) RETURN DISTINCT o.code AS answer LIMIT 500",
+   "category": "list_or_count",
+   "params": {},
+   "answer": [
+    "3329770065482",
+    "3329770077003",
+    "3450970060455"
+   ],
+   "accept": [],
+   "format": "a JSON list of barcodes as strings, e.g. [\"3017620422003\"] (use [] if there are none)"
+  },
+  {
+   "id": "V01",
+   "persona": "quality team",
+   "kind": "group behind the plant of a recall",
+   "layer": "groups",
+   "type": "name",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes with cayenne pepper, October 2021) names a plant by its health mark. The company that operates that plant belongs to a corporate group. What is the name of that group (the company at the top of the ownership chain)?",
+   "cypher": "MATCH (:Recall {id: $rid})-[:AT_PLANT]->(:Plant)-[o:OPERATED_BY]->(:Company)-[ps:PART_OF*0..8]->(g:Company) WHERE o.kind = 'register' AND all(x IN ps WHERE x.kind = 'register') AND NOT EXISTS { MATCH (g)-[y:PART_OF]->() WHERE y.kind = 'register' } RETURN DISTINCT g.name AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {
+    "rid": "4157"
+   },
+   "answer": "GROUPE ALLIANCE",
+   "accept": [
+    "groupe alliance",
+    "alliance groupe"
+   ],
+   "format": "a string"
+  },
+  {
+   "id": "V02",
+   "persona": "journalist",
+   "kind": "group that owns a brand",
+   "layer": "groups",
+   "type": "name",
+   "question": "Which corporate group owns the Président brand of cheese and butter?",
+   "cypher": "MATCH (:BrandFamily {key: 'president'})-[o:OWNED_BY]->(:Company)-[ps:PART_OF*0..8]->(g:Company) WHERE o.kind = 'register' AND all(x IN ps WHERE x.kind = 'register') AND NOT EXISTS { MATCH (g)-[y:PART_OF]->() WHERE y.kind = 'register' } RETURN DISTINCT g.name AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "B.S.A (holding of Groupe Lactalis)",
+   "accept": [
+    "lactalis",
+    "b s a"
+   ],
+   "format": "a string"
+  },
+  {
+   "id": "V03",
+   "persona": "quality team",
+   "kind": "other plants of the group that use the contaminated ingredient",
+   "layer": "groups+ingredients",
+   "type": "list_plant",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes, October 2021) was a recall for ethylene oxide in cayenne pepper. The plant it names is operated by a company that belongs to a corporate group. Which OTHER plants of that same group make products that list chili pepper, cayenne pepper, or a kind of either, among their ingredients? Give their health-mark codes.",
+   "cypher": "MATCH (:Recall {id: $rid})-[:AT_PLANT]->(:Plant)-[o:OPERATED_BY]->(:Company)-[ps:PART_OF*0..8]->(g:Company) WHERE o.kind = 'register' AND all(x IN ps WHERE x.kind = 'register') AND NOT EXISTS { MATCH (g)-[y:PART_OF]->() WHERE y.kind = 'register' } MATCH (g)<-[ps2:PART_OF*0..8]-(:Company)<-[o2:OPERATED_BY]-(pl:Plant)<-[:MADE_AT]-(p:Product)-[:HAS_INGREDIENT]->(:Ingredient)-[:IS_A*0..4]->(i:Ingredient) WHERE i.id IN $ings AND o2.kind = 'register' AND all(x IN ps2 WHERE x.kind = 'register') AND NOT EXISTS { MATCH (:Recall {id: $rid})-[:AT_PLANT]->(pl) } RETURN DISTINCT pl.code AS answer LIMIT 100",
+   "category": "list_or_count",
+   "params": {
+    "rid": "4157",
+    "ings": [
+     "en:chili-pepper",
+     "en:cayenne-pepper"
+    ]
+   },
+   "answer": [
+    "FR-55-545-002",
+    "FR-76-159-003"
+   ],
+   "accept": [],
+   "format": "a JSON list of health-mark codes as strings, e.g. [\"FR 00.000.000 CE\"] (use [] if there are none)"
+  },
+  {
+   "id": "V04",
+   "persona": "quality team",
+   "kind": "products of the group's other plants with the ingredient",
+   "layer": "groups+ingredients",
+   "type": "count",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes, October 2021) was a recall for ethylene oxide in cayenne pepper. The plant it names is operated by a company that belongs to a corporate group. How many products (distinct barcodes in Open Food Facts) made at the OTHER plants of that group list chili pepper, cayenne pepper, or a kind of either, among their ingredients?",
+   "cypher": "MATCH (:Recall {id: $rid})-[:AT_PLANT]->(:Plant)-[o:OPERATED_BY]->(:Company)-[ps:PART_OF*0..8]->(g:Company) WHERE o.kind = 'register' AND all(x IN ps WHERE x.kind = 'register') AND NOT EXISTS { MATCH (g)-[y:PART_OF]->() WHERE y.kind = 'register' } MATCH (g)<-[ps2:PART_OF*0..8]-(:Company)<-[o2:OPERATED_BY]-(pl:Plant)<-[:MADE_AT]-(p:Product)-[:HAS_INGREDIENT]->(:Ingredient)-[:IS_A*0..4]->(i:Ingredient) WHERE i.id IN $ings AND o2.kind = 'register' AND all(x IN ps2 WHERE x.kind = 'register') AND NOT EXISTS { MATCH (:Recall {id: $rid})-[:AT_PLANT]->(pl) } RETURN count(DISTINCT p) AS answer",
+   "category": "list_or_count",
+   "params": {
+    "rid": "4157",
+    "ings": [
+     "en:chili-pepper",
+     "en:cayenne-pepper"
+    ]
+   },
+   "answer": 34,
+   "accept": [],
+   "format": "an integer"
+  },
+  {
+   "id": "V05",
+   "persona": "quality team",
+   "kind": "contaminated ingredient named by a recall",
+   "layer": "ingredients",
+   "type": "name",
+   "question": "RappelConso recall notice 1674 (Campagne de France crème de Normandie 18% fat, 1 L, July 2021) was a recall for ethylene oxide in one raw material. Which raw material? Give its name or its E-number.",
+   "cypher": "MATCH (:Recall {id: '1674'})-[c:CONCERNS_INGREDIENT]->(i:Ingredient) WHERE c.agent = 'ethylene_oxide' RETURN DISTINCT i.name AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "E410",
+   "accept": [
+    "e410",
+    "e 410",
+    "locust bean",
+    "carob",
+    "caroube"
+   ],
+   "format": "a string"
+  },
+  {
+   "id": "V06",
+   "persona": "quality team",
+   "kind": "ring 1 of a recall (same plant)",
+   "layer": "rings",
+   "type": "count",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes with cayenne pepper, October 2021) recalls one barcode. How many other products (distinct barcodes in Open Food Facts) are made at the plant the notice names by its health mark, or at a plant that Open Food Facts gives for the recalled barcode? Do not count the recalled product itself.",
+   "cypher": "MATCH (:Recall {id: $rid})-[:RECALLS]->(p0:Product) WITH collect(DISTINCT p0.code) AS r0 MATCH (:Recall {id: $rid})-[:AT_PLANT|RECALLS]->(x)-[:MADE_AT*0..1]->(:Plant)<-[:MADE_AT]-(o:Product) WITH r0, collect(DISTINCT o.code) AS r1 RETURN size([c IN r1 WHERE NOT c IN r0]) AS answer",
+   "category": "list_or_count",
+   "params": {
+    "rid": "4157"
+   },
+   "answer": 247,
+   "accept": [],
+   "format": "an integer"
+  },
+  {
+   "id": "V07",
+   "persona": "quality team",
+   "kind": "ring 2 of a recall (same ingredient)",
+   "layer": "rings",
+   "type": "count",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes, October 2021) was a recall for ethylene oxide in cayenne pepper. How many products (distinct barcodes in Open Food Facts) list chili pepper, cayenne pepper, or a kind of either, among their ingredients, once you leave out the recalled product and every product made at the plant the notice names or at a plant that Open Food Facts gives for the recalled barcode?",
+   "cypher": "MATCH (:Recall {id: $rid})-[:RECALLS]->(p0:Product) WITH collect(DISTINCT p0.code) AS r0 MATCH (:Recall {id: $rid})-[:AT_PLANT|RECALLS]->(x)-[:MADE_AT*0..1]->(:Plant)<-[:MADE_AT]-(o:Product) WITH r0, collect(DISTINCT o.code) AS r1 MATCH (i:Ingredient)<-[:IS_A*0..4]-(:Ingredient)<-[:HAS_INGREDIENT]-(p2:Product) WHERE i.id IN $ings WITH r0, r1, collect(DISTINCT p2.code) AS r2 RETURN size([c IN r2 WHERE NOT c IN r0 AND NOT c IN r1]) AS answer",
+   "category": "list_or_count",
+   "params": {
+    "rid": "4157",
+    "ings": [
+     "en:chili-pepper",
+     "en:cayenne-pepper"
+    ]
+   },
+   "answer": 3552,
+   "accept": [],
+   "format": "an integer"
+  },
+  {
+   "id": "V08",
+   "persona": "quality team",
+   "kind": "ring 3 of a recall (same group)",
+   "layer": "rings",
+   "type": "count",
+   "question": "RappelConso recall notice 4157 (Casino chicken rillettes, October 2021) names a plant whose operating company belongs to a corporate group. Following only links found in official company registers, how many products (distinct barcodes in Open Food Facts) are made at the plants run by the companies of that group, once you leave out the recalled product, every product made at the named plant or at a plant that Open Food Facts gives for the recalled barcode, and every product that lists chili pepper, cayenne pepper, or a kind of either, among its ingredients?",
+   "cypher": "MATCH (:Recall {id: $rid})-[:RECALLS]->(p0:Product) WITH collect(DISTINCT p0.code) AS r0 MATCH (:Recall {id: $rid})-[:AT_PLANT|RECALLS]->(x)-[:MADE_AT*0..1]->(:Plant)<-[:MADE_AT]-(o:Product) WITH r0, collect(DISTINCT o.code) AS r1 MATCH (i:Ingredient)<-[:IS_A*0..4]-(:Ingredient)<-[:HAS_INGREDIENT]-(p2:Product) WHERE i.id IN $ings WITH r0, r1, collect(DISTINCT p2.code) AS r2 MATCH (:Recall {id: $rid})-[:AT_PLANT|RECALLS]->(x)-[:MADE_AT*0..1]->(:Plant)-[o:OPERATED_BY]->(:Company)-[ps:PART_OF*0..8]->(g:Company) WHERE o.kind = 'register' AND all(y IN ps WHERE y.kind = 'register') AND NOT EXISTS { MATCH (g)-[z:PART_OF]->() WHERE z.kind = 'register' } WITH DISTINCT r0, r1, r2, g MATCH (g)<-[ps3:PART_OF*0..8]-(:Company)<-[o3:OPERATED_BY]-(:Plant)<-[:MADE_AT]-(p:Product) WHERE o3.kind = 'register' AND all(y IN ps3 WHERE y.kind = 'register') AND NOT p.code IN r0 AND NOT p.code IN r1 AND NOT p.code IN r2 RETURN count(DISTINCT p) AS answer",
+   "category": "list_or_count",
+   "params": {
+    "rid": "4157",
+    "ings": [
+     "en:chili-pepper",
+     "en:cayenne-pepper"
+    ]
+   },
+   "answer": 536,
+   "accept": [],
+   "format": "an integer"
+  },
+  {
+   "id": "V09",
+   "persona": "shopper",
+   "kind": "plant Open Food Facts gives for a recalled barcode",
+   "layer": "oval",
+   "type": "plant_code",
+   "question": "RappelConso recall notice 17265 recalls Petit Prix Morbier AOP raw milk 180 g, barcode 3250392551063. Which plant does Open Food Facts give for that barcode? Give the plant's EU health-mark code.",
+   "cypher": "MATCH (:Product {code: '3250392551063'})-[:MADE_AT]->(pl:Plant) RETURN pl.code AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "FR-25-041-001",
+   "accept": [],
+   "format": "the health-mark code as a string, e.g. \"FR 00.000.000 CE\""
+  },
+  {
+   "id": "V10",
+   "persona": "shopper",
+   "kind": "is my pack covered (oval scope)",
+   "layer": "oval",
+   "type": "yesno",
+   "question": "A shopper holds a pack of Petit Prix Morbier AOP raw milk 180 g, barcode 3250392551063, whose oval health mark reads FR 25.041.001 CE. Is this pack covered by RappelConso recall notice 17265?",
+   "cypher": "MATCH (r:Recall {id: '17265'}) RETURN EXISTS { MATCH (r)-[:AT_PLANT]->(:Plant {code: 'FR-25-041-001'}) } AS answer LIMIT 1",
+   "category": "single_fact",
+   "params": {},
+   "answer": "no",
+   "accept": [],
+   "format": "exactly \"yes\" or \"no\""
+  },
+  {
+   "id": "V11",
+   "persona": "journalist",
+   "kind": "foreign authorities naming a plant",
+   "layer": "eu",
+   "type": "list_text",
+   "question": "Apart from France's RappelConso, the food authorities of which countries have published recall notices that name the plant with health mark FR 25.155.001 CE? List the countries (English names).",
+   "cypher": "MATCH (r:Recall)-[:AT_PLANT]->(:Plant {code: 'FR-25-155-001'}) WHERE r.source <> $src MATCH (r)-[:ISSUED_IN]->(c:Country) RETURN DISTINCT c.name AS answer LIMIT 100",
+   "category": "list_or_count",
+   "params": {
+    "src": "rappelconso"
+   },
+   "answer": [
+    "Iceland",
+    "Italy",
+    "Norway",
+    "Spain",
+    "Switzerland"
+   ],
+   "accept": [],
+   "format": "a JSON list of names as strings"
+  },
+  {
+   "id": "V12",
+   "persona": "journalist",
+   "kind": "plant behind a product recalled abroad",
+   "layer": "eu",
+   "type": "name",
+   "question": "Jumbo's Gorgonzola Dolce, barcode 8718452637508, was recalled in August 2026. According to its health mark in Open Food Facts, which company's plant makes it? Give the company name.",
+   "cypher": "MATCH (:Product {code: '8718452637508'})-[:MADE_AT]->(pl:Plant) RETURN pl.name AS answer LIMIT 10",
+   "category": "single_fact",
+   "params": {},
+   "answer": "GRANAROLO S.P.A.",
+   "accept": [
+    "granarolo"
+   ],
+   "format": "a string"
+  },
+  {
+   "id": "V13",
+   "persona": "journalist",
+   "kind": "countries recalling one barcode",
+   "layer": "eu",
+   "type": "list_text",
+   "question": "The food authorities of which countries published recall notices listing barcode 8718452637508 (Jumbo Gorgonzola Dolce)? List the countries (English names).",
+   "cypher": "MATCH (r:Recall)-[:RECALLS]->(:Product {code: '8718452637508'}) MATCH (r)-[:ISSUED_IN]->(c:Country) RETURN DISTINCT c.name AS answer LIMIT 100",
+   "category": "list_or_count",
+   "params": {},
+   "answer": [
+    "Belgium",
+    "Netherlands"
+   ],
+   "accept": [],
+   "format": "a JSON list of names as strings"
+  },
+  {
+   "id": "V14",
+   "persona": "quality team",
+   "kind": "date of a recall",
+   "layer": "simple",
+   "type": "date",
+   "question": "On what date was RappelConso recall notice 16784 (Blédina Blédiner broccoli, peas and rice with mild curry, 200 g) published?",
+   "cypher": "MATCH (r:Recall {id: '16784'}) RETURN r.date AS answer LIMIT 1",
+   "category": "single_fact",
+   "params": {},
+   "answer": "2024-11-29",
+   "accept": [],
+   "format": "a date as \"YYYY-MM-DD\""
+  }
+ ]
+}
