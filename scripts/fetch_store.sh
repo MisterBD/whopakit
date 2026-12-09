@@ -17,7 +17,7 @@ BASE="https://github.com/$REPO/releases/download/$TAG"
 
 sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 get() {  # get <asset> <destination>: plain HTTPS first, then the GitHub CLI (works on a private repository)
-  if curl -fsSL --retry 3 -o "$2" "$BASE/$1"; then return 0; fi
+  if curl -fsL --retry 3 -o "$2" "$BASE/$1"; then return 0; fi
   if command -v gh >/dev/null 2>&1; then gh release download "$TAG" -R "$REPO" -p "$1" -O "$2" --clobber && return 0; fi
   echo "Could not download $BASE/$1 (private repository? log in with: gh auth login)" >&2
   return 1

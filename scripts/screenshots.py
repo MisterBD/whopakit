@@ -26,6 +26,8 @@ VIEWS = [
     ("recall-23907-allergens", "/?lang=en#/recall/23907", ".algcard", ".algcard", None, None),
     ("plant-FR-25-155-001-scores", "/?lang=en#/plant/FR-25-155-001", ".pscores", ".pscores", None, None),
     ("who-makes-it", "/?lang=en#/plants", "main", None, 900, None),
+    ("product-3760074963249", "/?lang=en#/product/3760074963249", ".pv-top", None, 1250, "product"),
+    ("assortment-17265", "/?lang=en#/assortment?recall=17265", "#asform", "#asform", 1300, "assortment"),
     ("galaxy", "/static/galaxy/index.html?lang=en#focus=nestle", "canvas", None, 900, "galaxy"),
     ("agent", "/static/agent/index.html?lang=en", "#replaybtn", None, 1300, "replay"),
     ("recall-17265-de", "/?lang=de#/recall/17265", ".rhero", None, 900, None),
@@ -88,10 +90,18 @@ def main():
             ctx = browser.new_context(viewport={"width": W, "height": 900}, device_scale_factor=1, locale="en-US")
             page = ctx.new_page()
             page.route("**/api/agent/ask", lambda route: route.abort())  # never start a live agent run
-            page.goto(BASE + path, wait_until="networkidle", timeout=90_000)
+            # the product and range pages keep a connection open (live images, scanner): wait for "load" there
+            page.goto(BASE + path, wait_until="load" if action in ("product", "assortment") else "networkidle", timeout=90_000)
             page.wait_for_selector(wait_sel, state="visible", timeout=60_000)
             if action == "galaxy":
                 time.sleep(6)  # let the layout settle and the logos load
+            elif action == "product":
+                time.sleep(4)  # sections fill in as their queries answer
+            elif action == "assortment":
+                page.click("#as-demo")
+                page.click("#asform [type=submit]")
+                page.wait_for_selector("#as-out .as-tab", state="visible", timeout=90_000)
+                time.sleep(1.5)
             elif action == "replay":
                 page.click("#replaybtn")
                 page.wait_for_function("!document.querySelector('#replaybtn').disabled", timeout=180_000)
@@ -99,7 +109,8 @@ def main():
             else:
                 page.wait_for_load_state("networkidle")
                 time.sleep(2.5)  # entry animations
-            page.evaluate("window.scrollTo(0, 0)")
+            page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+            time.sleep(0.8)  # let a smooth scroll and the sticky header settle
             shot = page.screenshot(full_page=True, animations="disabled")
             full_h = Image.open(io.BytesIO(shot)).height
             if frame_sel:

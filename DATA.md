@@ -14,7 +14,7 @@
 
 ## In the graph
 
-`python build.py` turns these files into one Relate store (`store/sameplant.rl`, 115 MB, about 2 minutes): 160,710 products, 18,959 plants (14,508 EU approved plants and 4,451 French packager codes), 20,551 brands in 20,118 brand families, 128 countries, 5,573 recalls linked to a product or a plant, 407 additives and 32 sources. That is 226,478 nodes and 707,065 relationships. The same file is published as a release asset (`whopakit.rl.gz`, 36 MB, sha256 `063d9f0f59a65ba8a2bf4f5fd6a47b3d67819bf4b1a697761d0ebf4c578b94d8`; unpacked: `f75c81a175c91260a781ae4fc5ff30b81b9cb5ff6beabcd3efe2f8d074122409`), fetched and checked by `scripts/fetch_store.sh`.
+`python build.py` turns these files into one Relate store (`store/sameplant.rl`, about 2.5 minutes and 1.6 GB of memory): 160,710 products, 18,959 plants (14,508 EU approved plants and 4,451 French packager codes), 20,551 brands in 20,118 brand families, 128 countries, 5,573 recalls linked to a product or a plant, 407 additives and 32 sources. That is 226,478 nodes and 707,065 relationships. The same file is published as a release asset (`whopakit.rl.gz`, 36 MB, sha256 `063d9f0f59a65ba8a2bf4f5fd6a47b3d67819bf4b1a697761d0ebf4c578b94d8`; unpacked: `f75c81a175c91260a781ae4fc5ff30b81b9cb5ff6beabcd3efe2f8d074122409`), fetched and checked by `scripts/fetch_store.sh`.
 
 Coverage of the product properties, over the 160,710 products:
 

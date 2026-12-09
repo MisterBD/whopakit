@@ -132,7 +132,7 @@ All checks passed.
 store/sameplant.rl: 4555 of 4555 recalls that name a plant agree with the plain-Python recount (287,830 sister products compared)
 ```
 
-While the repository is private, `fetch_store.sh` downloads through the GitHub CLI (`gh auth login` first). To rebuild the same file from the committed extracts instead: `python build.py` (about 2 minutes).
+While the repository is private, `fetch_store.sh` downloads through the GitHub CLI (`gh auth login` first). To rebuild the same file from the committed extracts instead: `python build.py` (about 2.5 minutes, 1.6 GB of memory).
 
 Then `./run.sh` and open http://127.0.0.1:8000: the same app as the live one, on your copy of the file.
 
