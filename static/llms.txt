@@ -1,6 +1,6 @@
 # Whopakit
 
-> Whopakit (who packs it?, formerly Same Plant) is a free web app at https://whopakit.org. It reads the oval EU health mark printed on food packs of animal origin to show the plant that made a product, the other brands and products that plant packs (its sister products), and the official recall notices linked to them. About 160,000 Open Food Facts products, 19,000 EU plants and 5,500+ official French recall notices (RappelConso), plus notices from other European authorities, in one Relate graph (Neo4j's embedded graph database). Eight languages: en, fr, de, es, it, pl, nl, pt.
+> Whopakit (who packs it?) is a free web app at https://whopakit.org. It reads the oval EU health mark printed on food packs of animal origin to show the plant that made a product, the other brands and products that plant packs (its sister products), and the official recall notices linked to them. About 160,000 Open Food Facts products, 19,000 EU plants and 5,500+ official French recall notices (RappelConso), plus notices from other European authorities, in one Relate graph (Neo4j's embedded graph database). Eight languages: en, fr, de, es, it, pl, nl, pt.
 
 Important: same plant does not mean affected. Sister products share a plant, not necessarily the line, the recipe or the batch. A plant code can also be a repacking site. Whopakit is not an official recall service.
 

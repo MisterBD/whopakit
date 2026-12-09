@@ -4,9 +4,9 @@ Facts about this repository for AI assistants and coding agents. Humans: start w
 
 ## What it is
 
-Whopakit (formerly Same Plant) links food products to the EU plants that packed them, read from the oval health mark printed on packs (for example `FR 25.155.001 CE`, stored as plant `FR-25-155-001`), and links official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. The graph is one [Relate](https://relatedb.ai) file (Relate is Neo4j's embedded graph database, Cypher, version 1.5.0). A FastAPI app (`app.py`) serves a web app and a JSON API over it; two MCP servers expose it to AI clients.
+Whopakit links food products to the EU plants that packed them, read from the oval health mark printed on packs (for example `FR 25.155.001 CE`, stored as plant `FR-25-155-001`), and links official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. The graph is one [Relate](https://relatedb.ai) file (Relate is Neo4j's embedded graph database, Cypher, version 1.5.0). A FastAPI app (`app.py`) serves a web app and a JSON API over it; two MCP servers expose it to AI clients.
 
-Entry for the Relate by Neo4j hackathon (December 2026). Live app: https://whopakit.org (also https://same-plant.vercel.app). Public API and MCP host: https://mcp.whopakit.org.
+Entry for the Relate by Neo4j hackathon (December 2026). Live app: https://whopakit.org. Public API and MCP host: https://mcp.whopakit.org.
 
 ## Data model
 

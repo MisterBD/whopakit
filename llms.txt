@@ -1,6 +1,6 @@
 # Whopakit
 
-> Whopakit (who packs it?, formerly Same Plant) links ~160,000 food products (Open Food Facts) to the ~19,000 EU plants that packed them, read from the oval health mark printed on packs, and links 11,500+ official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. One Relate file (Neo4j's embedded graph database), served by a FastAPI app, the Relate CLI, two MCP servers, Relate's WebAssembly build in the browser and a desktop app. Entry for the Relate by Neo4j hackathon, December 2026.
+> Whopakit (who packs it?) links ~160,000 food products (Open Food Facts) to the ~19,000 EU plants that packed them, read from the oval health mark printed on packs, and links 11,500+ official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. One Relate file (Neo4j's embedded graph database), served by a FastAPI app, the Relate CLI, two MCP servers, Relate's WebAssembly build in the browser and a desktop app. Entry for the Relate by Neo4j hackathon, December 2026.
 
 Facts:
 - Mode: a single Relate file, store/sameplant.rl (117 MB, release asset v1.1.0-hackathon with sha256; its French part rebuilt exactly by python build.py). A 496 KB cut, examples/morbier.rl, is committed and used by the tests.
@@ -12,7 +12,7 @@ Facts:
 - Cascade backtest (French notices 2021 to 2026): after a first recall at a plant, about 3 in 10 plants get another notice within 90 days, against fewer than 1 in 25 similar plants: x8.3 (95% interval 7.4 to 9.2), and x4.2 against similar plants that also had recalls before. A lead, not a prediction.
 - Allergen backtest: for 80 of 94 undeclared-allergen recalls (85.1%), another product of the same plant already listed the allergen (74.1% for plants of the same size, 46.6% at random).
 - Benchmark: with the graph tools (MCP), GPT-6.2 answers 24 of 25 food questions right; with web search only, 13 of 25 (bench/RESULTS.md).
-- Live app: https://whopakit.org (also https://same-plant.vercel.app). API and MCP host: https://mcp.whopakit.org (/api, /tools/mcp food tools, /mcp Relate's MCP server, read-only).
+- Live app: https://whopakit.org. API and MCP host: https://mcp.whopakit.org (/api, /tools/mcp food tools, /mcp Relate's MCP server, read-only).
 - MCP food tools (8): check_barcode, recall_sister_products, plant_profile, why_on_list, search, list_recalls, recall_cascade_backtest, allergen_backtest. Relate's MCP server: get_schema, read_cypher.
 - Data licences: Open Food Facts ODbL, RappelConso Licence Ouverte 2.0, other European authorities under their own terms (docs/EUROPE.md). Code MIT.
 
