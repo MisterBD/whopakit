@@ -1,4 +1,4 @@
-# Whopakit in 5 minutes: a path for judges
+# Verify our numbers: a 5-minute path for judges
 
 Every command below was run on 9 December 2026, on store v9 (built on 9 December 2026, with recall notices from 24 European countries); the expected output is printed under it (exact counts change with each rebuild). Nothing needs an account or a key. Steps 1 to 3 need only a browser and `curl` with `python3`; step 4 needs `git` and Python 3.10 or later.
 
@@ -19,7 +19,7 @@ API=https://mcp.whopakit.org
 | [whopakit.org/#/brand/lidl](https://whopakit.org/#/brand/lidl) | A brand page: the plants that make its products, the other brands made there, its French recall record against the 40 families closest in size, and its notices from other countries, listed apart. |
 | [whopakit.org/static/play/index.html](https://whopakit.org/static/play/index.html) | Relate's WebAssembly build opens the whole graph in the tab (232,430 nodes, 729,029 relationships; 12 MB on the first visit, then from the browser's private storage). Nine ready questions. |
 
-If `whopakit.org` does not resolve yet, use `same-plant.vercel.app` with the same paths. On a phone, `#/scan` opens the barcode scanner.
+On a phone, `#/scan` opens the barcode scanner.
 
 ## Minute 2: the API, with the Cypher behind every answer
 
@@ -115,7 +115,31 @@ Only MATCH queries are allowed for read-query
 
 To use it from Claude Code: `claude mcp add --transport http whopakit $API/tools/mcp`. In the Claude app: Settings, Connectors, Add custom connector, paste the `/tools/mcp` URL.
 
-## Minutes 4 and 5: reproduce it on your machine
+## Minute 4: one Cypher query, without cloning
+
+With the [Relate CLI](https://relatedb.ai) (`curl -sSfL https://relatedb.ai/install.sh | bash`; Windows: `irm https://relatedb.ai/install.ps1 | iex`), `--load` reads a 0.5 MB cut of the graph from its URL into memory (the same file as `examples/morbier.rl`, sha256 `ca010be9...7249a0c1f`):
+
+```bash
+relate --load https://whopakit.org/static/data/morbier.rl --mode table "
+  MATCH (r:Recall {id: '17265'})-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(p:Product)
+  WHERE NOT (r)-[:RECALLS]->(p)
+  OPTIONAL MATCH (p)<-[:RECALLS]-(r2:Recall)
+  WITH r, pl, p, min(r2.date) AS first
+  RETURN pl.code AS plant, count(p) AS sister_products,
+         count(CASE WHEN first <= r.date THEN 1 END) AS recalled_before,
+         count(CASE WHEN first > r.date THEN 1 END) AS recalled_later"
+```
+```text
++-----------------+-----------------+-----------------+----------------+
+| plant           | sister_products | recalled_before | recalled_later |
++-----------------+-----------------+-----------------+----------------+
+| "FR-25-155-001" | 142             | 7               | 8              |
++-----------------+-----------------+-----------------+----------------+
+```
+
+With `uv` instead, in PowerShell, and three more queries: [TRY-WITHOUT-CLONE.md](TRY-WITHOUT-CLONE.md).
+
+## Minute 5 and after: reproduce it on your machine
 
 The repository ships a 496 KB cut of the graph (`examples/morbier.rl`: one plant, its 142 products, 35 recalls from 7 countries). No download, no build:
 
