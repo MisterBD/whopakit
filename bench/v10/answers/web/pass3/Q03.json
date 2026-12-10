@@ -1,0 +1,14 @@
+{
+ "qid": "Q03",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-4",
+ "agent": "a10c5d67d2aaa8854",
+ "seconds": 55.7,
+ "packet_seconds": 389.9,
+ "packet_size": 7,
+ "final": "I queried the RappelConso dataset on data.economie.gouv.fr for the barcode 4056489515876 and for \"massif jurassien\". Neither matched. The same query on a known barcode did find its notice (17265), so the barcode search works. A web search also found no recall for this Lidl product.\n{\"answer\": \"no\"}\nsearches: 1, fetches: 2",
+ "calls": null,
+ "searches": 1,
+ "fetches": 2
+}

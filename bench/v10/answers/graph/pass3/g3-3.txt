@@ -1,0 +1,51 @@
+### Q02
+Called `/api/product/3760074963249` and `check_barcode`. The Lidl Morbier (plant FR-25-155-001) has two RappelConso notices of its own: 17495 (2025-02-20) and 17473 (2025-02-19). It has no "likely" notices.
+{"answer": ["17495", "17473"]}
+calls: 6 (2 of these were the shared discovery calls: openapi and tools/list)
+
+### Q22
+Called `recall_sister_products 23907` and `/api/recall/23907`. The notice is linked by health mark FR-41-059-003 (FOODIZ FRESH). The recalled onigiri's barcode is not in Open Food Facts, so the recalled list is empty. The plant has 45 products, and there are 45 sisters.
+{"answer": 45}
+calls: 3
+
+### Q18
+Called `recall_sister_products 17265` and `/api/recall/17265` (all 142 sisters at FR-25-155-001, each with its own notices and dates). I kept the sisters whose own notices are all RappelConso notices dated after 2025-01-29. 3560071048877 is left out because its notice 17252 came out the same day.
+{"answer": ["3760074963249", "3324440456669", "3324440440361", "3350030178024", "3324440459257", "3324440456362", "3596710333288", "3324440493008"]}
+calls: 3
+
+### V10
+Called `/api/product/3250392551063` and `recall_rings 17265`. The notice is limited to the oval mark FR 25.155.001 CE. Its own text says only that mark is concerned, and it lists FR-25-041-001 (Coopérative des Monts de Joux) under excluded plants.
+{"answer": "no"}
+calls: 2
+
+### Q09
+Called `/api/product/4056489515876`. It is made at plant FR-25-155-001, which official registers (DGAL list and SIRET) show is run by SA PERRIN VERMOT. Lidl only owns the brand.
+{"answer": "SA PERRIN VERMOT"}
+calls: 2 (one was a wasted extra request)
+
+### V14
+Called `/api/recall/16784`. It gives date 2024-11-29 for "bledina blediner brocolis petits pois et riz eu curry doux 200g".
+{"answer": "2024-11-29"}
+calls: 1
+
+### V02
+Called `/api/brand/president`. The brand family belongs to GROUPE LACTALIS, whose top company is "B.S.A (holding of Groupe Lactalis)" (Wikidata parent link, kind register).
+{"answer": "Groupe Lactalis"}
+calls: 1
+
+### Q19
+Called `/api/recall/17265?country=Germany` and cross-checked it against the `sold_in` field of the full sister list. Three sisters are sold in Germany.
+{"answer": ["3760074963249", "20068073", "4056489515876"]}
+calls: 2
+
+### V08
+- **Group and plants:** The notice names BAHIER (FR-72-331-001), part of GROUPE ALLIANCE. The group has 23 plants, but 2 of them (FR-14-762-106 and FR-32-013-020) are tied to the group only by a name match, not by a register, so I left them out.
+- **Products:** The other plants' products, minus those at FR-72-331-001 and EMB-72331A (the plants given for the recalled barcode), leave 570 products. Product-level ingredient checks removed 34 that list chili or cayenne pepper.
+- **Result:** That leaves 536, which equals the API's strict ring-3 count. Two products have 15- and 16-digit barcodes that the product route cannot look up; the match with the ring count is what tells me they contain no chili.
+{"answer": 536}
+calls: about 31 curl commands. Many of them requested several pages at once (one curl with a list of URLs), about 1,250 requests in total.
+
+### V13
+Called `check_barcode 8718452637508`. Two notices list this barcode: be-afsca-6984 (AFSCA/FAVV, Belgium) and nl-nvwa-20260826 (NVWA, Netherlands), both dated 2026-08-26.
+{"answer": ["Belgium", "Netherlands"]}
+calls: 1

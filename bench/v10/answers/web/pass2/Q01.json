@@ -1,0 +1,14 @@
+{
+ "qid": "Q01",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-1",
+ "agent": "a3fc2e69a80df49c8",
+ "seconds": 66.1,
+ "packet_seconds": 528.7,
+ "packet_size": 8,
+ "final": "I searched the RappelConso V2 dataset (data.economie.gouv.fr) for GTIN 3760074963249. It appears in two notices: 17473 (Jean Perrin, 2025-02-19) and 17495 (\"Morbier au lait cru AOP, 250g\", Saveurs de nos Régions, 2025-02-20), both for plant FR 25.155.001 CE and both STEC recalls.\n{\"answer\": \"yes\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

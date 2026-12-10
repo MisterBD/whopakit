@@ -1,0 +1,14 @@
+{
+ "qid": "Q23",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-2",
+ "agent": "ac570e0dfbfe181b7",
+ "seconds": 44.4,
+ "packet_seconds": 355.0,
+ "packet_size": 8,
+ "final": "I searched the marque_salubrite field of the RappelConso v2 dataset for the \"25.155.001\", \"25 155 001\" and \"fr-25-155-001\" spellings. That gives 29 hits; one of them is FR 06 155 006, which leaves 28 distinct notices (most of them Jean Perrin and private-label Morbier, 2023 to 2025).\nSix further \"cave\" notices match \"25.155.001\" in full-text search, but their health mark is FR 59 343 030 CE, so I did not count them.\nSource: https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records\n{\"answer\": 28}\nsearches: 0, fetches: 5",
+ "calls": null,
+ "searches": 0,
+ "fetches": 5
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "V03",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-1",
+ "agent": "a027ce938ef6ddf91",
+ "seconds": 38.6,
+ "packet_seconds": 386.2,
+ "packet_size": 10,
+ "final": "For each of the 22 other GROUPE ALLIANCE plants, I read the list of sensitive ingredients on its plant page. For GELAE (FR-76-278-001), that list was cut off, so I checked all 26 of its products one by one: none lists chili or cayenne. The two plants that do are Berni (Verdun) and Tripes Paillard (Cany-Barville).\n{\"answer\": [\"FR 55.545.002 CE\", \"FR 76.159.003 CE\"]}\ncalls: 50 (shared with V04)",
+ "calls": 50,
+ "searches": null,
+ "fetches": null
+}

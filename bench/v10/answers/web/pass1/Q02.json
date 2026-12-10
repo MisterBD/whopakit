@@ -1,0 +1,14 @@
+{
+ "qid": "Q02",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-1",
+ "agent": "a5877e6867e005729",
+ "seconds": 56.1,
+ "packet_seconds": 560.6,
+ "packet_size": 10,
+ "final": "I searched the RappelConso v2 dataset on data.economie.gouv.fr for GTIN 3760074963249. It appears in two notices: id 17495 (fiche 2025-02-0177, \"morbier au lait cru AOP 250g\", Saveurs de nos régions, 2025-02-20) and id 17473 (fiche 2025-02-0156, \"morbier 45 jours\", Jean Perrin, 2025-02-19, listing 20 GTINs). Both carry the health mark FR 25.155.001 CE. URL: https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(\"3760074963249\")\n{\"answer\": [\"17495\", \"17473\"]}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

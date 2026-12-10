@@ -1,0 +1,14 @@
+{
+ "qid": "Q06",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-2",
+ "agent": "ae00aeedffe008cf9",
+ "seconds": 10.3,
+ "packet_seconds": 103.5,
+ "packet_size": 10,
+ "final": "/api/product/3329770077003 gives nova 1.\n{\"answer\": 1}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

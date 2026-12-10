@@ -1,0 +1,14 @@
+{
+ "qid": "Q13",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-4",
+ "agent": "ac745eb22df83a90b",
+ "seconds": 34.2,
+ "packet_seconds": 307.5,
+ "packet_size": 9,
+ "final": "/api/recall/17265 gives date 2025-01-29 for \"petit prix morbier aop lait cru 180g\".\n{\"answer\": \"2025-01-29\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

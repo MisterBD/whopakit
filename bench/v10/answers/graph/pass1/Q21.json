@@ -1,0 +1,14 @@
+{
+ "qid": "Q21",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-1",
+ "agent": "ae1b7e8f8527f10ec",
+ "seconds": 52.5,
+ "packet_seconds": 525.5,
+ "packet_size": 10,
+ "final": "I called /api/recall/23907, which names plant FR-41-059-003 (FOODIZ FRESH), then /api/plant/FR-41-059-003. That plant has exactly 2 recalls: 23907 and 22341.\n{\"answer\": [\"22341\"]}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

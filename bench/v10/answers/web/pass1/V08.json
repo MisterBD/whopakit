@@ -1,0 +1,14 @@
+{
+ "qid": "V08",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-4",
+ "agent": "ac3b5335cc46879ee",
+ "seconds": 76.1,
+ "packet_seconds": 684.8,
+ "packet_size": 9,
+ "final": "Notice 4157 (https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne) names plant FR 72.331.001 CE in Sceaux-sur-Huisne. The official company register (recherche-entreprises.api.gouv.fr) shows its operator is BAHIER, SIREN 333296044, whose president is S.A. GROUPE ALLIANCE, SIREN 330489311. I could not list the group's other companies, their plants or the Open Food Facts counts within the budget.\n{\"answer\": null}\nsearches: 1, fetches: 3",
+ "calls": null,
+ "searches": 1,
+ "fetches": 3
+}

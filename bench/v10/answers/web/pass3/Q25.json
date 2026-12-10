@@ -1,0 +1,14 @@
+{
+ "qid": "Q25",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-1",
+ "agent": "aa3f7820ca2bf7e04",
+ "seconds": 114.2,
+ "packet_seconds": 913.2,
+ "packet_size": 8,
+ "final": "The Open Food Facts search endpoints returned 503. Search-a-licious (search.openfoodfacts.org) lists 439 products with fr-72-181-001-ec (Yoplait, Le Mans), but a query filtered on Germany returned 400, so I could not get a full list. A search limited to de.openfoodfacts.org found one product tagged as sold in France and Germany: ECO+ Crème Fraîche Épaisse 15%, 3450970060455 (https://de.openfoodfacts.org/produkt/3450970060455). This list may be incomplete.\n{\"answer\": [\"3450970060455\"]}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

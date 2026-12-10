@@ -1,0 +1,14 @@
+{
+ "qid": "Q16",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-3",
+ "agent": "a86dbd1e7a14b40a9",
+ "seconds": 8.5,
+ "packet_seconds": 85.4,
+ "packet_size": 10,
+ "final": "I looked up recall 17265. It names fr 25.155.001 ce, which is plant FR-25-155-001, and lists 142 sister products. The recalled barcode, 3250392551063, is not among them: Open Food Facts links it to plant FR-25-041-001. So all 142 count as other products.\n{\"answer\": 142}\ncalls: 3",
+ "calls": 3,
+ "searches": null,
+ "fetches": null
+}

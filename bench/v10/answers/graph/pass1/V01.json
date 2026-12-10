@@ -1,0 +1,14 @@
+{
+ "qid": "V01",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-3",
+ "agent": "a86dbd1e7a14b40a9",
+ "seconds": 8.5,
+ "packet_seconds": 85.4,
+ "packet_size": 10,
+ "final": "I looked up recall 4157. It names health mark FR 72.331.001 CE, which is plant FR-72-331-001, operated by BAHIER. The plant profile gives the ownership chain BAHIER → GROUPE ALLIANCE, so GROUPE ALLIANCE is at the top.\n{\"answer\": \"GROUPE ALLIANCE\"}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

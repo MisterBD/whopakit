@@ -1,0 +1,14 @@
+{
+ "qid": "Q19",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-2",
+ "agent": "ae00aeedffe008cf9",
+ "seconds": 10.3,
+ "packet_seconds": 103.5,
+ "packet_size": 10,
+ "final": "/api/recall/17265, siblings filtered on sold_in containing Germany (the first jq try failed, so I ran it again). Three of the 142 siblings are sold in Germany. The recalled product is not among the siblings.\n{\"answer\": [\"3760074963249\", \"20068073\", \"4056489515876\"]}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

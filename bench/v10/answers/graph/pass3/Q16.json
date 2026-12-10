@@ -1,0 +1,14 @@
+{
+ "qid": "Q16",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-4",
+ "agent": "a90c1803eefa9741b",
+ "seconds": 5.6,
+ "packet_seconds": 50.1,
+ "packet_size": 9,
+ "final": "The notice's plant is FR-25-155-001, SA PERRIN VERMOT in Cleron. /api/plant/FR-25-155-001 gives products=142, and the recall's siblings list has 142 distinct barcodes. The recalled barcode is not among them, because Open Food Facts links it to FR-25-041-001.\n{\"answer\": 142}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

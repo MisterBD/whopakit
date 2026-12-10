@@ -1,0 +1,14 @@
+{
+ "qid": "V12",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-2",
+ "agent": "ac746eddc9e616a9a",
+ "seconds": 57.7,
+ "packet_seconds": 461.3,
+ "packet_size": 8,
+ "final": "The Open Food Facts API for 8718452637508 gives the code \"IT T616G CE\", the plant in Casalino (Novara). Il Fatto Alimentare's August 2026 gorgonzola recall (https://ilfattoalimentare.it/richiamo-gorgonzola-dop.html) names the maker of the IT T616G plant as Granarolo Spa. Open Food Facts itself shows no company name for that code.\n{\"answer\": \"Granarolo\"}\nsearches: 1, fetches: 5",
+ "calls": null,
+ "searches": 1,
+ "fetches": 5
+}

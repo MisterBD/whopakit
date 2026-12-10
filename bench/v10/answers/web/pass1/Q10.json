@@ -1,0 +1,14 @@
+{
+ "qid": "Q10",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-3",
+ "agent": "a426f808285e9f6e0",
+ "seconds": 54.6,
+ "packet_seconds": 546.1,
+ "packet_size": 10,
+ "final": "Open Food Facts gives the mark FR 72.181.001 CE, Le Mans (https://world.openfoodfacts.org/api/v2/product/3450970060455.json). A Sodiaal professional spec sheet labels \"FR 72.181.001 CE (YOPLAIT Le Mans)\" (https://www.sodiaalprofessionnel.com/app/uploads/2026/02/ft-270065-creme-fraiche-entiere-30-mg-pot-yoplait-450-g.pdf). Yoplait has been fully owned by Sodiaal since 2021.\n{\"answer\": \"Yoplait\"}\nsearches: 2, fetches: 1",
+ "calls": null,
+ "searches": 2,
+ "fetches": 1
+}

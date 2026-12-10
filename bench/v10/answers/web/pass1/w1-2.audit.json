@@ -1,0 +1,53 @@
+{
+ "start": "2026-12-09T23:27:37.252Z",
+ "end": "2026-12-09T23:37:55.347Z",
+ "seconds": 618.1,
+ "tools": {
+  "ToolSearch": 1,
+  "WebFetch": 28,
+  "WebSearch": 7
+ },
+ "web_searches": 7,
+ "web_fetches": 28,
+ "issues": [],
+ "queries": [
+  "\"IT T616G CE\" gorgonzola",
+  "\"T616G\" caseificio gorgonzola stabilimento",
+  "Président cheese butter brand owned by which group",
+  "openfoodfacts \"3324440338316\" OR \"3324440338125\" OR \"3222475755354\" OR \"3263858827817\" morbier",
+  "\"FR 25.155.001 CE\" Open Food Facts Verkaufsländer Deutschland",
+  "openfoodfacts \"FR 72.181.001 CE\" Germany products sold",
+  "openfoodfacts country germany packager-code fr-25-155-001-ce"
+ ],
+ "fetched": [
+  "https://world.openfoodfacts.org/api/v2/product/3250392551063.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,countries_tags",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-041-001-ec&fields=code,product_name,brands,countries_tags&page_size=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-041-001-ec&countries_tags_en=germany&fields=code,product_name,brands,countries_tags&page_size=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D17265&limit=5",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ec&fields=code,product_name,brands,countries_tags&page_size=200",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ec&fields=code,product_name,brands,countries_tags&page_size=100",
+  "https://world.openfoodfacts.org/packager-code/fr-25-155-001-ec.json?fields=code,product_name,brands,countries_tags&page_size=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D16784&limit=5",
+  "https://world.openfoodfacts.org/api/v2/product/8718452637508.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,countries_tags",
+  "https://world.openfoodfacts.org/packager-code/it-t616g-ec",
+  "https://world.openfoodfacts.org/product/8718452637508/gorgonzola-dolce-jumbo",
+  "https://tg24.sky.it/salute-e-benessere/2026/08/27/gorgonzola-listeria-ritiro-lotto",
+  "https://world.openfoodfacts.org/api/v2/product/3329770077003.json?fields=code,product_name,brands,nova_group,nova_groups,nova_groups_tags",
+  "https://world.openfoodfacts.org/api/v2/product/3760074963249.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places",
+  "https://world.openfoodfacts.org/api/v2/product/4056489515876.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-72-181-001-ec&fields=code,product_name,brands,countries_tags&page_size=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-72-181-001-ec&countries_tags_en=germany&fields=code,product_name,brands,countries_tags&page_size=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-72-181-001-ec&countries_tags=en:germany&fields=code,product_name,brands,countries_tags&page_size=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D23907&limit=5",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-41-059-003-ec&fields=code,product_name,brands,emb_codes&page_size=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-41-059-003-ue&fields=code,product_name,brands,emb_codes,emb_codes_tags&page_size=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ec&fields=code,product_name,brands,countries_tags&page_size=50",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,date_publication,marque_produit,modeles_ou_references,identification_produits,marque_salubrite&where=marque_salubrite%20like%20%22%25155%25%22&order_by=date_publication&limit=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ec&fields=code,product_name,brands,countries_tags&page_size=100&sort_by=code",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags%3A%22fr-25-155-001-ec%22&page_size=100&fields=code,product_name,brands,countries_tags",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,date_publication,marque_produit,marque_salubrite,identification_produits&where=(%22morbier%22%20or%20%22jean%20perrin%22%20or%20marque_salubrite%20like%20%22%25155%25%22)%20and%20date_publication%20%3C%3D%20date%272025-01-29T23%3A59%3A59%27&order_by=date_publication&limit=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-72-181-001-ec&countries_tags_en=germany&fields=code,product_name,countries_tags&page_size=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags%3A%22fr-72-181-001-ec%22%20AND%20countries_tags%3A%22en%3Agermany%22&page_size=100&fields=code,product_name,brands"
+ ],
+ "packet": "w1-2"
+}

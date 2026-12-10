@@ -1,0 +1,14 @@
+{
+ "qid": "V04",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-1",
+ "agent": "a3fc2e69a80df49c8",
+ "seconds": 66.1,
+ "packet_seconds": 528.7,
+ "packet_size": 8,
+ "final": "Notice 4157 (GTIN 3222476757210) names the plant FR 72.331.001 CE. Per the search results (mostly Open Food Facts), that is the Bahier plant at Sceaux-sur-Huisne. In the register API (recherche-entreprises.api.gouv.fr), Bahier SAS (SIREN 333296044) has S.A. GROUPE ALLIANCE (330489311) as président, and Groupe Alliance also presides about 13 other food companies. I could not find the approval codes of all their plants, so I could not count the chili products. I'm not giving a partial count.\n{\"answer\": null}\nsearches: 1, fetches: 5",
+ "calls": null,
+ "searches": 1,
+ "fetches": 5
+}

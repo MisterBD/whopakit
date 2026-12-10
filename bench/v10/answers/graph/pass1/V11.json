@@ -1,0 +1,14 @@
+{
+ "qid": "V11",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-3",
+ "agent": "a86dbd1e7a14b40a9",
+ "seconds": 8.5,
+ "packet_seconds": 85.4,
+ "packet_size": 10,
+ "final": "I listed the recalls for plant FR-25-155-001 and checked the ones from outside France. Notices from Switzerland, Italy, Iceland, Norway and Spain are linked to the plant by its health mark. The Slovenian notice (si-uvhvvr) is linked by barcode only and names no plant, so I left it out.\n{\"answer\": [\"Switzerland\", \"Italy\", \"Iceland\", \"Norway\", \"Spain\"]}\ncalls: 8",
+ "calls": 8,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q18",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-2",
+ "agent": "ac746eddc9e616a9a",
+ "seconds": 57.7,
+ "packet_seconds": 461.3,
+ "packet_size": 8,
+ "final": "Notice 17265 (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) is from 29/01/2025, plant FR 25.155.001 CE (Perrin-Vermot), and Open Food Facts lists 145 products from that plant. Only 3760074963249 is confirmed: all its notices (17473, 17495) came later. Notices from 24-28/01/2025 (e.g. 17213, 17256) may also cover the other candidates in 17473 or 17488, but my fetch budget ran out before I could read them.\n{\"answer\": null}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

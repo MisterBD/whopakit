@@ -1,0 +1,14 @@
+{
+ "qid": "Q16",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-4",
+ "agent": "a10c5d67d2aaa8854",
+ "seconds": 55.7,
+ "packet_seconds": 389.9,
+ "packet_size": 7,
+ "final": "Notice 17265 names FR 25.155.001 CE. OFF's search API (search.openfoodfacts.org) lists 146 barcodes tagged fr-25-155-001-ec, and 149 when the \"-ue\" form of the same code is included. The recalled barcode 3250392551063 is not among them, because OFF tags it with FR 25.041.001. With only the \"-ec\" tag the count would be 146. These counts come from the search index, because the main OFF site returned 503 errors, so they may differ slightly from the live database.\n{\"answer\": 149}\nsearches: 0, fetches: 5",
+ "calls": null,
+ "searches": 0,
+ "fetches": 5
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q11",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-3",
+ "agent": "a426f808285e9f6e0",
+ "seconds": 54.6,
+ "packet_seconds": 546.1,
+ "packet_size": 10,
+ "final": "Open Food Facts gives the mark DE NW-20028 EG (https://world.openfoodfacts.org/api/v2/product/4337256240260.json). A 2021 recall names Tillman's Convenience GmbH with mark DE NW 20028 EG (https://www.produktwarnung.eu/2021/11/25/rueckruf-kunststofffremdkoerper-tillmans-convenience-ruft-tiefgekuehlte-edeka-mini-schnitzel-zurueck/24781). Coverage of that recall in search results places the company in Rheda-Wiedenbrück.\n{\"answer\": \"Rheda-Wiedenbrück\"}\nsearches: 2, fetches: 3",
+ "calls": null,
+ "searches": 2,
+ "fetches": 3
+}

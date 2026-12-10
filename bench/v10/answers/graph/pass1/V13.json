@@ -1,0 +1,14 @@
+{
+ "qid": "V13",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-4",
+ "agent": "ad444a88c24d1d900",
+ "seconds": 103.3,
+ "packet_seconds": 929.4,
+ "packet_size": 9,
+ "final": "check_barcode and /api/product show two notices of its own: be-afsca-6984 (AFSCA/FAVV, Belgium) and nl-nvwa-20260826 (NVWA, Netherlands), both dated 2026-08-26.\n{\"answer\": [\"Belgium\", \"Netherlands\"]}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "V07",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-1",
+ "agent": "ae1b7e8f8527f10ec",
+ "seconds": 52.5,
+ "packet_seconds": 525.5,
+ "packet_size": 10,
+ "final": "The \"same ingredient\" ring of 4157's rings is 3552, and it already leaves out the recalled product and the products of both plants. To check this, I looked at recall 4006, which names chili and cayenne but no plant: there the full total is 3558. I found exactly 6 such products at FR-72-331-001 by checking them one by one, and 3558 − 6 = 3552.\n{\"answer\": 3552}\ncalls: 24",
+ "calls": 24,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,49 @@
+### Q17
+GET /openapi.json, then /api/recall/17265 twice. The notice names plant FR-25-155-001 (SA PERRIN VERMOT). It lists 142 sibling products, and `sibling_totals.before` = 7. I checked each of the 7 against its own RappelConso dates: 9161 (2023-01-25), 17214 (2025-01-24, on three products), 17256 (2025-01-28), 17239 (2025-01-28) and 17252 (2025-01-29). All fall on or before 2025-01-29.
+{"answer": 7}
+calls: 3
+
+### Q19
+/api/recall/17265, siblings filtered on sold_in containing Germany (the first jq try failed, so I ran it again). Three of the 142 siblings are sold in Germany. The recalled product is not among the siblings.
+{"answer": ["3760074963249", "20068073", "4056489515876"]}
+calls: 2
+
+### V09
+/api/product/3250392551063, called twice. The Open Food Facts plant for this barcode is FR-25-041-001 (COOPERATIVE DES MONTS DE JOUX, Bannans). That is not the FR 25.155.001 CE printed on the notice.
+{"answer": "FR 25.041.001 CE"}
+calls: 2
+
+### V14
+/api/recall/16784 gives the date 2024-11-29 for "bledina blediner brocolis petits pois et riz eu curry doux 200g".
+{"answer": "2024-11-29"}
+calls: 1
+
+### V12
+/api/product/8718452637508 gives the plant IT-T616G, operated by GRANAROLO S.P.A. in Casalino. Its own notices are dated 2026-08-26.
+{"answer": "GRANAROLO S.P.A."}
+calls: 1
+
+### Q12
+/api/product/3760074963249 and /api/product/4056489515876 both give the single plant FR-25-155-001 (SA PERRIN VERMOT, Cleron).
+{"answer": "yes"}
+calls: 2
+
+### V02
+/api/search?q=Président, then /api/brand/president three times. The owning company is GROUPE LACTALIS, and the main maker group is "B.S.A (holding of Groupe Lactalis)".
+{"answer": "Groupe Lactalis"}
+calls: 4
+
+### Q22
+I used /api/recall/23907 (3 calls), /api/plant/FR-41-059-003, /api/product/3523680507999, /api/why, MCP tools/list and /rings (2 calls). The plant is FR-41-059-003 (FOODIZ FRESH) with 45 products. Ring 0 ("barcodes the notice lists") is empty, so the recalled barcode is not in Open Food Facts, and 45 other products are left. One of the 45 is a Carrefour "Onigiri saumon teriyaki" (3523680507999). It is not linked to the notice by barcode. If the question treats it as the recalled product, the answer becomes 44.
+{"answer": 45}
+calls: 9
+
+### Q06
+/api/product/3329770077003 gives nova 1.
+{"answer": 1}
+calls: 1
+
+### Q25
+/api/plant/FR-72-181-001 (3 calls) only lists 80 of the plant's 437 products, so I also used /api/recall/24071 and /api/recall/14190 with ?country=Germany. Notice 24071 names a different plant. Notice 14190 names FR-72-181-001 and returns 3 products sold in Germany. Its recalled product is sold only in France, so none were excluded.
+{"answer": ["3329770077003", "3450970060455", "3329770065482"]}
+calls: 5

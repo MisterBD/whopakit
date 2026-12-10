@@ -1,0 +1,14 @@
+{
+ "qid": "V03",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-4",
+ "agent": "a8a2f1686fa85666a",
+ "seconds": 54.2,
+ "packet_seconds": 379.7,
+ "packet_size": 7,
+ "final": "Health mark FR 72.331.001 CE is the Bahier plant at Sceaux-sur-Huisne. Bahier belongs to Groupe Alliance and sits inside its charcuterie subsidiary Normival (https://www.agra.fr/articles/le-groupe-alliance-va-racheter-bahier, ouest-france.fr). I could not find the health marks of the group's other plants: an Open Food Facts search for \"normival\" returned 0 products.\n{\"answer\": null}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

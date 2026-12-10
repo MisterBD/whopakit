@@ -1,0 +1,34 @@
+### Q11
+I fetched the Open Food Facts (OFF) product API for 4337256240260. It gives the health mark "DE NW-20028 EG" (https://world.openfoodfacts.org/api/v2/product/4337256240260.json). A web search found a FragDenStaat request titled "Kontrollbericht zu Tillman's Convenience GmbH (DE NW 20028 EG), Rheda-Wiedenbrück" (https://fragdenstaat.de/en/request/kontrollbericht-zu-tillman-s-convenience-gmbh-de-nw-20028-eg-rheda-wiedenbrueck-1/). Search snippets give the address as In der Mark 2, 33378.
+{"answer": "Rheda-Wiedenbrück"}
+searches: 2, fetches: 4
+
+### V09
+The OFF product API for 3250392551063 ("Morbier aop fe 180g", brand Petit prix) gives emb_codes "FR 25.041.001 CE" (https://world.openfoodfacts.org/api/v2/product/3250392551063.json). This is not the plant the recall notice names: notice 17265 names FR 25.155.001 CE.
+{"answer": "FR 25.041.001 CE"}
+searches: 0, fetches: 1
+
+### Q17
+The plant named on notice 17265 is FR 25.155.001 CE (Jean Perrin, Cléron). I searched the RappelConso dataset on data.economie.gouv.fr for notices up to 2025-01-29 and checked their barcodes against OFF (search.openfoodfacts.org). Seven OFF products with the plant's "-ec" health mark had earlier or same-day notices: 3564709172415 (notice 9161, 2023-01-25), 3324440440736, 3324440440934 and 3324440470863 (17214, 2025-01-24), 3222475755354 (17239), 3324440338316 (17256) and 3560071048877 (17252). An eighth, 3560070892075 (17252), carries the same plant code with the "-ue" suffix, so I counted it. If only the "-ec" tag counts, the answer is 7. A query on 32 more of the plant's barcodes found only later notices.
+{"answer": 8}
+searches: 0, fetches: 4
+
+### Q06
+The OFF product API for 3329770077003 ("Skyr nature 0%", Yoplait) gives nova_group 1 (https://world.openfoodfacts.org/api/v2/product/3329770077003.json).
+{"answer": 1}
+searches: 0, fetches: 1
+
+### Q13
+The RappelConso notice page (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) gives 29/01/2025. The data.economie.gouv.fr dataset gives the same date (2025-01-29T12:18:29+00:00).
+{"answer": "2025-01-29"}
+searches: 0, fetches: 1
+
+### Q16
+Notice 17265 names FR 25.155.001 CE. OFF's search API (search.openfoodfacts.org) lists 146 barcodes tagged fr-25-155-001-ec, and 149 when the "-ue" form of the same code is included. The recalled barcode 3250392551063 is not among them, because OFF tags it with FR 25.041.001. With only the "-ec" tag the count would be 146. These counts come from the search index, because the main OFF site returned 503 errors, so they may differ slightly from the live database.
+{"answer": 149}
+searches: 0, fetches: 5
+
+### Q03
+I queried the RappelConso dataset on data.economie.gouv.fr for the barcode 4056489515876 and for "massif jurassien". Neither matched. The same query on a known barcode did find its notice (17265), so the barcode search works. A web search also found no recall for this Lidl product.
+{"answer": "no"}
+searches: 1, fetches: 2

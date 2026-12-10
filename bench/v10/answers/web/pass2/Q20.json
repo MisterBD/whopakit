@@ -1,0 +1,14 @@
+{
+ "qid": "Q20",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-3",
+ "agent": "a937eeb9c2e1e9d59",
+ "seconds": 59.8,
+ "packet_seconds": 478.5,
+ "packet_size": 8,
+ "final": "RappelConso notice 8761 (https://rappel.conso.gouv.fr/fiche-rappel/8761/Interne) gives the health mark FR 14.712.042 CE, and Open Food Facts lists 217 products under that mark. I could not get their allergen fields: the OFF search endpoints returned 503, the search.openfoodfacts.org index left allergens out, and filtering on allergens returned a 400 error. That used up the fetch budget.\n{\"answer\": null}\nsearches: 0, fetches: 5",
+ "calls": null,
+ "searches": 0,
+ "fetches": 5
+}

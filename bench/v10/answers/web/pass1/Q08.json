@@ -1,0 +1,14 @@
+{
+ "qid": "Q08",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-3",
+ "agent": "a426f808285e9f6e0",
+ "seconds": 54.6,
+ "packet_seconds": 546.1,
+ "packet_size": 10,
+ "final": "Open Food Facts gives the mark FR 25.155.001 CE, made in Cléron (https://world.openfoodfacts.org/api/v2/product/3760074963249.json). This barcode also appears in RappelConso notices 17473 and 17495, both covering that plant's Morbier.\n{\"answer\": \"FR 25.155.001 CE\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

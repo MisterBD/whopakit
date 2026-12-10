@@ -1,0 +1,14 @@
+{
+ "qid": "V12",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-2",
+ "agent": "af060f4041ab4a1c9",
+ "seconds": 61.8,
+ "packet_seconds": 618.1,
+ "packet_size": 10,
+ "final": "In OFF (world.openfoodfacts.org/api/v2/product/8718452637508.json) the emb code is IT T616G CE. News coverage of the August 2026 gorgonzola recall says IT T616G is Granarolo S.p.A.'s plant in Casalino, Novara (tg24.sky.it/salute-e-benessere/2026/08/27/gorgonzola-listeria-ritiro-lotto).\n{\"answer\": \"Granarolo\"}\nsearches: 2, fetches: 4",
+ "calls": null,
+ "searches": 2,
+ "fetches": 4
+}

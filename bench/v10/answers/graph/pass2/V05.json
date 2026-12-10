@@ -1,0 +1,14 @@
+{
+ "qid": "V05",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-1",
+ "agent": "aa412ed29a9e49e83",
+ "seconds": 26.9,
+ "packet_seconds": 268.7,
+ "packet_size": 10,
+ "final": "I called GET /api/recall/1674. The reason reads \"présence d'oxyde d'éthylène dans une matière première (caroube)\". Caroube is carob, which as an additive is locust bean gum, E410.\n{\"answer\": \"caroube (carob, E410)\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

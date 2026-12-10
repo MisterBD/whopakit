@@ -1,0 +1,14 @@
+{
+ "qid": "V08",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-4",
+ "agent": "ad444a88c24d1d900",
+ "seconds": 103.3,
+ "packet_seconds": 929.4,
+ "packet_size": 9,
+ "final": "Recall 4157 names plant FR-72-331-001 (BAHIER), which belongs to GROUPE ALLIANCE through register links. The rings call in its default strict mode (register links only) gives ring 3 = 536. That ring already leaves out the recalled product, ring 1 (plants FR-72-331-001 and EMB-72331A) and ring 2 (products listing chili or cayenne pepper). With links=all the count rises to 565, adding two companies matched only by name and brands matched by name.\nI am fairly but not fully sure ring 3 excludes ring 2: no ring-3 example came from an inner-ring plant, but the API never states it outright.\n{\"answer\": 536}\ncalls: 14",
+ "calls": 14,
+ "searches": null,
+ "fetches": null
+}

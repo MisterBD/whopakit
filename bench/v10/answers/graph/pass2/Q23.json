@@ -1,0 +1,14 @@
+{
+ "qid": "Q23",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-2",
+ "agent": "ae4bd40591145f785",
+ "seconds": 13.6,
+ "packet_seconds": 135.6,
+ "packet_size": 10,
+ "final": "The plant endpoint for FR-25-155-001 returns only 30 recalls (24 French), but the plant node says 34. Using the cascade endpoint with earlier start dates turned up 5 older RappelConso notices that name the mark: 9161, 14725, 15426, 17213 and 17214. Each one checked shows source rappelconso and the health mark fr 25.155.001 ce. That gives 24 + 5 = 29 French notices. The 5 non-French health-mark notices (CH, IT, IS, NO, ES) bring the total to 34, which matches the plant node.\n{\"answer\": 29}\ncalls: 15",
+ "calls": 15,
+ "searches": null,
+ "fetches": null
+}

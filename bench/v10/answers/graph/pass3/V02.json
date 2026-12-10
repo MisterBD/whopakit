@@ -1,0 +1,14 @@
+{
+ "qid": "V02",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-3",
+ "agent": "aa436f9707a034136",
+ "seconds": 38.7,
+ "packet_seconds": 387.4,
+ "packet_size": 10,
+ "final": "Called `/api/brand/president`. The brand family belongs to GROUPE LACTALIS, whose top company is \"B.S.A (holding of Groupe Lactalis)\" (Wikidata parent link, kind register).\n{\"answer\": \"Groupe Lactalis\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

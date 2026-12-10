@@ -1,0 +1,14 @@
+{
+ "qid": "V05",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-1",
+ "agent": "a3fc2e69a80df49c8",
+ "seconds": 66.1,
+ "packet_seconds": 528.7,
+ "packet_size": 8,
+ "final": "RappelConso notice 1674 (https://rappel.conso.gouv.fr/fiche-rappel/1674/Interne) is for Campagne de France Crème de Normandie 18% MG 1 L, GTIN 3265776107552. The stated reason is \"Présence d'oxyde d'éthylène dans une matière première (caroube)\". Caroube is carob, which is used in cream as locust bean gum, E410.\n{\"answer\": \"carob (locust bean gum, E410)\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

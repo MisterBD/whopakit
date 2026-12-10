@@ -1,0 +1,14 @@
+{
+ "qid": "V13",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-3",
+ "agent": "a937eeb9c2e1e9d59",
+ "seconds": 59.8,
+ "packet_seconds": 478.5,
+ "packet_size": 8,
+ "final": "Dutch media (productwaarschuwing.nl, hartvannederland.nl, dutchreview.com) report Jumbo's recall of 26 August 2026 for EAN 8718452637508, but they credit Jumbo as the source, not a food authority. I found no official NVWA, FAVV/AFSCA or other authority notice: the NVWA pages gave nothing or 404, and the AFSCA page showed a captcha.\n{\"answer\": null}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

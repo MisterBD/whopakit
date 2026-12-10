@@ -1,0 +1,14 @@
+{
+ "qid": "V13",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-4",
+ "agent": "ac3b5335cc46879ee",
+ "seconds": 76.1,
+ "packet_seconds": 684.8,
+ "packet_size": 9,
+ "final": "The NVWA notice of 26-08-2026 (https://www.nvwa.nl/actueel/nieuws/2026/08/26/veiligheidswaarschuwing-gorgonzola-dolce-van-jumbo) lists EAN 8718452637508. A Belgian recall issued with the FAVV/AFSCA also lists this EAN, according to a press report (midmed-news.com). The FAVV site blocked my fetches with a captcha, so the Belgian authority notice itself is unverified.\n{\"answer\": [\"Netherlands\", \"Belgium\"]}\nsearches: 2, fetches: 4",
+ "calls": null,
+ "searches": 2,
+ "fetches": 4
+}

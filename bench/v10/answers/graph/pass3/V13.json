@@ -1,0 +1,14 @@
+{
+ "qid": "V13",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-3",
+ "agent": "aa436f9707a034136",
+ "seconds": 38.7,
+ "packet_seconds": 387.4,
+ "packet_size": 10,
+ "final": "Called `check_barcode 8718452637508`. Two notices list this barcode: be-afsca-6984 (AFSCA/FAVV, Belgium) and nl-nvwa-20260826 (NVWA, Netherlands), both dated 2026-08-26.\n{\"answer\": [\"Belgium\", \"Netherlands\"]}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

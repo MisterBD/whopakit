@@ -1,0 +1,14 @@
+{
+ "qid": "Q11",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-3",
+ "agent": "a86dbd1e7a14b40a9",
+ "seconds": 8.5,
+ "packet_seconds": 85.4,
+ "packet_size": 10,
+ "final": "I looked up product 4337256240260 (ja!/Rewe Hähnchen Schnitzel). It links to plant DE-NW-20028, Tillman's Convenience GmbH, in Rheda-Wiedenbrück.\n{\"answer\": \"Rheda-Wiedenbrück\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

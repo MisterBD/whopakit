@@ -1,0 +1,14 @@
+{
+ "qid": "V07",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-2",
+ "agent": "a4c94e354aa3a0647",
+ "seconds": 74.2,
+ "packet_seconds": 742.5,
+ "packet_size": 10,
+ "final": "GET /api/recall/4157/rings gives ring 2 (products that list chili pepper or cayenne pepper, or a kind of either) = 3552 products. The notice names plant FR-72-331-001, and Open Food Facts gives FR-72-331-001 and EMB-72331A for the recalled barcode.\nRing 2 already leaves out the recalled barcode and every product of those two plants. I checked this on recall 1674: all E410 products total 3195, the plant has 2 of them, and ring 2 counts 3193.\n{\"answer\": 3552}\ncalls: 10",
+ "calls": 10,
+ "searches": null,
+ "fetches": null
+}

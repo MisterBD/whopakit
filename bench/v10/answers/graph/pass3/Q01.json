@@ -1,0 +1,14 @@
+{
+ "qid": "Q01",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-2",
+ "agent": "a4c94e354aa3a0647",
+ "seconds": 74.2,
+ "packet_seconds": 742.5,
+ "packet_size": 10,
+ "final": "I called GET /api/product/3760074963249. own_recalls holds RappelConso notices 17495 and 17473 (February 2025, STEC E. coli), and both list GTIN 3760074963249 in their lots.\n{\"answer\": \"yes\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

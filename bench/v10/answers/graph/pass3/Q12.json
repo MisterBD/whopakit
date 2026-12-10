@@ -1,0 +1,14 @@
+{
+ "qid": "Q12",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-1",
+ "agent": "a027ce938ef6ddf91",
+ "seconds": 38.6,
+ "packet_seconds": 386.2,
+ "packet_size": 10,
+ "final": "`/api/product/4056489515876` (Lidl Mont du Massif Jurassien) gives plant FR-25-155-001, the same plant as the Morbier 3760074963249.\n{\"answer\": \"yes\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

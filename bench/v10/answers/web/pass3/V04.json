@@ -1,0 +1,14 @@
+{
+ "qid": "V04",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-1",
+ "agent": "aa3f7820ca2bf7e04",
+ "seconds": 114.2,
+ "packet_seconds": 913.2,
+ "packet_size": 8,
+ "final": "- **The plant and its group:** Notice 4157 recalls barcode 3222476757210, with health mark FR 72.331.001 CE. That is Bahier at Sceaux-sur-Huisne, which belongs to Groupe Alliance, owned by the Cobevial cooperative in Amiens (France 3, 7 Sep 2026; apfinfo 2009 blog).\n- **Other group plants:**\n  - FR 72.080.007 at Cherré-Au: Charcuterie du Moulin, a Bahier subsidiary. A Bahier-brand product carries this code.\n  - FR 76.400.001 CE: Défial Normival.\n- **Result:** A search-a-licious query for ingredients_tags en:chili-pepper or en:cayenne-pepper on these codes finds one product at a group plant other than Bahier's: 3560071431778, Carrefour Extra \"Rillettes de Poulet Pimentées\", coded FR 72.080.007 UE and FR 72.331.001 CE.\n- **Caveat:** Bordeau Chesnel (FR 72.386.002 CE, product 3024720027748) is still only in exclusive negotiations with Alliance (actualite-business.fr, Sep 2026), so I left it out. Counting it would make the answer 2.\n{\"answer\": 1}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

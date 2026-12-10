@@ -1,0 +1,49 @@
+### Q09
+Open Food Facts gives this product the health mark FR 25.155.001 CE (Cléron, Doubs) (https://world.openfoodfacts.org/api/v2/product/4056489515876.json). RappelConso notice 17265 names "SA PERRIN-VERMOT" as the maker for that same mark (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne).
+{"answer": "Perrin-Vermot"}
+searches: 1, fetches: 1
+
+### Q03
+I searched the RappelConso open-data API (https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records) for GTIN 4056489515876 and for "jurassien": no match. I also checked the 58 notices that match the plant's mark or "Perrin". There are many Jean Perrin and store-brand Morbier recalls from 2025, but none lists this barcode or this product.
+{"answer": "no"}
+searches: 0, fetches: 4
+
+### Q15
+Notice 23907 gives the mark "FR 41 059 003 UE" and names FOODIZ FRESH only as supplier (https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne). In search results, the Open Food Facts page for code FR 41.059.003 CE names the establishment as MARCO POLO FOODS, 1 rue Nicolas Appert, 41700 Le Controis-en-Sologne (Contres). The page itself returned 503 when fetched, so I could not open it directly.
+{"answer": "Marco Polo Foods"}
+searches: 1, fetches: 2
+
+### Q11
+Open Food Facts gives the mark DE NW-20028 EG (https://world.openfoodfacts.org/api/v2/product/4337256240260.json). A 2021 recall names Tillman's Convenience GmbH with mark DE NW 20028 EG (https://www.produktwarnung.eu/2021/11/25/rueckruf-kunststofffremdkoerper-tillmans-convenience-ruft-tiefgekuehlte-edeka-mini-schnitzel-zurueck/24781). Coverage of that recall in search results places the company in Rheda-Wiedenbrück.
+{"answer": "Rheda-Wiedenbrück"}
+searches: 2, fetches: 3
+
+### Q07
+The product's additives are E171, E250, E316, E330, E339 and E452. The Open Food Facts additives taxonomy gives efsa_evaluation_overexposure_risk = "en:high" for E250, E339 and E452, "en:no" for E316, and no rating for E330 or E171 (https://world.openfoodfacts.org/api/v2/taxonomy?tagtype=additives&tags=en:e171,en:e250,en:e316,en:e330,en:e339,en:e452). This is Open Food Facts' scale; other rating systems may differ, for example on E171.
+{"answer": ["E250", "E339", "E452"]}
+searches: 0, fetches: 3
+
+### V01
+Notice 4157 gives the mark FR 72.331.001 CE (https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne). Open Food Facts results tie that mark to Bahier rillettes at Sceaux-sur-Huisne. France 3 (7 Sept 2026) says Bahier is held by the Alliance group of Amiens, which is "détenu par le groupement de producteurs bovins porcins des Hauts de France, Cobevial" (https://france3-regions.franceinfo.fr/pays-de-la-loire/sarthe/le-mans/vente-de-bordeau-chesnel-le-groupe-producteur-des-rillettes-bahier-interesse-par-la-reprise-de-l-usine-d-yvre-l-eveque-les-emplois-preserves-3412595.html).
+{"answer": "Cobevial"}
+searches: 2, fetches: 3
+
+### V11
+Searches only surfaced French RappelConso notices and French press articles. The Belgian AFSCA page was behind a captcha, and the Luxembourg and Swiss BLV pages I opened had no notice naming FR 25.155.001 CE.
+{"answer": null}
+searches: 2, fetches: 5
+
+### Q16
+Notice 17265 gives the mark FR 25.155.001 CE for barcode 3250392551063. Every Open Food Facts search or facet endpoint I tried returned 503. A search snippet shows 85 products for France only, which leaves out products listed only in other countries (such as the Lidl Germany cheese in Q09). I could not get a reliable worldwide count.
+{"answer": null}
+searches: 2, fetches: 5
+
+### Q10
+Open Food Facts gives the mark FR 72.181.001 CE, Le Mans (https://world.openfoodfacts.org/api/v2/product/3450970060455.json). A Sodiaal professional spec sheet labels "FR 72.181.001 CE (YOPLAIT Le Mans)" (https://www.sodiaalprofessionnel.com/app/uploads/2026/02/ft-270065-creme-fraiche-entiere-30-mg-pot-yoplait-450-g.pdf). Yoplait has been fully owned by Sodiaal since 2021.
+{"answer": "Yoplait"}
+searches: 2, fetches: 1
+
+### Q08
+Open Food Facts gives the mark FR 25.155.001 CE, made in Cléron (https://world.openfoodfacts.org/api/v2/product/3760074963249.json). This barcode also appears in RappelConso notices 17473 and 17495, both covering that plant's Morbier.
+{"answer": "FR 25.155.001 CE"}
+searches: 0, fetches: 1

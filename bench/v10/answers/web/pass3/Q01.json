@@ -1,0 +1,14 @@
+{
+ "qid": "Q01",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-2",
+ "agent": "ac746eddc9e616a9a",
+ "seconds": 57.7,
+ "packet_seconds": 461.3,
+ "packet_size": 8,
+ "final": "I queried the RappelConso dataset on data.economie.gouv.fr (rappelconso-v2-gtin-espaces) for 3760074963249. It appears in two notices, both from February 2025 over E. coli STEC.\n{\"answer\": \"yes\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

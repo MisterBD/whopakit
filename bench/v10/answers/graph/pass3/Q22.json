@@ -1,0 +1,14 @@
+{
+ "qid": "Q22",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-3",
+ "agent": "aa436f9707a034136",
+ "seconds": 38.7,
+ "packet_seconds": 387.4,
+ "packet_size": 10,
+ "final": "Called `recall_sister_products 23907` and `/api/recall/23907`. The notice is linked by health mark FR-41-059-003 (FOODIZ FRESH). The recalled onigiri's barcode is not in Open Food Facts, so the recalled list is empty. The plant has 45 products, and there are 45 sisters.\n{\"answer\": 45}\ncalls: 3",
+ "calls": 3,
+ "searches": null,
+ "fetches": null
+}

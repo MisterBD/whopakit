@@ -1,0 +1,14 @@
+{
+ "qid": "V07",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-3",
+ "agent": "a6f12a73b71c93d1c",
+ "seconds": 87.5,
+ "packet_seconds": 874.6,
+ "packet_size": 10,
+ "final": "`/api/recall/4157/rings` gives 3552 products in ring 2 (chili pepper plus cayenne pepper and their kinds). The ring rules list the recalled product as ring 0 and the products of plants FR-72-331-001 and EMB-72331A as ring 1. Recall 1325 names the same two ingredients but its ring 2 is 3545, which shows ring 2 already leaves out those first two groups.\n{\"answer\": 3552}\ncalls: 10",
+ "calls": 10,
+ "searches": null,
+ "fetches": null
+}

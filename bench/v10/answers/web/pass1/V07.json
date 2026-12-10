@@ -1,0 +1,14 @@
+{
+ "qid": "V07",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-1",
+ "agent": "a5877e6867e005729",
+ "seconds": 56.1,
+ "packet_seconds": 560.6,
+ "packet_size": 10,
+ "final": "On Open Food Facts, `ingredients_tags=en:chili-pepper|en:cayenne-pepper` gives a count of 61099 (chili alone is 55284, so the OR works). At FR 72.331.001 (EC or UE) or EMB 72331A, 6 products list chili or cayenne, including the recalled one (search.openfoodfacts.org). 61099 − 6 = 61093. URL: https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper|en:cayenne-pepper\n{\"answer\": 61093}\nsearches: 0, fetches: 4",
+ "calls": null,
+ "searches": 0,
+ "fetches": 4
+}

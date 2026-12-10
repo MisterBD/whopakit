@@ -1,0 +1,14 @@
+{
+ "qid": "Q22",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-2",
+ "agent": "ac570e0dfbfe181b7",
+ "seconds": 44.4,
+ "packet_seconds": 355.0,
+ "packet_size": 8,
+ "final": "I fetched notice 23907 (https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne). It recalls Carrefour le marché Onigiri saumon teriyaki 120 g, GTIN 3523680535589, health mark FR 41 059 003 UE, supplier FOODIZ FRESH. All three Open Food Facts queries for this packager code returned HTTP 503.\nWeb search snippets give conflicting counts for FR 41.059.003 CE: 25 on the France list, 26 and 34 on cached world pages. I could not get a reliable figure.\n{\"answer\": null}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

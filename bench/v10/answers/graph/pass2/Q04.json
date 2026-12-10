@@ -1,0 +1,14 @@
+{
+ "qid": "Q04",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-4",
+ "agent": "ac745eb22df83a90b",
+ "seconds": 34.2,
+ "packet_seconds": 307.5,
+ "packet_size": 9,
+ "final": "/api/product/3450970060455 shows own_recalls [] and likely_recalls []. MCP check_barcode shows recalled false and own_recalls []. The recalls it lists belong to other products of the same plant.\n{\"answer\": \"no\"}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q18",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-1",
+ "agent": "ae1b7e8f8527f10ec",
+ "seconds": 52.5,
+ "packet_seconds": 525.5,
+ "packet_size": 10,
+ "final": "I called /api/recall/17265 (2025-01-29, plant FR-25-155-001) twice, to read the siblings and the dates of their own notices. 8 siblings are marked \"later\", meaning all their notices are dated 2025-02-19 to 2025-02-21. 3560071048877 is left out because its notice 17252 has the same date, 2025-01-29, so it is not later.\n{\"answer\": [\"3760074963249\", \"3324440456669\", \"3324440440361\", \"3350030178024\", \"3324440459257\", \"3324440456362\", \"3596710333288\", \"3324440493008\"]}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

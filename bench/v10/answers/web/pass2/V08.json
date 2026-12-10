@@ -1,0 +1,14 @@
+{
+ "qid": "V08",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-1",
+ "agent": "a3fc2e69a80df49c8",
+ "seconds": 66.1,
+ "packet_seconds": 528.7,
+ "packet_size": 8,
+ "final": "The group is the same as in V04: S.A. GROUPE ALLIANCE (330489311), which is président of Bahier and of Gelae, Huguier Frères, Tradition Frais, Sauvage Viandes, Fineltaa, Berni, Sodeleg, Defial Normival, O'Guste, Nerevia, Maison Mer and others. The Alim'confiance data (dgal.opendatasoft.com) gave only some plant codes: 62.688.002, 55.545.002, 17.300.020, 80.308.001 and 72.331.001. The codes for Defial Normival, Nerevia, O'Guste, Sodeleg and Tradition Frais were not found, so I could not do the count.\n{\"answer\": null}\nsearches: 1, fetches: 3",
+ "calls": null,
+ "searches": 1,
+ "fetches": 3
+}

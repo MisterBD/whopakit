@@ -1,0 +1,14 @@
+{
+ "qid": "Q07",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-2",
+ "agent": "a4c94e354aa3a0647",
+ "seconds": 74.2,
+ "packet_seconds": 742.5,
+ "packet_size": 10,
+ "final": "I called GET /api/product/3261052884407. It lists six additives with risk tiers. E171 (titanium dioxide) and E250 (sodium nitrite) are \"high\". E339 and E452 are \"moderate\". E316 and E330 are \"limited\".\n{\"answer\": [\"E171\", \"E250\"]}\ncalls: 3",
+ "calls": 3,
+ "searches": null,
+ "fetches": null
+}

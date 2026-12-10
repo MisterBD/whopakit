@@ -1,0 +1,14 @@
+{
+ "qid": "V10",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-4",
+ "agent": "ad444a88c24d1d900",
+ "seconds": 103.3,
+ "packet_seconds": 929.4,
+ "packet_size": 9,
+ "final": "The rings for 17265 show an \"oval\" scope: only marks FR-25-155-001 are concerned, and FR-25-041-001 (Coopérative des Monts de Joux) is excluded. The notice says: \"seuls les produits avec l'estampille fr 25-155 001 ce sont concernés\". In the database, this barcode is made at FR-25-041-001.\n{\"answer\": \"no\"}\ncalls: 3",
+ "calls": 3,
+ "searches": null,
+ "fetches": null
+}

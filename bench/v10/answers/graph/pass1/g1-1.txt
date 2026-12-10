@@ -1,0 +1,51 @@
+### Q02
+I called GET /api/product/3760074963249. The product's own RappelConso recalls, matched by barcode, are 17495 (2025-02-20, "saveurs de nos régions morbier") and 17473 (2025-02-19, "jean perrin portions de morbier").
+{"answer": ["17495", "17473"]}
+calls: 2
+
+### Q05
+The same /api/product/3760074963249 response gives the product's nutriscore as "d".
+{"answer": "d"}
+calls: 1
+
+### Q21
+I called /api/recall/23907, which names plant FR-41-059-003 (FOODIZ FRESH), then /api/plant/FR-41-059-003. That plant has exactly 2 recalls: 23907 and 22341.
+{"answer": ["22341"]}
+calls: 2
+
+### Q18
+I called /api/recall/17265 (2025-01-29, plant FR-25-155-001) twice, to read the siblings and the dates of their own notices. 8 siblings are marked "later", meaning all their notices are dated 2025-02-19 to 2025-02-21. 3560071048877 is left out because its notice 17252 has the same date, 2025-01-29, so it is not later.
+{"answer": ["3760074963249", "3324440456669", "3324440440361", "3350030178024", "3324440459257", "3324440456362", "3596710333288", "3324440493008"]}
+calls: 2
+
+### V03
+- **Group and plants:** recall 4157 names FR-72-331-001 (BAHIER), which belongs to GROUPE ALLIANCE. /api/group/fr:330489311 lists 23 plants, and I called /api/plant for each of them.
+- **Plants with these ingredients:** among the other plants, only FR-55-545-002 (chili 20, cayenne 9) and FR-76-159-003 (chili 7) list chili or cayenne. The chili count includes kinds of chili, such as Espelette.
+- **One plant checked by hand:** FR-76-278-001's ingredient list is cut off, so I checked all 26 of its products one by one. None lists chili or cayenne.
+{"answer": ["FR 55.545.002 CE", "FR 76.159.003 CE"]}
+calls: 66
+
+### V04
+I compared the "same group" ring (ring 3) of two recalls that name the same plant, FR-72-331-001. Recall 16781 names no ingredient and gives 570; recall 4154 names chili and cayenne and gives 536. The difference is 34 group products that list them. I checked that none of the 6 chili or cayenne products of FR-72-331-001 is also made at another plant of the group. The split also fits the per-plant counts: 27 at FR-55-545-002 and 7 at FR-76-159-003.
+{"answer": 34}
+calls: 4
+
+### V06
+The "same plant" ring of /api/recall/4157/rings covers FR-72-331-001 plus EMB-72331A, which Open Food Facts gives for the recalled barcode: 247 products, not counting the recalled one. /api/product/3222476757210 shows the same figure (sister_total 247).
+{"answer": 247}
+calls: 4
+
+### V07
+The "same ingredient" ring of 4157's rings is 3552, and it already leaves out the recalled product and the products of both plants. To check this, I looked at recall 4006, which names chili and cayenne but no plant: there the full total is 3558. I found exactly 6 such products at FR-72-331-001 by checking them one by one, and 3558 − 6 = 3552.
+{"answer": 3552}
+calls: 24
+
+### Q01
+/api/product/3760074963249 lists two RappelConso notices that name this barcode: 17495 and 17473.
+{"answer": "yes"}
+calls: 1
+
+### Q24
+I called /api/plant/FR-17-421-007 (LES FUMOIRS DE SAINTONGE). Its 3 brand families are Larnaudie (14 products), Maison Peneau (4) and Petit Navire (1).
+{"answer": ["Larnaudie", "Maison Peneau", "Petit Navire"]}
+calls: 1

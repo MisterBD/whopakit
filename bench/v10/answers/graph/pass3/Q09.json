@@ -1,0 +1,14 @@
+{
+ "qid": "Q09",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-3",
+ "agent": "aa436f9707a034136",
+ "seconds": 38.7,
+ "packet_seconds": 387.4,
+ "packet_size": 10,
+ "final": "Called `/api/product/4056489515876`. It is made at plant FR-25-155-001, which official registers (DGAL list and SIRET) show is run by SA PERRIN VERMOT. Lidl only owns the brand.\n{\"answer\": \"SA PERRIN VERMOT\"}\ncalls: 2 (one was a wasted extra request)",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

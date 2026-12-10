@@ -1,0 +1,14 @@
+{
+ "qid": "Q01",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-1",
+ "agent": "aa412ed29a9e49e83",
+ "seconds": 26.9,
+ "packet_seconds": 268.7,
+ "packet_size": 10,
+ "final": "This reuses the Q05 call to GET /api/product/3760074963249. RappelConso notices 17495 (2025-02-20) and 17473 (2025-02-19) both list GTIN 3760074963249 in their lots.\n{\"answer\": \"yes\"}\ncalls: 0 extra (same call as Q05)",
+ "calls": 0,
+ "searches": null,
+ "fetches": null
+}

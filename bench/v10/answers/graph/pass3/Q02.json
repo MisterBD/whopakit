@@ -1,0 +1,14 @@
+{
+ "qid": "Q02",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-3",
+ "agent": "aa436f9707a034136",
+ "seconds": 38.7,
+ "packet_seconds": 387.4,
+ "packet_size": 10,
+ "final": "Called `/api/product/3760074963249` and `check_barcode`. The Lidl Morbier (plant FR-25-155-001) has two RappelConso notices of its own: 17495 (2025-02-20) and 17473 (2025-02-19). It has no \"likely\" notices.\n{\"answer\": [\"17495\", \"17473\"]}\ncalls: 6 (2 of these were the shared discovery calls: openapi and tools/list)",
+ "calls": 6,
+ "searches": null,
+ "fetches": null
+}

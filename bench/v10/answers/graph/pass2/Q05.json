@@ -1,0 +1,14 @@
+{
+ "qid": "Q05",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-1",
+ "agent": "aa412ed29a9e49e83",
+ "seconds": 26.9,
+ "packet_seconds": 268.7,
+ "packet_size": 10,
+ "final": "I called GET /api/product/3760074963249, a Lidl Morbier made at plant FR-25-155-001. It returns nutriscore = \"d\".\n{\"answer\": \"d\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

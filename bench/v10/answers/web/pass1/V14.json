@@ -1,0 +1,14 @@
+{
+ "qid": "V14",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-2",
+ "agent": "af060f4041ab4a1c9",
+ "seconds": 61.8,
+ "packet_seconds": 618.1,
+ "packet_size": 10,
+ "final": "The RappelConso dataset gives date_publication 2024-11-29T11:22:06 for id 16784 (Blédiner brocolis petits pois riz curry doux 200g, fiche 2024-11-0334).\nhttps://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D16784\n{\"answer\": \"2024-11-29\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

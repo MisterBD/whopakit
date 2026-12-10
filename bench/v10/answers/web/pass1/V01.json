@@ -1,0 +1,14 @@
+{
+ "qid": "V01",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-3",
+ "agent": "a426f808285e9f6e0",
+ "seconds": 54.6,
+ "packet_seconds": 546.1,
+ "packet_size": 10,
+ "final": "Notice 4157 gives the mark FR 72.331.001 CE (https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne). Open Food Facts results tie that mark to Bahier rillettes at Sceaux-sur-Huisne. France 3 (7 Sept 2026) says Bahier is held by the Alliance group of Amiens, which is \"détenu par le groupement de producteurs bovins porcins des Hauts de France, Cobevial\" (https://france3-regions.franceinfo.fr/pays-de-la-loire/sarthe/le-mans/vente-de-bordeau-chesnel-le-groupe-producteur-des-rillettes-bahier-interesse-par-la-reprise-de-l-usine-d-yvre-l-eveque-les-emplois-preserves-3412595.html).\n{\"answer\": \"Cobevial\"}\nsearches: 2, fetches: 3",
+ "calls": null,
+ "searches": 2,
+ "fetches": 3
+}

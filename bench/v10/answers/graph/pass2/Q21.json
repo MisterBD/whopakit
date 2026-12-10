@@ -1,0 +1,14 @@
+{
+ "qid": "Q21",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-3",
+ "agent": "a6f12a73b71c93d1c",
+ "seconds": 87.5,
+ "packet_seconds": 874.6,
+ "packet_size": 10,
+ "final": "`/api/recall/23907` names plant FR-41-059-003 (FOODIZ FRESH). `/api/plant/FR-41-059-003` lists only 2 notices: 23907 and 22341.\n{\"answer\": [\"22341\"]}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

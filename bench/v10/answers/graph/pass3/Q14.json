@@ -1,0 +1,14 @@
+{
+ "qid": "Q14",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-4",
+ "agent": "a90c1803eefa9741b",
+ "seconds": 5.6,
+ "packet_seconds": 50.1,
+ "packet_size": 9,
+ "final": "Called GET /openapi.json, then /api/recall/23907. The notice's health_mark is \"fr 41 059 003 ue\". It maps to plant FR-41-059-003, FOODIZ FRESH in Le Controis-En-Sologne, which /api/plant/FR-41-059-003 confirms.\n{\"answer\": \"FR 41.059.003 UE\"}\ncalls: 3",
+ "calls": 3,
+ "searches": null,
+ "fetches": null
+}

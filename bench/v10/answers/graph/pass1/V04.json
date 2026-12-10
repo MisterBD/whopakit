@@ -1,0 +1,14 @@
+{
+ "qid": "V04",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-1",
+ "agent": "ae1b7e8f8527f10ec",
+ "seconds": 52.5,
+ "packet_seconds": 525.5,
+ "packet_size": 10,
+ "final": "I compared the \"same group\" ring (ring 3) of two recalls that name the same plant, FR-72-331-001. Recall 16781 names no ingredient and gives 570; recall 4154 names chili and cayenne and gives 536. The difference is 34 group products that list them. I checked that none of the 6 chili or cayenne products of FR-72-331-001 is also made at another plant of the group. The split also fits the per-plant counts: 27 at FR-55-545-002 and 7 at FR-76-159-003.\n{\"answer\": 34}\ncalls: 4",
+ "calls": 4,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q25",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-4",
+ "agent": "ac745eb22df83a90b",
+ "seconds": 34.2,
+ "packet_seconds": 307.5,
+ "packet_size": 9,
+ "final": "The plant (YOPLAIT PRODUCTION FRANCE) has 437 products. I ran recall_sister_products on recall 16358 with country Germany: it returned 3 sisters out of 435 checked. I then confirmed that the 2 products recalled by 16358 are not sold in Germany.\n{\"answer\": [\"3329770077003\", \"3329770065482\", \"3450970060455\"]}\ncalls: 4",
+ "calls": 4,
+ "searches": null,
+ "fetches": null
+}

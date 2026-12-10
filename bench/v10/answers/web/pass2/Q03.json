@@ -1,0 +1,14 @@
+{
+ "qid": "Q03",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-2",
+ "agent": "ac570e0dfbfe181b7",
+ "seconds": 44.4,
+ "packet_seconds": 355.0,
+ "packet_size": 8,
+ "final": "I ran a full-text and identification_produits search of the RappelConso dataset for 4056489515876 and for \"massif jurassien\": 0 results. As a check, the same method finds 3250392551063 in notices 17265 and 17473, so it does match barcodes.\nSource: https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records\n{\"answer\": \"no\"}\nsearches: 0, fetches: 2",
+ "calls": null,
+ "searches": 0,
+ "fetches": 2
+}

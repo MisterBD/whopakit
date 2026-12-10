@@ -1,0 +1,14 @@
+{
+ "qid": "Q10",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-3",
+ "agent": "a86dbd1e7a14b40a9",
+ "seconds": 8.5,
+ "packet_seconds": 85.4,
+ "packet_size": 10,
+ "final": "I looked up product 3450970060455. It links to plant FR-72-181-001 in Le Mans, operated by YOPLAIT PRODUCTION FRANCE (part of the YOPLAIT FRANCE group).\n{\"answer\": \"YOPLAIT PRODUCTION FRANCE\"}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

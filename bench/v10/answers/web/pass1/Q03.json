@@ -1,0 +1,14 @@
+{
+ "qid": "Q03",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-3",
+ "agent": "a426f808285e9f6e0",
+ "seconds": 54.6,
+ "packet_seconds": 546.1,
+ "packet_size": 10,
+ "final": "I searched the RappelConso open-data API (https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records) for GTIN 4056489515876 and for \"jurassien\": no match. I also checked the 58 notices that match the plant's mark or \"Perrin\". There are many Jean Perrin and store-brand Morbier recalls from 2025, but none lists this barcode or this product.\n{\"answer\": \"no\"}\nsearches: 0, fetches: 4",
+ "calls": null,
+ "searches": 0,
+ "fetches": 4
+}

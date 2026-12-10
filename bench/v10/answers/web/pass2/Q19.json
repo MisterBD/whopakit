@@ -1,0 +1,14 @@
+{
+ "qid": "Q19",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-2",
+ "agent": "ac570e0dfbfe181b7",
+ "seconds": 44.4,
+ "packet_seconds": 355.0,
+ "packet_size": 8,
+ "final": "Notice 17265 names FR 25.155.001 CE (SA Perrin-Vermot). The Open Food Facts search for emb_codes_tags=fr-25-155-001-ec counts 140 products, but I could read only the first 100; the next page and the Germany filter returned 503. Three products under this code list Germany: 20068073, 3760074963249 and 4056489515876 (from the product fetch in Q12).\nThe recalled barcode 3250392551063 is not under this code in Open Food Facts. The list is possibly incomplete: of the 40 products I could not read, I only know about 4056489515876.\n{\"answer\": [\"20068073\", \"3760074963249\", \"4056489515876\"]}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

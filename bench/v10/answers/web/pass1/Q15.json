@@ -1,0 +1,14 @@
+{
+ "qid": "Q15",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-3",
+ "agent": "a426f808285e9f6e0",
+ "seconds": 54.6,
+ "packet_seconds": 546.1,
+ "packet_size": 10,
+ "final": "Notice 23907 gives the mark \"FR 41 059 003 UE\" and names FOODIZ FRESH only as supplier (https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne). In search results, the Open Food Facts page for code FR 41.059.003 CE names the establishment as MARCO POLO FOODS, 1 rue Nicolas Appert, 41700 Le Controis-en-Sologne (Contres). The page itself returned 503 when fetched, so I could not open it directly.\n{\"answer\": \"Marco Polo Foods\"}\nsearches: 1, fetches: 2",
+ "calls": null,
+ "searches": 1,
+ "fetches": 2
+}

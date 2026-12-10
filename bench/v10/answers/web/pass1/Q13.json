@@ -1,0 +1,14 @@
+{
+ "qid": "Q13",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-4",
+ "agent": "ac3b5335cc46879ee",
+ "seconds": 76.1,
+ "packet_seconds": 684.8,
+ "packet_size": 9,
+ "final": "The recall page (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) shows publication on 29/01/2025. The dataset timestamp is 2025-01-29T12:18:29+00:00.\n{\"answer\": \"2025-01-29\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

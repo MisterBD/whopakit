@@ -1,0 +1,14 @@
+{
+ "qid": "Q17",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-2",
+ "agent": "ae00aeedffe008cf9",
+ "seconds": 10.3,
+ "packet_seconds": 103.5,
+ "packet_size": 10,
+ "final": "GET /openapi.json, then /api/recall/17265 twice. The notice names plant FR-25-155-001 (SA PERRIN VERMOT). It lists 142 sibling products, and `sibling_totals.before` = 7. I checked each of the 7 against its own RappelConso dates: 9161 (2023-01-25), 17214 (2025-01-24, on three products), 17256 (2025-01-28), 17239 (2025-01-28) and 17252 (2025-01-29). All fall on or before 2025-01-29.\n{\"answer\": 7}\ncalls: 3",
+ "calls": 3,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q17",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-3",
+ "agent": "a937eeb9c2e1e9d59",
+ "seconds": 59.8,
+ "packet_seconds": 478.5,
+ "packet_size": 8,
+ "final": "I queried the RappelConso dataset on data.economie.gouv.fr (rappelconso-v2-gtin-espaces) for that health mark or \"perrin\", published up to 29/01/2025, and matched the GTINs against the 146 OFF products. Seven match:\n- 3564709172415 (notice 9161)\n- 3324440470863, 3324440440736 and 3324440440934 (notice 17214)\n- 3222475755354 (notice 17239)\n- 3324440338316 (notice 17256)\n- 3560071048877 (notice 17252)\n{\"answer\": 7}\nsearches: 0, fetches: 4",
+ "calls": null,
+ "searches": 0,
+ "fetches": 4
+}

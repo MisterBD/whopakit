@@ -1,0 +1,39 @@
+### V07
+I opened notice 4157 (https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne): GTIN 3222476757210, health mark FR 72.331.001 CE. Open Food Facts gives that barcode the codes EMB 72331A and FR 72.331.001 CE. Open Food Facts files cayenne pepper apart from chili pepper, so I searched for either one (https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper|en:cayenne-pepper): 61,099 products. 6 of them carry one of those two plant codes, the recalled product included. 61,099 - 6 = 61,093. The live count can drift a little.
+{"answer": 61093}
+searches: 0, fetches: 5
+
+### Q01
+I queried the RappelConso dataset on data.economie.gouv.fr (rappelconso-v2-gtin-espaces) for 3760074963249. It appears in two notices, both from February 2025 over E. coli STEC.
+{"answer": "yes"}
+searches: 0, fetches: 1
+
+### V05
+Notice 1674 (https://rappel.conso.gouv.fr/fiche-rappel/1674/Interne) gives the reason as "Présence d'oxyde d'éthylène dans une matière première (caroube)". Caroube is carob, also called locust bean gum (E410).
+{"answer": "carob (caroube, locust bean gum, E410)"}
+searches: 0, fetches: 1
+
+### V12
+The Open Food Facts API for 8718452637508 gives the code "IT T616G CE", the plant in Casalino (Novara). Il Fatto Alimentare's August 2026 gorgonzola recall (https://ilfattoalimentare.it/richiamo-gorgonzola-dop.html) names the maker of the IT T616G plant as Granarolo Spa. Open Food Facts itself shows no company name for that code.
+{"answer": "Granarolo"}
+searches: 1, fetches: 5
+
+### Q20
+Notice 8761 (https://rappel.conso.gouv.fr/fiche-rappel/8761/Interne): GTIN 3292070009602, plant FR 14.712.042 CE. I searched Open Food Facts for plant codes fr-14-712-042-ec or -ue with milk among the allergens: 112 products over 2 pages. The recalled barcode is not among them. Open Food Facts' allergen list leaves out "may contain" traces.
+{"answer": ["3292070005178","3292070007905","3292070005147","3245412956515","3292070005154","3292070000036","3292070007912","3292070000029","3292070009954","3292070005185","3292070009961","3292070010684","3292070001026","3560071010508","3292070010325","3292070011261","3292070004898","3596710466818","3292070009473","3270190026761","3292070010691","3292070010813","3292070010240","3292070009275","3292070101368","3292070004010","3292070004775","3292070010448","3245412934452","3596710467822","20533465","3292070100514","3292070010264","4056489727378","20379070","3292070101696","3292070007639","3292070100156","3292070004782","3292070006151","3263856482414","3292070101344","3292070100958","3560071542863","3292070003655","3292070005291","3560071541941","3257981175624","3263856481714","20085551","3292070100521","3292070101832","3292070010868","3292070006502","3560071541958","3292070009855","3292070009978","3292070009336","3222472481720","3263859731915","3292070009008","3292070009039","3292070004683","3292070009343","3292070004416","3292070005253","3292070009374","3257980670847","3292070006038","3292070006045","3292070009138","3439496601311","3292070009800","3257980670854","3292070006793","3292070006908","3292070005314","3292070009619","3292070006496","3292070001514","3292070003204","3292070003563","3292070006175","3292070006335","3292070008728","3222473119509","3256224760887","3292070005284","3292070000418","3292070001750","3292070003709","3292070003716","3292070003808","3292070004096","3292070004430","3292070005772","3292070005789","3292070006076","3292070006137","3292070006717","3292070007479","3292070008032","3292070008186","3292070008254","3292070008308","3292070008711","3292070008766","3701082520000","3701082520161","8480017098016","3292070446858","3292070010998"]}
+searches: 0, fetches: 5
+
+### Q02
+The data.economie.gouv.fr RappelConso dataset returns exactly 2 records for this GTIN: id 17473 (Jean Perrin "Morbier 45 jours", 19/02/2025) and id 17495 (Saveurs de nos Régions Morbier 250 g, 20/02/2025).
+{"answer": ["17473", "17495"]}
+searches: 0, fetches: 1
+
+### Q22
+Notice 23907 (https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne): Onigiri saumon teriyaki, GTIN 3523680535589, plant FR 41 059 003 UE. Open Food Facts lists 52 products with plant code fr-41-059-003-ec or -ue, the recalled one included, which leaves 51.
+{"answer": 51}
+searches: 0, fetches: 2
+
+### Q18
+Notice 17265 (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) is from 29/01/2025, plant FR 25.155.001 CE (Perrin-Vermot), and Open Food Facts lists 145 products from that plant. Only 3760074963249 is confirmed: all its notices (17473, 17495) came later. Notices from 24-28/01/2025 (e.g. 17213, 17256) may also cover the other candidates in 17473 or 17488, but my fetch budget ran out before I could read them.
+{"answer": null}
+searches: 2, fetches: 5

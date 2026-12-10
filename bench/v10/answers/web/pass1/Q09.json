@@ -1,0 +1,14 @@
+{
+ "qid": "Q09",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-3",
+ "agent": "a426f808285e9f6e0",
+ "seconds": 54.6,
+ "packet_seconds": 546.1,
+ "packet_size": 10,
+ "final": "Open Food Facts gives this product the health mark FR 25.155.001 CE (Cléron, Doubs) (https://world.openfoodfacts.org/api/v2/product/4056489515876.json). RappelConso notice 17265 names \"SA PERRIN-VERMOT\" as the maker for that same mark (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne).\n{\"answer\": \"Perrin-Vermot\"}\nsearches: 1, fetches: 1",
+ "calls": null,
+ "searches": 1,
+ "fetches": 1
+}

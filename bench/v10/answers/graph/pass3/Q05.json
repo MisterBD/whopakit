@@ -1,0 +1,14 @@
+{
+ "qid": "Q05",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-2",
+ "agent": "a4c94e354aa3a0647",
+ "seconds": 74.2,
+ "packet_seconds": 742.5,
+ "packet_size": 10,
+ "final": "Same GET /api/product/3760074963249 call as Q01: nutriscore is \"d\".\n{\"answer\": \"d\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

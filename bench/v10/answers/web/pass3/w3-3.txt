@@ -1,0 +1,39 @@
+### V10
+I fetched the RappelConso notice (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne). It recalls the Petit Prix Morbier, GTIN 3250392551063, but it says only packs stamped FR 25.155.001 CE are included. A pack marked FR 25.041.001 CE comes from a different plant, so it is not covered.
+{"answer": "no"}
+searches: 0, fetches: 1
+
+### Q09
+Open Food Facts lists 4056489515876 (Lidl, Mont du Massif Jurassien) with health mark FR 25.155.001 CE (https://world.openfoodfacts.org/api/v2/product/4056489515876.json). RappelConso notice 17265 names SA Perrin-Vermot (Fromagerie Jean Perrin) as the maker under that same mark (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne).
+{"answer": "SA Perrin-Vermot"}
+searches: 0, fetches: 1
+
+### V14
+The notice page and the RappelConso dataset agree: notice 16784 is reference 2024-11-0334, with date_publication 2024-11-29T11:22:06+00:00 (https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D16784).
+{"answer": "2024-11-29"}
+searches: 0, fetches: 2
+
+### V02
+Wikipedia says: "Président is a French dairy brand owned by Lactalis of Laval, Mayenne" (https://en.wikipedia.org/wiki/Président_(brand)).
+{"answer": "Lactalis"}
+searches: 0, fetches: 1
+
+### Q19
+Notice 17265 names plant FR 25.155.001 CE (SA Perrin-Vermot). I searched Open Food Facts for that health mark (142 products in all), then kept only those sold in Germany (https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ce&countries_tags_en=germany). Three products came back, and none of them is the recalled 3250392551063: 20068073 (Morbier au lait cru, Lidl), 3760074963249 (Morbier, Lidl) and 4056489515876 (Mont du Massif Jurassien, Lidl).
+{"answer": ["20068073", "3760074963249", "4056489515876"]}
+searches: 0, fetches: 3
+
+### V08
+Notice 4157 is for GTIN 3222476757210 from plant FR 72.331.001 CE in Sceaux-sur-Huisne, which is run by BAHIER (SIREN 333296044). The official company register (recherche-entreprises.api.gouv.fr) gives S.A. GROUPE ALLIANCE (SIREN 330489311, Amiens) as Bahier's président, and it also presides over ALLIANCE TERROIRS (SIREN 889625893). My budget ran out before I could list every plant of the group and count and filter its Open Food Facts products, so I don't know the number.
+{"answer": null}
+searches: 1, fetches: 4
+
+### V13
+News pages confirm that Jumbo recalled Gorgonzola Dolce with EAN 8718452637508 on 26/08/2026 because of Listeria (https://www.productwaarschuwing.nl/2026/08/terugroepactie-jumbo-gorgonzola-dulce, which credits Jumbo as its source). I could not reach any official authority notice: the NVWA pages I tried returned 404, and AFSCA showed a captcha. So I can't say which countries' authorities published it.
+{"answer": null}
+searches: 2, fetches: 5
+
+### Q14
+The notice page and the RappelConso dataset (reference 2026-10-0235) both give the health mark as "FR 41 059 003 UE", for supplier FOODIZ FRESH (https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=numero_fiche%3D%222026-10-0235%22). I added the dots to match the example format. The notice itself writes it with spaces.
+{"answer": "FR 41.059.003 UE"}
+searches: 0, fetches: 3

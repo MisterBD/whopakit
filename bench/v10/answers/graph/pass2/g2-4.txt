@@ -1,0 +1,44 @@
+### Q15
+I fetched recall 23907. It names health mark FR 41.059.003 UE, which is plant FR-41-059-003 "FOODIZ FRESH" in Le Controis-En-Sologne. The plant record and the MCP plant_profile both give the operator company as FOODIZ FRESH, in group FOODIZ SOLUTIONS (chain: FOODIZ FRESH, then FOODIZ SOLUTIONS).
+{"answer": "FOODIZ FRESH"}
+calls: 5
+
+### V03
+The group is GROUPE ALLIANCE, which has 23 plants. I checked each plant's sensitive-ingredient list; these counts already include kinds of an ingredient (I checked this with a plant that only uses Espelette pepper). Only two other plants list chili or cayenne pepper: FR-55-545-002 (chili 20, cayenne 9) and FR-76-159-003 (chili 7). FR-76-278-001's list was cut off at 15 entries, so I checked all 26 of its products one by one and found no chili or cayenne. The other group plants have none.
+{"answer": ["FR 55.545.002 CE", "FR 76.159.003 CE"]}
+calls: 62
+
+### Q04
+/api/product/3450970060455 shows own_recalls [] and likely_recalls []. MCP check_barcode shows recalled false and own_recalls []. The recalls it lists belong to other products of the same plant.
+{"answer": "no"}
+calls: 2
+
+### V01
+Recall 4157 names FR 72.331.001 CE, plant BAHIER, operated by company BAHIER. The plant_profile chain is BAHIER, then GROUPE ALLIANCE. /api/group/fr:330489311 puts GROUPE ALLIANCE at depth 0, the top of the chain.
+{"answer": "GROUPE ALLIANCE"}
+calls: 4
+
+### V11
+The other_notices of recall 17265 (same plant, 33 notices) include non-French notices from CH (BLV), IT (Ministero della Salute), IS (MAST), NO (Mattilsynet) and ES (AESAN). A Slovenian notice is also attached to the plant, but only through a barcode: it has no health mark, so it does not name the plant.
+{"answer": ["Switzerland", "Italy", "Iceland", "Norway", "Spain"]}
+calls: 5
+
+### Q13
+/api/recall/17265 gives date 2025-01-29 for "petit prix morbier aop lait cru 180g".
+{"answer": "2025-01-29"}
+calls: 1
+
+### V02
+/api/brand/president gives brand owner company GROUPE LACTALIS. Its group_name is "B.S.A (holding of Groupe Lactalis)", from Wikidata P749.
+{"answer": "Groupe Lactalis (B.S.A holding)"}
+calls: 1
+
+### V06
+/api/product/3222476757210 gives two plants, FR-72-331-001 and EMB-72331A, and sister_total 247. recall_rings ring 1 ("other products" at those plants) also counts 247 products.
+{"answer": 247}
+calls: 5
+
+### Q25
+The plant (YOPLAIT PRODUCTION FRANCE) has 437 products. I ran recall_sister_products on recall 16358 with country Germany: it returned 3 sisters out of 435 checked. I then confirmed that the 2 products recalled by 16358 are not sold in Germany.
+{"answer": ["3329770077003", "3329770065482", "3450970060455"]}
+calls: 4

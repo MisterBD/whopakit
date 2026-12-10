@@ -1,0 +1,14 @@
+{
+ "qid": "Q19",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-3",
+ "agent": "a074d485c595102e6",
+ "seconds": 36.3,
+ "packet_seconds": 290.4,
+ "packet_size": 8,
+ "final": "Notice 17265 names plant FR 25.155.001 CE (SA Perrin-Vermot). I searched Open Food Facts for that health mark (142 products in all), then kept only those sold in Germany (https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ce&countries_tags_en=germany). Three products came back, and none of them is the recalled 3250392551063: 20068073 (Morbier au lait cru, Lidl), 3760074963249 (Morbier, Lidl) and 4056489515876 (Mont du Massif Jurassien, Lidl).\n{\"answer\": [\"20068073\", \"3760074963249\", \"4056489515876\"]}\nsearches: 0, fetches: 3",
+ "calls": null,
+ "searches": 0,
+ "fetches": 3
+}

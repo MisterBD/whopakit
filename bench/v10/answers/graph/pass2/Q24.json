@@ -1,0 +1,14 @@
+{
+ "qid": "Q24",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-2",
+ "agent": "ae4bd40591145f785",
+ "seconds": 13.6,
+ "packet_seconds": 135.6,
+ "packet_size": 10,
+ "final": "I called `/api/plant/FR-17-421-007` (LES FUMOIRS DE SAINTONGE, Saujon). It lists 3 brand families: Larnaudie (14 products), Maison Peneau (4) and Petit Navire (1).\n{\"answer\": [\"Larnaudie\", \"Maison Peneau\", \"Petit Navire\"]}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

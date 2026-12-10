@@ -1,0 +1,14 @@
+{
+ "qid": "Q02",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-1",
+ "agent": "ae1b7e8f8527f10ec",
+ "seconds": 52.5,
+ "packet_seconds": 525.5,
+ "packet_size": 10,
+ "final": "I called GET /api/product/3760074963249. The product's own RappelConso recalls, matched by barcode, are 17495 (2025-02-20, \"saveurs de nos régions morbier\") and 17473 (2025-02-19, \"jean perrin portions de morbier\").\n{\"answer\": [\"17495\", \"17473\"]}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

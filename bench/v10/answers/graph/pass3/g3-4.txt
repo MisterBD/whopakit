@@ -1,0 +1,44 @@
+### Q14
+Called GET /openapi.json, then /api/recall/23907. The notice's health_mark is "fr 41 059 003 ue". It maps to plant FR-41-059-003, FOODIZ FRESH in Le Controis-En-Sologne, which /api/plant/FR-41-059-003 confirms.
+{"answer": "FR 41.059.003 UE"}
+calls: 3
+
+### Q11
+Called /api/product/4337256240260 (Hähnchen Schnitzel, brands ja! and Rewe). Its plant is DE-NW-20028, Tillman's Convenience GmbH, in the town of Rheda-Wiedenbrück.
+{"answer": "Rheda-Wiedenbrück"}
+calls: 1
+
+### V01
+Called /api/recall/4157. Its health mark is "fr 72.331.001 ce", which is plant FR-72-331-001, operated by BAHIER. The groups field puts BAHIER in group fr:330489311, GROUPE ALLIANCE. /api/group/fr:330489311 shows GROUPE ALLIANCE at depth 0, so it is the top of the chain.
+{"answer": "GROUPE ALLIANCE"}
+calls: 3
+
+### V09
+Called /api/product/3250392551063 (Morbier aop fe 180g, Petit Prix). Open Food Facts links this barcode to plant FR-25-041-001, COOPERATIVE DES MONTS DE JOUX in Bannans. The notice itself names a different plant, FR 25.155.001 CE.
+{"answer": "FR 25.041.001 CE"}
+calls: 1
+
+### Q17
+From the siblings of /api/recall/17265 (plant FR-25-155-001): sibling_totals gives before=7 and later=8. The 7 "before" products have RappelConso notices dated 2023-01-25 to 2025-01-29. That includes notice 17252, dated 2025-01-29, the same day as 17265, so it counts as "on or before".
+{"answer": 7}
+calls: 1
+
+### Q06
+Called /api/product/3329770077003 (Skyr nature 0%, Yoplait). It reads nova=1.
+{"answer": 1}
+calls: 1
+
+### Q13
+Called /api/recall/17265. The recall date is 2025-01-29.
+{"answer": "2025-01-29"}
+calls: 1
+
+### Q16
+The notice's plant is FR-25-155-001, SA PERRIN VERMOT in Cleron. /api/plant/FR-25-155-001 gives products=142, and the recall's siblings list has 142 distinct barcodes. The recalled barcode is not among them, because Open Food Facts links it to FR-25-041-001.
+{"answer": 142}
+calls: 1
+
+### Q03
+/api/product/4056489515876 (Mont du Massif Jurassien, Lidl) returns empty own_recalls and likely_recalls. /api/search on the barcode returns nothing. Its plant, FR-25-155-001, has had recalls, but none names this barcode.
+{"answer": "no"}
+calls: 2

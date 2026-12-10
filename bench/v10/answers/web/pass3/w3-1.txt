@@ -1,0 +1,44 @@
+### Q08
+I fetched the Open Food Facts product API for 3760074963249 (https://world.openfoodfacts.org/api/v2/product/3760074963249.json). It is the Lidl "Morbier" with packager code FR 25.155.001 CE, made in Cléron, France.
+{"answer": "FR 25.155.001 CE"}
+searches: 0, fetches: 1
+
+### Q25
+The Open Food Facts search endpoints returned 503. Search-a-licious (search.openfoodfacts.org) lists 439 products with fr-72-181-001-ec (Yoplait, Le Mans), but a query filtered on Germany returned 400, so I could not get a full list. A search limited to de.openfoodfacts.org found one product tagged as sold in France and Germany: ECO+ Crème Fraîche Épaisse 15%, 3450970060455 (https://de.openfoodfacts.org/produkt/3450970060455). This list may be incomplete.
+{"answer": ["3450970060455"]}
+searches: 2, fetches: 5
+
+### Q23
+I queried the RappelConso V2 dataset (data.economie.gouv.fr, rappelconso-v2-gtin-espaces), grouping on marque_salubrite. 29 notices carry this mark in the health-mark field, written four ways: "fr 25 155 001 ce" ×15, "fr 25.155.001 ce" ×12, "fr-25-155-001 ce" ×1, "fr25155001ce" ×1. Six more notices have FR 59.343.030 CE as their own mark but name "fabricant Jean Perrin (FR 25.155.001 CE)" in the recall reason. That makes 35 notices that name the plant. If only the health-mark field counts, the answer is 29.
+{"answer": 35}
+searches: 0, fetches: 5
+
+### Q12
+Product 4056489515876, Lidl's "Mont du Massif Jurassien", has emb_codes FR 25.155.001 CE (https://world.openfoodfacts.org/api/v2/product/4056489515876.json). The Morbier 3760074963249 has the same code (Q08), so both come from the same plant.
+{"answer": "yes"}
+searches: 0, fetches: 1
+
+### V04
+- **The plant and its group:** Notice 4157 recalls barcode 3222476757210, with health mark FR 72.331.001 CE. That is Bahier at Sceaux-sur-Huisne, which belongs to Groupe Alliance, owned by the Cobevial cooperative in Amiens (France 3, 7 Sep 2026; apfinfo 2009 blog).
+- **Other group plants:**
+  - FR 72.080.007 at Cherré-Au: Charcuterie du Moulin, a Bahier subsidiary. A Bahier-brand product carries this code.
+  - FR 76.400.001 CE: Défial Normival.
+- **Result:** A search-a-licious query for ingredients_tags en:chili-pepper or en:cayenne-pepper on these codes finds one product at a group plant other than Bahier's: 3560071431778, Carrefour Extra "Rillettes de Poulet Pimentées", coded FR 72.080.007 UE and FR 72.331.001 CE.
+- **Caveat:** Bordeau Chesnel (FR 72.386.002 CE, product 3024720027748) is still only in exclusive negotiations with Alliance (actualite-business.fr, Sep 2026), so I left it out. Counting it would make the answer 2.
+{"answer": 1}
+searches: 2, fetches: 5
+
+### V03
+Same research as V04, using the search-a-licious ingredient-tag query (https://search.openfoodfacts.org/search). The only other Groupe Alliance plant with a chili or cayenne product is FR 72.080.007 (Charcuterie du Moulin, Cherré-Au), which appears on the product as UE. Défial Normival (FR 76.400.001 CE) has none. Bordeau Chesnel (FR 72.386.002 CE) is left out because the takeover had not closed.
+{"answer": ["FR 72.080.007 CE"]}
+searches: 2, fetches: 5
+
+### V06
+Open Food Facts gives EMB 72331A and FR 72.331.001 CE for the recalled barcode 3222476757210; both are the same Bahier plant. A search-a-licious query on emb_codes_tags fr-72-331-001-ec, fr-72-331-001-ue or emb-72331a returns 263 distinct barcodes (exact count), including the recalled one (https://search.openfoodfacts.org/search). That leaves 262 other products.
+{"answer": 262}
+searches: 2, fetches: 3
+
+### Q15
+RappelConso V2 record id 23907 (fiche 2026-10-0235, "onigiri saumon teriyaki 120g", Carrefour Le Marché) gives health mark FR 41.059.003 UE and the note "nom du fournisseur: foodiz fresh". FR 41.059.003 is a sushi plant at Contres / Le Controis-en-Sologne. Foodiz Fresh (formerly Marco Polo Foods, SIREN 421528605) operates there (pappers.fr, annuaire-entreprises.data.gouv.fr).
+{"answer": "Foodiz Fresh"}
+searches: 2, fetches: 2

@@ -1,0 +1,14 @@
+{
+ "qid": "Q19",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-2",
+ "agent": "ae4bd40591145f785",
+ "seconds": 13.6,
+ "packet_seconds": 135.6,
+ "packet_size": 10,
+ "final": "I called `/api/recall/17265`. The notice names plant FR-25-155-001, which has 142 sister products. The recalled barcode 3250392551063 is not among them. Three sisters have Germany in sold_in.\n{\"answer\": [\"3760074963249\", \"20068073\", \"4056489515876\"]}\ncalls: 2\n\n### Q03 / Q12 note\nNone.",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

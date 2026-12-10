@@ -1,0 +1,14 @@
+{
+ "qid": "V08",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-3",
+ "agent": "aa436f9707a034136",
+ "seconds": 38.7,
+ "packet_seconds": 387.4,
+ "packet_size": 10,
+ "final": "- **Group and plants:** The notice names BAHIER (FR-72-331-001), part of GROUPE ALLIANCE. The group has 23 plants, but 2 of them (FR-14-762-106 and FR-32-013-020) are tied to the group only by a name match, not by a register, so I left them out.\n- **Products:** The other plants' products, minus those at FR-72-331-001 and EMB-72331A (the plants given for the recalled barcode), leave 570 products. Product-level ingredient checks removed 34 that list chili or cayenne pepper.\n- **Result:** That leaves 536, which equals the API's strict ring-3 count. Two products have 15- and 16-digit barcodes that the product route cannot look up; the match with the ring count is what tells me they contain no chili.\n{\"answer\": 536}\ncalls: about 31 curl commands. Many of them requested several pages at once (one curl with a list of URLs), about 1,250 requests in total.",
+ "calls": null,
+ "searches": null,
+ "fetches": null
+}

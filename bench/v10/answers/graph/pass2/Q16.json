@@ -1,0 +1,14 @@
+{
+ "qid": "Q16",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-3",
+ "agent": "a6f12a73b71c93d1c",
+ "seconds": 87.5,
+ "packet_seconds": 874.6,
+ "packet_size": 10,
+ "final": "`/api/recall/17265` names plant FR-25-155-001, with 142 sister products. Open Food Facts puts the recalled barcode 3250392551063 at a different plant (FR-25-041-001), and it is not among the 142, so nothing needs subtracting.\n{\"answer\": 142}\ncalls: 3",
+ "calls": 3,
+ "searches": null,
+ "fetches": null
+}

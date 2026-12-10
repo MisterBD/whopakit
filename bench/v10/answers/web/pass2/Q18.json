@@ -1,0 +1,14 @@
+{
+ "qid": "Q18",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-1",
+ "agent": "a3fc2e69a80df49c8",
+ "seconds": 66.1,
+ "packet_seconds": 528.7,
+ "packet_size": 8,
+ "final": "Notice 17265 is the Petit Prix Morbier AOP, barcode 3250392551063, plant FR 25.155.001 CE (SA Perrin-Vermot), published 2025-01-29 12:18. Open Food Facts lists 142 products under the emb code fr-25-155-001-ec (both pages fetched). I pulled every RappelConso V2 notice for that plant from data.economie.gouv.fr, then ran one query on the 8 barcodes that came out. Their only notices are 17231, 17467, 17471, 17473, 17488, 17495 and 17508, all published between 2025-01-31 and 2025-02-21. Products that also had an earlier notice are left out (for example 3564709172415, 3222475755354, 3560071048877 and 3324440338316).\n{\"answer\": [\"3350030178024\", \"3324440493008\", \"3596710333288\", \"3324440440361\", \"3324440456362\", \"3760074963249\", \"3324440456669\", \"3324440459257\"]}\nsearches: 0, fetches: 5",
+ "calls": null,
+ "searches": 0,
+ "fetches": 5
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "V14",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-3",
+ "agent": "aa436f9707a034136",
+ "seconds": 38.7,
+ "packet_seconds": 387.4,
+ "packet_size": 10,
+ "final": "Called `/api/recall/16784`. It gives date 2024-11-29 for \"bledina blediner brocolis petits pois et riz eu curry doux 200g\".\n{\"answer\": \"2024-11-29\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

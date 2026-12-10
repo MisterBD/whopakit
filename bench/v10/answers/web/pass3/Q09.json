@@ -1,0 +1,14 @@
+{
+ "qid": "Q09",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-3",
+ "agent": "a074d485c595102e6",
+ "seconds": 36.3,
+ "packet_seconds": 290.4,
+ "packet_size": 8,
+ "final": "Open Food Facts lists 4056489515876 (Lidl, Mont du Massif Jurassien) with health mark FR 25.155.001 CE (https://world.openfoodfacts.org/api/v2/product/4056489515876.json). RappelConso notice 17265 names SA Perrin-Vermot (Fromagerie Jean Perrin) as the maker under that same mark (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne).\n{\"answer\": \"SA Perrin-Vermot\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

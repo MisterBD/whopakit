@@ -1,0 +1,14 @@
+{
+ "qid": "Q22",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-2",
+ "agent": "ae4bd40591145f785",
+ "seconds": 13.6,
+ "packet_seconds": 135.6,
+ "packet_size": 10,
+ "final": "I fetched `/api/recall/23907`, its rings, the plant FR-41-059-003 (FOODIZ FRESH, Le Controis-En-Sologne) and `check_barcode` over MCP. The plant has 45 distinct barcodes. The notice's own barcode is not in the graph: `recalled` is empty and ring 0 holds 0 products, so there is nothing to subtract. One caveat: the plant does list a Carrefour \"Onigiri saumon teriyaki\" (3523680507999), but the API does not tie that barcode to the notice (its own_recalls is empty and recalled is false). If that is in fact the recalled pack, the count would be 44.\n{\"answer\": 45}\ncalls: 10",
+ "calls": 10,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,43 @@
+{
+ "start": "2026-12-09T23:49:21.962Z",
+ "end": "2026-12-09T23:58:10.642Z",
+ "seconds": 528.7,
+ "tools": {
+  "ToolSearch": 1,
+  "WebFetch": 23,
+  "WebSearch": 2
+ },
+ "web_searches": 2,
+ "web_fetches": 23,
+ "issues": [],
+ "queries": [
+  "\"72.331.001\" rillettes",
+  "\"Defial Normival\" OR \"Nerevia\" OR \"O'Guste\" OR \"Sodeleg\" OR \"Tradition Frais\" agrément \"FR\" \"CE\" code emballeur"
+ ],
+ "fetched": [
+  "https://world.openfoodfacts.org/api/v2/product/3329770077003.json?fields=product_name,nova_group,brands,ingredients_text",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=numero_fiche%3D%2223-0001%22&limit=1",
+  "https://rappel.conso.gouv.fr/fiche-rappel/1674/Interne",
+  "https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne",
+  "https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne",
+  "https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D23907&limit=1",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ec&fields=code,product_name,brands,emb_codes&page_size=200",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,date_publication,libelle,marque_produit,marque_salubrite,identification_produits&where=search(marque_salubrite,%2225%22)%20and%20search(marque_salubrite,%22155%22)&order_by=date_publication&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,date_publication,libelle,marque_produit,marque_salubrite,identification_produits&where=(search(marque_salubrite,%2225.155.001%22)%20or%20%22perrin%22)%20and%20not%20search(marque_salubrite,%22155%22)&order_by=date_publication&limit=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ec&fields=code,product_name,brands&page_size=100&page=2",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,date_publication,libelle,marque_produit&where=%223350030178024%22%20or%20%223324440493008%22%20or%20%223596710333288%22%20or%20%223324440440361%22%20or%20%223324440456362%22%20or%20%223760074963249%22%20or%20%223324440456669%22%20or%20%223324440459257%22&order_by=date_publication&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,date_publication,libelle,marque_produit,marque_salubrite&where=search(identification_produits,%223760074963249%22)&limit=20",
+  "https://world.openfoodfacts.org/api/v2/product/4056489515876.json?fields=product_name,brands,emb_codes,manufacturing_places,origins,labels",
+  "https://world.openfoodfacts.org/api/v2/product/3523680535589.json?fields=product_name,brands,emb_codes,emb_codes_tags,manufacturing_places",
+  "https://recherche-entreprises.api.gouv.fr/search?q=rillettes%20bahier&per_page=10",
+  "https://recherche-entreprises.api.gouv.fr/search?q=bahier&code_postal=72160&per_page=10",
+  "https://recherche-entreprises.api.gouv.fr/search?q=groupe%20alliance&departement=72&per_page=25",
+  "https://recherche-entreprises.api.gouv.fr/search?q=groupe%20alliance&section_activite_principale=C&per_page=25",
+  "https://recherche-entreprises.api.gouv.fr/search?q=groupe%20alliance&section_activite_principale=C&per_page=25&page=2",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/export_alimconfiance/records?select=siret,agrement,app_libelle_etablissement,libelle_commune&group_by=siret,agrement,app_libelle_etablissement,libelle_commune&where=startswith(siret,%22313151466%22)%20or%20startswith(siret,%22582880225%22)%20or%20startswith(siret,%22508905122%22)%20or%20startswith(siret,%22392561551%22)%20or%20startswith(siret,%22332025121%22)%20or%20startswith(siret,%22347714388%22)%20or%20startswith(siret,%22383881612%22)%20or%20startswith(siret,%22306044306%22)%20or%20startswith(siret,%22402574560%22)%20or%20startswith(siret,%22333296044%22)%20or%20startswith(siret,%22323824474%22)%20or%20startswith(siret,%22381589498%22)%20or%20startswith(siret,%22721920056%22)%20or%20startswith(siret,%22517657243%22)%20or%20startswith(siret,%22889625893%22)&limit=100",
+  "https://dgal.opendatasoft.com/api/explore/v2.1/catalog/datasets/export_alimconfiance/records?select=siret,agrement,app_libelle_etablissement,libelle_commune&group_by=siret,agrement,app_libelle_etablissement,libelle_commune&where=startswith(siret,%22313151466%22)%20or%20startswith(siret,%22582880225%22)%20or%20startswith(siret,%22508905122%22)%20or%20startswith(siret,%22392561551%22)%20or%20startswith(siret,%22332025121%22)%20or%20startswith(siret,%22347714388%22)%20or%20startswith(siret,%22383881612%22)%20or%20startswith(siret,%22306044306%22)%20or%20startswith(siret,%22402574560%22)%20or%20startswith(siret,%22333296044%22)%20or%20startswith(siret,%22323824474%22)%20or%20startswith(siret,%22381589498%22)%20or%20startswith(siret,%22721920056%22)%20or%20startswith(siret,%22517657243%22)%20or%20startswith(siret,%22889625893%22)&limit=100",
+  "https://dgal.opendatasoft.com/api/explore/v2.1/catalog/datasets?limit=50&select=dataset_id,metas.default.title,fields.name"
+ ],
+ "packet": "w2-1"
+}

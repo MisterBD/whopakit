@@ -1,0 +1,14 @@
+{
+ "qid": "V04",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-1",
+ "agent": "a5877e6867e005729",
+ "seconds": 56.1,
+ "packet_seconds": 560.6,
+ "packet_size": 10,
+ "final": "On search.openfoodfacts.org, chili or cayenne products at the group plants I could identify: 7 at FR 76.159.003 CE (Paillard tripes under Paillard, Monoprix, Carrefour/Reflets de France and Auchan brands), and none at the Guèze or Oberti codes. One more product at FR 81.003.003 is not counted because I could not tie that plant to the group. Low confidence, because the group's plant list is incomplete.\n{\"answer\": 7}\nsearches: 1, fetches: 2",
+ "calls": null,
+ "searches": 1,
+ "fetches": 2
+}

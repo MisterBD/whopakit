@@ -1,0 +1,14 @@
+{
+ "qid": "V08",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-3",
+ "agent": "a074d485c595102e6",
+ "seconds": 36.3,
+ "packet_seconds": 290.4,
+ "packet_size": 8,
+ "final": "Notice 4157 is for GTIN 3222476757210 from plant FR 72.331.001 CE in Sceaux-sur-Huisne, which is run by BAHIER (SIREN 333296044). The official company register (recherche-entreprises.api.gouv.fr) gives S.A. GROUPE ALLIANCE (SIREN 330489311, Amiens) as Bahier's président, and it also presides over ALLIANCE TERROIRS (SIREN 889625893). My budget ran out before I could list every plant of the group and count and filter its Open Food Facts products, so I don't know the number.\n{\"answer\": null}\nsearches: 1, fetches: 4",
+ "calls": null,
+ "searches": 1,
+ "fetches": 4
+}

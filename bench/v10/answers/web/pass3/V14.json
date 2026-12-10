@@ -1,0 +1,14 @@
+{
+ "qid": "V14",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-3",
+ "agent": "a074d485c595102e6",
+ "seconds": 36.3,
+ "packet_seconds": 290.4,
+ "packet_size": 8,
+ "final": "The notice page and the RappelConso dataset agree: notice 16784 is reference 2024-11-0334, with date_publication 2024-11-29T11:22:06+00:00 (https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D16784).\n{\"answer\": \"2024-11-29\"}\nsearches: 0, fetches: 2",
+ "calls": null,
+ "searches": 0,
+ "fetches": 2
+}

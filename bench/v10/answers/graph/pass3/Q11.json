@@ -1,0 +1,14 @@
+{
+ "qid": "Q11",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-4",
+ "agent": "a90c1803eefa9741b",
+ "seconds": 5.6,
+ "packet_seconds": 50.1,
+ "packet_size": 9,
+ "final": "Called /api/product/4337256240260 (Hähnchen Schnitzel, brands ja! and Rewe). Its plant is DE-NW-20028, Tillman's Convenience GmbH, in the town of Rheda-Wiedenbrück.\n{\"answer\": \"Rheda-Wiedenbrück\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

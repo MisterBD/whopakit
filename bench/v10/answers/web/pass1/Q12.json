@@ -1,0 +1,14 @@
+{
+ "qid": "Q12",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-2",
+ "agent": "af060f4041ab4a1c9",
+ "seconds": 61.8,
+ "packet_seconds": 618.1,
+ "packet_size": 10,
+ "final": "The OFF API gives emb_codes FR 25.155.001 CE for both 3760074963249 (Lidl Morbier, Cléron) and 4056489515876 (Lidl Mont du Massif Jurassien).\n{\"answer\": \"yes\"}\nsearches: 0, fetches: 2",
+ "calls": null,
+ "searches": 0,
+ "fetches": 2
+}

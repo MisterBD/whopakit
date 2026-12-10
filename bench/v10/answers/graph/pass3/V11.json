@@ -1,0 +1,14 @@
+{
+ "qid": "V11",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-1",
+ "agent": "a027ce938ef6ddf91",
+ "seconds": 38.6,
+ "packet_seconds": 386.2,
+ "packet_size": 10,
+ "final": "I called `/api/plant/FR-25-155-001` and `/api/recall/17483`. Their `other_notices` list gives the plant's 34 notices: 29 from RappelConso and one each from CH, IT, IS, NO and ES. The CH and ES notices are linked by a health mark read from the notice photo. A Slovenian notice (si-uvhvvr-…) does not name the plant: it has no health mark and is linked by barcode only, so I left Slovenia out.\n{\"answer\": [\"Switzerland\", \"Italy\", \"Iceland\", \"Norway\", \"Spain\"]}\ncalls: 10",
+ "calls": 10,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q14",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-4",
+ "agent": "ad444a88c24d1d900",
+ "seconds": 103.3,
+ "packet_seconds": 929.4,
+ "packet_size": 9,
+ "final": "/api/recall/23907 gives the printed health mark \"fr 41 059 003 ue\" and the linked plant FR-41-059-003 (FOODIZ FRESH, Le Controis-en-Sologne). /api/plant confirmed the plant. The notice prints \"UE\"; I wrote it in the requested \"CE\" format.\n{\"answer\": \"FR 41.059.003 CE\"}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

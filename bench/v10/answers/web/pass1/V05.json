@@ -1,0 +1,14 @@
+{
+ "qid": "V05",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-4",
+ "agent": "ac3b5335cc46879ee",
+ "seconds": 76.1,
+ "packet_seconds": 684.8,
+ "packet_size": 9,
+ "final": "The recall page (https://rappel.conso.gouv.fr/fiche-rappel/1674/Interne) gives the reason as \"Présence d'oxyde d'éthylène dans une matière première (caroube)\". Carob is used as locust bean gum, E410.\n{\"answer\": \"carob (locust bean gum, E410)\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q18",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-1",
+ "agent": "a5877e6867e005729",
+ "seconds": 56.1,
+ "packet_seconds": 560.6,
+ "packet_size": 10,
+ "final": "Notice 17265 (2025-01-29 12:18) names FR 25.155.001 CE (Perrin-Vermot, Cléron). I listed all 31 RappelConso notices for that plant with their GTINs and dates. I matched them against the Open Food Facts products for that plant, but page 2 returned HTTP 503, so only 100 of the 142 products were checked. The answer may be incomplete. Products that are only in notices published after 17265 (17231, 17467, 17471, 17473, 17488, 17495, 17508) are listed below. Products also in earlier notices (9161, 17213, 17214, 17239, 17252, 17256, 17263) are left out.\n{\"answer\": [\"3350030178024\", \"3324440493008\", \"3596710333288\", \"3324440440361\", \"3324440456362\", \"3760074963249\", \"3324440456669\", \"3324440459257\"]}\nsearches: 0, fetches: 5",
+ "calls": null,
+ "searches": 0,
+ "fetches": 5
+}

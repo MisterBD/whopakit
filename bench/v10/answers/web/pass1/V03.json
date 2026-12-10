@@ -1,0 +1,14 @@
+{
+ "qid": "V03",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-1",
+ "agent": "a5877e6867e005729",
+ "seconds": 56.1,
+ "packet_seconds": 560.6,
+ "packet_size": 10,
+ "final": "Notice 4157 names FR 72.331.001 CE, which is Bahier in Sceaux-sur-Huisne. Bahier belongs to Groupe Alliance / Alliance Terroirs, with Guèze, Bernier, Doyen, Charcuterie des 3 Rivières, Séchoir des Alpes, Oberti, Paillard and Charcuterie du Moulin (sources: ouest-france.fr, ria.fr). In the Open Food Facts search, the only group plant with chili or cayenne products is Paillard's at Cany-Barville, FR 76.159.003 CE. A boudin at FR 81.003.003 might be an Oberti site, but I could not confirm it. I also could not find health marks for Bernier, Doyen, 3 Rivières or Moulin. Low confidence.\n{\"answer\": [\"FR 76.159.003 CE\"]}\nsearches: 2, fetches: 3",
+ "calls": null,
+ "searches": 2,
+ "fetches": 3
+}

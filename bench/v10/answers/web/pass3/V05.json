@@ -1,0 +1,14 @@
+{
+ "qid": "V05",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-2",
+ "agent": "ac746eddc9e616a9a",
+ "seconds": 57.7,
+ "packet_seconds": 461.3,
+ "packet_size": 8,
+ "final": "Notice 1674 (https://rappel.conso.gouv.fr/fiche-rappel/1674/Interne) gives the reason as \"Présence d'oxyde d'éthylène dans une matière première (caroube)\". Caroube is carob, also called locust bean gum (E410).\n{\"answer\": \"carob (caroube, locust bean gum, E410)\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

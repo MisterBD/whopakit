@@ -1,0 +1,14 @@
+{
+ "qid": "Q13",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-4",
+ "agent": "a90c1803eefa9741b",
+ "seconds": 5.6,
+ "packet_seconds": 50.1,
+ "packet_size": 9,
+ "final": "Called /api/recall/17265. The recall date is 2025-01-29.\n{\"answer\": \"2025-01-29\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

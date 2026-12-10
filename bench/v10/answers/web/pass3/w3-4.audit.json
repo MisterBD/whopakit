@@ -1,0 +1,39 @@
+{
+ "start": "2026-12-10T00:05:27.912Z",
+ "end": "2026-12-10T00:11:57.831Z",
+ "seconds": 389.9,
+ "tools": {
+  "ToolSearch": 1,
+  "WebFetch": 18,
+  "WebSearch": 3
+ },
+ "web_searches": 3,
+ "web_fetches": 18,
+ "issues": [],
+ "queries": [
+  "rappel conso Lidl \"Mont du Massif Jurassien\" fromage",
+  "\"NW-20028\" EG Hähnchen Betrieb",
+  "\"DE NW 20028 EG\" OR \"NW 20028 EG\" Zulassung Betrieb Ort"
+ ],
+ "fetched": [
+  "https://world.openfoodfacts.org/api/v2/product/4337256240260.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,origins",
+  "https://world.openfoodfacts.org/api/v2/product/3250392551063.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,origins",
+  "https://world.openfoodfacts.org/api/v2/product/3329770077003.json?fields=code,product_name,brands,nova_group,nova_groups,nova_groups_tags",
+  "https://world.openfoodfacts.org/packager-code/de-nw-20028-ec",
+  "https://world.openfoodfacts.org/packager-code/fr-25-041-001-ec",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-041-001-ec&fields=code,product_name,brands,emb_codes&page_size=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-25-041-001-ec%22&fields=code,product_name,brands,emb_codes&page_size=100",
+  "https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-25-155-001-ec%22%20OR%20emb_codes_tags:%22fr-25-155-001-ue%22&fields=code,product_name,brands,emb_codes&page_size=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-25-155-001-ec%22&fields=code,emb_codes&page_size=100&page=2",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%2225.155.001%22)&limit=100&select=id,numero_fiche,date_publication,marque_produit,modeles_ou_references,identification_produits,motif_rappel",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%224056489515876%22)%20OR%20search(%22Mont%20du%20Massif%20Jurassien%22)&limit=100&select=id,numero_fiche,date_publication,marque_produit,modeles_ou_references,identification_produits,distributeurs",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%223250392551063%22)%20OR%20search(%224056489515876%22)%20OR%20(search(%22massif%22)%20AND%20search(%22jurassien%22))&limit=100&select=id,date_publication,marque_produit,modeles_ou_references,identification_produits,distributeurs",
+  "https://web.de/magazine/ratgeber/essen-trinken/wurst-steaks-hackfleisch-marken-steckt-toennies-fleisch-34820390",
+  "https://de.openfoodfacts.org/erzeugercode/de-nw-20028-eg",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=(search(%22jean%20perrin%22)%20OR%20search(%2225155001%22)%20OR%20search(%2225%20155%20001%22)%20OR%20search(%22cleron%22)%20OR%20search(%22cl%C3%A9ron%22)%20OR%20search(%2225.155.001%22))%20AND%20date_publication%3C%3D%222025-01-29T23:59:59%22&limit=100&select=id,date_publication,marque_produit,modeles_ou_references,identification_produits",
+  "https://search.openfoodfacts.org/search?q=code:(3324440338125%20OR%203324440559971%20OR%203324440168708%20OR%203324440440811%20OR%203324440169286%20OR%203324440440774%20OR%203324440440842%20OR%203324440440859%20OR%203324440440316%20OR%203324440440323%20OR%203324440446721%20OR%203324440169088%20OR%203606521451610%20OR%203606520164689%20OR%203606520164696%20OR%203564709172415%20OR%203263858827817%20OR%203428450204224%20OR%200202183000000%20OR%203173660046538%20OR%203173660070342%20OR%203250392605070%20OR%203324440338316%20OR%203324440470863%20OR%203324440440934%20OR%203324440440736%20OR%203222475755354%20OR%203560071048877%20OR%203560070892075%20OR%203250391160785)&fields=code,product_name,brands,emb_codes&page_size=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=(search(%223324442407645%22)%20OR%20search(%223760099536633%22)%20OR%20search(%223263859369415%22)%20OR%20search(%223350031999635%22)%20OR%20search(%223560071424237%22)%20OR%20search(%223596710333288%22)%20OR%20search(%223760074963249%22)%20OR%20search(%224056489362234%22)%20OR%20search(%224056489515876%22)%20OR%20search(%228480017110657%22)%20OR%20search(%2216704048%22)%20OR%20search(%2220068073%22)%20OR%20search(%223263859361211%22)%20OR%20search(%223324440228969%22)%20OR%20search(%223324440440767%22)%20OR%20search(%223324440461618%22)%20OR%20search(%223760099536701%22)%20OR%20search(%223760099536770%22)%20OR%20search(%224056489136811%22)%20OR%20search(%224056489728276%22)%20OR%20search(%223266191106076%22)%20OR%20search(%223292797099474%22)%20OR%20search(%223596710021604%22)%20OR%20search(%223596710365531%22)%20OR%20search(%223760058621530%22)%20OR%20search(%224056489136804%22)%20OR%20search(%224056489136828%22)%20OR%20search(%224056489138136%22)%20OR%20search(%224056489362227%22)%20OR%20search(%223324440472720%22)%20OR%20search(%223324440472850%22)%20OR%20search(%223324440493008%22))&limit=100&select=id,date_publication,marque_produit,modeles_ou_references,identification_produits"
+ ],
+ "packet": "w3-4"
+}

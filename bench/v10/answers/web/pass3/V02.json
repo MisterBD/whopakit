@@ -1,0 +1,14 @@
+{
+ "qid": "V02",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-3",
+ "agent": "a074d485c595102e6",
+ "seconds": 36.3,
+ "packet_seconds": 290.4,
+ "packet_size": 8,
+ "final": "Wikipedia says: \"Président is a French dairy brand owned by Lactalis of Laval, Mayenne\" (https://en.wikipedia.org/wiki/Président_(brand)).\n{\"answer\": \"Lactalis\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

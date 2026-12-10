@@ -1,0 +1,46 @@
+### Q20
+Recall 8761 names plant FR-14-712-042 (Labeyrie, Troarn). Its allergen_context lists only 24 milk products: that list stops at 24 even though the API reports 60 for the plant. The plant stats say 104 products contain milk, and the recalled tarama itself lists only fish. I got 205 of the 211 sister barcodes from the recall's sibling lists and the brand pages, then checked each product's allergens one by one.
+I found 101 with milk in "contains". About 3 more probably sit among 6 sisters that no route would list, so this list is likely incomplete.
+{"answer": ["3292070010691","3292070006496","3292070005314","3292070009008","3222472481720","3292070010325","3292070004898","3292070011261","3292070009138","3292070010264","3292070005185","3292070006076","3263859731915","3292070005291","3292070006175","3292070006502","3292070006793","3222473119509","3292070100521","3292070008186","3292070009473","3596710466818","3292070009275","3292070005147","3292070007905","3292070000029","3292070010448","3292070005178","3292070010684","3292070000036","3292070005154","3292070009954","3292070009961","3292070001514","3292070100156","3292070101696","3292070003808","3292070009619","3292070004430","3292070000418","3292070008308","3263856481714","3292070101368","3292070101832","3245412956515","3596710467822","3292070009800","3292070008711","3292070004782","3292070008728","3263856482414","3292070003204","3292070100514","8480017098016","3292070006717","3292070004683","3257980670854","3245412934452","3701082520000","3292070010998","3292070004416","3257980670847","3292070005284","20379070","20085551","3292070006908","3292070003709","3292070007639","3292070006137","3292070009343","3292070101344","3292070001750","3292070010813","3256224760887","3257981175624","3292070006045","3292070004775","3292070003716","3292070007479","3292070006038","3292070004096","3560071542863","3292070009039","3292070010240","3292070003563","3292070001026","3292070009855","4056489727378","3292070100958","3292070006335","3701082520161","3292070003655","3292070009978","3292070004010","3292070009374","3292070010868","3292070007912","3292070005772","3292070005253","3292070008254","3292070008766"]}
+calls: 230
+
+### Q14
+/api/recall/23907 gives the printed health mark "fr 41 059 003 ue" and the linked plant FR-41-059-003 (FOODIZ FRESH, Le Controis-en-Sologne). /api/plant confirmed the plant. The notice prints "UE"; I wrote it in the requested "CE" format.
+{"answer": "FR 41.059.003 CE"}
+calls: 2
+
+### V08
+Recall 4157 names plant FR-72-331-001 (BAHIER), which belongs to GROUPE ALLIANCE through register links. The rings call in its default strict mode (register links only) gives ring 3 = 536. That ring already leaves out the recalled product, ring 1 (plants FR-72-331-001 and EMB-72331A) and ring 2 (products listing chili or cayenne pepper). With links=all the count rises to 565, adding two companies matched only by name and brands matched by name.
+I am fairly but not fully sure ring 3 excludes ring 2: no ring-3 example came from an inner-ring plant, but the API never states it outright.
+{"answer": 536}
+calls: 14
+
+### Q04
+check_barcode and /api/product for 3450970060455 both show no recall of its own and no likely recall. The only notices found are Yoplait recalls at the same plant.
+{"answer": "no"}
+calls: 2
+
+### V05
+/api/recall/1674 gives the reason "présence d'oxyde d'éthylène dans une matière première (caroube)". The notice is linked to ingredient E410.
+{"answer": "carob (locust bean gum, E410)"}
+calls: 1
+
+### Q23
+The plant has 34 notices that name it. Recall 17265's other_notices lists the other 33, of which 28 are from France; adding 17265 gives 29 RappelConso notices. I checked the five oldest one by one, and each prints FR 25.155.001 CE. The other 5 notices are from CH, IT, IS, NO and ES.
+{"answer": 29}
+calls: 11
+
+### V10
+The rings for 17265 show an "oval" scope: only marks FR-25-155-001 are concerned, and FR-25-041-001 (Coopérative des Monts de Joux) is excluded. The notice says: "seuls les produits avec l'estampille fr 25-155 001 ce sont concernés". In the database, this barcode is made at FR-25-041-001.
+{"answer": "no"}
+calls: 3
+
+### Q13
+/api/recall/17265 gives the date 2025-01-29.
+{"answer": "2025-01-29"}
+calls: 1
+
+### V13
+check_barcode and /api/product show two notices of its own: be-afsca-6984 (AFSCA/FAVV, Belgium) and nl-nvwa-20260826 (NVWA, Netherlands), both dated 2026-08-26.
+{"answer": ["Belgium", "Netherlands"]}
+calls: 2

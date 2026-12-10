@@ -1,0 +1,14 @@
+{
+ "qid": "Q13",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-4",
+ "agent": "a10c5d67d2aaa8854",
+ "seconds": 55.7,
+ "packet_seconds": 389.9,
+ "packet_size": 7,
+ "final": "The RappelConso notice page (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) gives 29/01/2025. The data.economie.gouv.fr dataset gives the same date (2025-01-29T12:18:29+00:00).\n{\"answer\": \"2025-01-29\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

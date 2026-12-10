@@ -1,0 +1,14 @@
+{
+ "qid": "Q19",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-2",
+ "agent": "af060f4041ab4a1c9",
+ "seconds": 61.8,
+ "packet_seconds": 618.1,
+ "packet_size": 10,
+ "final": "The notice's plant is FR 25.155.001 CE (data.economie.gouv.fr, id=17265). The plant's OFF product list returned no country data: the main OFF API gave 503 errors, and search.openfoodfacts.org does not return countries. Two web searches did not show which of its products are sold in Germany.\n{\"answer\": null}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

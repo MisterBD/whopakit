@@ -1,0 +1,14 @@
+{
+ "qid": "Q14",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-3",
+ "agent": "a074d485c595102e6",
+ "seconds": 36.3,
+ "packet_seconds": 290.4,
+ "packet_size": 8,
+ "final": "The notice page and the RappelConso dataset (reference 2026-10-0235) both give the health mark as \"FR 41 059 003 UE\", for supplier FOODIZ FRESH (https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=numero_fiche%3D%222026-10-0235%22). I added the dots to match the example format. The notice itself writes it with spaces.\n{\"answer\": \"FR 41.059.003 UE\"}\nsearches: 0, fetches: 3",
+ "calls": null,
+ "searches": 0,
+ "fetches": 3
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q17",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-4",
+ "agent": "a10c5d67d2aaa8854",
+ "seconds": 55.7,
+ "packet_seconds": 389.9,
+ "packet_size": 7,
+ "final": "The plant named on notice 17265 is FR 25.155.001 CE (Jean Perrin, Cléron). I searched the RappelConso dataset on data.economie.gouv.fr for notices up to 2025-01-29 and checked their barcodes against OFF (search.openfoodfacts.org). Seven OFF products with the plant's \"-ec\" health mark had earlier or same-day notices: 3564709172415 (notice 9161, 2023-01-25), 3324440440736, 3324440440934 and 3324440470863 (17214, 2025-01-24), 3222475755354 (17239), 3324440338316 (17256) and 3560071048877 (17252). An eighth, 3560070892075 (17252), carries the same plant code with the \"-ue\" suffix, so I counted it. If only the \"-ec\" tag counts, the answer is 7. A query on 32 more of the plant's barcodes found only later notices.\n{\"answer\": 8}\nsearches: 0, fetches: 4",
+ "calls": null,
+ "searches": 0,
+ "fetches": 4
+}

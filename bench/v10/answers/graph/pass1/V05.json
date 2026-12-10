@@ -1,0 +1,14 @@
+{
+ "qid": "V05",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-4",
+ "agent": "ad444a88c24d1d900",
+ "seconds": 103.3,
+ "packet_seconds": 929.4,
+ "packet_size": 9,
+ "final": "/api/recall/1674 gives the reason \"présence d'oxyde d'éthylène dans une matière première (caroube)\". The notice is linked to ingredient E410.\n{\"answer\": \"carob (locust bean gum, E410)\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

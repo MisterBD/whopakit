@@ -1,0 +1,14 @@
+{
+ "qid": "V10",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-4",
+ "agent": "ac3b5335cc46879ee",
+ "seconds": 76.1,
+ "packet_seconds": 684.8,
+ "packet_size": 9,
+ "final": "The recall page (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) covers only packs with health mark FR 25.155.001 CE (Perrin-Vermot). It says the product is shared between several producers and the others are not affected. A pack marked FR 25.041.001 CE is therefore not covered.\n{\"answer\": \"no\"}\nsearches: 0, fetches: 0 (used the page fetched for Q13)",
+ "calls": null,
+ "searches": 0,
+ "fetches": 0
+}

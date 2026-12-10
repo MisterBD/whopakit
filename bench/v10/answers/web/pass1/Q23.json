@@ -1,0 +1,14 @@
+{
+ "qid": "Q23",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-4",
+ "agent": "ac3b5335cc46879ee",
+ "seconds": 76.1,
+ "packet_seconds": 684.8,
+ "packet_size": 9,
+ "final": "I ran three queries on the RappelConso dataset (data.economie.gouv.fr, rappelconso-v2-gtin-espaces): a full-text search for variants of 25.155.001, plus prefix searches on marque_salubrite. Together they found 29 distinct notices whose health mark is FR 25.155.001 CE in any spelling, including \"fr25155001ce\" (id 14725). I left out ids 17501 and 17502, which only say \"perrin vermot\" in the health-mark field, and 16812, whose health mark is empty.\n{\"answer\": 29}\nsearches: 0, fetches: 3",
+ "calls": null,
+ "searches": 0,
+ "fetches": 3
+}

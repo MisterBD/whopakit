@@ -1,0 +1,14 @@
+{
+ "qid": "Q17",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-4",
+ "agent": "a90c1803eefa9741b",
+ "seconds": 5.6,
+ "packet_seconds": 50.1,
+ "packet_size": 9,
+ "final": "From the siblings of /api/recall/17265 (plant FR-25-155-001): sibling_totals gives before=7 and later=8. The 7 \"before\" products have RappelConso notices dated 2023-01-25 to 2025-01-29. That includes notice 17252, dated 2025-01-29, the same day as 17265, so it counts as \"on or before\".\n{\"answer\": 7}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

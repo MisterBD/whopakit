@@ -1,0 +1,14 @@
+{
+ "qid": "V13",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-3",
+ "agent": "a074d485c595102e6",
+ "seconds": 36.3,
+ "packet_seconds": 290.4,
+ "packet_size": 8,
+ "final": "News pages confirm that Jumbo recalled Gorgonzola Dolce with EAN 8718452637508 on 26/08/2026 because of Listeria (https://www.productwaarschuwing.nl/2026/08/terugroepactie-jumbo-gorgonzola-dulce, which credits Jumbo as its source). I could not reach any official authority notice: the NVWA pages I tried returned 404, and AFSCA showed a captcha. So I can't say which countries' authorities published it.\n{\"answer\": null}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

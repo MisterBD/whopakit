@@ -1,0 +1,47 @@
+{
+ "start": "2026-12-10T00:03:37.332Z",
+ "end": "2026-12-10T00:11:18.676Z",
+ "seconds": 461.3,
+ "tools": {
+  "ToolSearch": 1,
+  "WebFetch": 26,
+  "WebSearch": 3
+ },
+ "web_searches": 3,
+ "web_fetches": 26,
+ "issues": [],
+ "queries": [
+  "\"T616G\" gorgonzola bollo CE",
+  "rappel conso morbier \"25.155.001\" OR \"Perrin-Vermot\" janvier 2025 rappel",
+  "rappel conso morbier janvier 2025 \"3760074963249\" OR \"3324440338316\" OR \"3596710333288\" OR \"3350030178024\""
+ ],
+ "fetched": [
+  "https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne",
+  "https://world.openfoodfacts.org/api/v2/product/3222476757210.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,ingredients_text,ingredients_tags",
+  "https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper|en:cayenne-pepper&fields=code&page_size=1",
+  "https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper|en:cayenne-pepper&emb_codes_tags=fr-72-331-001-ec&fields=code,product_name,emb_codes&page_size=100",
+  "https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper|en:cayenne-pepper&emb_codes_tags=emb-72331a&fields=code,product_name,emb_codes&page_size=100",
+  "https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper&fields=code&page_size=1",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(\"3760074963249\")&limit=20",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,numero_fiche,libelle,date_publication&where=identification_produits%20like%20%22*3760074963249*%22&limit=50",
+  "https://rappel.conso.gouv.fr/fiche-rappel/1674/Interne",
+  "https://world.openfoodfacts.org/api/v2/product/8718452637508.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,origins,stores",
+  "https://ilfattoalimentare.it/richiamo-gorgonzola-dop.html",
+  "https://world.openfoodfacts.org/packager-code/it-t616g-ec",
+  "https://it.openfoodfacts.org/codice-confezionatore/it-t616g-ce",
+  "https://world.openfoodfacts.org/product/8718452637508/gorgonzola-dolce-jumbo",
+  "https://rappel.conso.gouv.fr/fiche-rappel/8761/Interne",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-14-712-042-ec&allergens_tags=en:milk&fields=code,product_name,brands,allergens_tags,emb_codes&page_size=200",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-14-712-042-ec|fr-14-712-042-ue&allergens_tags=en:milk&fields=code&page_size=100&page=1&sort_by=code",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-14-712-042-ec|fr-14-712-042-ue&allergens_tags=en:milk&fields=code&page_size=100&page=2&sort_by=code",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-14-712-042-ec|fr-14-712-042-ue&allergens_tags=en:milk&fields=code,product_name&page_size=100&page=2&sort_by=code",
+  "https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-41-059-003-ec|fr-41-059-003-ue&fields=code,product_name,brands,emb_codes&page_size=100",
+  "https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ec|fr-25-155-001-ue&fields=code,product_name,brands,emb_codes&page_size=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ec|fr-25-155-001-ue&fields=code,product_name,brands&page_size=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,numero_fiche,date_publication,libelle,marque,identification_produits&where=search(%22perrin%22)%20or%20search(%2225.155.001%22)%20or%20search(%2225-155%22)%20or%20search(%2225%20155%20001%22)&order_by=date_publication&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,date_publication,libelle,marque,identification_produits&where=search(%22perrin%22)&order_by=date_publication&limit=100"
+ ],
+ "packet": "w3-2"
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "V04",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-1",
+ "agent": "a027ce938ef6ddf91",
+ "seconds": 38.6,
+ "packet_seconds": 386.2,
+ "packet_size": 10,
+ "final": "Notice 4157 names FR-72-331-001 (BAHIER), which belongs to GROUPE ALLIANCE (23 plants). Only two of the 22 other plants list these ingredients. At FR-55-545-002, 20 products list chili pepper and 9 list cayenne pepper; I found all 9 cayenne products one by one, and only 2 of them also list chili, so that plant has 27 distinct products. At FR-76-159-003, 7 products list chili and none list cayenne. The two plants share no product, so the total is 34.\n{\"answer\": 34}\ncalls: 70",
+ "calls": 70,
+ "searches": null,
+ "fetches": null
+}

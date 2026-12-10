@@ -1,0 +1,14 @@
+{
+ "qid": "Q02",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-3",
+ "agent": "a6f12a73b71c93d1c",
+ "seconds": 87.5,
+ "packet_seconds": 874.6,
+ "packet_size": 10,
+ "final": "`/api/product/3760074963249` and the MCP `check_barcode` tool both list notices 17495 and 17473.\n{\"answer\": [\"17495\", \"17473\"]}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

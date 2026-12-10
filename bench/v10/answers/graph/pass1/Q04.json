@@ -1,0 +1,14 @@
+{
+ "qid": "Q04",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-4",
+ "agent": "ad444a88c24d1d900",
+ "seconds": 103.3,
+ "packet_seconds": 929.4,
+ "packet_size": 9,
+ "final": "check_barcode and /api/product for 3450970060455 both show no recall of its own and no likely recall. The only notices found are Yoplait recalls at the same plant.\n{\"answer\": \"no\"}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

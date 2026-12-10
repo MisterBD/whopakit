@@ -1,0 +1,14 @@
+{
+ "qid": "Q11",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-3",
+ "agent": "a6f12a73b71c93d1c",
+ "seconds": 87.5,
+ "packet_seconds": 874.6,
+ "packet_size": 10,
+ "final": "`/api/product/4337256240260` gives the plant as DE-NW-20028, Tillman's Convenience GmbH, in Rheda-Wiedenbrück.\n{\"answer\": \"Rheda-Wiedenbrück\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

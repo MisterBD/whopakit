@@ -1,0 +1,50 @@
+### Q17
+The notice names plant FR 25.155.001 CE (data.economie.gouv.fr rappelconso-v2-gtin-espaces, id=17265, published 2025-01-29). I got only 100 of the plant's 146 Open Food Facts products (search.openfoodfacts.org); the main OFF API returned 503 errors. Of those 100, three barcodes were in earlier RappelConso notices: 3564709172415 (notice 9161), and 3324440470863 and 3324440440736 (notice 17214). The other 46 products are unchecked, and 3324440338316 (notice 17256) is in OFF but I could not confirm its plant. So 3 is only a lower bound, not a verified count.
+{"answer": null}
+searches: 1, fetches: 5
+
+### Q19
+The notice's plant is FR 25.155.001 CE (data.economie.gouv.fr, id=17265). The plant's OFF product list returned no country data: the main OFF API gave 503 errors, and search.openfoodfacts.org does not return countries. Two web searches did not show which of its products are sold in Germany.
+{"answer": null}
+searches: 2, fetches: 5
+
+### V14
+The RappelConso dataset gives date_publication 2024-11-29T11:22:06 for id 16784 (Blédiner brocolis petits pois riz curry doux 200g, fiche 2024-11-0334).
+https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D16784
+{"answer": "2024-11-29"}
+searches: 0, fetches: 1
+
+### V12
+In OFF (world.openfoodfacts.org/api/v2/product/8718452637508.json) the emb code is IT T616G CE. News coverage of the August 2026 gorgonzola recall says IT T616G is Granarolo S.p.A.'s plant in Casalino, Novara (tg24.sky.it/salute-e-benessere/2026/08/27/gorgonzola-listeria-ritiro-lotto).
+{"answer": "Granarolo"}
+searches: 2, fetches: 4
+
+### V09
+The OFF API gives emb_codes "FR 25.155.001 CE"? No: it gives "FR 25.041.001 CE" (tag fr-25-041-001-ec) for 3250392551063, Petit prix Morbier AOP 180g (world.openfoodfacts.org/api/v2/product/3250392551063.json). This differs from the RappelConso notice, which states FR 25.155.001 CE.
+{"answer": "FR 25.041.001 CE"}
+searches: 0, fetches: 2
+
+### Q12
+The OFF API gives emb_codes FR 25.155.001 CE for both 3760074963249 (Lidl Morbier, Cléron) and 4056489515876 (Lidl Mont du Massif Jurassien).
+{"answer": "yes"}
+searches: 0, fetches: 2
+
+### V02
+Sources found by web search (cheesescientist.com/stories/president-cheese/ and others) say Président is a brand of Groupe Lactalis.
+{"answer": "Lactalis"}
+searches: 1, fetches: 0
+
+### Q22
+Notice 23907 names plant "fr 41 059 003 ue" (Foodiz Fresh, data.economie.gouv.fr, id=23907). The OFF search with emb_codes_tags=fr-41-059-003-ec returns 45 products. The recalled barcode 3523680535589 is not among them. A cross-check on the "-ue" tag failed with a 503 error.
+{"answer": 45}
+searches: 0, fetches: 3
+
+### Q06
+The OFF API gives nova_group 1 for 3329770077003 (world.openfoodfacts.org/api/v2/product/3329770077003.json).
+{"answer": 1}
+searches: 0, fetches: 1
+
+### Q25
+The OFF search for emb_codes_tags=fr-72-181-001-ec has 437 products, and I got only the first page of 100. Three on that page are tagged en:germany: 3329770077003, 3450970060455 and 3329770065482. The query filtered on Germany failed with 503 errors, so this list may be incomplete.
+{"answer": ["3329770077003", "3450970060455", "3329770065482"]}
+searches: 1, fetches: 5

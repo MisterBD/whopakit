@@ -1,0 +1,14 @@
+{
+ "qid": "V01",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-4",
+ "agent": "ac745eb22df83a90b",
+ "seconds": 34.2,
+ "packet_seconds": 307.5,
+ "packet_size": 9,
+ "final": "Recall 4157 names FR 72.331.001 CE, plant BAHIER, operated by company BAHIER. The plant_profile chain is BAHIER, then GROUPE ALLIANCE. /api/group/fr:330489311 puts GROUPE ALLIANCE at depth 0, the top of the chain.\n{\"answer\": \"GROUPE ALLIANCE\"}\ncalls: 4",
+ "calls": 4,
+ "searches": null,
+ "fetches": null
+}

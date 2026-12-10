@@ -1,0 +1,14 @@
+{
+ "qid": "Q06",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-4",
+ "agent": "a90c1803eefa9741b",
+ "seconds": 5.6,
+ "packet_seconds": 50.1,
+ "packet_size": 9,
+ "final": "Called /api/product/3329770077003 (Skyr nature 0%, Yoplait). It reads nova=1.\n{\"answer\": 1}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

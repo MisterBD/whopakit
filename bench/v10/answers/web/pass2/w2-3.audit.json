@@ -1,0 +1,51 @@
+{
+ "start": "2026-12-09T23:56:57.841Z",
+ "end": "2026-12-10T00:04:56.351Z",
+ "seconds": 478.5,
+ "tools": {
+  "ToolSearch": 1,
+  "WebFetch": 28,
+  "WebSearch": 5
+ },
+ "web_searches": 5,
+ "web_fetches": 28,
+ "issues": [],
+ "queries": [
+  "\"T616G\" gorgonzola stabilimento bollo CE",
+  "\"NW-20028\" EG Hähnchen",
+  "Jumbo Gorgonzola Dolce 8718452637508 recall 2026",
+  "Jumbo Gorgonzola Dolce rappel AFSCA OR FAVV terugroeping listeria 2026",
+  "\"NW 20028\" OR \"NW-20028\" Geflügel Betrieb Zulassung Nordrhein-Westfalen"
+ ],
+ "fetched": [
+  "https://world.openfoodfacts.org/api/v2/product/8718452637508.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,stores,countries",
+  "https://world.openfoodfacts.org/api/v2/product/3760074963249.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,stores,countries",
+  "https://world.openfoodfacts.org/api/v2/product/4337256240260.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,stores,countries",
+  "https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne",
+  "https://rappel.conso.gouv.fr/fiche-rappel/8761/Interne",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ec&fields=code,product_name,brands&page_size=200",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-14-712-042-ec&fields=code,product_name,brands,allergens_tags,traces_tags&page_size=200",
+  "https://world.openfoodfacts.org/packager-code/fr-25-155-001-ec.json?fields=code,product_name,brands&page_size=100",
+  "https://world.openfoodfacts.org/packager-code/fr-14-712-042-ec.json?fields=code,product_name,brands,allergens_tags,traces_tags&page_size=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-25-155-001-ec%22&fields=code,product_name,brands&page_size=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-14-712-042-ec%22&fields=code,product_name,brands,allergens_tags,traces_tags&page_size=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(gtin,%223760074963249%22)&limit=50",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-14-712-042-ec%22%20AND%20allergens_tags:%22en:milk%22&fields=code,product_name,brands,allergens_tags,traces_tags&page_size=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets?where=search(dataset_id,%22rappelconso%22)&select=dataset_id&limit=20",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?limit=1",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=%223760074963249%22&select=id,numero_fiche,numero_version,date_publication,marque_produit,modeles_ou_references,identification_produits,marque_salubrite&limit=50",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=(%2225.155.001%22%20OR%20%2225%20155%20001%22%20OR%20%2225-155%20001%22%20OR%20%2225-155-001%22%20OR%20%2225155001%22%20OR%20%22perrin%22)%20AND%20date_publication%3C%3Ddate%272025-01-30%27&select=id,numero_fiche,date_publication,marque_produit,modeles_ou_references,identification_produits,marque_salubrite&order_by=date_publication&limit=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-25-155-001-ec%22&fields=code,product_name,brands&page_size=100&page=2",
+  "https://ilfattoalimentare.it/richiamo-gorgonzola-dop.html",
+  "https://www.nvwa.nl/zoeken?zoekterm=gorgonzola",
+  "https://favv-afsca.be/fr/produits/rappels-de-produits",
+  "https://www.nvwa.nl/veiligheidswaarschuwingen",
+  "https://www.productwaarschuwing.nl/2026/08/terugroepactie-jumbo-gorgonzola-dulce",
+  "https://tierrasholandesas.com/articles/quesos-jumbo-retirados-posible-contaminacion-listeria",
+  "https://world.openfoodfacts.org/packager-code/de-nw-20028-eg",
+  "https://de.finance.yahoo.com/nachrichten/so-erkennt-man-tonnies-produkte-111406336.html",
+  "https://world.openfoodfacts.org/api/v2/product/4337256240260.json?fields=code,emb_codes,cities_tags,cities,emb_codes_orig,manufacturing_places_tags,producer",
+  "https://identitaetskennzeichen.de/?q=DE+NW+20028+EG"
+ ],
+ "packet": "w2-3"
+}

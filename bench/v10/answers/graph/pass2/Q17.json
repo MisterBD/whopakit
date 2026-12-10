@@ -1,0 +1,14 @@
+{
+ "qid": "Q17",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-3",
+ "agent": "a6f12a73b71c93d1c",
+ "seconds": 87.5,
+ "packet_seconds": 874.6,
+ "packet_size": 10,
+ "final": "In the sibling statuses of `/api/recall/17265`, 7 products are marked \"before\", and all 7 are RappelConso notices dated 2025-01-29 or earlier. One of them, 17252, is from the same day as 17265.\n{\"answer\": 7}\ncalls: 2 (shared with Q16)",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q21",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-1",
+ "agent": "a5877e6867e005729",
+ "seconds": 56.1,
+ "packet_seconds": 560.6,
+ "packet_size": 10,
+ "final": "Notice 23907 (fiche 2026-10-0235) names the plant FR 41 059 003 UE. I searched the marque_salubrite field for every spelling of 41.059.003 / 41 059 003 / 41-059-003 / 41059003. The only other notice is id 22341 (fiche 2026-05-0153, \"poke bowl saumon\", Fresh Mood, FR 41.059.003 CE, 2026-05-22). This went over the per-question fetch budget: 8 fetches, two of which returned HTTP 400. URL: https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records\n{\"answer\": [\"22341\"]}\nsearches: 0, fetches: 8",
+ "calls": null,
+ "searches": 0,
+ "fetches": 8
+}

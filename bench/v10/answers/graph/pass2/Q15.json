@@ -1,0 +1,14 @@
+{
+ "qid": "Q15",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-4",
+ "agent": "ac745eb22df83a90b",
+ "seconds": 34.2,
+ "packet_seconds": 307.5,
+ "packet_size": 9,
+ "final": "I fetched recall 23907. It names health mark FR 41.059.003 UE, which is plant FR-41-059-003 \"FOODIZ FRESH\" in Le Controis-En-Sologne. The plant record and the MCP plant_profile both give the operator company as FOODIZ FRESH, in group FOODIZ SOLUTIONS (chain: FOODIZ FRESH, then FOODIZ SOLUTIONS).\n{\"answer\": \"FOODIZ FRESH\"}\ncalls: 5",
+ "calls": 5,
+ "searches": null,
+ "fetches": null
+}

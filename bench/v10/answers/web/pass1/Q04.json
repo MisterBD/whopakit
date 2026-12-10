@@ -1,0 +1,14 @@
+{
+ "qid": "Q04",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-4",
+ "agent": "ac3b5335cc46879ee",
+ "seconds": 76.1,
+ "packet_seconds": 684.8,
+ "packet_size": 9,
+ "final": "I searched the RappelConso open dataset (data.economie.gouv.fr, rappelconso-v2-gtin-espaces) for 3450970060455 and got 0 records. The same query format does find other barcodes. Searching for E.Leclerc or Eco+ crème recalls and a web search found no recall either.\n{\"answer\": \"no\"}\nsearches: 1, fetches: 3",
+ "calls": null,
+ "searches": 1,
+ "fetches": 3
+}

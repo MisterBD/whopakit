@@ -1,0 +1,14 @@
+{
+ "qid": "V02",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-4",
+ "agent": "ac745eb22df83a90b",
+ "seconds": 34.2,
+ "packet_seconds": 307.5,
+ "packet_size": 9,
+ "final": "/api/brand/president gives brand owner company GROUPE LACTALIS. Its group_name is \"B.S.A (holding of Groupe Lactalis)\", from Wikidata P749.\n{\"answer\": \"Groupe Lactalis (B.S.A holding)\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

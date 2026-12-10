@@ -1,0 +1,14 @@
+{
+ "qid": "V04",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-1",
+ "agent": "aa412ed29a9e49e83",
+ "seconds": 26.9,
+ "packet_seconds": 268.7,
+ "packet_size": 10,
+ "final": "Recall 4157 names plant FR-72-331-001 (BAHIER), and GET /api/group/fr:330489311 puts it in GROUPE ALLIANCE. I compared the \"rings\" of three BAHIER recalls. Ring 3 counts products from the group's other plants, minus anything already counted in the earlier rings (same barcode, same plant, same ingredient). Recall 18911 names no ingredient and has 570 products in ring 3. Recalls 4154 and 4157 name chili and cayenne pepper and have 536. So 570 − 536 = 34 products at the other plants list chili, cayenne or a kind of either. The two plants tied to the group only by name have no such ingredients, so 34 holds either way. One small doubt: I didn't fully rule out a chili product also made at BAHIER, which this method wouldn't count.\n{\"answer\": 34}\ncalls: 23 (several of these also serve V08)",
+ "calls": 23,
+ "searches": null,
+ "fetches": null
+}

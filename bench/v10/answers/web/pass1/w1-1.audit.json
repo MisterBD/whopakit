@@ -1,0 +1,53 @@
+{
+ "start": "2026-12-09T23:27:24.155Z",
+ "end": "2026-12-09T23:36:44.750Z",
+ "seconds": 560.6,
+ "tools": {
+  "ToolSearch": 1,
+  "WebFetch": 32,
+  "WebSearch": 3
+ },
+ "web_searches": 3,
+ "web_fetches": 32,
+ "issues": [],
+ "queries": [
+  "\"FR 72.331.001 CE\" rillettes",
+  "Bahier charcuterie Sceaux-sur-Huisne groupe filiale usines",
+  "\"Alliance Terroirs\" charcuteries Bahier Guèze Bernier Doyen Oberti Paillard \"3 Rivières\" sites"
+ ],
+ "fetched": [
+  "https://world.openfoodfacts.org/api/v2/product/3760074963249.json?fields=code,product_name,brands,nutriscore_grade,nutrition_grades,emb_codes,manufacturing_places,labels",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%223760074963249%22)&limit=20",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D23907&limit=5",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D17265&limit=5",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D4157&limit=5",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,numero_fiche,libelle,marque,marque_salubrite,date_publication,identification_produits&where=marque_salubrite%20like%20%22%2541%25059%25003%25%22&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,numero_fiche,libelle,marque,marque_salubrite,date_publication,informations_complementaires&where=search(%22foodiz%22)&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%22foodiz%22)&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=marque_salubrite%20like%20%22*059*003*%22&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%2241.059.003%22)%20or%20search(%2241%20059%20003%22)%20or%20search(%2241059003%22)%20or%20search(%2241-059-003%22)&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%22fresh%20mood%22)%20or%20search(%22059.003%22)%20or%20search(%22059%20003%22)&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=marque_salubrite%20like%20%22*41.059.003*%22%20or%20marque_salubrite%20like%20%22*41-059-003*%22%20or%20marque_salubrite%20like%20%22*41059003*%22%20or%20marque_salubrite%20like%20%22*41%20059%20003*%22%20or%20marque_salubrite%20like%20%22*41.059.03*%22%20or%20marque_salubrite%20like%20%22*41%20059%2003*%22&limit=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ce&fields=code,product_name,brands&page_size=200",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=marque_salubrite%20like%20%22*25.155.001*%22%20or%20marque_salubrite%20like%20%22*25-155-001*%22%20or%20marque_salubrite%20like%20%22*25155001*%22%20or%20marque_salubrite%20like%20%22*25%20155%20001*%22%20or%20marque_salubrite%20like%20%22*25-155%20001*%22%20or%20search(%22perrin-vermot%22)%20or%20search(%22perrin%20vermot%22)&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=id,date_publication,identification_produits&where=marque_salubrite%20like%20%22*25.155.001*%22%20or%20marque_salubrite%20like%20%22*25-155-001*%22%20or%20marque_salubrite%20like%20%22*25155001*%22%20or%20marque_salubrite%20like%20%22*25%20155%20001*%22%20or%20marque_salubrite%20like%20%22*25-155%20001*%22%20or%20search(%22perrin-vermot%22)%20or%20search(%22perrin%20vermot%22)&order_by=date_publication&limit=100",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-25-155-001-ce&fields=code,product_name,brands&page_size=100&page=2",
+  "https://world.openfoodfacts.org/api/v2/product/3222476757210.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,ingredients_text,ingredients_tags",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-17-421-007-ce&fields=code,product_name,brands&page_size=200",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-17-421-007-ec&fields=code,product_name,brands,emb_codes&page_size=200",
+  "https://world.openfoodfacts.org/packager-code/fr-17-421-007-ec.json?fields=code,product_name,brands,emb_codes&page_size=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-17-421-007-ec%22&page_size=100&fields=code,product_name,brands,emb_codes",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-72-331-001-ec%22%20OR%20emb_codes_tags:%22emb-72331a%22&page_size=100&fields=code,product_name,brands,emb_codes",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-72-331-001-ec%22%20OR%20emb_codes_tags:%22emb-72331a%22%20OR%20emb_codes_tags:%22fr-72-331-001-ue%22&page_size=1&fields=code",
+  "https://search.openfoodfacts.org/search?q=brands:(Gu%C3%A8ze%20OR%20Gueze%20OR%20Bernier%20OR%20Doyen%20OR%20Oberti%20OR%20Paillard%20OR%20%22S%C3%A9choir%20des%20Alpes%22%20OR%20%22Charcuterie%20du%20Moulin%22%20OR%20%223%20Rivi%C3%A8res%22)&page_size=100&fields=code,product_name,brands,emb_codes",
+  "https://search.openfoodfacts.org/search?q=brands:(%22xx:gueze%22%20OR%20%22xx:Gu%C3%A8ze%22%20OR%20%22xx:bernier%22%20OR%20%22xx:doyen%22%20OR%20%22xx:oberti%22%20OR%20%22xx:paillard%22%20OR%20%22xx:le-sechoir-des-alpes%22%20OR%20%22xx:charcuterie-du-moulin%22%20OR%20%22xx:Bernier%22%20OR%20%22xx:Oberti%22%20OR%20%22xx:Paillard%22%20OR%20%22xx:Doyen%22)&page_size=100&fields=code,product_name,brands,emb_codes",
+  "https://search.openfoodfacts.org/search?q=ingredients_tags:(%22en:chili-pepper%22%20OR%20%22en:cayenne-pepper%22)%20AND%20(brands:(%22xx:gueze%22%20OR%20%22xx:Gu%C3%A8ze%22%20OR%20%22xx:bernier%22%20OR%20%22xx:Bernier%22%20OR%20%22xx:doyen%22%20OR%20%22xx:Doyen%22%20OR%20%22xx:oberti%22%20OR%20%22xx:Oberti%22%20OR%20%22xx:paillard%22%20OR%20%22xx:Paillard%22%20OR%20%22xx:le-sechoir-des-alpes%22%20OR%20%22xx:charcuterie-du-moulin%22%20OR%20%22xx:bahier%22%20OR%20%22xx:Bahier%22)%20OR%20emb_codes_tags:(%22fr-07-338-002-ec%22%20OR%20%22fr-07-259-002-ec%22%20OR%20%22fr-76-159-003-ec%22%20OR%20%22fr-81-124-068-ec%22%20OR%20%22fr-81-124-088-ec%22%20OR%20%22fr-81-003-003-ec%22%20OR%20%22fr-04-112-004-ec%22%20OR%20%22fr-84-106-001-ec%22))&page_size=100&fields=code,product_name,brands,emb_codes",
+  "https://search.openfoodfacts.org/search?q=brands:(%22xx:gueze%22%20OR%20%22xx:Gu%C3%A8ze%22%20OR%20%22xx:bernier%22%20OR%20%22xx:doyen%22%20OR%20%22xx:oberti%22%20OR%20%22xx:paillard%22%20OR%20%22xx:le-sechoir-des-alpes%22%20OR%20%22xx:charcuterie-du-moulin%22%20OR%20%22xx:Bernier%22%20OR%20%22xx:Oberti%22%20OR%20%22xx:Paillard%22%20OR%20%22xx:Doyen%22)&page_size=100&page=2&fields=code,product_name,brands,emb_codes",
+  "https://search.openfoodfacts.org/search?q=ingredients_tags:(%22en:chili-pepper%22%20OR%20%22en:cayenne-pepper%22)%20AND%20(emb_codes_tags:(%22fr-81-124-071-ec%22%20OR%20%22fr-35-126-001-ec%22%20OR%20%22fr-04-112-004-ec%22%20OR%20%22fr-84-108-001-ec%22)%20OR%20brands:(%22xx:charcuterie-des-3-rivieres%22%20OR%20%22xx:3-rivieres%22%20OR%20%22xx:daniel-bernier%22%20OR%20%22xx:charcuterie-bernier%22%20OR%20%22xx:maison-doyen%22%20OR%20%22xx:alliance-terroirs%22%20OR%20%22xx:sechoir-des-alpes%22))&page_size=100&fields=code,product_name,brands,emb_codes",
+  "https://search.openfoodfacts.org/search?q=ingredients_tags:(%22en:chili-pepper%22%20OR%20%22en:cayenne-pepper%22)&page_size=1&fields=code",
+  "https://search.openfoodfacts.org/search?q=ingredients_tags:(%22en:chili-pepper%22%20OR%20%22en:cayenne-pepper%22)%20AND%20emb_codes_tags:(%22fr-72-331-001-ec%22%20OR%20%22emb-72331a%22%20OR%20%22fr-72-331-001-ue%22)&page_size=100&fields=code,product_name,brands,emb_codes",
+  "https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper%7Cen:cayenne-pepper&fields=code&page_size=1",
+  "https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper&fields=code&page_size=1"
+ ],
+ "packet": "w1-1"
+}

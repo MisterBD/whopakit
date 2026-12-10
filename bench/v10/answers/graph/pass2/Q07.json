@@ -1,0 +1,14 @@
+{
+ "qid": "Q07",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-3",
+ "agent": "a6f12a73b71c93d1c",
+ "seconds": 87.5,
+ "packet_seconds": 874.6,
+ "packet_size": 10,
+ "final": "`/api/product/3261052884407` rates E171 and E250 \"high\" (the top tier). E339 and E452 are moderate; E316 and E330 are limited.\n{\"answer\": [\"E171\", \"E250\"]}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

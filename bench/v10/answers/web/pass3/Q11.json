@@ -1,0 +1,14 @@
+{
+ "qid": "Q11",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-4",
+ "agent": "a10c5d67d2aaa8854",
+ "seconds": 55.7,
+ "packet_seconds": 389.9,
+ "packet_size": 7,
+ "final": "I fetched the Open Food Facts (OFF) product API for 4337256240260. It gives the health mark \"DE NW-20028 EG\" (https://world.openfoodfacts.org/api/v2/product/4337256240260.json). A web search found a FragDenStaat request titled \"Kontrollbericht zu Tillman's Convenience GmbH (DE NW 20028 EG), Rheda-Wiedenbrück\" (https://fragdenstaat.de/en/request/kontrollbericht-zu-tillman-s-convenience-gmbh-de-nw-20028-eg-rheda-wiedenbrueck-1/). Search snippets give the address as In der Mark 2, 33378.\n{\"answer\": \"Rheda-Wiedenbrück\"}\nsearches: 2, fetches: 4",
+ "calls": null,
+ "searches": 2,
+ "fetches": 4
+}

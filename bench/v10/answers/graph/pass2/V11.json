@@ -1,0 +1,14 @@
+{
+ "qid": "V11",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-4",
+ "agent": "ac745eb22df83a90b",
+ "seconds": 34.2,
+ "packet_seconds": 307.5,
+ "packet_size": 9,
+ "final": "The other_notices of recall 17265 (same plant, 33 notices) include non-French notices from CH (BLV), IT (Ministero della Salute), IS (MAST), NO (Mattilsynet) and ES (AESAN). A Slovenian notice is also attached to the plant, but only through a barcode: it has no health mark, so it does not name the plant.\n{\"answer\": [\"Switzerland\", \"Italy\", \"Iceland\", \"Norway\", \"Spain\"]}\ncalls: 5",
+ "calls": 5,
+ "searches": null,
+ "fetches": null
+}

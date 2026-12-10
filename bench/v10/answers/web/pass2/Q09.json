@@ -1,0 +1,14 @@
+{
+ "qid": "Q09",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-1",
+ "agent": "a3fc2e69a80df49c8",
+ "seconds": 66.1,
+ "packet_seconds": 528.7,
+ "packet_size": 8,
+ "final": "Open Food Facts (https://world.openfoodfacts.org/api/v2/product/4056489515876.json) gives the emb code FR 25.155.001 CE. RappelConso notice 17265 names that plant as SA PERRIN-VERMOT (Fromagerie Jean Perrin, Cléron, Doubs).\n{\"answer\": \"Perrin-Vermot (Fromagerie Jean Perrin)\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

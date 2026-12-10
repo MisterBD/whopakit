@@ -1,0 +1,14 @@
+{
+ "qid": "V03",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-1",
+ "agent": "aa3f7820ca2bf7e04",
+ "seconds": 114.2,
+ "packet_seconds": 913.2,
+ "packet_size": 8,
+ "final": "Same research as V04, using the search-a-licious ingredient-tag query (https://search.openfoodfacts.org/search). The only other Groupe Alliance plant with a chili or cayenne product is FR 72.080.007 (Charcuterie du Moulin, Cherré-Au), which appears on the product as UE. Défial Normival (FR 76.400.001 CE) has none. Bordeau Chesnel (FR 72.386.002 CE) is left out because the takeover had not closed.\n{\"answer\": [\"FR 72.080.007 CE\"]}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

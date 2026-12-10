@@ -1,0 +1,14 @@
+{
+ "qid": "Q12",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-1",
+ "agent": "aa3f7820ca2bf7e04",
+ "seconds": 114.2,
+ "packet_seconds": 913.2,
+ "packet_size": 8,
+ "final": "Product 4056489515876, Lidl's \"Mont du Massif Jurassien\", has emb_codes FR 25.155.001 CE (https://world.openfoodfacts.org/api/v2/product/4056489515876.json). The Morbier 3760074963249 has the same code (Q08), so both come from the same plant.\n{\"answer\": \"yes\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

@@ -1,0 +1,52 @@
+### Q22
+I fetched `/api/recall/23907`, its rings, the plant FR-41-059-003 (FOODIZ FRESH, Le Controis-En-Sologne) and `check_barcode` over MCP. The plant has 45 distinct barcodes. The notice's own barcode is not in the graph: `recalled` is empty and ring 0 holds 0 products, so there is nothing to subtract. One caveat: the plant does list a Carrefour "Onigiri saumon teriyaki" (3523680507999), but the API does not tie that barcode to the notice (its own_recalls is empty and recalled is false). If that is in fact the recalled pack, the count would be 44.
+{"answer": 45}
+calls: 10
+
+### Q12
+I called `/api/product` for both barcodes. Each one maps to the same plant, FR-25-155-001 (SA PERRIN VERMOT, Cleron).
+{"answer": "yes"}
+calls: 2
+
+### Q03
+I called `/api/product/4056489515876` and `check_barcode` over MCP. Both show own_recalls empty, likely_recalls empty and recalled false. The only recalls are other products' recalls at its plant.
+{"answer": "no"}
+calls: 3
+
+### Q24
+I called `/api/plant/FR-17-421-007` (LES FUMOIRS DE SAINTONGE, Saujon). It lists 3 brand families: Larnaudie (14 products), Maison Peneau (4) and Petit Navire (1).
+{"answer": ["Larnaudie", "Maison Peneau", "Petit Navire"]}
+calls: 2
+
+### Q19
+I called `/api/recall/17265`. The notice names plant FR-25-155-001, which has 142 sister products. The recalled barcode 3250392551063 is not among them. Three sisters have Germany in sold_in.
+{"answer": ["3760074963249", "20068073", "4056489515876"]}
+calls: 2
+
+### Q03 / Q12 note
+None.
+
+### Q23
+The plant endpoint for FR-25-155-001 returns only 30 recalls (24 French), but the plant node says 34. Using the cascade endpoint with earlier start dates turned up 5 older RappelConso notices that name the mark: 9161, 14725, 15426, 17213 and 17214. Each one checked shows source rappelconso and the health mark fr 25.155.001 ce. That gives 24 + 5 = 29 French notices. The 5 non-French health-mark notices (CH, IT, IS, NO, ES) bring the total to 34, which matches the plant node.
+{"answer": 29}
+calls: 15
+
+### V09
+I called `/api/product/3250392551063`. Open Food Facts gives plant FR-25-041-001 (COOPERATIVE DES MONTS DE JOUX, Bannans). That is not the FR 25.155.001 named on the notice.
+{"answer": "FR 25.041.001 CE"}
+calls: 2
+
+### V10
+I called `/api/recall/17265` and the product's own_recalls. The notice covers GTIN 3250392551063, "tous les lots" (all lots), with health mark fr 25.155.001 ce (SA Perrin Vermot). A pack whose oval reads FR 25.041.001 CE was packed at a different plant (Monts de Joux), so the notice does not cover it.
+{"answer": "no"}
+calls: 3
+
+### V14
+I called `/api/recall/16784`. The date field is 2024-11-29 (Blédina Blédiner brocolis petits pois et riz curry doux 200g).
+{"answer": "2024-11-29"}
+calls: 1
+
+### V12
+I called `/api/product/8718452637508` and `/api/plant/IT-T616G`. The plant is GRANAROLO S.P.A. in Casalino. The recalls are BE AFSCA and NL NVWA, both dated 2026-08-26.
+{"answer": "GRANAROLO S.P.A."}
+calls: 2

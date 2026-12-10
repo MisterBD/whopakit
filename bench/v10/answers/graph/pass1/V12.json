@@ -1,0 +1,14 @@
+{
+ "qid": "V12",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-2",
+ "agent": "ae00aeedffe008cf9",
+ "seconds": 10.3,
+ "packet_seconds": 103.5,
+ "packet_size": 10,
+ "final": "/api/product/8718452637508 gives the plant IT-T616G, operated by GRANAROLO S.P.A. in Casalino. Its own notices are dated 2026-08-26.\n{\"answer\": \"GRANAROLO S.P.A.\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q15",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-1",
+ "agent": "aa3f7820ca2bf7e04",
+ "seconds": 114.2,
+ "packet_seconds": 913.2,
+ "packet_size": 8,
+ "final": "RappelConso V2 record id 23907 (fiche 2026-10-0235, \"onigiri saumon teriyaki 120g\", Carrefour Le Marché) gives health mark FR 41.059.003 UE and the note \"nom du fournisseur: foodiz fresh\". FR 41.059.003 is a sushi plant at Contres / Le Controis-en-Sologne. Foodiz Fresh (formerly Marco Polo Foods, SIREN 421528605) operates there (pappers.fr, annuaire-entreprises.data.gouv.fr).\n{\"answer\": \"Foodiz Fresh\"}\nsearches: 2, fetches: 2",
+ "calls": null,
+ "searches": 2,
+ "fetches": 2
+}

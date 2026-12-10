@@ -1,0 +1,14 @@
+{
+ "qid": "Q12",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-2",
+ "agent": "ae00aeedffe008cf9",
+ "seconds": 10.3,
+ "packet_seconds": 103.5,
+ "packet_size": 10,
+ "final": "/api/product/3760074963249 and /api/product/4056489515876 both give the single plant FR-25-155-001 (SA PERRIN VERMOT, Cleron).\n{\"answer\": \"yes\"}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

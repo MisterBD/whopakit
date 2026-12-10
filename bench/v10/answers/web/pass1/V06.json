@@ -1,0 +1,14 @@
+{
+ "qid": "V06",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-1",
+ "agent": "a5877e6867e005729",
+ "seconds": 56.1,
+ "packet_seconds": 560.6,
+ "packet_size": 10,
+ "final": "Recalled barcode 3222476757210. Open Food Facts gives it emb-72331a and fr-72-331-001-ec. On search.openfoodfacts.org, fr-72-331-001-ec OR emb-72331a OR fr-72-331-001-ue gives 263 products; without the UE spelling it gives 259. I counted the UE spelling as the same plant, so the answer is 263 − 1 = 262 (258 if the UE spelling is excluded).\n{\"answer\": 262}\nsearches: 0, fetches: 4",
+ "calls": null,
+ "searches": 0,
+ "fetches": 4
+}

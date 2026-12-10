@@ -1,0 +1,14 @@
+{
+ "qid": "V02",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-2",
+ "agent": "af060f4041ab4a1c9",
+ "seconds": 61.8,
+ "packet_seconds": 618.1,
+ "packet_size": 10,
+ "final": "Sources found by web search (cheesescientist.com/stories/president-cheese/ and others) say Président is a brand of Groupe Lactalis.\n{\"answer\": \"Lactalis\"}\nsearches: 1, fetches: 0",
+ "calls": null,
+ "searches": 1,
+ "fetches": 0
+}

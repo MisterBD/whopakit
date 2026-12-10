@@ -1,0 +1,14 @@
+{
+ "qid": "V07",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-2",
+ "agent": "ac746eddc9e616a9a",
+ "seconds": 57.7,
+ "packet_seconds": 461.3,
+ "packet_size": 8,
+ "final": "I opened notice 4157 (https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne): GTIN 3222476757210, health mark FR 72.331.001 CE. Open Food Facts gives that barcode the codes EMB 72331A and FR 72.331.001 CE. Open Food Facts files cayenne pepper apart from chili pepper, so I searched for either one (https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper|en:cayenne-pepper): 61,099 products. 6 of them carry one of those two plant codes, the recalled product included. 61,099 - 6 = 61,093. The live count can drift a little.\n{\"answer\": 61093}\nsearches: 0, fetches: 5",
+ "calls": null,
+ "searches": 0,
+ "fetches": 5
+}

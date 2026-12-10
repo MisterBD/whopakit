@@ -1,0 +1,14 @@
+{
+ "qid": "Q23",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-1",
+ "agent": "a027ce938ef6ddf91",
+ "seconds": 38.6,
+ "packet_seconds": 386.2,
+ "packet_size": 10,
+ "final": "The plant has 34 linked notices; 29 of them come from RappelConso, all linked by health mark. I checked 5 older ones one by one (9161, 14725, 15426, 17213, 17214).\n{\"answer\": 29}\ncalls: 7",
+ "calls": 7,
+ "searches": null,
+ "fetches": null
+}

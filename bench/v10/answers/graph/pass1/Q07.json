@@ -1,0 +1,14 @@
+{
+ "qid": "Q07",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-3",
+ "agent": "a86dbd1e7a14b40a9",
+ "seconds": 8.5,
+ "packet_seconds": 85.4,
+ "packet_size": 10,
+ "final": "I looked up product 3261052884407. Its additives are rated E171 high, E250 high, E339 moderate, E452 moderate, E316 limited and E330 limited.\n{\"answer\": [\"E171\", \"E250\"]}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

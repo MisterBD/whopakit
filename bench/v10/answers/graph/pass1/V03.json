@@ -1,0 +1,14 @@
+{
+ "qid": "V03",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-1",
+ "agent": "ae1b7e8f8527f10ec",
+ "seconds": 52.5,
+ "packet_seconds": 525.5,
+ "packet_size": 10,
+ "final": "- **Group and plants:** recall 4157 names FR-72-331-001 (BAHIER), which belongs to GROUPE ALLIANCE. /api/group/fr:330489311 lists 23 plants, and I called /api/plant for each of them.\n- **Plants with these ingredients:** among the other plants, only FR-55-545-002 (chili 20, cayenne 9) and FR-76-159-003 (chili 7) list chili or cayenne. The chili count includes kinds of chili, such as Espelette.\n- **One plant checked by hand:** FR-76-278-001's ingredient list is cut off, so I checked all 26 of its products one by one. None lists chili or cayenne.\n{\"answer\": [\"FR 55.545.002 CE\", \"FR 76.159.003 CE\"]}\ncalls: 66",
+ "calls": 66,
+ "searches": null,
+ "fetches": null
+}

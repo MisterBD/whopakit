@@ -1,0 +1,14 @@
+{
+ "qid": "V06",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-4",
+ "agent": "a8a2f1686fa85666a",
+ "seconds": 54.2,
+ "packet_seconds": 379.7,
+ "packet_size": 7,
+ "final": "On search.openfoodfacts.org, products tagged fr-72-331-001-ec, fr-72-331-001-ue or emb-72331a total 263 (exact count). Removing the recalled 3222476757210 leaves 262. Without the \"-ue\" spelling of the same mark the total is 259, so 258 others. A wildcard query on fr-72-331-001* or emb-72331* gave 264, and I couldn't identify the one extra product. The main Open Food Facts API was down (503).\n{\"answer\": 262}\nsearches: 0, fetches: 5",
+ "calls": null,
+ "searches": 0,
+ "fetches": 5
+}

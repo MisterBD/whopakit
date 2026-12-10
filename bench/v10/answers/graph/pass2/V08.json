@@ -1,0 +1,14 @@
+{
+ "qid": "V08",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-1",
+ "agent": "aa412ed29a9e49e83",
+ "seconds": 26.9,
+ "packet_seconds": 268.7,
+ "packet_size": 10,
+ "final": "I called GET /api/recall/4157/rings, which by default follows only links found in official company registers. Ring 3 has 536 products: those made at GROUPE ALLIANCE plants, after removing the recalled barcode, the products of FR-72-331-001 and EMB-72331A, and every product listing chili, cayenne or a kind of either. Recall 4154 gives the same 536.\n{\"answer\": 536}\ncalls: 0 extra (counted under V04)",
+ "calls": 0,
+ "searches": null,
+ "fetches": null
+}

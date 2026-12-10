@@ -1,0 +1,14 @@
+{
+ "qid": "Q22",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-2",
+ "agent": "af060f4041ab4a1c9",
+ "seconds": 61.8,
+ "packet_seconds": 618.1,
+ "packet_size": 10,
+ "final": "Notice 23907 names plant \"fr 41 059 003 ue\" (Foodiz Fresh, data.economie.gouv.fr, id=23907). The OFF search with emb_codes_tags=fr-41-059-003-ec returns 45 products. The recalled barcode 3523680535589 is not among them. A cross-check on the \"-ue\" tag failed with a 503 error.\n{\"answer\": 45}\nsearches: 0, fetches: 3",
+ "calls": null,
+ "searches": 0,
+ "fetches": 3
+}

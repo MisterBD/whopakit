@@ -1,0 +1,43 @@
+{
+ "start": "2026-12-09T23:37:16.818Z",
+ "end": "2026-12-09T23:48:41.666Z",
+ "seconds": 684.8,
+ "tools": {
+  "ToolSearch": 1,
+  "WebFetch": 21,
+  "WebSearch": 4
+ },
+ "web_searches": 4,
+ "web_fetches": 21,
+ "issues": [],
+ "queries": [
+  "rappel conso \"Eco+\" crème fraîche épaisse 15% Leclerc rappel",
+  "\"8718452637508\" Jumbo Gorgonzola Dolce terugroeping",
+  "\"8718452637508\" gorgonzola AFSCA OR FAVV OR NVWA OR recall",
+  "\"72.331.001\" rillettes établissement agréé"
+ ],
+ "fetched": [
+  "https://rappel.conso.gouv.fr/fiche-rappel/8761/Interne",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-14-712-042-ce&fields=code,product_name,brands,allergens_tags,traces_tags,ingredients_text&page_size=200",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-14-712-042-ce&allergens_tags=en:milk&fields=code&page_size=100",
+  "https://world.openfoodfacts.org/cgi/search.pl?action=process&tagtype_0=emb_codes&tag_contains_0=contains&tag_0=fr-14-712-042-ce&tagtype_1=allergens&tag_contains_1=contains&tag_1=en:milk&fields=code,product_name&page_size=200&json=1",
+  "https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=%223450970060455%22&limit=20",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=%223292070009602%22&limit=5",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=%22cr%C3%A8me%22%20AND%20(marque_produit%20like%20%22eco%25%22%20OR%20%22leclerc%22)&limit=50&select=id,marque_produit,modeles_ou_references,identification_produits,date_publication,distributeurs",
+  "https://rappel.conso.gouv.fr/fiche-rappel/1674/Interne",
+  "https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=%2225.155.001%22%20OR%20%2225155001%22%20OR%20%2225-155%22%20OR%20%2225%20155%20001%22%20OR%20%22perrin-vermot%22%20OR%20%22perrin%20vermot%22&limit=100&select=id,numero_fiche,marque_produit,modeles_ou_references,marque_salubrite,date_publication,informations_complementaires",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=marque_salubrite%20like%20%22%25155%25001%25%22%20OR%20marque_salubrite%20like%20%22%2525155%25%22%20OR%20marque_salubrite%20like%20%22%25perrin%25%22%20OR%20informations_complementaires%20like%20%22%25perrin%25%22&limit=100&select=id,numero_fiche,marque_produit,marque_salubrite,date_publication",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=startswith(marque_salubrite%2C%22fr25%22)%20OR%20startswith(marque_salubrite%2C%22fr.25%22)%20OR%20startswith(marque_salubrite%2C%2225%22)%20OR%20startswith(marque_salubrite%2C%22fr-25%22)%20OR%20startswith(marque_salubrite%2C%22fr%2025%20155%22)%20OR%20startswith(marque_salubrite%2C%22fr%2025.155%22)%20OR%20startswith(marque_salubrite%2C%22fr%2025-155%22)%20OR%20startswith(marque_salubrite%2C%22fr%2025%2C155%22)&limit=100&select=id,marque_produit,marque_salubrite",
+  "https://www.nvwa.nl/actueel/nieuws/2026/08/26/veiligheidswaarschuwing-gorgonzola-dolce-van-jumbo",
+  "https://favv-afsca.be/nl/producten/terugroepingen",
+  "http://midmed-news.com/posts/du-fromage-rappele-pour-possible-presence-de-listeria-2362559/",
+  "https://www.favv-afsca.be/consumenten/terugroepingen/",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-14-712-042-ce&allergens_tags=en:milk&fields=code,product_name&page_size=57&page=2",
+  "https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne",
+  "https://recherche-entreprises.api.gouv.fr/search?q=bahier&code_postal=72160",
+  "https://recherche-entreprises.api.gouv.fr/search?q=GROUPE%20ALLIANCE%20330489311&per_page=25"
+ ],
+ "packet": "w1-4"
+}

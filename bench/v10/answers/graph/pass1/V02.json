@@ -1,0 +1,14 @@
+{
+ "qid": "V02",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-2",
+ "agent": "ae00aeedffe008cf9",
+ "seconds": 10.3,
+ "packet_seconds": 103.5,
+ "packet_size": 10,
+ "final": "/api/search?q=Président, then /api/brand/president three times. The owning company is GROUPE LACTALIS, and the main maker group is \"B.S.A (holding of Groupe Lactalis)\".\n{\"answer\": \"Groupe Lactalis\"}\ncalls: 4",
+ "calls": 4,
+ "searches": null,
+ "fetches": null
+}

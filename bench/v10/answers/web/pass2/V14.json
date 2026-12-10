@@ -1,0 +1,14 @@
+{
+ "qid": "V14",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-2",
+ "agent": "ac570e0dfbfe181b7",
+ "seconds": 44.4,
+ "packet_seconds": 355.0,
+ "packet_size": 8,
+ "final": "The notice page and the dataset record agree: notice 16784 (ref. 2024-11-0334, Blédina) has date_publication 2024-11-29T11:22:06+00:00.\nSources: https://rappel.conso.gouv.fr/fiche-rappel/16784/Interne and the data.economie.gouv.fr record for id=16784\n{\"answer\": \"2024-11-29\"}\nsearches: 0, fetches: 2",
+ "calls": null,
+ "searches": 0,
+ "fetches": 2
+}

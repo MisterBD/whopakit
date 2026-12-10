@@ -1,0 +1,14 @@
+{
+ "qid": "Q15",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-1",
+ "agent": "a027ce938ef6ddf91",
+ "seconds": 38.6,
+ "packet_seconds": 386.2,
+ "packet_size": 10,
+ "final": "`/api/recall/23907` names plant FR-41-059-003. Its operator is FOODIZ FRESH (part of the FOODIZ SOLUTIONS group).\n{\"answer\": \"FOODIZ FRESH\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q11",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-3",
+ "agent": "a937eeb9c2e1e9d59",
+ "seconds": 59.8,
+ "packet_seconds": 478.5,
+ "packet_size": 8,
+ "final": "Open Food Facts gives the health mark \"DE NW-20028 EG\". Older press coverage (de.finance.yahoo.com, citing the Verbraucherzentrale NRW) links that number to the Tönnies group but names no town for it. The OFF packager page returned 503 and identitaetskennzeichen.de did not resolve the number, so I could not confirm the town.\n{\"answer\": null}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

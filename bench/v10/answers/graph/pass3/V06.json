@@ -1,0 +1,14 @@
+{
+ "qid": "V06",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-1",
+ "agent": "a027ce938ef6ddf91",
+ "seconds": 38.6,
+ "packet_seconds": 386.2,
+ "packet_size": 10,
+ "final": "Open Food Facts gives the recalled barcode 3222476757210 two plants: FR-72-331-001, which the notice names, and EMB-72331A. Counting distinct products made at either plant, minus the recalled one, gives 247 (`sister_total`). The recall's \"same plant\" ring gives the same 247.\n{\"answer\": 247}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

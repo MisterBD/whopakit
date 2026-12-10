@@ -1,0 +1,14 @@
+{
+ "qid": "Q15",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-3",
+ "agent": "a86dbd1e7a14b40a9",
+ "seconds": 8.5,
+ "packet_seconds": 85.4,
+ "packet_size": 10,
+ "final": "I looked up recall 23907. It names health mark FR 41 059 003 UE, which is plant FR-41-059-003 (Le Controis-En-Sologne). The operator is FOODIZ FRESH, part of the FOODIZ SOLUTIONS group.\n{\"answer\": \"FOODIZ FRESH\"}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

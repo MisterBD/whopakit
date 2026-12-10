@@ -1,0 +1,14 @@
+{
+ "qid": "Q25",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-4",
+ "agent": "a8a2f1686fa85666a",
+ "seconds": 54.2,
+ "packet_seconds": 379.7,
+ "packet_size": 7,
+ "final": "On search.openfoodfacts.org (https://search.openfoodfacts.org/search), I filtered products tagged fr-72-181-001-ec or -ue (the plant has 441 products, mostly Yoplait) to those whose countries include en:germany. Exactly 3 match: Perle de lait au citron, Skyr nature 0%, and ECO+ Crème fraîche épaisse 15%.\n{\"answer\": [\"3329770065482\", \"3329770077003\", \"3450970060455\"]}\nsearches: 0, fetches: 2",
+ "calls": null,
+ "searches": 0,
+ "fetches": 2
+}

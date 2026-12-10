@@ -1,0 +1,14 @@
+{
+ "qid": "V12",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-3",
+ "agent": "a937eeb9c2e1e9d59",
+ "seconds": 59.8,
+ "packet_seconds": 478.5,
+ "packet_size": 8,
+ "final": "I fetched the Open Food Facts product API (https://world.openfoodfacts.org/api/v2/product/8718452637508.json). Its health mark is \"IT T616G CE\". Italian recall coverage from August 2026 (https://ilfattoalimentare.it/richiamo-gorgonzola-dop.html) names \"Granarolo Spa\" as the maker at the IT T616G plant, via dell'Industria 25, Casalino (Novara).\n{\"answer\": \"Granarolo\"}\nsearches: 1, fetches: 2",
+ "calls": null,
+ "searches": 1,
+ "fetches": 2
+}

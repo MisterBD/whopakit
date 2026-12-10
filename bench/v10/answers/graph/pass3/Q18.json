@@ -1,0 +1,14 @@
+{
+ "qid": "Q18",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-3",
+ "agent": "aa436f9707a034136",
+ "seconds": 38.7,
+ "packet_seconds": 387.4,
+ "packet_size": 10,
+ "final": "Called `recall_sister_products 17265` and `/api/recall/17265` (all 142 sisters at FR-25-155-001, each with its own notices and dates). I kept the sisters whose own notices are all RappelConso notices dated after 2025-01-29. 3560071048877 is left out because its notice 17252 came out the same day.\n{\"answer\": [\"3760074963249\", \"3324440456669\", \"3324440440361\", \"3350030178024\", \"3324440459257\", \"3324440456362\", \"3596710333288\", \"3324440493008\"]}\ncalls: 3",
+ "calls": 3,
+ "searches": null,
+ "fetches": null
+}

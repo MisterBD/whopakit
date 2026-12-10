@@ -1,0 +1,14 @@
+{
+ "qid": "Q02",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-2",
+ "agent": "ac746eddc9e616a9a",
+ "seconds": 57.7,
+ "packet_seconds": 461.3,
+ "packet_size": 8,
+ "final": "The data.economie.gouv.fr RappelConso dataset returns exactly 2 records for this GTIN: id 17473 (Jean Perrin \"Morbier 45 jours\", 19/02/2025) and id 17495 (Saveurs de nos Régions Morbier 250 g, 20/02/2025).\n{\"answer\": [\"17473\", \"17495\"]}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

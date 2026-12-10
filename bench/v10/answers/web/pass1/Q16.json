@@ -1,0 +1,14 @@
+{
+ "qid": "Q16",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-3",
+ "agent": "a426f808285e9f6e0",
+ "seconds": 54.6,
+ "packet_seconds": 546.1,
+ "packet_size": 10,
+ "final": "Notice 17265 gives the mark FR 25.155.001 CE for barcode 3250392551063. Every Open Food Facts search or facet endpoint I tried returned 503. A search snippet shows 85 products for France only, which leaves out products listed only in other countries (such as the Lidl Germany cheese in Q09). I could not get a reliable worldwide count.\n{\"answer\": null}\nsearches: 2, fetches: 5",
+ "calls": null,
+ "searches": 2,
+ "fetches": 5
+}

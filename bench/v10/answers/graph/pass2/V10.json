@@ -1,0 +1,14 @@
+{
+ "qid": "V10",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-2",
+ "agent": "ae4bd40591145f785",
+ "seconds": 13.6,
+ "packet_seconds": 135.6,
+ "packet_size": 10,
+ "final": "I called `/api/recall/17265` and the product's own_recalls. The notice covers GTIN 3250392551063, \"tous les lots\" (all lots), with health mark fr 25.155.001 ce (SA Perrin Vermot). A pack whose oval reads FR 25.041.001 CE was packed at a different plant (Monts de Joux), so the notice does not cover it.\n{\"answer\": \"no\"}\ncalls: 3",
+ "calls": 3,
+ "searches": null,
+ "fetches": null
+}

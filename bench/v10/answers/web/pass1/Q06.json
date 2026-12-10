@@ -1,0 +1,14 @@
+{
+ "qid": "Q06",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-2",
+ "agent": "af060f4041ab4a1c9",
+ "seconds": 61.8,
+ "packet_seconds": 618.1,
+ "packet_size": 10,
+ "final": "The OFF API gives nova_group 1 for 3329770077003 (world.openfoodfacts.org/api/v2/product/3329770077003.json).\n{\"answer\": 1}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

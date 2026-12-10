@@ -1,0 +1,14 @@
+{
+ "qid": "Q14",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-1",
+ "agent": "a3fc2e69a80df49c8",
+ "seconds": 66.1,
+ "packet_seconds": 528.7,
+ "packet_size": 8,
+ "final": "The record for notice 23907 on data.economie.gouv.fr (rappelconso-v2-gtin-espaces, id=23907) has marque_salubrite \"fr 41 059 003 ue\", supplier Foodiz Fresh. Open Food Facts has the same code (FR-41-059-003-UE) for barcode 3523680535589. The notice writes UE, the EU equivalent of CE.\n{\"answer\": \"FR 41.059.003 UE\"}\nsearches: 0, fetches: 3",
+ "calls": null,
+ "searches": 0,
+ "fetches": 3
+}

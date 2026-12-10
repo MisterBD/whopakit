@@ -1,0 +1,14 @@
+{
+ "qid": "Q06",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-4",
+ "agent": "a10c5d67d2aaa8854",
+ "seconds": 55.7,
+ "packet_seconds": 389.9,
+ "packet_size": 7,
+ "final": "The OFF product API for 3329770077003 (\"Skyr nature 0%\", Yoplait) gives nova_group 1 (https://world.openfoodfacts.org/api/v2/product/3329770077003.json).\n{\"answer\": 1}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

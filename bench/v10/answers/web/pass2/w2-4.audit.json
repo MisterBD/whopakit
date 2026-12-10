@@ -1,0 +1,42 @@
+{
+ "start": "2026-12-09T23:58:36.799Z",
+ "end": "2026-12-10T00:04:56.530Z",
+ "seconds": 379.7,
+ "tools": {
+  "ToolSearch": 1,
+  "WebFetch": 20,
+  "WebSearch": 4
+ },
+ "web_searches": 4,
+ "web_fetches": 20,
+ "issues": [],
+ "queries": [
+  "Bahier charcuterie Sillé-le-Guillaume FR 72.331.001 groupe filiale",
+  "groupe Alliance Normival Bahier charcuterie usines sites Connerré Sceaux-sur-Huisne",
+  "\"FR 41.059.003\" OR \"FR 41 059 003\" agrément sanitaire",
+  "Président cheese butter brand owner group"
+ ],
+ "fetched": [
+  "https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne",
+  "https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne",
+  "https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne",
+  "https://world.openfoodfacts.org/api/v2/product/3222476757210.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,ingredients_text,ingredients_tags,countries_tags",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-72-331-001-ec&fields=code,product_name,brands,emb_codes&page_size=200",
+  "https://world.openfoodfacts.org/packager-code/fr-72-331-001-ec.json?fields=code,product_name,brands,emb_codes&page_size=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-72-331-001-ec%22%20OR%20emb_codes_tags:%22emb-72331a%22&fields=code,product_name,brands,emb_codes_tags&page_size=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-72-331-001-ec%22%20OR%20emb_codes_tags:%22emb-72331a%22%20OR%20emb_codes_tags:%22fr-72-331-001-ue%22&fields=code&page_size=1",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:fr-72-331-001*%20OR%20emb_codes_tags:emb-72331*&fields=code,emb_codes_tags&page_size=1&facets=emb_codes_tags",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:fr-72-331-001*%20OR%20emb_codes_tags:emb-72331*&fields=code,emb_codes_tags&page_size=1",
+  "https://search.openfoodfacts.org/search?q=(ingredients_tags:%22en:chili-pepper%22%20OR%20ingredients_tags:%22en:cayenne-pepper%22)%20AND%20NOT%20emb_codes_tags:%22fr-72-331-001-ec%22%20AND%20NOT%20emb_codes_tags:%22fr-72-331-001-ue%22%20AND%20NOT%20emb_codes_tags:%22emb-72331a%22&fields=code&page_size=1",
+  "https://world.openfoodfacts.org/api/v2/search?ingredients_tags=en:chili-pepper&fields=code&page_size=1",
+  "https://search.openfoodfacts.org/search?q=(ingredients_tags:%22en:chili-pepper%22%20OR%20ingredients_tags:%22en:cayenne-pepper%22)%20AND%20countries_tags:%22en:france%22%20AND%20NOT%20emb_codes_tags:%22fr-72-331-001-ec%22%20AND%20NOT%20emb_codes_tags:%22fr-72-331-001-ue%22%20AND%20NOT%20emb_codes_tags:%22emb-72331a%22&fields=code&page_size=1",
+  "https://search.openfoodfacts.org/search?q=(ingredients_tags:%22en:chili-pepper%22%20OR%20ingredients_tags:%22en:cayenne-pepper%22)%20AND%20NOT%20emb_codes_tags:%22fr-72-331-001-ec%22%20AND%20NOT%20emb_codes_tags:%22fr-72-331-001-ue%22%20AND%20NOT%20emb_codes_tags:%22emb-72331a%22&fields=code&page_size=1&facets=nutrition_grades",
+  "https://www.agra.fr/articles/le-groupe-alliance-va-racheter-bahier",
+  "https://search.openfoodfacts.org/search?q=normival&fields=code,product_name,brands,emb_codes_tags,manufacturing_places,brand_owner&page_size=50",
+  "https://fichiers-publics.agriculture.gouv.fr/dgal/ListesOfficielles/SSA4B_AS_CE_PRODPECHE_COV.pdf",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-72-181-001-ec%22%20OR%20emb_codes_tags:%22fr-72-181-001-ue%22&fields=code,product_name,brands,emb_codes_tags,countries_tags&page_size=100",
+  "https://search.openfoodfacts.org/search?q=(emb_codes_tags:%22fr-72-181-001-ec%22%20OR%20emb_codes_tags:%22fr-72-181-001-ue%22)%20AND%20countries:%22en:germany%22&fields=code,product_name,brands,emb_codes_tags,countries&page_size=100",
+  "https://search.openfoodfacts.org/search?q=(ingredients_tags:%22en:chili-pepper%22%20OR%20ingredients_tags:%22en:cayenne-pepper%22)%20AND%20NOT%20emb_codes_tags:%22fr-72-331-001-ec%22%20AND%20NOT%20emb_codes_tags:%22fr-72-331-001-ue%22%20AND%20NOT%20emb_codes_tags:%22emb-72331a%22%20AND%20NOT%20_exists_:nutrition_grades&fields=code&page_size=1"
+ ],
+ "packet": "w2-4"
+}

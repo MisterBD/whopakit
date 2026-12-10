@@ -1,0 +1,14 @@
+{
+ "qid": "Q16",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-3",
+ "agent": "a937eeb9c2e1e9d59",
+ "seconds": 59.8,
+ "packet_seconds": 478.5,
+ "packet_size": 8,
+ "final": "Notice 17265 (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) is the Petit Prix Morbier, GTIN 3250392551063, health mark FR 25.155.001 CE. The search.openfoodfacts.org index for emb_codes_tags \"fr-25-155-001-ec\" has an exact count of 146 (pages 1 and 2 read in full). The recalled GTIN is not among them, so all 146 count.\n{\"answer\": 146}\nsearches: 0, fetches: 5",
+ "calls": null,
+ "searches": 0,
+ "fetches": 5
+}

@@ -1,0 +1,14 @@
+{
+ "qid": "Q18",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-1",
+ "agent": "aa412ed29a9e49e83",
+ "seconds": 26.9,
+ "packet_seconds": 268.7,
+ "packet_size": 10,
+ "final": "I called GET /api/recall/17265, dated 2025-01-29 and naming plant FR-25-155-001 (SA PERRIN VERMOT). The API sorts the plant's 142 products by recall timing: 7 \"before\", 8 \"later\", 127 to check. All 8 \"later\" products only have RappelConso notices dated 2025-01-31 to 2025-02-21. I left out 3560071048877: its notice 17252 is dated the same day as 17265 and has a lower number, and the API marks it \"before\".\n{\"answer\": [\"3760074963249\", \"3324440456669\", \"3324440440361\", \"3350030178024\", \"3324440459257\", \"3324440456362\", \"3596710333288\", \"3324440493008\"]}\ncalls: 1",
+ "calls": 1,
+ "searches": null,
+ "fetches": null
+}

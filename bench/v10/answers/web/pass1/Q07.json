@@ -1,0 +1,14 @@
+{
+ "qid": "Q07",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-3",
+ "agent": "a426f808285e9f6e0",
+ "seconds": 54.6,
+ "packet_seconds": 546.1,
+ "packet_size": 10,
+ "final": "The product's additives are E171, E250, E316, E330, E339 and E452. The Open Food Facts additives taxonomy gives efsa_evaluation_overexposure_risk = \"en:high\" for E250, E339 and E452, \"en:no\" for E316, and no rating for E330 or E171 (https://world.openfoodfacts.org/api/v2/taxonomy?tagtype=additives&tags=en:e171,en:e250,en:e316,en:e330,en:e339,en:e452). This is Open Food Facts' scale; other rating systems may differ, for example on E171.\n{\"answer\": [\"E250\", \"E339\", \"E452\"]}\nsearches: 0, fetches: 3",
+ "calls": null,
+ "searches": 0,
+ "fetches": 3
+}

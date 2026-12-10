@@ -1,0 +1,49 @@
+### Q09
+I looked up product 4056489515876, which links to plant FR-25-155-001 (SA PERRIN VERMOT, Cleron). The plant profile lists SA PERRIN VERMOT as the operator, from the DGAL register, with no parent group above it. Lidl is only the brand owner.
+{"answer": "SA PERRIN VERMOT"}
+calls: 5
+
+### Q03
+The product lookup, the `check_barcode` MCP tool and a search on the barcode all found no recall for this barcode: `own_recalls` is empty and `recalled` is false. The plant has recalls on other products, but none names this one.
+{"answer": "no"}
+calls: 3
+
+### Q15
+I looked up recall 23907. It names health mark FR 41 059 003 UE, which is plant FR-41-059-003 (Le Controis-En-Sologne). The operator is FOODIZ FRESH, part of the FOODIZ SOLUTIONS group.
+{"answer": "FOODIZ FRESH"}
+calls: 1
+
+### Q11
+I looked up product 4337256240260 (ja!/Rewe Hähnchen Schnitzel). It links to plant DE-NW-20028, Tillman's Convenience GmbH, in Rheda-Wiedenbrück.
+{"answer": "Rheda-Wiedenbrück"}
+calls: 1
+
+### Q07
+I looked up product 3261052884407. Its additives are rated E171 high, E250 high, E339 moderate, E452 moderate, E316 limited and E330 limited.
+{"answer": ["E171", "E250"]}
+calls: 1
+
+### V01
+I looked up recall 4157. It names health mark FR 72.331.001 CE, which is plant FR-72-331-001, operated by BAHIER. The plant profile gives the ownership chain BAHIER → GROUPE ALLIANCE, so GROUPE ALLIANCE is at the top.
+{"answer": "GROUPE ALLIANCE"}
+calls: 2
+
+### V11
+I listed the recalls for plant FR-25-155-001 and checked the ones from outside France. Notices from Switzerland, Italy, Iceland, Norway and Spain are linked to the plant by its health mark. The Slovenian notice (si-uvhvvr) is linked by barcode only and names no plant, so I left it out.
+{"answer": ["Switzerland", "Italy", "Iceland", "Norway", "Spain"]}
+calls: 8
+
+### Q16
+I looked up recall 17265. It names fr 25.155.001 ce, which is plant FR-25-155-001, and lists 142 sister products. The recalled barcode, 3250392551063, is not among them: Open Food Facts links it to plant FR-25-041-001. So all 142 count as other products.
+{"answer": 142}
+calls: 3
+
+### Q10
+I looked up product 3450970060455. It links to plant FR-72-181-001 in Le Mans, operated by YOPLAIT PRODUCTION FRANCE (part of the YOPLAIT FRANCE group).
+{"answer": "YOPLAIT PRODUCTION FRANCE"}
+calls: 2
+
+### Q08
+I looked up product 3760074963249 (Lidl Morbier). Its only plant is FR-25-155-001 (SA PERRIN VERMOT, Cleron).
+{"answer": "FR 25.155.001 CE"}
+calls: 2

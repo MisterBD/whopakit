@@ -1,0 +1,14 @@
+{
+ "qid": "Q19",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-3",
+ "agent": "aa436f9707a034136",
+ "seconds": 38.7,
+ "packet_seconds": 387.4,
+ "packet_size": 10,
+ "final": "Called `/api/recall/17265?country=Germany` and cross-checked it against the `sold_in` field of the full sister list. Three sisters are sold in Germany.\n{\"answer\": [\"3760074963249\", \"20068073\", \"4056489515876\"]}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

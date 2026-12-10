@@ -1,0 +1,14 @@
+{
+ "qid": "Q02",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-3",
+ "agent": "a937eeb9c2e1e9d59",
+ "seconds": 59.8,
+ "packet_seconds": 478.5,
+ "packet_size": 8,
+ "final": "A full-text query on the RappelConso dataset (https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=\"3760074963249\") returned 2 notices:\n- 17495 (2025-02-20, Saveurs de nos régions Morbier)\n- 17473 (2025-02-19, the Jean Perrin multi-GTIN notice)\n{\"answer\": [\"17473\", \"17495\"]}\nsearches: 0, fetches: 4",
+ "calls": null,
+ "searches": 0,
+ "fetches": 4
+}

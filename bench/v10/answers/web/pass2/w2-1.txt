@@ -1,0 +1,39 @@
+### Q06
+I fetched the Open Food Facts API for 3329770077003 (https://world.openfoodfacts.org/api/v2/product/3329770077003.json). It is Yoplait "Skyr nature 0%" with nova_group 1.
+{"answer": 1}
+searches: 0, fetches: 1
+
+### V05
+RappelConso notice 1674 (https://rappel.conso.gouv.fr/fiche-rappel/1674/Interne) is for Campagne de France Crème de Normandie 18% MG 1 L, GTIN 3265776107552. The stated reason is "Présence d'oxyde d'éthylène dans une matière première (caroube)". Caroube is carob, which is used in cream as locust bean gum, E410.
+{"answer": "carob (locust bean gum, E410)"}
+searches: 0, fetches: 1
+
+### Q18
+Notice 17265 is the Petit Prix Morbier AOP, barcode 3250392551063, plant FR 25.155.001 CE (SA Perrin-Vermot), published 2025-01-29 12:18. Open Food Facts lists 142 products under the emb code fr-25-155-001-ec (both pages fetched). I pulled every RappelConso V2 notice for that plant from data.economie.gouv.fr, then ran one query on the 8 barcodes that came out. Their only notices are 17231, 17467, 17471, 17473, 17488, 17495 and 17508, all published between 2025-01-31 and 2025-02-21. Products that also had an earlier notice are left out (for example 3564709172415, 3222475755354, 3560071048877 and 3324440338316).
+{"answer": ["3350030178024", "3324440493008", "3596710333288", "3324440440361", "3324440456362", "3760074963249", "3324440456669", "3324440459257"]}
+searches: 0, fetches: 5
+
+### V04
+Notice 4157 (GTIN 3222476757210) names the plant FR 72.331.001 CE. Per the search results (mostly Open Food Facts), that is the Bahier plant at Sceaux-sur-Huisne. In the register API (recherche-entreprises.api.gouv.fr), Bahier SAS (SIREN 333296044) has S.A. GROUPE ALLIANCE (330489311) as président, and Groupe Alliance also presides about 13 other food companies. I could not find the approval codes of all their plants, so I could not count the chili products. I'm not giving a partial count.
+{"answer": null}
+searches: 1, fetches: 5
+
+### Q14
+The record for notice 23907 on data.economie.gouv.fr (rappelconso-v2-gtin-espaces, id=23907) has marque_salubrite "fr 41 059 003 ue", supplier Foodiz Fresh. Open Food Facts has the same code (FR-41-059-003-UE) for barcode 3523680535589. The notice writes UE, the EU equivalent of CE.
+{"answer": "FR 41.059.003 UE"}
+searches: 0, fetches: 3
+
+### V08
+The group is the same as in V04: S.A. GROUPE ALLIANCE (330489311), which is président of Bahier and of Gelae, Huguier Frères, Tradition Frais, Sauvage Viandes, Fineltaa, Berni, Sodeleg, Defial Normival, O'Guste, Nerevia, Maison Mer and others. The Alim'confiance data (dgal.opendatasoft.com) gave only some plant codes: 62.688.002, 55.545.002, 17.300.020, 80.308.001 and 72.331.001. The codes for Defial Normival, Nerevia, O'Guste, Sodeleg and Tradition Frais were not found, so I could not do the count.
+{"answer": null}
+searches: 1, fetches: 3
+
+### Q09
+Open Food Facts (https://world.openfoodfacts.org/api/v2/product/4056489515876.json) gives the emb code FR 25.155.001 CE. RappelConso notice 17265 names that plant as SA PERRIN-VERMOT (Fromagerie Jean Perrin, Cléron, Doubs).
+{"answer": "Perrin-Vermot (Fromagerie Jean Perrin)"}
+searches: 0, fetches: 1
+
+### Q01
+I searched the RappelConso V2 dataset (data.economie.gouv.fr) for GTIN 3760074963249. It appears in two notices: 17473 (Jean Perrin, 2025-02-19) and 17495 ("Morbier au lait cru AOP, 250g", Saveurs de nos Régions, 2025-02-20), both for plant FR 25.155.001 CE and both STEC recalls.
+{"answer": "yes"}
+searches: 0, fetches: 1

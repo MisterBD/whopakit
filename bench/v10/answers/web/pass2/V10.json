@@ -1,0 +1,14 @@
+{
+ "qid": "V10",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-2",
+ "agent": "ac570e0dfbfe181b7",
+ "seconds": 44.4,
+ "packet_seconds": 355.0,
+ "packet_size": 8,
+ "final": "Notice 17265 says only products bearing health mark FR 25.155.001 CE (SA Perrin-Vermot) are recalled, and that products from other makers are not affected. A pack marked FR 25.041.001 CE is therefore not covered.\nSource: https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne\n{\"answer\": \"no\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

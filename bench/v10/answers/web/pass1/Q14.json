@@ -1,0 +1,14 @@
+{
+ "qid": "Q14",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-4",
+ "agent": "ac3b5335cc46879ee",
+ "seconds": 76.1,
+ "packet_seconds": 684.8,
+ "packet_size": 9,
+ "final": "The recall page (https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne) prints the health mark as \"FR 41 059 003 UE\". The supplier is FOODIZ FRESH. I added dots to match the requested format.\n{\"answer\": \"FR 41.059.003 UE\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

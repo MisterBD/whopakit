@@ -1,0 +1,14 @@
+{
+ "qid": "V09",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-2",
+ "agent": "af060f4041ab4a1c9",
+ "seconds": 61.8,
+ "packet_seconds": 618.1,
+ "packet_size": 10,
+ "final": "The OFF API gives emb_codes \"FR 25.155.001 CE\"? No: it gives \"FR 25.041.001 CE\" (tag fr-25-041-001-ec) for 3250392551063, Petit prix Morbier AOP 180g (world.openfoodfacts.org/api/v2/product/3250392551063.json). This differs from the RappelConso notice, which states FR 25.155.001 CE.\n{\"answer\": \"FR 25.041.001 CE\"}\nsearches: 0, fetches: 2",
+ "calls": null,
+ "searches": 0,
+ "fetches": 2
+}

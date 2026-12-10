@@ -1,0 +1,14 @@
+{
+ "qid": "Q23",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-4",
+ "agent": "ad444a88c24d1d900",
+ "seconds": 103.3,
+ "packet_seconds": 929.4,
+ "packet_size": 9,
+ "final": "The plant has 34 notices that name it. Recall 17265's other_notices lists the other 33, of which 28 are from France; adding 17265 gives 29 RappelConso notices. I checked the five oldest one by one, and each prints FR 25.155.001 CE. The other 5 notices are from CH, IT, IS, NO and ES.\n{\"answer\": 29}\ncalls: 11",
+ "calls": 11,
+ "searches": null,
+ "fetches": null
+}

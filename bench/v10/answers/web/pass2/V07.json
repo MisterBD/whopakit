@@ -1,0 +1,14 @@
+{
+ "qid": "V07",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-4",
+ "agent": "a8a2f1686fa85666a",
+ "seconds": 54.2,
+ "packet_seconds": 379.7,
+ "packet_size": 7,
+ "final": "I fetched the recall notice (https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne, health mark FR 72.331.001 CE) and Open Food Facts for 3222476757210, which gives EMB 72331A and FR 72.331.001 CE. The main Open Food Facts API returned 503, so I used search.openfoodfacts.org: products tagged en:chili-pepper or en:cayenne-pepper (these tags include their sub-kinds), minus anything tagged fr-72-331-001-ec, fr-72-331-001-ue or emb-72331a. The search caps its total at 10,000, so I added up the nutrition-grade buckets instead: 14897+12825+11718+9549+5393+4941+2140 = 61,463. This is a live index, not a fixed snapshot, so treat the figure as approximate.\n{\"answer\": 61463}\nsearches: 0, fetches: 5",
+ "calls": null,
+ "searches": 0,
+ "fetches": 5
+}

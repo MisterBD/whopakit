@@ -1,0 +1,14 @@
+{
+ "qid": "Q03",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-4",
+ "agent": "a90c1803eefa9741b",
+ "seconds": 5.6,
+ "packet_seconds": 50.1,
+ "packet_size": 9,
+ "final": "/api/product/4056489515876 (Mont du Massif Jurassien, Lidl) returns empty own_recalls and likely_recalls. /api/search on the barcode returns nothing. Its plant, FR-25-155-001, has had recalls, but none names this barcode.\n{\"answer\": \"no\"}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

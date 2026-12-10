@@ -1,0 +1,14 @@
+{
+ "qid": "Q22",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-2",
+ "agent": "ac746eddc9e616a9a",
+ "seconds": 57.7,
+ "packet_seconds": 461.3,
+ "packet_size": 8,
+ "final": "Notice 23907 (https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne): Onigiri saumon teriyaki, GTIN 3523680535589, plant FR 41 059 003 UE. Open Food Facts lists 52 products with plant code fr-41-059-003-ec or -ue, the recalled one included, which leaves 51.\n{\"answer\": 51}\nsearches: 0, fetches: 2",
+ "calls": null,
+ "searches": 0,
+ "fetches": 2
+}

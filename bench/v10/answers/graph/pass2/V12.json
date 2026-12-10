@@ -1,0 +1,14 @@
+{
+ "qid": "V12",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-2",
+ "agent": "ae4bd40591145f785",
+ "seconds": 13.6,
+ "packet_seconds": 135.6,
+ "packet_size": 10,
+ "final": "I called `/api/product/8718452637508` and `/api/plant/IT-T616G`. The plant is GRANAROLO S.P.A. in Casalino. The recalls are BE AFSCA and NL NVWA, both dated 2026-08-26.\n{\"answer\": \"GRANAROLO S.P.A.\"}\ncalls: 2",
+ "calls": 2,
+ "searches": null,
+ "fetches": null
+}

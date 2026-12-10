@@ -1,0 +1,44 @@
+### Q20
+The recall page (https://rappel.conso.gouv.fr/fiche-rappel/8761/Interne) gives health mark FR 14.712.042 CE. Open Food Facts lists 212 products under packager code fr-14-712-042-ce (https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-14-712-042-ce...). I could only read the first page of about 98 products; every later query returned HTTP 503. The list below is the products on that page with milk in allergens_tags (not traces), minus the recalled 3292070009602. It is probably incomplete, because about 114 products were never checked.
+{"answer": ["3292070005178","3292070007905","3292070005147","3245412956515","3292070005154","3292070000036","3292070007912","3292070000029","3292070009954","3292070005185","3292070009961","3292070010684","3292070001026","3292070010325","3292070011261","3292070004898","3596710466818","3292070009473","3270190026761","3292070010691","3292070010813","3292070010240","3292070101368","3292070004010","3292070004775","3292070010448","3245412934452","3596710467822","20533465","3292070100514","3292070010264","4056489727378","20379070","3292070101696","3292070007639","3292070100156","3292070004782","3292070006151","3263856482414","3292070101344","3292070100958","3560071542863","3292070003655","3292070005291","3257981175624","3263856481714","20085551","3292070100521","3292070101832","3292070010868","3292070006502","3292070009855","3292070009978","3292070009336","3222472481720","3263859731915","3292070009008"]}
+searches: 0, fetches: 5
+
+### Q14
+The recall page (https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne) prints the health mark as "FR 41 059 003 UE". The supplier is FOODIZ FRESH. I added dots to match the requested format.
+{"answer": "FR 41.059.003 UE"}
+searches: 0, fetches: 1
+
+### V08
+Notice 4157 (https://rappel.conso.gouv.fr/fiche-rappel/4157/Interne) names plant FR 72.331.001 CE in Sceaux-sur-Huisne. The official company register (recherche-entreprises.api.gouv.fr) shows its operator is BAHIER, SIREN 333296044, whose president is S.A. GROUPE ALLIANCE, SIREN 330489311. I could not list the group's other companies, their plants or the Open Food Facts counts within the budget.
+{"answer": null}
+searches: 1, fetches: 3
+
+### Q04
+I searched the RappelConso open dataset (data.economie.gouv.fr, rappelconso-v2-gtin-espaces) for 3450970060455 and got 0 records. The same query format does find other barcodes. Searching for E.Leclerc or Eco+ crème recalls and a web search found no recall either.
+{"answer": "no"}
+searches: 1, fetches: 3
+
+### V05
+The recall page (https://rappel.conso.gouv.fr/fiche-rappel/1674/Interne) gives the reason as "Présence d'oxyde d'éthylène dans une matière première (caroube)". Carob is used as locust bean gum, E410.
+{"answer": "carob (locust bean gum, E410)"}
+searches: 0, fetches: 1
+
+### Q23
+I ran three queries on the RappelConso dataset (data.economie.gouv.fr, rappelconso-v2-gtin-espaces): a full-text search for variants of 25.155.001, plus prefix searches on marque_salubrite. Together they found 29 distinct notices whose health mark is FR 25.155.001 CE in any spelling, including "fr25155001ce" (id 14725). I left out ids 17501 and 17502, which only say "perrin vermot" in the health-mark field, and 16812, whose health mark is empty.
+{"answer": 29}
+searches: 0, fetches: 3
+
+### V10
+The recall page (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) covers only packs with health mark FR 25.155.001 CE (Perrin-Vermot). It says the product is shared between several producers and the others are not affected. A pack marked FR 25.041.001 CE is therefore not covered.
+{"answer": "no"}
+searches: 0, fetches: 0 (used the page fetched for Q13)
+
+### Q13
+The recall page (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) shows publication on 29/01/2025. The dataset timestamp is 2025-01-29T12:18:29+00:00.
+{"answer": "2025-01-29"}
+searches: 0, fetches: 1
+
+### V13
+The NVWA notice of 26-08-2026 (https://www.nvwa.nl/actueel/nieuws/2026/08/26/veiligheidswaarschuwing-gorgonzola-dolce-van-jumbo) lists EAN 8718452637508. A Belgian recall issued with the FAVV/AFSCA also lists this EAN, according to a press report (midmed-news.com). The FAVV site blocked my fetches with a captcha, so the Belgian authority notice itself is unverified.
+{"answer": ["Netherlands", "Belgium"]}
+searches: 2, fetches: 4

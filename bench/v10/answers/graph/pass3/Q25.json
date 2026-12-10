@@ -1,0 +1,14 @@
+{
+ "qid": "Q25",
+ "arm": "graph",
+ "pass": 3,
+ "packet": "g3-1",
+ "agent": "a027ce938ef6ddf91",
+ "seconds": 38.6,
+ "packet_seconds": 386.2,
+ "packet_size": 10,
+ "final": "`/api/plant/FR-72-181-001` (Yoplait, Le Mans) has German links for 3 products. `/api/recall/16358?country=DE` gives the same 3 sister products. I checked the two barcodes that notice recalls: neither is sold in Germany.\n{\"answer\": [\"3329770077003\", \"3450970060455\", \"3329770065482\"]}\ncalls: 4",
+ "calls": 4,
+ "searches": null,
+ "fetches": null
+}

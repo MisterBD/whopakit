@@ -1,0 +1,14 @@
+{
+ "qid": "Q24",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-1",
+ "agent": "a5877e6867e005729",
+ "seconds": 56.1,
+ "packet_seconds": 560.6,
+ "packet_size": 10,
+ "final": "On search.openfoodfacts.org, `emb_codes_tags:\"fr-17-421-007-ec\"` returns 21 products. The brands are Larnaudie, Maison Peneau and Petit Navire; some products have no brand. The main Open Food Facts API returned HTTP 503 three times.\n{\"answer\": [\"Larnaudie\", \"Maison Peneau\", \"Petit Navire\"]}\nsearches: 0, fetches: 4",
+ "calls": null,
+ "searches": 0,
+ "fetches": 4
+}

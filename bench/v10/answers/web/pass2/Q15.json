@@ -1,0 +1,14 @@
+{
+ "qid": "Q15",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-4",
+ "agent": "a8a2f1686fa85666a",
+ "seconds": 54.2,
+ "packet_seconds": 379.7,
+ "packet_size": 7,
+ "final": "The notice (https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne) gives health mark FR 41 059 003 UE and names FOODIZ FRESH as supplier. A search hit on the official DGAL list of approved fishery-product plants (https://fichiers-publics.agriculture.gouv.fr/dgal/ListesOfficielles/SSA4B_AS_CE_PRODPECHE_COV.pdf) gives 41.059.003 to FOODIZ FRESH, 1 rue Nicolas Appert, Le Controis-en-Sologne. I couldn't open the PDF text myself to check that row.\n{\"answer\": \"FOODIZ FRESH\"}\nsearches: 1, fetches: 2",
+ "calls": null,
+ "searches": 1,
+ "fetches": 2
+}

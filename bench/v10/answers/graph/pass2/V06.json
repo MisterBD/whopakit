@@ -1,0 +1,14 @@
+{
+ "qid": "V06",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-4",
+ "agent": "ac745eb22df83a90b",
+ "seconds": 34.2,
+ "packet_seconds": 307.5,
+ "packet_size": 9,
+ "final": "/api/product/3222476757210 gives two plants, FR-72-331-001 and EMB-72331A, and sister_total 247. recall_rings ring 1 (\"other products\" at those plants) also counts 247 products.\n{\"answer\": 247}\ncalls: 5",
+ "calls": 5,
+ "searches": null,
+ "fetches": null
+}

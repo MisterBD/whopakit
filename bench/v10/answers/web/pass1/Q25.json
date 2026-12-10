@@ -1,0 +1,14 @@
+{
+ "qid": "Q25",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-2",
+ "agent": "af060f4041ab4a1c9",
+ "seconds": 61.8,
+ "packet_seconds": 618.1,
+ "packet_size": 10,
+ "final": "The OFF search for emb_codes_tags=fr-72-181-001-ec has 437 products, and I got only the first page of 100. Three on that page are tagged en:germany: 3329770077003, 3450970060455 and 3329770065482. The query filtered on Germany failed with 503 errors, so this list may be incomplete.\n{\"answer\": [\"3329770077003\", \"3450970060455\", \"3329770065482\"]}\nsearches: 1, fetches: 5",
+ "calls": null,
+ "searches": 1,
+ "fetches": 5
+}

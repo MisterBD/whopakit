@@ -1,0 +1,14 @@
+{
+ "qid": "V06",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-1",
+ "agent": "ae1b7e8f8527f10ec",
+ "seconds": 52.5,
+ "packet_seconds": 525.5,
+ "packet_size": 10,
+ "final": "The \"same plant\" ring of /api/recall/4157/rings covers FR-72-331-001 plus EMB-72331A, which Open Food Facts gives for the recalled barcode: 247 products, not counting the recalled one. /api/product/3222476757210 shows the same figure (sister_total 247).\n{\"answer\": 247}\ncalls: 4",
+ "calls": 4,
+ "searches": null,
+ "fetches": null
+}

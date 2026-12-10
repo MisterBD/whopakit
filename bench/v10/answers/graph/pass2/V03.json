@@ -1,0 +1,14 @@
+{
+ "qid": "V03",
+ "arm": "graph",
+ "pass": 2,
+ "packet": "g2-4",
+ "agent": "ac745eb22df83a90b",
+ "seconds": 34.2,
+ "packet_seconds": 307.5,
+ "packet_size": 9,
+ "final": "The group is GROUPE ALLIANCE, which has 23 plants. I checked each plant's sensitive-ingredient list; these counts already include kinds of an ingredient (I checked this with a plant that only uses Espelette pepper). Only two other plants list chili or cayenne pepper: FR-55-545-002 (chili 20, cayenne 9) and FR-76-159-003 (chili 7). FR-76-278-001's list was cut off at 15 entries, so I checked all 26 of its products one by one and found no chili or cayenne. The other group plants have none.\n{\"answer\": [\"FR 55.545.002 CE\", \"FR 76.159.003 CE\"]}\ncalls: 62",
+ "calls": 62,
+ "searches": null,
+ "fetches": null
+}

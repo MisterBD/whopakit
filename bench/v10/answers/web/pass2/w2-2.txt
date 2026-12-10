@@ -1,0 +1,48 @@
+### Q22
+I fetched notice 23907 (https://rappel.conso.gouv.fr/fiche-rappel/23907/Interne). It recalls Carrefour le marché Onigiri saumon teriyaki 120 g, GTIN 3523680535589, health mark FR 41 059 003 UE, supplier FOODIZ FRESH. All three Open Food Facts queries for this packager code returned HTTP 503.
+Web search snippets give conflicting counts for FR 41.059.003 CE: 25 on the France list, 26 and 34 on cached world pages. I could not get a reliable figure.
+{"answer": null}
+searches: 2, fetches: 5
+
+### Q12
+Open Food Facts gives the same packaging code for both: 3760074963249 (Morbier, Lidl, Cléron) and 4056489515876 (Mont du Massif Jurassien, Lidl) are both "FR 25.155.001 CE".
+Sources: https://fr.openfoodfacts.org/api/v2/product/3760074963249.json and https://fr.openfoodfacts.org/api/v2/product/4056489515876.json
+{"answer": "yes"}
+searches: 0, fetches: 2
+
+### Q19
+Notice 17265 names FR 25.155.001 CE (SA Perrin-Vermot). The Open Food Facts search for emb_codes_tags=fr-25-155-001-ec counts 140 products, but I could read only the first 100; the next page and the Germany filter returned 503. Three products under this code list Germany: 20068073, 3760074963249 and 4056489515876 (from the product fetch in Q12).
+The recalled barcode 3250392551063 is not under this code in Open Food Facts. The list is possibly incomplete: of the 40 products I could not read, I only know about 4056489515876.
+{"answer": ["20068073", "3760074963249", "4056489515876"]}
+searches: 2, fetches: 5
+
+### Q03
+I ran a full-text and identification_produits search of the RappelConso dataset for 4056489515876 and for "massif jurassien": 0 results. As a check, the same method finds 3250392551063 in notices 17265 and 17473, so it does match barcodes.
+Source: https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records
+{"answer": "no"}
+searches: 0, fetches: 2
+
+### Q23
+I searched the marque_salubrite field of the RappelConso v2 dataset for the "25.155.001", "25 155 001" and "fr-25-155-001" spellings. That gives 29 hits; one of them is FR 06 155 006, which leaves 28 distinct notices (most of them Jean Perrin and private-label Morbier, 2023 to 2025).
+Six further "cave" notices match "25.155.001" in full-text search, but their health mark is FR 59 343 030 CE, so I did not count them.
+Source: https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records
+{"answer": 28}
+searches: 0, fetches: 5
+
+### V09
+Open Food Facts lists 3250392551063 as "Morbier aop fe 180g", brand Petit prix, with emb_codes "FR 25.041.001 CE". The notice itself names FR 25.155.001 CE.
+Source: https://fr.openfoodfacts.org/api/v2/product/3250392551063.json
+{"answer": "FR 25.041.001 CE"}
+searches: 0, fetches: 1
+
+### V10
+Notice 17265 says only products bearing health mark FR 25.155.001 CE (SA Perrin-Vermot) are recalled, and that products from other makers are not affected. A pack marked FR 25.041.001 CE is therefore not covered.
+Source: https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne
+{"answer": "no"}
+searches: 0, fetches: 1
+
+### V14
+The notice page and the dataset record agree: notice 16784 (ref. 2024-11-0334, Blédina) has date_publication 2024-11-29T11:22:06+00:00.
+Sources: https://rappel.conso.gouv.fr/fiche-rappel/16784/Interne and the data.economie.gouv.fr record for id=16784
+{"answer": "2024-11-29"}
+searches: 0, fetches: 2

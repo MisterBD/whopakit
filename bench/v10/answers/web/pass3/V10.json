@@ -1,0 +1,14 @@
+{
+ "qid": "V10",
+ "arm": "web",
+ "pass": 3,
+ "packet": "w3-3",
+ "agent": "a074d485c595102e6",
+ "seconds": 36.3,
+ "packet_seconds": 290.4,
+ "packet_size": 8,
+ "final": "I fetched the RappelConso notice (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne). It recalls the Petit Prix Morbier, GTIN 3250392551063, but it says only packs stamped FR 25.155.001 CE are included. A pack marked FR 25.041.001 CE comes from a different plant, so it is not covered.\n{\"answer\": \"no\"}\nsearches: 0, fetches: 1",
+ "calls": null,
+ "searches": 0,
+ "fetches": 1
+}

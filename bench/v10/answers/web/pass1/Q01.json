@@ -1,0 +1,14 @@
+{
+ "qid": "Q01",
+ "arm": "web",
+ "pass": 1,
+ "packet": "w1-1",
+ "agent": "a5877e6867e005729",
+ "seconds": 56.1,
+ "packet_seconds": 560.6,
+ "packet_size": 10,
+ "final": "Yes. GTIN 3760074963249 is listed in RappelConso notices 17495 and 17473 (February 2025), as found for Q02.\n{\"answer\": \"yes\"}\nsearches: 0, fetches: 0",
+ "calls": null,
+ "searches": 0,
+ "fetches": 0
+}

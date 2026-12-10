@@ -1,0 +1,46 @@
+### V12
+I fetched the Open Food Facts product API (https://world.openfoodfacts.org/api/v2/product/8718452637508.json). Its health mark is "IT T616G CE". Italian recall coverage from August 2026 (https://ilfattoalimentare.it/richiamo-gorgonzola-dop.html) names "Granarolo Spa" as the maker at the IT T616G plant, via dell'Industria 25, Casalino (Novara).
+{"answer": "Granarolo"}
+searches: 1, fetches: 2
+
+### Q20
+RappelConso notice 8761 (https://rappel.conso.gouv.fr/fiche-rappel/8761/Interne) gives the health mark FR 14.712.042 CE, and Open Food Facts lists 217 products under that mark. I could not get their allergen fields: the OFF search endpoints returned 503, the search.openfoodfacts.org index left allergens out, and filtering on allergens returned a 400 error. That used up the fetch budget.
+{"answer": null}
+searches: 0, fetches: 5
+
+### Q16
+Notice 17265 (https://rappel.conso.gouv.fr/fiche-rappel/17265/Interne) is the Petit Prix Morbier, GTIN 3250392551063, health mark FR 25.155.001 CE. The search.openfoodfacts.org index for emb_codes_tags "fr-25-155-001-ec" has an exact count of 146 (pages 1 and 2 read in full). The recalled GTIN is not among them, so all 146 count.
+{"answer": 146}
+searches: 0, fetches: 5
+
+### Q08
+The Open Food Facts product API (https://world.openfoodfacts.org/api/v2/product/3760074963249.json) gives emb_codes "FR 25.155.001 CE", made in Cléron (the Perrin-Vermot plant).
+{"answer": "FR 25.155.001 CE"}
+searches: 0, fetches: 1
+
+### Q11
+Open Food Facts gives the health mark "DE NW-20028 EG". Older press coverage (de.finance.yahoo.com, citing the Verbraucherzentrale NRW) links that number to the Tönnies group but names no town for it. The OFF packager page returned 503 and identitaetskennzeichen.de did not resolve the number, so I could not confirm the town.
+{"answer": null}
+searches: 2, fetches: 5
+
+### Q17
+I queried the RappelConso dataset on data.economie.gouv.fr (rappelconso-v2-gtin-espaces) for that health mark or "perrin", published up to 29/01/2025, and matched the GTINs against the 146 OFF products. Seven match:
+- 3564709172415 (notice 9161)
+- 3324440470863, 3324440440736 and 3324440440934 (notice 17214)
+- 3222475755354 (notice 17239)
+- 3324440338316 (notice 17256)
+- 3560071048877 (notice 17252)
+{"answer": 7}
+searches: 0, fetches: 4
+
+### Q02
+A full-text query on the RappelConso dataset (https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where="3760074963249") returned 2 notices:
+- 17495 (2025-02-20, Saveurs de nos régions Morbier)
+- 17473 (2025-02-19, the Jean Perrin multi-GTIN notice)
+{"answer": ["17473", "17495"]}
+searches: 0, fetches: 4
+
+### V13
+Dutch media (productwaarschuwing.nl, hartvannederland.nl, dutchreview.com) report Jumbo's recall of 26 August 2026 for EAN 8718452637508, but they credit Jumbo as the source, not a food authority. I found no official NVWA, FAVV/AFSCA or other authority notice: the NVWA pages gave nothing or 404, and the AFSCA page showed a captcha.
+{"answer": null}
+searches: 2, fetches: 5

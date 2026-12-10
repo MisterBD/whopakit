@@ -1,0 +1,14 @@
+{
+ "qid": "Q25",
+ "arm": "graph",
+ "pass": 1,
+ "packet": "g1-2",
+ "agent": "ae00aeedffe008cf9",
+ "seconds": 10.3,
+ "packet_seconds": 103.5,
+ "packet_size": 10,
+ "final": "/api/plant/FR-72-181-001 (3 calls) only lists 80 of the plant's 437 products, so I also used /api/recall/24071 and /api/recall/14190 with ?country=Germany. Notice 24071 names a different plant. Notice 14190 names FR-72-181-001 and returns 3 products sold in Germany. Its recalled product is sold only in France, so none were excluded.\n{\"answer\": [\"3329770077003\", \"3450970060455\", \"3329770065482\"]}\ncalls: 5",
+ "calls": 5,
+ "searches": null,
+ "fetches": null
+}

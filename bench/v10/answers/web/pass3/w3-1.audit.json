@@ -1,0 +1,57 @@
+{
+ "start": "2026-12-10T00:02:56.920Z",
+ "end": "2026-12-10T00:18:10.160Z",
+ "seconds": 913.2,
+ "tools": {
+  "ToolSearch": 1,
+  "WebFetch": 27,
+  "WebSearch": 10
+ },
+ "web_searches": 10,
+ "web_fetches": 27,
+ "issues": [
+  "search without blocked_domains: \"FR 72.181.001 CE\" Verkaufsländer Deutschland Produkt"
+ ],
+ "queries": [
+  "\"FR 72.181.001 CE\" openfoodfacts Deutschland",
+  "\"FR 72.331.001 CE\" rillettes",
+  "Bahier Sceaux-sur-Huisne rillettes groupe filiale racheté",
+  "groupe Alliance Amiens Cobevial filiales Bahier Défial Normival Gewy sites usines",
+  "openfoodfacts code emballeur Luneray \"Defial\" OR \"Défial Normival\" merguez piment",
+  "\"72.090.007\" OR \"72.080.007\" rillettes Connerré Cherré société estampille",
+  "Bahier nouvelle usine Cherré-Au rillettes Groupe Alliance site",
+  "\"41.059.003\" Contres OR \"Le Controis-en-Sologne\" sushi onigiri Foodiz Fresh",
+  "\"FR 41.059.003\" sushi",
+  "\"FR 72.181.001 CE\" Verkaufsländer Deutschland Produkt"
+ ],
+ "fetched": [
+  "https://world.openfoodfacts.org/api/v2/product/3760074963249.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,countries_tags",
+  "https://world.openfoodfacts.org/api/v2/product/4056489515876.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,countries_tags",
+  "https://world.openfoodfacts.org/api/v2/search?emb_codes_tags=fr-72-181-001-ec&countries_tags_en=germany&fields=code,product_name,brands,emb_codes,countries_tags&page_size=100",
+  "https://world.openfoodfacts.org/cgi/search.pl?action=process&tagtype_0=emb_codes&tag_contains_0=contains&tag_0=fr-72-181-001-ec&json=1&page_size=100&fields=code,product_name,brands,emb_codes,countries_tags",
+  "https://world.openfoodfacts.org/facets/packager-codes/fr-72-181-001-ec.json?fields=code,product_name,brands,emb_codes,countries_tags&page_size=100",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-72-181-001-ec%22&page_size=100&fields=code,product_name,brands,emb_codes,countries_tags",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-72-181-001-ec%22%20AND%20countries_tags:%22en:germany%22&page_size=100&fields=code,product_name,brands,emb_codes,countries_tags",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%2225.155.001%22)&limit=100&select=id,numero_fiche,libelle,marque_produit,date_publication,identification_produits,informations_complementaires",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%2225%20155%20001%22)&limit=100&select=id,numero_fiche,libelle,marque_de_salubrite",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%2225.155.001%22)&limit=100",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%2225155001%22)%20OR%20search(%22fr25155001%22)%20OR%20search(%22jean%20perrin%22)%20OR%20search(%2225%20155%20001%22)&limit=100&select=id,numero_fiche,libelle,marque_salubrite,motif_rappel",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D4157&limit=5",
+  "https://world.openfoodfacts.org/api/v2/product/3222476757210.json?fields=code,product_name,brands,emb_codes,emb_codes_tags,manufacturing_places,ingredients_text",
+  "https://france3-regions.franceinfo.fr/pays-de-la-loire/sarthe/le-mans/vente-de-bordeau-chesnel-le-groupe-producteur-des-rillettes-bahier-interesse-par-la-reprise-de-l-usine-d-yvre-l-eveque-les-emplois-preserves-3412595.html",
+  "http://apfinfo.blogspot.com/2009/03/bahier-fait-partie-dalliance-elabores.html",
+  "https://www.processalimentaire.com/vie-des-iaa/savencia-revend-bordeau-chesnel-au-groupe-alliance-cobevial",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-76-400-001-ec%22&page_size=100&fields=code,product_name,brands,emb_codes,ingredients_text,ingredients_tags",
+  "https://search.openfoodfacts.org/search?q=(ingredients_tags:%22en:chili-pepper%22%20OR%20ingredients_tags:%22en:cayenne-pepper%22)%20AND%20(emb_codes_tags:fr-72-*%20OR%20emb_codes_tags:%22fr-76-400-001-ec%22)&page_size=100&fields=code,product_name,brands,emb_codes,manufacturing_places",
+  "https://fr.openfoodfacts.org/facets/codes-emballeurs/fr-72-080-007-ue",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:fr-72-080-007-*%20OR%20emb_codes_tags:emb-72080*&page_size=100&fields=code,product_name,brands,emb_codes,manufacturing_places,ingredients_tags",
+  "https://search.openfoodfacts.org/search?q=manufacturing_places:%22groupe%20alliance%22%20OR%20manufacturing_places:%22bahier%22%20OR%20manufacturing_places:%22defial%22&page_size=100&fields=code,product_name,brands,emb_codes,manufacturing_places,ingredients_tags",
+  "https://search.openfoodfacts.org/search?q=emb_codes_tags:%22fr-72-331-001-ec%22%20OR%20emb_codes_tags:%22emb-72331a%22%20OR%20emb_codes_tags:%22fr-72-331-001-ue%22&page_size=100&fields=code,product_name,brands,emb_codes",
+  "https://search.openfoodfacts.org/search?q=(ingredients_tags:%22en:chili-pepper%22%20OR%20ingredients_tags:%22en:cayenne-pepper%22)%20AND%20(emb_codes_tags:emb-76400*%20OR%20emb_codes_tags:fr-76-400-*%20OR%20emb_codes_tags:fr-72-080-007-*%20OR%20emb_codes_tags:fr-72-331-*%20OR%20emb_codes_tags:emb-72331*%20OR%20emb_codes_tags:fr-72-386-*%20OR%20emb_codes_tags:emb-72386*%20OR%20emb_codes_tags:fr-72-054-*)&page_size=100&fields=code,product_name,brands,emb_codes,manufacturing_places",
+  "https://actualite-business.fr/article/bordeau-chesnel-savencia-alliance-reprise-rillettes/",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=id%3D23907&limit=5",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?where=search(%22onigiri%22)&limit=100&select=id,numero_fiche,libelle,marque_produit,marque_salubrite,date_publication,motif_rappel,informations_complementaires,lien_vers_la_fiche_rappel",
+  "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=marque_salubrite,count(*)%20as%20n&group_by=marque_salubrite&where=startswith(marque_salubrite,%22fr%2025%22)%20or%20startswith(marque_salubrite,%22fr25%22)%20or%20startswith(marque_salubrite,%22fr.25%22)%20or%20startswith(marque_salubrite,%22fr-25%22)%20or%20startswith(marque_salubrite,%2225%22)&limit=100"
+ ],
+ "packet": "w3-1"
+}

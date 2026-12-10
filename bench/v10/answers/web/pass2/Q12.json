@@ -1,0 +1,14 @@
+{
+ "qid": "Q12",
+ "arm": "web",
+ "pass": 2,
+ "packet": "w2-2",
+ "agent": "ac570e0dfbfe181b7",
+ "seconds": 44.4,
+ "packet_seconds": 355.0,
+ "packet_size": 8,
+ "final": "Open Food Facts gives the same packaging code for both: 3760074963249 (Morbier, Lidl, Cléron) and 4056489515876 (Mont du Massif Jurassien, Lidl) are both \"FR 25.155.001 CE\".\nSources: https://fr.openfoodfacts.org/api/v2/product/3760074963249.json and https://fr.openfoodfacts.org/api/v2/product/4056489515876.json\n{\"answer\": \"yes\"}\nsearches: 0, fetches: 2",
+ "calls": null,
+ "searches": 0,
+ "fetches": 2
+}
