@@ -1,25 +1,29 @@
 # Whopakit
 
-> Whopakit (who packs it?) links ~160,000 food products (Open Food Facts) to the ~19,000 EU plants that packed them, read from the oval health mark printed on packs, and links 11,500+ official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. One Relate file (Neo4j's embedded graph database), served by a FastAPI app, the Relate CLI, two MCP servers, Relate's WebAssembly build in the browser and a desktop app. Entry for the Relate by Neo4j hackathon, December 2026.
+> Whopakit (who packs it?) links ~160,000 food products (Open Food Facts) to the ~19,000 EU plants that packed them, read from the oval health mark printed on packs, and links 11,500+ official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. Around each recall it draws rings: same barcode, same plant, same ingredient, same corporate group; each ring is a lead with a measured strength, never a verdict. One Relate file (Neo4j's embedded graph database), served by a FastAPI app, the Relate CLI, two MCP servers, Relate's WebAssembly build in the browser and a desktop app. Entry for the Relate by Neo4j hackathon, December 2026.
 
 Facts:
-- Mode: a single Relate file, store/sameplant.rl (117 MB, release asset v1.1.0-hackathon with sha256; its French part rebuilt exactly by python build.py). A 496 KB cut, examples/morbier.rl, is committed and used by the tests.
-- Graph (store v9, built 9 December 2026, counts change with each rebuild): 232,430 nodes, 729,029 relationships. Labels: Product, Plant, Brand, BrandFamily, Country, Recall, Additive, Source. Relationships: MADE_AT, HAS_BRAND, IN_FAMILY, SOLD_IN, AT_PLANT, RECALLS, ISSUED_IN, NAMES_BRAND, LIKELY_PRODUCT, CONTAINS, EVIDENCE.
-- Recall notices: 11,524 from 24 countries (8,206 French); 6,351 tied to a product (barcode) or a plant (health mark), 5,155 only naming a brand family (no product or plant is then said to be concerned). Recall.link says which.
-- Sister products of a recall: other products made at a plant the recall names. Same plant does not mean affected.
-- Demo case: recall 17265 (Morbier, 29 January 2025), plant FR-25-155-001, 142 sister products, 7 recalled before, 8 later, 127 never.
-- Checks: scripts/verify.py (3 Cypher checks), python -m pytest (130 tests, API on the example store), scripts/crosscheck.py (plain-Python recount without Relate agrees on 4,613 of 4,613 French recalls on the full store), daily comparison with the live RappelConso feed.
-- Cascade backtest (French notices 2021 to 2026): after a first recall at a plant, about 3 in 10 plants get another notice within 90 days, against fewer than 1 in 25 similar plants: x8.3 (95% interval 7.4 to 9.2), and x4.2 against similar plants that also had recalls before. A lead, not a prediction.
+- Mode: a single Relate file, store/sameplant.rl (128 MB, GitHub release asset with sha256; its French part rebuilt exactly by python build.py). A 496 KB cut, examples/morbier.rl, is committed and used by the tests.
+- Graph (store v10, built 9 December 2026, sha256 14b23fed...d009, counts change with each rebuild): 249,059 nodes, 1,011,124 relationships. Labels: Product, Plant, Brand, BrandFamily, Country, Recall, Additive, Source, Company (7,266), Ingredient (1,296), Alert (8,067). Relationships: MADE_AT, HAS_BRAND, IN_FAMILY, SOLD_IN, AT_PLANT, RECALLS, ISSUED_IN, NAMES_BRAND, LIKELY_PRODUCT, CONTAINS, EVIDENCE, OPERATED_BY, OWNED_BY, PART_OF, HAS_INGREDIENT, IS_A, CONCERNS_INGREDIENT, IS_ADDITIVE.
+- Recall notices: 11,524 from 24 countries (8,206 French); 6,351 tied to a product (barcode) or a plant (health mark), 5,155 only naming a brand family (no product or plant is then said to be concerned). Recall.link says which. An Alert names an ingredient and links to nothing else: never a recall of a product.
+- Rings of a recall (GET /api/recall/{id}/rings): ring 0 same barcode (1 hop); ring 1 same plant (2 hops); ring 2 same ingredient (up to 6 hops, down the ingredient taxonomy with IS_A); ring 3 same group (operator, parent companies with PART_OF, sister companies, their plants). A product counts once, in the closest ring. Same plant, ingredient or group does not mean affected.
+- Ring backtests (French notices 2021 to 2026, one per episode): ring 1, about 4 times (x4.08, 95% interval 3.47 to 4.72; x8.3 counting every notice); ring 2, moderate, about 1.7 times (x1.72, 1.23 to 2.33, the 2021 ethylene oxide wave set aside); ring 3, no signal (x1.05, 0.81 to 1.49), context only. Rerun: python scripts/rings_backtest.py store/sameplant.rl -o rings.json, recounted by python scripts/verify_rings.py store/sameplant.rl rings.json (53 of 53 checks). A retrospective reconstruction, not a prediction.
+- The oval decides: 76 of 14,223 French food recall notices limit the recall to packs from one plant (30 by the oval, 46 by a code after the barcode); for such a barcode the answer depends on the oval on the pack, and the rings leave the other plants of the barcode out.
+- What if: GET /api/whatif/plant/{code} writes a fictitious recall in a Relate transaction, reads its rings, then rolls back (249,059 nodes before and after).
+- Demo cases: recall 17265 (Morbier, 29 January 2025), plant FR-25-155-001, 142 sister products, 7 recalled before, 8 later, 127 never; recall 4157 (ethylene oxide in cayenne pepper, 2021) for the four rings.
+- Checks: scripts/verify.py (3 Cypher checks), python -m pytest (136 tests, API on the example store, rings, what-if), scripts/crosscheck.py (plain-Python recount without Relate agrees on 4,613 of 4,613 French recalls on the full store), daily comparison with the live RappelConso feed.
 - Allergen backtest: for 80 of 94 undeclared-allergen recalls (85.1%), another product of the same plant already listed the allergen (74.1% for plants of the same size, 46.6% at random).
 - Benchmark: with the graph tools (MCP), GPT-6.2 answers 24 of 25 food questions right; with web search only, 13 of 25 (bench/RESULTS.md).
 - Live app: https://whopakit.org. API and MCP host: https://mcp.whopakit.org (/api, /tools/mcp food tools, /mcp Relate's MCP server, read-only).
-- MCP food tools (8): check_barcode, recall_sister_products, plant_profile, why_on_list, search, list_recalls, recall_cascade_backtest, allergen_backtest. Relate's MCP server: get_schema, read_cypher.
-- Data licences: Open Food Facts ODbL, RappelConso Licence Ouverte 2.0, other European authorities under their own terms (docs/EUROPE.md). Code MIT.
+- MCP food tools (10): check_barcode, recall_sister_products, plant_profile, why_on_list, search, list_recalls, recall_cascade_backtest, allergen_backtest, recall_rings, ingredient_exposure. Relate's MCP server: get_schema, read_cypher.
+- Data licences: Open Food Facts ODbL, RappelConso Licence Ouverte 2.0, Wikidata CC0 and the French company register (Licence Ouverte 2.0) for the groups, other European authorities under their own terms (docs/EUROPE.md). Code MIT.
 
 ## Docs
 
-- [README](README.md): the story, a 15-second walkthrough, try it, recalls from 24 countries, two backtests, how Relate is used, setup, desktop app, MCP, benchmark, numbers and checks, limits; the judging criteria table is at the end
+- [README](README.md): the story, try it, what was checked, how Relate is used, the rings, the oval check, architecture, setup, data and licences, limits; the judging criteria table is at the end
 - [Judges path](docs/JUDGES.md): commands with expected outputs
+- [Relate, feature by feature](docs/RELATE.md)
+- [Backtests](docs/BACKTESTS.md) and [numbers](docs/NUMBERS.md)
 - [AGENTS.md](AGENTS.md): facts and code map for AI assistants
 - [DATA.md](DATA.md): sources, licences, extract dates, rebuild commands
 - [European recalls](docs/EUROPE.md): sources and terms per country, exclusions, link types and their measured precision
@@ -28,8 +32,9 @@ Facts:
 
 ## Code
 
-- [app.py](app.py): API routes, each answered by Cypher returned with the answer
-- [build.py](build.py): raw extracts to one Relate file
+- [app.py](app.py): API routes, each answered by Cypher returned with the answer (rings, what-if, groups, ingredients included)
+- [build.py](build.py): raw extracts to one Relate file; [layer_groups.py](layer_groups.py), [layer_ingredients.py](layer_ingredients.py): the group and ingredient layers
 - [mcp_tools.py](mcp_tools.py): food tools MCP server
 - [brands.py](brands.py): brand pages and recall record; [cascade_backtest.py](cascade_backtest.py): cascade backtest and multi-hop queries
+- [scripts/rings_backtest.py](scripts/rings_backtest.py), [scripts/verify_rings.py](scripts/verify_rings.py): ring backtests and their separate recount
 - [scripts/verify.py](scripts/verify.py), [scripts/crosscheck.py](scripts/crosscheck.py), [tests/](tests): checks

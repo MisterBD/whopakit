@@ -15,7 +15,7 @@ python scripts/verify.py store/sameplant.rl
 ./run.sh                                   # http://127.0.0.1:8000 (PORT=... to change it)
 ```
 
-`fetch_store.sh` ends with `OK: store/sameplant.rl (122M, sha256 14b23fed...)`; `verify.py` prints three `PASS` lines and `All checks passed.` While the repository is private, the download goes through the GitHub CLI (`gh auth login` first).
+`fetch_store.sh` ends with `OK: store/sameplant.rl (122M, sha256 14b23fed...)`; `verify.py` prints three `PASS` lines and `All checks passed.` <!-- PUBLIC: remove -->While the repository is private, the download goes through the GitHub CLI (`gh auth login` first).<!-- /PUBLIC: remove -->
 
 **Or rebuild the store from the committed extracts** instead of downloading it (measured in a fresh copy: 2 min 14 s, 1.6 GB of memory at peak): `python build.py`. It reads `data/extract/` (Open Food Facts and RappelConso extracts) and `data/*.json` (additives, plant names), and gives the French part of the release file exactly: 229,111 nodes and 721,761 relationships, the same 8,206 French notices and their links. The notices of the other European authorities are not redistributed here: the release file adds them (3,318 notices, 1 country, 7,268 relationships), and `build.py` merges them when their files are in `data/raw/` ([EUROPE.md](EUROPE.md)). The release file also holds the group and ingredient layers; `SP_LAYERS=groups,ingredients python build.py` adds them from their own extracts (11 minutes on our shared server).
 

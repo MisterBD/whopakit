@@ -1,44 +1,77 @@
 #!/usr/bin/env bash
-# Download the full Whopakit graph (one Relate file, 117 MB, 53 MB gzipped) from the GitHub release, check it, unpack it.
+# Download the full Whopakit graph (one Relate file, store v10: 128 MB, 45 MB gzipped) from the GitHub release, check
+# it, unpack it.
 #
 # Usage: ./scripts/fetch_store.sh [out.rl]        default: store/sameplant.rl (where app.py looks for it)
+# Release v1.2.0-hackathon holds store v10 (group and ingredient layers, rings). While that release is not published,
+# the script falls back to v1.1.0-hackathon (store v9, 117 MB, no rings) and says so. WHOPAKIT_RELEASE=<tag> asks for
+# one of the two tags only, without fallback.
 # Its French part can be rebuilt from the committed extracts instead: python build.py (about 2 minutes); the
-# notices of the other European authorities come with the release only (docs/EUROPE.md).
+# notices of the other European authorities and the two layers come with the release only (docs/EUROPE.md).
 # Needs curl (or the GitHub CLI, gh, while the repository is private) and gunzip; sha256sum or shasum.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 REPO="${WHOPAKIT_REPO:-MisterBD/whopakit}"
-TAG="${WHOPAKIT_RELEASE:-v1.1.0-hackathon}"
 ASSET="whopakit.rl.gz"
-GZ_SHA256="4786c3ebb81c67fb84a05e7dc5d89d32152d9a9f12013324d3b947d872d876f7"
-RL_SHA256="e968902c673244b4d1c1d603a9c463a7d9b30aac5a3d10ac8bf2da61ade5e595"
 OUT="${1:-store/sameplant.rl}"
-BASE="https://github.com/$REPO/releases/download/$TAG"
-
-sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
-get() {  # get <asset> <destination>: plain HTTPS first, then the GitHub CLI (works on a private repository)
-  if curl -fsL --retry 3 -o "$2" "$BASE/$1"; then return 0; fi
-  if command -v gh >/dev/null 2>&1; then gh release download "$TAG" -R "$REPO" -p "$1" -O "$2" --clobber && return 0; fi
-  echo "Could not download $BASE/$1 (private repository? log in with: gh auth login)" >&2
-  return 1
+V10_TAG="v1.2.0-hackathon"   # store v10
+V9_TAG="v1.1.0-hackathon"    # store v9, the fallback
+release() {  # release v10|v9: the tag, the sha256 of the gzipped asset and of the unpacked store
+  case "$1" in
+    v10) TAG="$V10_TAG"
+         GZ_SHA256="25589cc0f8fdc004bac5e06c376df9098e00170fa4752c9f5b24d5ff3e91db6c"
+         RL_SHA256="14b23fed2d2c081be6ce3483836b52eff2d6a0be5938fa52993ca7de531bd009" ;;
+    v9)  TAG="$V9_TAG"
+         GZ_SHA256="4786c3ebb81c67fb84a05e7dc5d89d32152d9a9f12013324d3b947d872d876f7"
+         RL_SHA256="e968902c673244b4d1c1d603a9c463a7d9b30aac5a3d10ac8bf2da61ade5e595" ;;
+  esac
 }
 
-if [ -f "$OUT" ] && [ "$(sha "$OUT")" = "$RL_SHA256" ]; then
-  echo "$OUT is already there and checks out (sha256 $RL_SHA256)."
-  exit 0
+sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+get() {  # get <tag> <asset> <destination>: plain HTTPS first, then the GitHub CLI (works on a private repository)
+  if curl -fsL --retry 3 -o "$3" "https://github.com/$REPO/releases/download/$1/$2"; then return 0; fi
+  if command -v gh >/dev/null 2>&1; then gh release download "$1" -R "$REPO" -p "$2" -O "$3" --clobber 2>/dev/null && return 0; fi
+  return 1
+}
+fetch() {  # fetch the release chosen by release(); returns 2 when its asset cannot be downloaded
+  local tag="$TAG" gz="$GZ_SHA256" rl="$RL_SHA256" got tmp
+  if [ -f "$OUT" ] && [ "$(sha "$OUT")" = "$rl" ]; then
+    echo "$OUT is already there and checks out (release $tag, sha256 $rl)."
+    return 0
+  fi
+  mkdir -p "$(dirname "$OUT")"
+  tmp="$(dirname "$OUT")/.whopakit-download.rl.gz"
+  echo "Downloading $ASSET from release $tag of $REPO ..."
+  if ! get "$tag" "$ASSET" "$tmp"; then rm -f "$tmp"; return 2; fi
+  got="$(sha "$tmp")"
+  if [ "$got" != "$gz" ]; then echo "Checksum mismatch for $ASSET: $got" >&2; rm -f "$tmp"; exit 1; fi
+  gunzip -c "$tmp" > "$OUT.part"
+  rm -f "$tmp"
+  got="$(sha "$OUT.part")"
+  if [ "$got" != "$rl" ]; then echo "Checksum mismatch after unpacking: $got" >&2; rm -f "$OUT.part"; exit 1; fi
+  mv "$OUT.part" "$OUT"
+  if [ "$OUT" = "store/sameplant.rl" ]; then get "$tag" build-meta.json store/build-meta.json || true; fi
+  echo "OK: $OUT ($(du -h "$OUT" | cut -f1), sha256 $rl)"
+}
+
+case "${WHOPAKIT_RELEASE:-}" in
+  "") TRY="v10 v9" ;;
+  "$V10_TAG") TRY="v10" ;;
+  "$V9_TAG") TRY="v9" ;;
+  *) echo "WHOPAKIT_RELEASE: unknown tag $WHOPAKIT_RELEASE (use $V10_TAG or $V9_TAG)" >&2; exit 1 ;;
+esac
+done=""
+for v in $TRY; do
+  release "$v"
+  rc=0; fetch || rc=$?
+  if [ "$rc" -eq 0 ]; then done="$TAG"; break; fi
+  if [ "$v" = v10 ] && [ "$TRY" != v10 ]; then
+    echo "Release $V10_TAG (store v10) is not available yet: falling back to $V9_TAG (store v9, without the group and ingredient layers, so no rings)." >&2
+  fi
+done
+if [ -z "$done" ]; then
+  echo "Could not download $ASSET from $REPO (release not published yet, or a private repository: gh auth login)" >&2
+  exit 1
 fi
-mkdir -p "$(dirname "$OUT")"
-TMP="$(dirname "$OUT")/.whopakit-download.rl.gz"
-echo "Downloading $ASSET from release $TAG of $REPO ..."
-get "$ASSET" "$TMP"
-got="$(sha "$TMP")"
-if [ "$got" != "$GZ_SHA256" ]; then echo "Checksum mismatch for $ASSET: $got" >&2; rm -f "$TMP"; exit 1; fi
-gunzip -c "$TMP" > "$OUT.part"
-rm -f "$TMP"
-got="$(sha "$OUT.part")"
-if [ "$got" != "$RL_SHA256" ]; then echo "Checksum mismatch after unpacking: $got" >&2; rm -f "$OUT.part"; exit 1; fi
-mv "$OUT.part" "$OUT"
-if [ "$OUT" = "store/sameplant.rl" ]; then get build-meta.json store/build-meta.json || true; fi
-echo "OK: $OUT ($(du -h "$OUT" | cut -f1), sha256 $RL_SHA256)"
 echo "Next: python scripts/verify.py $OUT   then   ./run.sh   (http://127.0.0.1:8000)"

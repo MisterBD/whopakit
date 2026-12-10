@@ -34,7 +34,7 @@ jobs:
         run: python -m pytest -v
       - name: JSON files parse (i18n, agent schema, manifest, side data)
         run: |
-          for f in static/i18n/*.json agent_schema.json static/assets/manifest.json static/assets/logos/logos.json data/*.json; do
+          for f in static/i18n/*.json agent_schema.json static/assets/manifest.json static/assets/logos/logos.json data/*.json static/data/*.json; do
             python -m json.tool "$f" > /dev/null || { echo "invalid JSON: $f"; exit 1; }
           done
           echo "all JSON files parse"
