@@ -82,6 +82,6 @@ def test_mcp_protocol_without_store():
     assert mcp_tools._rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
     names = [t["name"] for t in mcp_tools._rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]]
     assert names == ["check_barcode", "recall_sister_products", "plant_profile", "why_on_list", "search", "list_recalls",
-                     "recall_cascade_backtest", "allergen_backtest"]
+                     "recall_cascade_backtest", "allergen_backtest", "recall_rings", "ingredient_exposure"]
     assert mcp_tools._rpc({"jsonrpc": "2.0", "id": 3, "method": "nope"})["error"]["code"] == -32601
     assert mcp_tools._rpc({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "drop_all"}})["error"]["code"] == -32602

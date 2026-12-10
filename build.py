@@ -29,6 +29,13 @@ ADD_DATA = {k: os.path.join(HERE, "data", f"additives_{k}.json") for k in ("ref"
 META = os.environ.get("SP_META_OUT") or (os.path.splitext(STORE)[0] + "-build-meta.json" if os.environ.get("SP_STORE_OUT")
                                          else os.path.join(HERE, "store", "build-meta.json"))
 BATCH = 5000
+# v10 layers, off by default: without SP_LAYERS the build writes the v9 store, node for node.
+#   SP_LAYERS=groups,ingredients   corporate groups (layer_groups.py) and ingredients + ingredient alerts
+#                                  (layer_ingredients.py); their own settings are described in those two files
+#                                  (SP_INGREDIENT_CUT=proposed|lean|full, strict links by default, SP_GROUPS_STRICT...)
+LAYERS = {x.strip() for x in (os.environ.get("SP_LAYERS") or "").replace(" ", ",").split(",") if x.strip()}
+if LAYERS - {"groups", "ingredients"}:
+    raise SystemExit(f"SP_LAYERS: unknown layer(s) {sorted(LAYERS - {'groups', 'ingredients'})}, use groups,ingredients")
 
 csv.field_size_limit(min(sys.maxsize, 2**31 - 1))  # sys.maxsize overflows a C long on Windows
 
@@ -750,10 +757,13 @@ def load_links(folder=RECALLS_LINKS):
     return out
 
 
-def load_recalls(products, plants, countries, brand_data=None):
+def load_recalls(products, plants, countries, brand_data=None, alerts=None):
     """Recall nodes, RECALLS (barcode), AT_PLANT (health mark), ISSUED_IN and NAMES_BRAND edges from RappelConso and
     the European files. A notice enters the graph when it links to a product or a plant (the v8 rule) or, with
-    brand_data (brands, families, in_family, has_brand), when its brand names a brand family (link = 'brand_name')."""
+    brand_data (brands, families, in_family, has_brand), when its brand names a brand family (link = 'brand_name').
+    alerts (v10 ingredient layer): {"candidates": ids}. A candidate notice that links to nothing else becomes an
+    ingredient alert, NOT a Recall: alerts["nodes"][id] (Recall properties, link = 'ingredient') and
+    alerts["issued_in"] (only towards countries already in the graph: an alert adds no Country node)."""
     t = time.time()
     rc = rappelconso_records()
     eu, eu_stats = eu_records()
@@ -766,6 +776,7 @@ def load_recalls(products, plants, countries, brand_data=None):
         if c and c not in names:
             names[c] = s.replace("-", " ").title()
     recalls, recalls_prod, recalls_plant, issued_in, details_eu = {}, set(), set(), set(), {}
+    alert_nodes = {}   # v10 ingredient alerts (only when alerts is given)
     per = collections.defaultdict(collections.Counter)
     bmatch = brand_matcher(brand_index(*brand_data, products)) if brand_data else None
     names_brand, fams_named = [], collections.defaultdict(set)
@@ -820,6 +831,12 @@ def load_recalls(products, plants, countries, brand_data=None):
             per[cc]["names_brand_edges"] += len(named)
             fams_named[cc].update(fk for fk, _, _ in named)
         if not gt and not pls and not pgt and not ppl and not named and not lik:
+            if alerts is not None and rec["id"] in alerts["candidates"] and rec["id"] not in alert_nodes:
+                tr = titles.get(rec["id"]) or {}
+                if not rec.get("title_en") and tr.get("en") and tr.get("src") == (rec["title"] or "")[:200]:
+                    rec["title_en"] = tr["en"]
+                alert_nodes[rec["id"]] = dict(recall_node(rec), link="ingredient")
+                per[cc]["ingredient_alerts"] += 1
             continue
         rid = rec["id"]
         tr = titles.get(rid) or {}
@@ -859,6 +876,17 @@ def load_recalls(products, plants, countries, brand_data=None):
                                "source": rec["source"], "link": recalls[rid]["link"], "lots": lot_lines(rec)}
     print(f"recalls linked: {len(recalls)} ({len(recalls_prod)} to products, {len(recalls_plant)} to plants) "
           f"from {len(rc)} RappelConso + {len(eu)} European notices in {time.time()-t:.1f}s")
+    if alerts is not None:
+        for rid in [r for r in alert_nodes if r in recalls]:   # an id met twice, linked the second time: a Recall
+            del alert_nodes[rid]
+        alerts["nodes"] = alert_nodes
+        alerts["issued_in"] = sorted((rid, a["country"]) for rid, a in alert_nodes.items() if a["country"] in countries)
+        alerts["by_country"] = dict(collections.Counter(a["country"] for a in alert_nodes.values()).most_common())
+        alerts["candidates_linked_otherwise"] = len(alerts["candidates"] & set(recalls))
+        alerts["candidates_not_in_sources"] = len(alerts["candidates"] - set(alert_nodes) - set(recalls)
+                                                  - {r["id"] for r in rc} - {r["id"] for r in eu})
+        print(f"ingredient alerts (notices naming an ingredient, linked to nothing else): {len(alert_nodes)} "
+              f"of {len(alerts['candidates'])} candidates; ISSUED_IN {len(alerts['issued_in'])}")
     for cc in sorted(per, key=lambda c: -per[c]["notices"]):
         p = per[cc]
         print(f"  {cc}: {p['notices']} notices, {p['linked']} linked, {p['recalls_edges']} RECALLS, "
@@ -1224,11 +1252,17 @@ def main():
     src = pick_extract()
     print("extract:", src)
     products, plants, brands, families, countries, made_at, has_brand, in_family, sold_in = load_off(src)
+    if LAYERS:
+        print("v10 layers:", ",".join(sorted(LAYERS)))
+    alerts = None
+    if "ingredients" in LAYERS:
+        import layer_ingredients
+        alerts = {"candidates": layer_ingredients.alert_candidates()}
 
     # ---- recalls (RappelConso + European sources, see load_recalls)
     recalls, recalls_prod, recalls_plant, issued_in, details_eu, rec_per_country, (names_brand, brand_stats, likely,
                                                                                    photo_stats) = load_recalls(
-        products, plants, countries, (brands, families, in_family, has_brand))
+        products, plants, countries, (brands, families, in_family, has_brand), alerts=alerts)
 
     # ---- precompute plant + recall stats (python, from the same edge lists)
     prod_brands = collections.defaultdict(set)
@@ -1365,6 +1399,42 @@ def main():
              ({"a": a, "b": b} for a, b in add["contains"]), "CONTAINS")
         load("UNWIND $rows AS r MATCH (a:Additive {code: r.a}) MATCH (b:Source {id: r.s}) "
              "CREATE (a)-[:EVIDENCE {role: r.role, signal: r.signal, via: r.via}]->(b)", add["evidence"], "EVIDENCE")
+    # ---- v10 layers (SP_LAYERS): corporate groups, then ingredients and ingredient alerts
+    layer_meta, extra_nodes, extra_rels = {}, 0, 0
+    if "groups" in LAYERS:
+        import layer_groups
+        corp = layer_groups.add_corporate_layer(db, load, set(families), set(plants))
+        extra_nodes += corp["companies"]
+        extra_rels += corp["owned_by"] + corp["operated_by"] + corp["part_of"]
+        layer_meta["groups"] = corp
+        print("groups layer:", {k: corp[k] for k in ("companies", "owned_by", "operated_by", "part_of", "groups")})
+    if "ingredients" in LAYERS:
+        db.execute("CREATE CONSTRAINT alert_id IF NOT EXISTS FOR (n:Alert) REQUIRE n.id IS UNIQUE")
+        # an alert has the properties of a Recall (same notice format), link = 'ingredient', and no product or plant
+        load("UNWIND $rows AS r MERGE (n:Alert {id: r.id}) SET n.date = r.date, n.title = r.title, n.reason = r.reason, "
+             "n.risk = r.risk, n.url = r.url, n.image = r.image, n.brand = r.brand, n.category = r.category, "
+             "n.health_mark = r.health_mark, n.distributors = r.distributors, n.country = r.country, "
+             "n.authority = r.authority, n.lang = r.lang, n.source = r.source, n.hazard = r.hazard, "
+             "n.pathogen = r.pathogen, n.allergen = r.allergen, n.gtins_n = r.gtins_n, n.lots = r.lots, "
+             "n.title_en = r.title_en, n.link = r.link", alerts["nodes"].values(), "Alert")
+        load("UNWIND $rows AS r MATCH (a:Alert {id: r.a}) MATCH (b:Country {code: r.b}) CREATE (a)-[:ISSUED_IN]->(b)",
+             ({"a": a, "b": b} for a, b in alerts["issued_in"]), "Alert ISSUED_IN")
+        ing = layer_ingredients.load_ingredients(
+            db, recall_ids=set(recalls), product_codes=set(products),
+            additive_codes={a["code"] for a in add["additives"]} if add else set(), alert_ids=set(alerts["nodes"]))
+        extra_nodes += len(alerts["nodes"]) + ing["nodes"]
+        extra_rels += (len(alerts["issued_in"]) + ing["is_a"] + ing["has"] + ing["concerns"] + ing["alert_concerns"]
+                       + ing["additive"])
+        layer_meta["ingredients"] = ing
+        layer_meta["alerts"] = {
+            "nodes": len(alerts["nodes"]), "issued_in": len(alerts["issued_in"]),
+            "candidates": len(alerts["candidates"]), "candidates_linked_otherwise": alerts["candidates_linked_otherwise"],
+            "candidates_not_in_sources": alerts["candidates_not_in_sources"], "by_country": alerts["by_country"],
+            "min_conf": layer_ingredients.ALERT_MIN_CONF,
+            "meaning": "an official notice that names an ingredient and links to nothing else in the graph (no barcode, "
+                       "no health mark, no brand): an alert about an ingredient, never a recall of a product"}
+        print("ingredient layer:", {k: ing[k] for k in ("cut", "strict", "nodes", "is_a", "has", "concerns",
+                                                         "alert_concerns", "additive")})
     for q in ["CREATE INDEX plant_kind IF NOT EXISTS FOR (n:Plant) ON (n.kind)",
               "CREATE FULLTEXT INDEX product_text IF NOT EXISTS FOR (n:Product) ON EACH [n.name]",
               "CREATE FULLTEXT INDEX family_text IF NOT EXISTS FOR (n:BrandFamily) ON EACH [n.name]"]:
@@ -1378,6 +1448,17 @@ def main():
     if add:
         n_nodes += len(add["additives"]) + len(add["sources"])
         n_rels += len(add["contains"]) + len(add["evidence"])
+    n_nodes += extra_nodes
+    n_rels += extra_rels
+    if LAYERS:   # counts read back from the store, by label and by type, checked against the rows written
+        layer_meta["nodes_by_label"] = {r["l"]: r["n"] for r in db.execute(
+            "MATCH (n) RETURN labels(n)[0] AS l, count(*) AS n ORDER BY n DESC")}
+        layer_meta["rels_by_type"] = {r["t"]: r["n"] for r in db.execute(
+            "MATCH ()-[x]->() RETURN type(x) AS t, count(*) AS n ORDER BY n DESC")}
+        got_n, got_r = sum(layer_meta["nodes_by_label"].values()), sum(layer_meta["rels_by_type"].values())
+        print(f"store counts: {got_n} nodes, {got_r} relationships (rows written: {n_nodes}, {n_rels})")
+        if (got_n, got_r) != (n_nodes, n_rels):
+            raise SystemExit(f"count mismatch: store {got_n}/{got_r}, rows {n_nodes}/{n_rels}")
     db.close()
     size = sum(os.path.getsize(os.path.join(os.path.dirname(STORE), f)) for f in os.listdir(os.path.dirname(STORE))
                if f.startswith(os.path.basename(STORE)))
@@ -1404,6 +1485,9 @@ def main():
         meta.update(additives=len(add["additives"]), sources=len(add["sources"]), contains=len(add["contains"]),
                     evidence=len(add["evidence"]), products_with_ingredients=sum(1 for p in products.values() if p["has_ingredients"]),
                     products_scored=add["n_scored"])
+    if LAYERS:
+        meta["layers"] = sorted(LAYERS)
+        meta.update(layer_meta)
     json.dump(meta, open(META, "w"), indent=1)
     print(json.dumps(meta))
 

@@ -11,7 +11,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
 PROTOCOL = "2025-06-18"
-SERVER = {"name": "whopakit-food-tools", "title": "Whopakit food tools", "version": "1.0.0"}
+SERVER = {"name": "whopakit-food-tools", "title": "Whopakit food tools", "version": "1.1.0"}
 INSTRUCTIONS = (
     "Tools over an open graph of 160,710 food products (Open Food Facts), 18,959 EU plants read from the oval health mark "
     "printed on packs, and official food recall notices from France (RappelConso) and the food safety authorities of other "
@@ -24,6 +24,13 @@ INSTRUCTIONS = (
     "a lead, not a recall). Same plant does not mean affected: sister products share the plant, not necessarily the line "
     "or the batch. Always give the official notice link and its country when a recall is found, and say when data is "
     "missing. Titles in other languages come with an English machine translation (title_en): quote the original too. "
+    "Store v10 adds two layers. Corporate groups: the company that owns a brand family (OWNED_BY), the company that "
+    "operates a plant (OPERATED_BY, from official lists of approved plants) and the parent companies up to the group "
+    "(PART_OF); legal entities only, every link with its source. Ingredients: what a product lists (HAS_INGREDIENT, Open "
+    "Food Facts taxonomy with IS_A), and the ingredient an official notice names (CONCERNS_INGREDIENT, read in the notice "
+    "text only). Notices that only name an ingredient and link to nothing else are ALERTS, not recalls: never say a "
+    "product was recalled because it lists an ingredient named by an alert or a recall; it is a product to check. "
+    "Same group or same ingredient does not mean same line or same batch. "
     "Data: Open Food Facts (ODbL), RappelConso (Licence Ouverte 2.0) and each authority's own terms."
 )
 
@@ -32,7 +39,9 @@ TOOLS = [
      "description": "Scan-style lookup of one food barcode (EAN/UPC): is it recalled (official notices of any European country "
                     "that list this barcode, with country, authority, lots, dates), which EU plant "
                     "made it (from the health mark), how many sister products come out of that plant under other brands, "
-                    "Nutri-Score/NOVA/Green-Score, allergens of the product and of its plant, and the plant's other recalls.",
+                    "Nutri-Score/NOVA/Green-Score, allergens of the product and of its plant, the plant's other recalls, "
+                    "the corporate group behind it (brand owner, plant operator) and its sensitive ingredients (named by "
+                    "official recall notices or alerts, or EU-14 allergens).",
      "inputSchema": {"type": "object", "properties": {"barcode": {"type": "string", "description": "8 to 14 digits"}},
                      "required": ["barcode"]}},
     {"name": "recall_sister_products",
@@ -48,7 +57,9 @@ TOOLS = [
          "required": ["recall_id"]}},
     {"name": "plant_profile",
      "description": "Profile of an EU plant from its health mark code (e.g. FR-25-155-001 or 'FR 25.155.001 CE'): brand families "
-                    "it packs for, countries, number of products, its recalls, score profile, allergens handled there.",
+                    "it packs for, countries, number of products, its recalls, score profile, allergens handled there, "
+                    "the company that operates it and its corporate group (with the chain of parent companies), and the "
+                    "sensitive ingredients its products list (named by official recall notices or alerts).",
      "inputSchema": {"type": "object", "properties": {"plant_code": {"type": "string"}}, "required": ["plant_code"]}},
     {"name": "why_on_list",
      "description": "Explain why a product is a sister of a recall: the graph path recall -> plant -> product, and the product's own "
@@ -77,6 +88,29 @@ TOOLS = [
      "description": "How often an undeclared-allergen recall came from a plant whose other products already listed that allergen, "
                     "compared with a random plant, with examples. A lead to check, not a prediction.",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "recall_rings",
+     "description": "The rings around one official recall (a RappelConso number such as 22635, or a European id): ring 0 "
+                    "the barcodes it recalls, ring 1 the other products of the same plant, ring 2 the products that list "
+                    "the contaminated ingredient it names (or a kind of it), ring 3 the products of the other plants and "
+                    "brands of the same corporate group. For each ring: products, plants and brand families counted, "
+                    "how many already had a recall of their own, 20 sorted examples, one full graph path with its number "
+                    "of hops, and the Cypher. Strict links only (no brand-name or photo guess, no corporate link matched "
+                    "by name). When the notice limits the recall to one plant (oval health mark), the other plants "
+                    "of the same barcode are left out of the rings and listed under scope.excluded. A ring lists "
+                    "products to check, never affected products.",
+     "inputSchema": {"type": "object", "properties": {
+         "recall_id": {"type": "string"},
+         "as_of": {"type": "string", "description": "YYYY-MM-DD: only the products' own notices published by that day count"}},
+         "required": ["recall_id"]}},
+    {"name": "ingredient_exposure",
+     "description": "For an ingredient named by official notices (e.g. 'E410' locust bean gum, 'sesame', 'en:turmeric'): "
+                    "the notices that name it (recalls in the graph, and ingredient ALERTS that link to nothing else: "
+                    "alerts are not product recalls), with the first and last date, and every product of the graph that "
+                    "lists it or a kind of it (taxonomy IS_A), how many were never recalled by barcode, the plants that "
+                    "make them and the groups operating those plants. Exposed means 'to check first', never 'affected'.",
+     "inputSchema": {"type": "object", "properties": {
+         "ingredient": {"type": "string", "description": "an E-number, an ingredient name (English or French) or a taxonomy id"}},
+         "required": ["ingredient"]}},
 ]
 
 
@@ -93,6 +127,15 @@ def _short(s, n=160):
 
 def _cypher(queries, k=2):
     return [q.get("cypher", "")[:600] for q in (queries or [])[:k]]
+
+
+def _groups_out(rows):
+    """Corporate group rows of the app (store v10) in tool form: who, how it is linked, the chain up to the group."""
+    return [{"via": g.get("via"), "through": g.get("through") or g.get("plant"), "company": g.get("company"),
+             "group": g.get("group_name"), "group_id": g.get("group_id"), "group_companies": g.get("group_companies"),
+             "group_plants": g.get("group_plants"), "chain": g.get("chain"), "source": g.get("source"),
+             "link_kind": g.get("kind")}
+            for g in rows or []]
 
 
 def _call(name, args):
@@ -129,6 +172,16 @@ def _call(name, args):
         for k in ("additives", "our_score"):
             if p.get(k) is not None:
                 out[k] = p.get(k)
+        if d.get("in_graph"):   # store v10: corporate group and sensitive ingredients (absent on older stores)
+            out["groups"] = _groups_out(d.get("groups"))
+            out["sensitive_ingredients"] = [
+                {"ingredient": x["name"], "id": x["id"], "allergen": x.get("allergen") or None,
+                 "named_by_notices_as": [{"ingredient": n["name"], "recalls": n["recalls"], "alerts": n["alerts"]}
+                                         for n in x.get("named_as") or []]}
+                for x in d.get("ingredients") or [] if x.get("sensitive")][:20]
+            if out["sensitive_ingredients"]:
+                out["ingredient_caution"] = ("Listing an ingredient named by a notice does not mean this product is "
+                                             "affected: it says which ingredients to watch.")
         return out
     if name == "recall_sister_products":
         d, qs = _data(sp.recall(str(a.get("recall_id", "")), asof=a.get("as_of") or "", country=a.get("country") or ""))
@@ -167,7 +220,12 @@ def _call(name, args):
                                     for p in (d.get("products") or [])[:12]],
                 "recalls": [{"id": r["id"], "date": r["date"], "country": r.get("country"), "title": _short(r.get("title"), 100),
                              "official_notice": r.get("url")} for r in (d.get("recalls") or [])[:12]],
-                "scores": d.get("scores"), "cypher": _cypher(qs)}
+                "scores": d.get("scores"),
+                "groups": _groups_out(d.get("groups")),
+                "sensitive_ingredients": [{"ingredient": x["name"], "id": x["id"], "allergen": x.get("allergen") or None,
+                                           "products_listing_it": x["products"], "recalls_naming_it": x["recalls"],
+                                           "alerts_naming_it": x["alerts"]} for x in d.get("ingredients") or []],
+                "cypher": _cypher(qs)}
     if name == "why_on_list":
         d, qs = _data(sp.why(str(a.get("recall_id", "")), str(a.get("barcode", ""))))
         return {"path": d.get("path"), "own_notices": d.get("own_notices"), "plant_allergens": d.get("plant_allergens"),
@@ -196,6 +254,37 @@ def _call(name, args):
                             for x in d.get("windows") or []],
                 "by_hazard": [{k: x[k] for k in ("k", "events", "cascades", "rate", "base", "lift", "lift_ci")} for x in d.get("by_hazard") or []],
                 "other_brand": d.get("other_brand"), "method": d.get("method"), "cypher": _cypher(qs)}
+    if name == "recall_rings":
+        d, qs = _data(sp.recall_rings(str(a.get("recall_id", "")), as_of=str(a.get("as_of") or "")))
+        return {"recall": d.get("recall"), "as_of": d.get("as_of"), "links": d.get("links"), "scope": d.get("scope"),
+                "summary": d.get("summary"),
+                "rings": [{k: v for k, v in r.items() if k != "examples"} | {"examples": [
+                    {"barcode": e.get("code"), "name": _short(e.get("name"), 80), "brands": e.get("brands"),
+                     "plants": e.get("plants"), "status": e.get("status"), "own_recalls": e.get("own_recalls")}
+                    for e in r.get("examples") or []]} for r in d.get("rings") or []],
+                "caution": d.get("caveat")}
+    if name == "ingredient_exposure":
+        d, qs = _data(sp.ingredient(str(a.get("ingredient", ""))))
+        t = d.get("totals") or {}
+        return {"ingredient": d.get("ingredient"), "is_a": [x.get("chain") for x in d.get("parents") or []][:3],
+                "first_notice": d.get("first_notice"), "last_notice": d.get("last_notice"),
+                "recalls_total": d.get("recalls_total"), "alerts_total": d.get("alerts_total"),
+                "recalls": [{"id": r["id"], "date": r["date"], "country": r.get("country"), "authority": r.get("authority"),
+                             "title": _short(r.get("title"), 110), "title_en": _short(r.get("title_en"), 110) or None,
+                             "names": r.get("names"), "agent": r.get("agent"), "link": r.get("link"),
+                             "official_notice": r.get("url")} for r in (d.get("recalls") or [])[:12]],
+                "alerts": [{"id": r["id"], "date": r["date"], "country": r.get("country"), "authority": r.get("authority"),
+                            "title": _short(r.get("title"), 110), "names": r.get("names"), "agent": r.get("agent"),
+                            "official_notice": r.get("url"), "kind": "alert"} for r in (d.get("alerts") or [])[:12]],
+                "alert_caveat": d.get("alert_caveat"),
+                "exposed": {"products": t.get("products"), "never_recalled_by_barcode": t.get("never_recalled"),
+                            "plants": t.get("plants")},
+                "plants": [{"code": x["code"], "country": x.get("country"), "products_listing_it": x["products"],
+                            "group": x.get("group_name")} for x in (d.get("plants") or [])[:15]],
+                "products_sample": [{"barcode": x["code"], "name": _short(x.get("name"), 80), "as": x.get("as_ingredient"),
+                                     "plants": x.get("plants"), "own_recalls": x.get("recalls")}
+                                    for x in (d.get("products") or [])[:15]],
+                "caution": d.get("exposure_caveat"), "cypher": _cypher(qs, 4)}
     if name == "allergen_backtest":
         d, qs = _data(sp.allergen_backtest())
         return {k: d.get(k) for k in ("tested", "hits", "share", "baseline", "by_allergen", "examples")}

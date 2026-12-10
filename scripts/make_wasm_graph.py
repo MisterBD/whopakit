@@ -21,6 +21,12 @@ relationship only when both ends are in the slice. The additive reference (Addit
 Relationships (store v9, recalls from across Europe): MADE_AT, HAS_BRAND, IN_FAMILY, SOLD_IN, RECALLS, AT_PLANT,
 CONTAINS, EVIDENCE, plus ISSUED_IN (Recall -> Country that published it), NAMES_BRAND (Recall -> BrandFamily named
 in the notice, with how and score) and LIKELY_PRODUCT (Recall -> Product matched from the notice photo, with score).
+Store v10 adds, when the store has them: Company with OWNED_BY (BrandFamily -> Company), OPERATED_BY (Plant -> Company),
+PART_OF (Company -> Company), each with source, confidence and kind; Ingredient with HAS_INGREDIENT (Product, rank),
+IS_A (taxonomy, source), IS_ADDITIVE (-> Additive); Alert (ingredient alerts, never a product recall) with
+CONCERNS_INGREDIENT (Recall or Alert -> Ingredient, how, confidence, agent) and ISSUED_IN (Alert -> Country).
+A relationship type may have two start labels (CONCERNS_INGREDIENT, ISSUED_IN): one group per pair of labels, and the
+counts add up per type. A slice keeps every Company and Ingredient, and the alerts naming an ingredient of the slice.
 
 What is left out, to keep the store the browser opens small (opening time grows with its size):
 - image URLs (Product.image, Recall.image);
@@ -53,16 +59,23 @@ out = args.out or os.path.join(HERE, "static", "play", "data", f"whopakit-{args.
 DEMO_PLANT = "FR-25-155-001"
 DROP = {"Product": {"image", "additive_codes", "has_allergen_info", "has_ingredients", "our_score_parts",
                     "our_score_nutrition", "our_score_additives", "our_score_processing"},
-        "Recall": {"image"}}
+        "Recall": {"image"}, "Alert": {"image"}}
 KEYS = {"Plant": "code", "Product": "code", "Recall": "id", "Brand": "key", "BrandFamily": "key",
-        "Country": "code", "Additive": "code", "Source": "id"}
-ORDER = ["Country", "Source", "Additive", "Plant", "BrandFamily", "Brand", "Recall", "Product"]
-REL_ENDS = {"MADE_AT": ("Product", "Plant"), "HAS_BRAND": ("Product", "Brand"), "IN_FAMILY": ("Brand", "BrandFamily"),
-            "SOLD_IN": ("Product", "Country"), "RECALLS": ("Recall", "Product"), "AT_PLANT": ("Recall", "Plant"),
-            "CONTAINS": ("Product", "Additive"), "EVIDENCE": ("Additive", "Source"),
-            "ISSUED_IN": ("Recall", "Country"), "NAMES_BRAND": ("Recall", "BrandFamily"),
-            "LIKELY_PRODUCT": ("Recall", "Product")}
-REL_PROPS = {"EVIDENCE", "NAMES_BRAND", "LIKELY_PRODUCT"}   # the relationship types that carry properties
+        "Country": "code", "Additive": "code", "Source": "id", "Company": "id", "Ingredient": "id", "Alert": "id"}
+ORDER = ["Country", "Source", "Additive", "Ingredient", "Company", "Plant", "BrandFamily", "Brand", "Recall", "Alert",
+         "Product"]
+# (type, start label, end label): a type may come from two labels
+REL_ENDS = [("MADE_AT", "Product", "Plant"), ("HAS_BRAND", "Product", "Brand"), ("IN_FAMILY", "Brand", "BrandFamily"),
+            ("SOLD_IN", "Product", "Country"), ("RECALLS", "Recall", "Product"), ("AT_PLANT", "Recall", "Plant"),
+            ("CONTAINS", "Product", "Additive"), ("EVIDENCE", "Additive", "Source"),
+            ("ISSUED_IN", "Recall", "Country"), ("NAMES_BRAND", "Recall", "BrandFamily"),
+            ("LIKELY_PRODUCT", "Recall", "Product"),
+            ("OWNED_BY", "BrandFamily", "Company"), ("OPERATED_BY", "Plant", "Company"), ("PART_OF", "Company", "Company"),
+            ("HAS_INGREDIENT", "Product", "Ingredient"), ("IS_A", "Ingredient", "Ingredient"),
+            ("IS_ADDITIVE", "Ingredient", "Additive"), ("CONCERNS_INGREDIENT", "Recall", "Ingredient"),
+            ("CONCERNS_INGREDIENT", "Alert", "Ingredient"), ("ISSUED_IN", "Alert", "Country")]
+REL_PROPS = {"EVIDENCE", "NAMES_BRAND", "LIKELY_PRODUCT", "OWNED_BY", "OPERATED_BY", "PART_OF", "HAS_INGREDIENT", "IS_A",
+             "CONCERNS_INGREDIENT"}   # the relationship types that carry properties
 
 t0 = time.time()
 S = relate.connect(args.store, read_only=True)
@@ -100,11 +113,11 @@ for label in ORDER:
         d = {k: v for k, v in r["n"].items() if k not in DROP.get(label, ()) and keep(v)}
         data[label][d[KEYS[label]]] = d
 edges = {}
-for typ, (fl, tl) in REL_ENDS.items():
+for typ, fl, tl in REL_ENDS:
     q = f"MATCH (a:{fl})-[x:{typ}]->(b:{tl}) RETURN a.{KEYS[fl]} AS a, b.{KEYS[tl]} AS b"
     if typ in REL_PROPS:
         q += ", properties(x) AS p"
-    edges[typ] = [(r["a"], r["b"], {k: v for k, v in (r.get("p") or {}).items() if keep(v)} or None) for r in rows(q)]
+    edges[(typ, fl)] = [(r["a"], r["b"], {k: v for k, v in (r.get("p") or {}).items() if keep(v)} or None) for r in rows(q)]
 print(f"  read {sum(map(len, data.values()))} nodes, {sum(map(len, edges.values()))} relationships, "
       f"{time.time() - t0:.0f} s", file=sys.stderr)
 
@@ -126,14 +139,19 @@ MATCH (pl:Plant {{kind: 'approved'}})
 WITH pl ORDER BY pl.n_families DESC, pl.n_countries DESC LIMIT {n_top}
 RETURN collect(pl.code) AS c""")
     pc = set(plants) | set(home_recall_plants) | {DEMO_PLANT}
-    codes = {a for a, b, _ in edges["MADE_AT"] if b in pc}
-    rids = ({a for a, b, _ in edges["AT_PLANT"] if b in pc} | {a for a, b, _ in edges["RECALLS"] if b in codes}
-            | {a for a, b, _ in edges["LIKELY_PRODUCT"] if b in codes})
-    bk = {b for a, b, _ in edges["HAS_BRAND"] if a in codes}
-    fk = {b for a, b, _ in edges["IN_FAMILY"] if a in bk}
-    cc = {b for a, b, _ in edges["SOLD_IN"] if a in codes} | {b for a, b, _ in edges["ISSUED_IN"] if a in rids}
+    E = lambda t, f: edges.get((t, f), [])
+    codes = {a for a, b, _ in E("MADE_AT", "Product") if b in pc}
+    rids = ({a for a, b, _ in E("AT_PLANT", "Recall") if b in pc} | {a for a, b, _ in E("RECALLS", "Recall") if b in codes}
+            | {a for a, b, _ in E("LIKELY_PRODUCT", "Recall") if b in codes})
+    bk = {b for a, b, _ in E("HAS_BRAND", "Product") if a in codes}
+    fk = {b for a, b, _ in E("IN_FAMILY", "Brand") if a in bk}
+    ings = {b for a, b, _ in E("HAS_INGREDIENT", "Product") if a in codes}
+    aids = {a for a, b, _ in E("CONCERNS_INGREDIENT", "Alert") if b in ings}
+    cc = ({b for a, b, _ in E("SOLD_IN", "Product") if a in codes} | {b for a, b, _ in E("ISSUED_IN", "Recall") if a in rids}
+          | {b for a, b, _ in E("ISSUED_IN", "Alert") if a in aids})
     sel = {"Plant": pc, "Product": codes, "Recall": rids, "Brand": bk, "BrandFamily": fk, "Country": cc,
-           "Additive": set(data["Additive"]), "Source": set(data["Source"])}
+           "Additive": set(data["Additive"]), "Source": set(data["Source"]), "Company": set(data["Company"]),
+           "Ingredient": set(data["Ingredient"]), "Alert": aids}
     selection["plants"] = len(pc)
     selection["home_recall_plants"] = sorted(home_recall_plants)
 
@@ -148,9 +166,11 @@ for label in ORDER:
 
 # ---------------------------------------------------------------- relationships
 rels = []
-for typ, (fl, tl) in REL_ENDS.items():
+for typ, fl, tl in REL_ENDS:
     fi, ti = index[fl], index[tl]
-    pairs = sorted(((fi[a], ti[b], p) for a, b, p in edges[typ] if a in fi and b in ti), key=lambda x: (x[0], x[1]))
+    pairs = sorted(((fi[a], ti[b], p) for a, b, p in edges[(typ, fl)] if a in fi and b in ti), key=lambda x: (x[0], x[1]))
+    if not pairs and not edges[(typ, fl)]:
+        continue   # a v9 store: no v10 relationship of this kind
     a, prev = [], 0
     for i, _, _ in pairs:
         a.append(i - prev)
@@ -162,7 +182,7 @@ for typ, (fl, tl) in REL_ENDS.items():
         g["p"] = [[(p or {}).get(k) for k in names] for _, _, p in pairs]
     rels.append(g)
 
-nodes = [groups[l] for l in ORDER]
+nodes = [groups[l] for l in ORDER if groups[l]["rows"]]
 doc = {
     "format": "whopakit-wasm/2",
     "built": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
@@ -177,8 +197,11 @@ doc = {
     "credits": ["Open Food Facts (ODbL): products, plant codes, scores, allergens, additives",
                 "RappelConso (Licence Ouverte 2.0) and the official notices of other European food safety "
                 "authorities, each under its own terms: recall notices",
-                "National lists of approved establishments: plant names (French Ministry of Agriculture, DGAL; other EU lists)"],
-    "counts": {"nodes": {g["label"]: len(g["rows"]) for g in nodes}, "rels": {g["type"]: len(g["b"]) for g in rels}},
+                "National lists of approved establishments: plant names and operators (French Ministry of Agriculture, DGAL; other EU lists)",
+                "Corporate links: Wikidata (CC0), recherche-entreprises.api.gouv.fr (legal entities only), Open Food Facts owner field",
+                "Ingredient taxonomy: Open Food Facts (ODbL); ingredient alerts: RASFF Window and national authorities"],
+    "counts": {"nodes": {g["label"]: len(g["rows"]) for g in nodes if g["rows"]},
+               "rels": {t: sum(len(g["b"]) for g in rels if g["type"] == t) for t in dict.fromkeys(g["type"] for g in rels)}},
     "nodes": nodes,
     "rels": rels,
 }

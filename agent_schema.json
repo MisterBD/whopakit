@@ -29,6 +29,15 @@
    "name": {
     "type": "String"
    }
+  },
+  "relationships": {
+   "OWNED_BY": {
+    "direction": "out",
+    "labels": [
+     "Company"
+    ],
+    "note": "the company that owns the brand family. Properties: source (where the link was read), confidence, kind ('register': official list, company register, Wikidata property or Open Food Facts owner field; 'name_match': brand named like the operator of a plant or a Wikidata company)"
+   }
   }
  },
  "Country": {
@@ -102,6 +111,15 @@
    "score_n": {
     "type": "Integer",
     "note": "products with our_score"
+   }
+  },
+  "relationships": {
+   "OPERATED_BY": {
+    "direction": "out",
+    "labels": [
+     "Company"
+    ],
+    "note": "the company that operates the plant, from the official lists of approved plants (kind 'register'). Properties: source, confidence, kind"
    }
   }
  },
@@ -216,6 +234,13 @@
     "labels": [
      "Additive"
     ]
+   },
+   "HAS_INGREDIENT": {
+    "direction": "out",
+    "labels": [
+     "Ingredient"
+    ],
+    "note": "an ingredient the product lists (Open Food Facts), kept when it is an EU-14 allergen or named by an official notice, with its sub-ingredients. Property: rank (order in the list)"
    }
   }
  },
@@ -348,6 +373,13 @@
      "Product"
     ],
     "note": "a pack photo of the notice suggests this product (not printed as a barcode). Never a recall of the product. Properties: score, method"
+   },
+   "CONCERNS_INGREDIENT": {
+    "direction": "out",
+    "labels": [
+     "Ingredient"
+    ],
+    "note": "the notice names this ingredient in its text (read, never inferred). Properties: how (reason_names, title_is_ingredient, undeclared_allergen), confidence (0.6 to 1), agent (what is wrong: ethylene_oxide, aflatoxin, salmonella, pesticide, undeclared_allergen...)"
    }
   },
   "note": "official food recall notices: RappelConso (France, id = RappelConso number) and the food safety authorities of other European countries (id '<cc>-<source>-<native id>'). A notice is in the graph when it links to a product (RECALLS), a plant (AT_PLANT), or only names a brand family (NAMES_BRAND, link = 'brand_name'), or only suggests a product from its pack photo or name (LIKELY_PRODUCT, link = 'likely_product'). 11,524 notices from 24 countries plus the EU-wide RASFF; AGES (Austria) and public.lu (Luxembourg) notices are left out (their terms forbid re-use)"
@@ -467,5 +499,198 @@
    }
   },
   "relationships": {}
+ },
+ "Company": {
+  "type": "node",
+  "count": 7266,
+  "properties": {
+   "id": {
+    "type": "String",
+    "note": "fr:<SIREN> (French register), wd:<Wikidata id>, or eu:<country>:<slug> (official list)"
+   },
+   "name": {
+    "type": "String",
+    "note": "legal entity name (no person: sole traders, farm holdings and person-like names left out)"
+   },
+   "country": {
+    "type": "String"
+   },
+   "wikidata": {
+    "type": "String"
+   },
+   "siren": {
+    "type": "String"
+   },
+   "group_id": {
+    "type": "String",
+    "note": "id of the top company of its PART_OF chain (its group); itself when it has no parent"
+   },
+   "group_name": {
+    "type": "String"
+   },
+   "depth": {
+    "type": "Integer",
+    "note": "number of PART_OF hops up to the group"
+   },
+   "n_plants": {
+    "type": "Integer",
+    "note": "plants it operates"
+   },
+   "n_families": {
+    "type": "Integer",
+    "note": "brand families it owns"
+   },
+   "is_group": {
+    "type": "Boolean",
+    "note": "true for the top company of a group of at least 2 companies"
+   },
+   "group_members": {
+    "type": "Integer"
+   },
+   "group_plants": {
+    "type": "Integer"
+   },
+   "group_families": {
+    "type": "Integer"
+   }
+  },
+  "relationships": {
+   "PART_OF": {
+    "direction": "out",
+    "labels": [
+     "Company"
+    ],
+    "note": "subsidiary -> parent company (Wikidata P749/P127, French register: legal-entity president of a SAS). Properties: source, confidence, kind"
+   }
+  }
+ },
+ "Ingredient": {
+  "type": "node",
+  "count": 1296,
+  "properties": {
+   "id": {
+    "type": "String",
+    "note": "Open Food Facts taxonomy id, e.g. 'en:e410', 'en:sesame'"
+   },
+   "name": {
+    "type": "String"
+   },
+   "name_fr": {
+    "type": "String"
+   },
+   "allergen": {
+    "type": "String",
+    "note": "EU-14 allergen key when it is one (milk, gluten, sesame-seeds...), '' otherwise"
+   },
+   "e_number": {
+    "type": "String",
+    "note": "E-number when it is an additive, e.g. E410"
+   },
+   "n_products": {
+    "type": "Integer",
+    "note": "products of the graph that list it directly"
+   },
+   "n_recalls": {
+    "type": "Integer",
+    "note": "Recall notices that name it"
+   },
+   "n_alerts": {
+    "type": "Integer",
+    "note": "Alert notices that name it"
+   }
+  },
+  "relationships": {
+   "IS_A": {
+    "direction": "out",
+    "labels": [
+     "Ingredient"
+    ],
+    "note": "taxonomy parent: tahini IS_A sesame paste IS_A sesame. Property: source ('off', or 'whopakit' for carob seed flour IS_A E410)"
+   },
+   "IS_ADDITIVE": {
+    "direction": "out",
+    "labels": [
+     "Additive"
+    ],
+    "note": "the E-number ingredient is this Additive"
+   }
+  }
+ },
+ "Alert": {
+  "type": "node",
+  "count": 8067,
+  "note": "an official notice that names an ingredient and links to nothing else in the graph (no barcode, no plant, no brand of the graph; mostly EU RASFF notifications). NEVER a recall of a product: a product that lists the ingredient is a product to check",
+  "properties": {
+   "id": {
+    "type": "String"
+   },
+   "date": {
+    "type": "String"
+   },
+   "title": {
+    "type": "String"
+   },
+   "title_en": {
+    "type": "String",
+    "note": "English machine translation of the title for notices neither in English nor in French, '' otherwise"
+   },
+   "reason": {
+    "type": "String"
+   },
+   "risk": {
+    "type": "String"
+   },
+   "url": {
+    "type": "String"
+   },
+   "country": {
+    "type": "String",
+    "note": "ISO code of the authority's country (FR, DE, GB...); EU for the EU-wide RASFF notifications"
+   },
+   "authority": {
+    "type": "String",
+    "note": "authority that published the notice, e.g. 'BVL / Lebensmittelwarnung.de'"
+   },
+   "source": {
+    "type": "String",
+    "note": "source short name: rappelconso, lebensmittelwarnung, fsa..."
+   },
+   "lang": {
+    "type": "String",
+    "note": "language of title and reason as published (fr, de, nl...)"
+   },
+   "hazard": {
+    "type": "String",
+    "note": "microbiological, allergen, foreign_body, chemical, physical, labelling or other"
+   },
+   "pathogen": {
+    "type": "String",
+    "note": "listeria, salmonella, e_coli... when microbiological, '' otherwise"
+   },
+   "allergen": {
+    "type": "String",
+    "note": "EU 14 allergen keys, comma-separated (milk, soybeans...), when hazard = allergen"
+   },
+   "link": {
+    "type": "String",
+    "note": "always 'ingredient'"
+   }
+  },
+  "relationships": {
+   "CONCERNS_INGREDIENT": {
+    "direction": "out",
+    "labels": [
+     "Ingredient"
+    ],
+    "note": "the alert names this ingredient (read in its text). Properties: how, confidence, agent"
+   },
+   "ISSUED_IN": {
+    "direction": "out",
+    "labels": [
+     "Country"
+    ],
+    "note": "country of the authority ('EU' for RASFF)"
+   }
+  }
  }
 }

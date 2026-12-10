@@ -339,6 +339,16 @@ RETURN {_EU_FIELDS}, 'barcode' AS via""", p):
                 e["via"] = "both"
         europe = sorted(eu.values(), key=lambda r: str(r["date"] or ""), reverse=True)
         europe_countries = collections.Counter(r["country"] for r in europe)
+        # v10 layers: who owns the family (and its group), and which groups operate the plants that make it
+        owner = q(f"""
+MATCH (f:BrandFamily {{key: $key}})-[o:OWNED_BY]->(c:Company)
+RETURN {A.GROUP_FIELDS}, o.source AS source, o.confidence AS confidence, o.kind AS kind""", p)
+        makers = q("""
+MATCH (f:BrandFamily {key: $key})<-[:IN_FAMILY]-(:Brand)<-[:HAS_BRAND]-(pr:Product)-[:MADE_AT]->(pl:Plant)
+      -[:OPERATED_BY]->(c:Company)
+RETURN c.group_id AS group_id, c.group_name AS group_name, count(DISTINCT pl) AS plants, count(DISTINCT pr) AS products,
+       collect(DISTINCT c.name)[0..4] AS operators
+ORDER BY products DESC, group_name LIMIT 12""", p)
         q.log = list(I["queries"]) + q.log   # the record comes from the index queries: show them too
         return A.reply(q, family={"key": fk, "name": v["name"], "products": v["products"], "products_fr": v["products_fr"],
                                   "brands": subs},
@@ -346,7 +356,8 @@ RETURN {_EU_FIELDS}, 'barcode' AS via""", p):
                        recalls=recs[:80], recalls_total=len(recs), partners=partners,
                        europe=europe[:60], europe_total=len(europe),
                        europe_countries=[{"code": c, "n": n} for c, n in europe_countries.most_common()],
-                       graph={"plants": top, "families": gfams}, products=sample, profile=profile)
+                       graph={"plants": top, "families": gfams}, products=sample, profile=profile,
+                       groups=owner, maker_groups=makers)
     return A.cached(("brand", fk), go)
 
 

@@ -268,8 +268,18 @@ ORDER BY size(contains) DESC, CASE WHEN p.image = '' THEN 1 ELSE 0 END LIMIT 60"
 MATCH (r:Recall {id: $id})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(p:Product)
 WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(p) } AND p.has_allergen_info
 RETURN count(DISTINCT p) AS n""", {"id": rid})
+    n_handling = q("""
+MATCH (r:Recall {id: $id})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(p:Product)
+WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(p) } AND p.has_allergen_info
+  AND any(a IN $found WHERE a IN p.allergens OR a IN p.traces)
+RETURN count(DISTINCT p) AS n,
+       count(DISTINCT CASE WHEN any(a IN $found WHERE a IN p.allergens) THEN p END) AS n_contains""",
+                    {"id": rid, "found": found})
+    # counted apart: the list above stops at 60 rows, the counts must not
     return {"allergens": found, "sisters_with_info": n_info[0]["n"] if n_info else 0,
-            "sisters_handling": len({r["code"] for r in rows}), "products": rows[:24]}
+            "sisters_handling": n_handling[0]["n"] if n_handling else len({r["code"] for r in rows}),
+            "sisters_containing": n_handling[0]["n_contains"] if n_handling else None,
+            "products": rows[:24]}
 
 
 def shared_allergens(q, plant, code, prod):
@@ -560,7 +570,8 @@ RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.url A
                 seen.add(r["id"]); recs.append(r)
         net = plant_network(q, code)
         return reply(q, plant=info[0], families=fams, links=links, products=prods, recalls=recs[:30], network=net,
-                     scores=plant_scores(q, code), additives=_plant_additives_for(q, code, lang))
+                     scores=plant_scores(q, code), additives=_plant_additives_for(q, code, lang),
+                     groups=_plant_groups(q, code), ingredients=_plant_ingredients(q, code))   # v10 layers
     return cached(("plant", code, lang), go)
 
 
@@ -713,9 +724,14 @@ RETURN DISTINCT r2.id AS id, r2.date AS date, r2.title AS title, r2.brand AS bra
        r2.country AS country, r2.lang AS lang, r2.title_en AS title_en
 ORDER BY date DESC LIMIT 40""", p)
         allergen_ctx = recall_allergens(q, rid, info[0])
+        # v10 layers: the ingredient the notice names, and the company operating the plant it names, with its group
+        groups = q(f"""
+MATCH (r:Recall {{id: $id}})-[:AT_PLANT]->(pl:Plant)-[o:OPERATED_BY]->(c:Company)
+RETURN pl.code AS plant, {GROUP_FIELDS}, o.source AS source, o.kind AS kind""", p)
         return reply(q, recall=info[0], recalled=recalled, plants=plants, siblings=siblings, sibling_totals=t0, other_notices=others,
                      allergen_context=allergen_ctx, names_brands=named, likely_products=likely,
-                     cascade=_episode_for(rid), filters={"asof": asof, "country": country})
+                     cascade=_episode_for(rid), filters={"asof": asof, "country": country},
+                     ingredients=_recall_ingredients(q, rid), groups=groups)
     return cached(("recall", rid, asof, country), go)
 
 
@@ -982,6 +998,7 @@ RETURN count(DISTINCT o) AS n""", {"code": prod["code"]}) if plants else [{"n": 
             prod.update({k: add[k] for k in ("additives_known", "additives_note", "additives", "our_score")})
         return reply(q, product=prod, in_graph=True, plants=plants, own_recalls=own, plant_recalls=prec, sisters=sis,
                      likely_recalls=likely,
+                     groups=_product_groups(q, prod["code"]), ingredients=_product_ingredients(q, prod["code"]),  # v10
                      plant_additives=_plant_additives_for(q, main, lang) if main else None,
                      sister_total=tot[0]["n"] if tot else 0,
                      scores=plant_scores(q, main) if main else None,
@@ -1254,6 +1271,607 @@ RETURN r.id AS recall, p.code AS code, p.name AS name, p.image AS image""", {"id
                              "products": [x for x in prods if x["recall"] == r["id"]]})
         return reply(q, plant=info[0], start=st, families=fams, links=links, timeline=timeline)
     return cached(("cascade", code, start), go)
+# ---------------------------------------------------------------- v10 layers: corporate groups and ingredients
+# Store v10 adds (:Company) with OWNED_BY (brand family), OPERATED_BY (plant), PART_OF (company -> parent company),
+# (:Ingredient) with HAS_INGREDIENT (product), IS_A (taxonomy), CONCERNS_INGREDIENT (notice names it), and (:Alert):
+# a notice that names an ingredient and links to nothing else in the graph. An alert is never a recall of a product.
+# On a store without these layers (v9, the example store) every query below returns no row: the v9 answers are unchanged.
+ALERT_CAVEAT = ("Ingredient alert: an official notice names this ingredient but lists no barcode, plant or brand of "
+                "the graph. It is not a recall of a product of the graph.")
+EXPOSURE_CAVEAT = ("Listing the same ingredient does not mean the same lot: these products are the ones to check first, "
+                   "not products known to be affected.")
+GROUP_FIELDS = ("c.id AS company_id, c.name AS company, c.country AS company_country, c.group_id AS group_id, "
+                "c.group_name AS group_name, c.group_members AS group_companies, c.group_plants AS group_plants, "
+                "c.group_families AS group_families")
+# a notice's ingredient: names it (strict links only: read in the notice text) or names a kind of it (IS_A)
+_ING_FIELDS = "i.id AS id, i.name AS name, i.name_fr AS name_fr, i.allergen AS allergen, i.e_number AS e_number"
+
+
+def _chains(q, ids):
+    """PART_OF chain of each company up to its group: [{company, chain: [names], sources: [...]}]."""
+    if not ids:
+        return []
+    return q("""
+MATCH path = (c:Company)-[:PART_OF*1..8]->(g:Company)
+WHERE c.id IN $ids AND g.id = c.group_id
+RETURN c.id AS company_id, [n IN nodes(path) | n.name] AS chain, [x IN relationships(path) | x.source] AS sources
+ORDER BY length(path) DESC""", {"ids": sorted(set(ids))})
+
+
+def _plant_groups(q, code):
+    rows = q(f"""
+MATCH (pl:Plant {{code: $code}})-[o:OPERATED_BY]->(c:Company)
+RETURN {GROUP_FIELDS}, o.source AS source, o.confidence AS confidence, o.kind AS kind""", {"code": code})
+    ch = {r["company_id"]: r for r in _chains(q, [r["company_id"] for r in rows if r["group_id"] != r["company_id"]])}
+    for r in rows:
+        c = ch.get(r["company_id"])
+        r["via"] = "operator of the plant"
+        r["chain"] = c["chain"] if c else [r["company"]]
+        r["chain_sources"] = c["sources"] if c else []
+    return rows
+
+
+def _product_groups(q, code):
+    """Companies behind a product: the owner of its brand family, and the operator of its plant, each with its group."""
+    rows = q(f"""
+MATCH (p:Product {{code: $code}})-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)-[o:OWNED_BY]->(c:Company)
+RETURN DISTINCT 'owner of the brand' AS via, f.name AS through, {GROUP_FIELDS}, o.source AS source, o.confidence AS confidence, o.kind AS kind
+UNION
+MATCH (p:Product {{code: $code}})-[:MADE_AT]->(pl:Plant)-[o:OPERATED_BY]->(c:Company)
+RETURN DISTINCT 'operator of the plant' AS via, pl.code AS through, {GROUP_FIELDS}, o.source AS source, o.confidence AS confidence, o.kind AS kind""",
+             {"code": code})
+    ch = {r["company_id"]: r for r in _chains(q, [r["company_id"] for r in rows if r["group_id"] != r["company_id"]])}
+    for r in rows:
+        c = ch.get(r["company_id"])
+        r["chain"] = c["chain"] if c else [r["company"]]
+    return rows
+
+
+def _product_ingredients(q, code):
+    """The product's ingredients kept in the graph (named by notices, or EU-14 allergens, with their sub-ingredients),
+    and for each the ingredient (itself or a broader one, through IS_A) that official notices name."""
+    rows = q("""
+MATCH (p:Product {code: $code})-[h:HAS_INGREDIENT]->(j:Ingredient)
+OPTIONAL MATCH (j)-[:IS_A*0..4]->(a:Ingredient)
+WHERE a.n_recalls > 0 OR a.n_alerts > 0
+WITH j, h, collect(DISTINCT CASE WHEN a IS NULL THEN NULL
+                   ELSE {id: a.id, name: a.name, recalls: a.n_recalls, alerts: a.n_alerts} END) AS named_as
+RETURN j.id AS id, j.name AS name, j.name_fr AS name_fr, j.allergen AS allergen, h.rank AS rank, named_as
+ORDER BY rank""", {"code": code})
+    for r in rows:
+        r["named_as"] = [x for x in r["named_as"] or [] if x]
+        r["sensitive"] = bool(r["named_as"] or r["allergen"])
+    return rows
+
+
+def _plant_ingredients(q, code, limit=15):
+    """Ingredients named by official notices (itself or through IS_A) among the products of a plant."""
+    return q("""
+MATCH (pl:Plant {code: $code})<-[:MADE_AT]-(p:Product)-[:HAS_INGREDIENT]->(:Ingredient)-[:IS_A*0..4]->(a:Ingredient)
+WHERE (a.n_recalls > 0 OR a.n_alerts > 0) AND NOT a.id IN $generic
+RETURN a.id AS id, a.name AS name, a.allergen AS allergen, a.n_recalls AS recalls, a.n_alerts AS alerts,
+       count(DISTINCT p) AS products
+ORDER BY products DESC LIMIT $limit""", {"code": code, "generic": GENERIC_INGREDIENTS, "limit": limit})
+
+
+# class words of the taxonomy (huge fan-out, not a raw material): left out of the "sensitive ingredients" lists
+GENERIC_INGREDIENTS = ["en:spice", "en:herb", "en:flour"]
+
+
+def _recall_ingredients(q, rid, label="Recall"):
+    return q(f"""
+MATCH (r:{label} {{id: $id}})-[c:CONCERNS_INGREDIENT]->(i:Ingredient)
+RETURN {_ING_FIELDS}, c.how AS how, c.confidence AS confidence, c.agent AS agent,
+       i.n_products AS products_listing_it
+ORDER BY confidence DESC, name""", {"id": rid})
+
+
+def _ingredient_id(raw):
+    """An ingredient id from what a person types: 'en:e410', 'E410', 'e410', 'sesame', 'sésame'."""
+    t = (raw or "").strip()[:80]
+    if not t:
+        return None
+    cands = [t] if ":" in t else []
+    low = t.lower()
+    cands += ["en:" + re.sub(r"[\s_]+", "-", low)]
+    rows, _ = run("""
+MATCH (i:Ingredient) WHERE i.id IN $ids RETURN i.id AS id LIMIT 1""", {"ids": cands})
+    if rows:
+        return rows[0]["id"]
+    rows, _ = run("""
+MATCH (i:Ingredient) WHERE toLower(i.name) = $t OR toLower(i.name_fr) = $t
+RETURN i.id AS id ORDER BY i.n_products DESC LIMIT 1""", {"t": low})
+    return rows[0]["id"] if rows else None
+
+
+@app.get("/api/ingredient/{iid:path}")
+def ingredient(iid: str):
+    """One ingredient: IS_A parents and children, the products that list it (or a kind of it), their plants, the
+    official notices that name it: recalls (in the graph) and ingredient alerts (kept apart, never a product recall)."""
+    key = _ingredient_id(iid)
+    if not key:
+        raise HTTPException(404, "ingredient not found")
+
+    def go():
+        q = Q()
+        p = {"id": key}
+        info = q("""
+MATCH (i:Ingredient {id: $id})
+RETURN i.id AS id, i.name AS name, i.name_fr AS name_fr, i.allergen AS allergen, i.e_number AS e_number,
+       i.n_products AS products_listing_it, i.n_recalls AS recalls_naming_it, i.n_alerts AS alerts_naming_it""", p)
+        if not info:
+            raise HTTPException(404, "ingredient not found")
+        parents = q("""
+MATCH path = (i:Ingredient {id: $id})-[:IS_A*1..6]->(a:Ingredient)
+WHERE NOT (a)-[:IS_A]->()
+RETURN [n IN nodes(path) | n.id] AS ids, [n IN nodes(path) | n.name] AS chain""", p)
+        children = q("""
+MATCH (i:Ingredient {id: $id})<-[:IS_A]-(c:Ingredient)
+RETURN c.id AS id, c.name AS name, c.n_products AS products ORDER BY products DESC LIMIT 30""", p)
+        additive = q("""
+MATCH (i:Ingredient {id: $id})-[:IS_ADDITIVE]->(a:Additive)
+RETURN a.code AS code, a.name AS name, a.risk AS risk""", p)
+        totals = q("""
+MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(:Ingredient)<-[:HAS_INGREDIENT]-(p:Product)
+WITH DISTINCT p
+OPTIONAL MATCH (p)<-[:RECALLS]-(r:Recall)
+WITH p, count(r) AS own
+RETURN count(p) AS products, sum(CASE WHEN own > 0 THEN 1 ELSE 0 END) AS recalled_by_barcode""", p)
+        n_plants = q("""
+MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(:Ingredient)<-[:HAS_INGREDIENT]-(:Product)-[:MADE_AT]->(pl:Plant)
+RETURN count(DISTINCT pl) AS plants""", p)
+        if totals:
+            totals[0]["plants"] = n_plants[0]["plants"] if n_plants else 0
+            totals[0]["never_recalled"] = totals[0]["products"] - totals[0]["recalled_by_barcode"]
+        plants = q("""
+MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(:Ingredient)<-[:HAS_INGREDIENT]-(p:Product)-[:MADE_AT]->(pl:Plant)
+WITH pl, count(DISTINCT p) AS products
+OPTIONAL MATCH (pl)-[:OPERATED_BY]->(c:Company)
+RETURN pl.code AS code, pl.country AS country, pl.n_products AS plant_products, pl.n_recalls AS plant_recalls, products,
+       collect(DISTINCT c.group_name)[0] AS group_name, collect(DISTINCT c.group_id)[0] AS group_id
+ORDER BY products DESC LIMIT 30""", p)
+        products = q("""
+MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(j:Ingredient)<-[:HAS_INGREDIENT]-(p:Product)
+WITH p, collect(DISTINCT j.name) AS as_ingredient
+OPTIONAL MATCH (p)-[:MADE_AT]->(pl:Plant)
+OPTIONAL MATCH (p)<-[:RECALLS]-(r:Recall)
+WITH p, as_ingredient, collect(DISTINCT pl.code) AS plants, collect(DISTINCT r.id) AS recalls
+RETURN p.code AS code, p.name AS name, p.image AS image, as_ingredient, plants, recalls
+ORDER BY size(recalls) DESC, CASE WHEN p.image = '' THEN 1 ELSE 0 END, p.code LIMIT 40""", p)
+        recalls = q("""
+MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(j:Ingredient)<-[c:CONCERNS_INGREDIENT]-(r:Recall)
+RETURN DISTINCT r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.country AS country,
+       r.authority AS authority, r.url AS url, r.link AS link, r.hazard AS hazard, j.name AS names, c.how AS how,
+       c.agent AS agent
+ORDER BY date DESC LIMIT 60""", p)
+        alerts = q("""
+MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(j:Ingredient)<-[c:CONCERNS_INGREDIENT]-(r:Alert)
+RETURN DISTINCT r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.country AS country,
+       r.authority AS authority, r.url AS url, r.hazard AS hazard, j.name AS names, c.how AS how, c.agent AS agent
+ORDER BY date DESC LIMIT 60""", p)
+        counts = q("""
+MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(:Ingredient)<-[:CONCERNS_INGREDIENT]-(r)
+RETURN labels(r)[0] AS kind, count(DISTINCT r) AS n, min(r.date) AS first, max(r.date) AS last""", p)
+        for a in alerts:
+            a["kind"] = "alert"
+        by = {c["kind"]: c for c in counts}
+        return reply(q, ingredient=info[0], parents=parents, children=children, additive=additive[0] if additive else None,
+                     totals=totals[0] if totals else None, plants=plants, products=products,
+                     recalls=recalls, recalls_total=(by.get("Recall") or {}).get("n", 0),
+                     alerts=alerts, alerts_total=(by.get("Alert") or {}).get("n", 0),
+                     first_notice=min([c["first"] for c in counts if c["first"]] or [None]),
+                     last_notice=max([c["last"] for c in counts if c["last"]] or [None]),
+                     alert_caveat=ALERT_CAVEAT, exposure_caveat=EXPOSURE_CAVEAT)
+    return cached(("ingredient", key), go)
+
+
+@app.get("/api/group/{gid:path}")
+def group(gid: str):
+    """A corporate group (the top of a PART_OF chain; any member company id leads to its group): companies with the
+    chain up to the group, brand families it owns, plants it operates, notices linked through those plants or brands."""
+    gid = (gid or "").strip()[:120]
+    found, _ = run("MATCH (c:Company {id: $id}) RETURN c.group_id AS g", {"id": gid})
+    if not found:
+        raise HTTPException(404, "company or group not found")
+    g_id = found[0]["g"] or gid
+
+    def go():
+        q = Q()
+        p = {"gid": g_id}
+        info = q("""
+MATCH (g:Company {id: $gid})
+RETURN g.id AS id, g.name AS name, g.country AS country, g.wikidata AS wikidata, g.siren AS siren,
+       g.group_members AS companies, g.group_plants AS plants, g.group_families AS brand_families""", p)
+        companies = q("""
+MATCH (c:Company) WHERE c.group_id = $gid
+RETURN c.id AS id, c.name AS name, c.country AS country, c.depth AS depth, c.n_plants AS plants,
+       c.n_families AS brand_families
+ORDER BY depth, plants DESC, name LIMIT 300""", p)
+        chains = q("""
+MATCH path = (c:Company)-[:PART_OF*1..8]->(g:Company {id: $gid})
+RETURN c.id AS company_id, [n IN nodes(path) | n.name] AS chain, [x IN relationships(path) | x.source] AS sources
+ORDER BY length(path) DESC, company_id LIMIT 40""", p)
+        families = q("""
+MATCH (c:Company)<-[o:OWNED_BY]-(f:BrandFamily) WHERE c.group_id = $gid
+OPTIONAL MATCH (f)<-[:IN_FAMILY]-(:Brand)<-[:HAS_BRAND]-(pr:Product)
+RETURN f.key AS key, f.name AS name, c.name AS owner, o.source AS source, o.confidence AS confidence, o.kind AS kind,
+       count(DISTINCT pr) AS products
+ORDER BY products DESC LIMIT 100""", p)
+        plants = q("""
+MATCH (c:Company)<-[o:OPERATED_BY]-(pl:Plant) WHERE c.group_id = $gid
+RETURN pl.code AS code, pl.country AS country, pl.n_products AS products, pl.n_families AS families,
+       pl.n_recalls AS recalls, c.name AS operator, o.source AS source
+ORDER BY products DESC, code LIMIT 200""", p)
+        recalls = q(f"""
+MATCH (c:Company)<-[:OPERATED_BY]-(pl:Plant)<-[:AT_PLANT]-(r:Recall) WHERE c.group_id = $gid
+RETURN r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.country AS country, r.url AS url,
+       r.link AS link, pl.code AS through, 'health mark of a group plant' AS via
+UNION
+MATCH (c:Company)<-[:OPERATED_BY]-(pl:Plant)<-[:MADE_AT]-(pr:Product)<-[:RECALLS]-(r:Recall) WHERE c.group_id = $gid
+RETURN r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.country AS country, r.url AS url,
+       r.link AS link, pl.code AS through, 'barcode of a product made at a group plant' AS via
+UNION
+MATCH (c:Company)<-[:OWNED_BY]-(f:BrandFamily)<-[:IN_FAMILY]-(:Brand)<-[:HAS_BRAND]-(pr:Product)<-[:RECALLS]-(r:Recall)
+WHERE c.group_id = $gid
+RETURN r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.country AS country, r.url AS url,
+       r.link AS link, f.name AS through, 'barcode of a product of a group brand' AS via""", p)
+        seen, recs = {}, []
+        for r in sorted(recalls, key=lambda r: str(r["date"] or ""), reverse=True):
+            if r["id"] in seen:
+                if r["via"] not in seen[r["id"]]["via"]:
+                    seen[r["id"]]["via"] += "; " + r["via"]
+                continue
+            seen[r["id"]] = r
+            recs.append(r)
+        named = q("""
+MATCH (c:Company)<-[:OWNED_BY]-(f:BrandFamily)<-[x:NAMES_BRAND]-(r:Recall) WHERE c.group_id = $gid
+RETURN r.id AS id, r.date AS date, r.title AS title, r.country AS country, r.url AS url, f.name AS brand_named
+ORDER BY date DESC LIMIT 30""", p)
+        return reply(q, group=info[0] if info else {"id": g_id}, asked=gid, companies=companies, chains=chains,
+                     brand_families=families, plants=plants, recalls=recs[:80], recalls_total=len(recs),
+                     notices_naming_a_group_brand=named,
+                     caution="Same group does not mean same line or same batch: a lead to check, not a finding.")
+    return cached(("group", g_id), go)
+
+
+@app.get("/api/alert/{aid:path}")
+def alert(aid: str):
+    """An ingredient alert (store v10): an official notice that names an ingredient and links to nothing else in the
+    graph. Its ingredients, and how many products of the graph list them. Never a recall of a product."""
+    aid = (aid or "").strip()[:300]
+
+    def go():
+        q = Q()
+        info = q("""
+MATCH (a:Alert {id: $id})
+RETURN a.id AS id, a.date AS date, a.title AS title, a.title_en AS title_en, a.reason AS reason, a.url AS url,
+       a.country AS country, a.authority AS authority, a.lang AS lang, a.source AS source, a.hazard AS hazard,
+       a.pathogen AS pathogen, a.allergen AS allergen, a.link AS link""", {"id": aid})
+        if not info:
+            raise HTTPException(404, "alert not found")
+        return reply(q, alert=info[0], kind="alert", caveat=ALERT_CAVEAT, ingredients=_recall_ingredients(q, aid, "Alert"))
+    return cached(("alert", aid), go)
+
+
+# ---------------------------------------------------------------- the rings around a recall (store v10)
+# Ring 0: the barcodes the notice recalls. Ring 1: the other products of the same plant (2 or 3 hops). Ring 2: products
+# that list the contaminated ingredient the notice names, or a kind of it (IS_A, up to 6 hops). Ring 3: products of the
+# other plants and brands of the same corporate group (OPERATED_BY / OWNED_BY / PART_OF*, up to 12 hops).
+# A notice limited to one plant ("only packs marked FR 25.155.001 CE", recall_scope) starts rings 1 and 3 from that
+# plant only: the other plants of the same barcode are left out, as the notice says (answer field `scope`).
+# Strict figures: RECALLS and AT_PLANT only (no brand name, no photo guess), CONCERNS_INGREDIENT read in the notice text
+# (the store holds no other), corporate links read in a register (kind = 'register', no name match) unless links=all.
+RINGS = {0: ("same barcode", "the products whose barcode the notice lists"),
+         1: ("same plant", "other products made at a plant the notice names (or at the plant of a recalled product)"),
+         2: ("same ingredient", "products that list the contaminated ingredient the notice names, or a kind of it"),
+         3: ("same group", "products of the other plants and brands of the corporate group behind the plant or the brand")}
+RINGS_CAVEAT = ("A ring is a list of products to check first, never a list of affected products: same plant, same "
+                "ingredient or same group does not mean same line or same batch.")
+_PATH_RET = ("RETURN length(path) AS hops, [n IN nodes(path) | labels(n)[0]] AS labels, "
+             "[n IN nodes(path) | coalesce(n.name, n.title, n.code, n.id)] AS nodes, "
+             "[n IN nodes(path) | coalesce(n.code, n.id, n.key)] AS keys, [x IN relationships(path) | type(x)] AS rels "
+             "ORDER BY hops LIMIT 1")
+# Notices that limit the recall to one plant (RappelConso text: "only packs marked FR 25.155.001 CE are concerned"),
+# from static/data/recall_oval_scope.json (written rules on the notice text, hand-checked): id -> scope_kind, concerned_marks, other_plants_same_gtin
+# (the other plants Open Food Facts gives for the same barcodes), quote, url. No file: no scope, rings as before.
+OVAL_SCOPE_FILE = os.environ.get("SP_OVAL_SCOPE") or os.path.join(HERE, "static", "data", "recall_oval_scope.json")
+_OVAL_SCOPE = None
+
+
+def oval_scope_notices():
+    global _OVAL_SCOPE
+    if _OVAL_SCOPE is None:
+        try:
+            with open(OVAL_SCOPE_FILE, encoding="utf-8") as f:
+                _OVAL_SCOPE = json.load(f).get("notices") or {}
+        except FileNotFoundError:
+            _OVAL_SCOPE = {}
+        except Exception as e:
+            print("oval scope not loaded:", e)
+            _OVAL_SCOPE = {}
+    return _OVAL_SCOPE
+
+
+def recall_scope(rid):
+    """The scope of a notice limited to one plant, None if it has none: the marks it concerns and the plants it leaves
+    out (the other plants of the same barcodes that are not among the concerned marks). A plant of the same commune as
+    a concerned mark is never left out (EMB-25155 and FR-25-155-001 are one site), and with no concerned mark (a code
+    after the barcode that names no plant) nothing is left out."""
+    n = oval_scope_notices().get(str(rid))
+    if not isinstance(n, dict):
+        return None
+    marks = [m for m in n.get("concerned_marks") or [] if m]
+    meta, excluded, seen = plants_fr(), [], set()
+    for o in (n.get("other_plants_same_gtin") or []) if marks else []:
+        c = (o or {}).get("code")
+        if not c or c in seen or c in marks or any(_same_commune(c, m) for m in marks):
+            continue
+        seen.add(c)
+        m = meta.get(c) or {}
+        excluded.append({"code": c, "name": o.get("name") or m.get("name"), "town": o.get("town") or m.get("town")})
+    out = {"kind": n.get("scope_kind"), "concerned_marks": marks, "excluded": excluded, "quote": n.get("quote"),
+           "url": n.get("url")}
+    if n.get("codes_after_barcode"):
+        out["codes_after_barcode"] = n["codes_after_barcode"]
+    return out
+
+
+def _rings(q, rid, asof=None, links="strict", own_labels=None):
+    """The four rings of one recall, read with q (a Q, or a TxQ inside the what-if transaction). None if no recall."""
+    strict = links != "all"
+    kind = "AND all(x IN ps WHERE x.kind = 'register')" if strict else ""
+    head = q("""
+MATCH (r:Recall {id: $id})
+RETURN r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.country AS country, r.url AS url,
+       r.link AS link, r.hazard AS hazard""", {"id": rid})
+    if not head:
+        return None
+    rec = head[0]
+    ref = str(rec["date"] or "")[:10]
+    p = {"id": rid}
+    out, taken = [], set()
+
+    def ring(k, codes, extra=None, note=None, path=None):
+        """Counts, own notices of the products (as_of), 20 sorted examples, one full path."""
+        codes = sorted(set(codes) - taken)
+        taken.update(codes)
+        r = {"ring": k, "name": RINGS[k][0], "rule": RINGS[k][1],
+             "counts": {"products": len(codes), "plants": 0, "brands": 0}, "own_recalls": {"before": 0, "later": 0},
+             "examples": [], "example_path": None}
+        if codes:
+            c = q("""
+MATCH (p:Product) WHERE p.code IN $codes
+OPTIONAL MATCH (p)-[:MADE_AT]->(pl:Plant)
+OPTIONAL MATCH (p)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
+RETURN count(DISTINCT pl) AS plants, count(DISTINCT f) AS brands""", {"codes": codes})[0]
+            r["counts"].update(plants=c["plants"], brands=c["brands"])
+            own = {x["code"]: x for x in q("""
+MATCH (p:Product)<-[:RECALLS]-(r2:Recall)
+WHERE p.code IN $codes AND r2.id <> $id AND ($asof IS NULL OR r2.date <= $asof)
+RETURN p.code AS code, min(r2.date) AS first, count(DISTINCT r2) AS n, collect(DISTINCT r2.id)[0..3] AS ids""",
+                                           {"codes": codes, "id": rid, "asof": asof})}
+            r["own_recalls"] = {"before": sum(1 for x in own.values() if str(x["first"])[:10] <= ref),
+                                "later": sum(1 for x in own.values() if str(x["first"])[:10] > ref)}
+            pick = sorted(codes, key=lambda c: (0 if c in own else 1, str(own[c]["first"]) if c in own else "", c))[:20]
+            det = {x["code"]: x for x in q("""
+MATCH (p:Product) WHERE p.code IN $codes
+OPTIONAL MATCH (p)-[:MADE_AT]->(pl:Plant)
+OPTIONAL MATCH (p)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
+RETURN p.code AS code, p.name AS name, p.image AS image, collect(DISTINCT pl.code) AS plants,
+       collect(DISTINCT f.name) AS brands""", {"codes": pick})}
+            for c in pick:
+                e = dict(det.get(c) or {"code": c})
+                o = own.get(c)
+                e["own_recalls"] = o["ids"] if o else []
+                e["status"] = ("recalled before" if o and str(o["first"])[:10] <= ref else
+                               "recalled later" if o else "to check")
+                r["examples"].append(e)
+            if path:
+                for pq in path:
+                    got = q(pq, dict(extra or {}, id=rid, code=pick[0]))
+                    if got:
+                        r["example_path"] = dict(got[0], product=pick[0])
+                        break
+        if note:
+            r["note"] = note
+        return r
+
+    # ring 0: the barcodes
+    n = len(q.log)
+    r0 = [x["code"] for x in q("MATCH (r:Recall {id: $id})-[:RECALLS]->(p:Product) RETURN p.code AS code", p)]
+    out.append(ring(0, r0, path=["MATCH path = (r:Recall {id: $id})-[:RECALLS]->(p:Product {code: $code}) " + _PATH_RET]))
+    out[-1]["cypher"] = [x["cypher"] for x in q.log[n:]]
+    # ring 1: the plant. A notice limited to one plant (scope) leaves out the other plants of the same barcode: they are
+    # not starting points (passed as $excluded, so the Cypher shows it); the packer code of the same site stays.
+    n = len(q.log)
+    scope = recall_scope(rid)
+    excl = [x["code"] for x in scope["excluded"]] if scope else []
+    if excl:
+        reached = {x["code"] for x in q("""
+MATCH (r:Recall {id: $id})-[:AT_PLANT|RECALLS]->(x)-[:MADE_AT*0..1]->(pl:Plant)
+WHERE pl.code IN $excluded
+RETURN DISTINCT pl.code AS code""", dict(p, excluded=excl))}
+        for x in scope["excluded"]:
+            x["reached"] = x["code"] in reached     # the barcode leads there: without the scope it would be in the rings
+    plants = [x["code"] for x in q("""
+MATCH (r:Recall {id: $id})-[:AT_PLANT|RECALLS]->(x)-[:MADE_AT*0..1]->(pl:Plant)
+""" + ("WHERE NOT pl.code IN $excluded\n" if excl else "") + "RETURN DISTINCT pl.code AS code",
+                                   dict(p, excluded=excl) if excl else p)]
+    r1 = [x["code"] for x in q("""
+MATCH (pl:Plant) WHERE pl.code IN $plants
+MATCH (pl)<-[:MADE_AT]-(p:Product)
+RETURN DISTINCT p.code AS code""", {"plants": plants})] if plants else []
+    left_out = [x["code"] for x in scope["excluded"] if x.get("reached")] if excl else []
+    note1 = None if plants else (
+        "The notice concerns a plant missing from the graph: the other plants its barcode reaches are left out, as the "
+        "notice says." if left_out else
+        "The notice names no plant of the graph (no health mark, no recalled product with a known plant).")
+    out.append(ring(1, r1, note=note1, extra={"excluded": excl} if excl else None,
+                    path=["MATCH path = (r:Recall {id: $id})-[:AT_PLANT|RECALLS]->(x)-[:MADE_AT*0..1]->(pl:Plant)"
+                          "<-[:MADE_AT]-(p:Product {code: $code}) " + ("WHERE NOT pl.code IN $excluded " if excl else "")
+                          + _PATH_RET]))
+    out[-1]["plants_left_out"] = left_out
+    out[-1]["plants_named"] = plants
+    out[-1]["cypher"] = [x["cypher"] for x in q.log[n:]]
+    # ring 2: the contaminated ingredient (an undeclared allergen is not a contaminated raw material)
+    n = len(q.log)
+    named = q("""
+MATCH (r:Recall {id: $id})-[c:CONCERNS_INGREDIENT]->(i:Ingredient)
+RETURN i.id AS id, i.name AS name, c.agent AS agent, c.how AS how""", p)
+    ings = sorted({x["id"] for x in named if x["agent"] != "undeclared_allergen" and x["id"] not in GENERIC_INGREDIENTS})
+    r2 = [x["code"] for x in q("""
+MATCH (i:Ingredient) WHERE i.id IN $ings
+MATCH (i)<-[:IS_A*0..4]-(:Ingredient)<-[:HAS_INGREDIENT]-(p:Product)
+RETURN DISTINCT p.code AS code""", {"ings": ings})] if ings else []
+    note = None
+    if not named:
+        note = "The notice names no ingredient in its text (strict links only)."
+    elif not ings:
+        note = ("The notice names an undeclared allergen or a class word, not a contaminated ingredient: ring 2 stays "
+                "empty (see allergen_context on the recall page).")
+    out.append(ring(2, r2, extra={"ings": ings}, note=note,
+                    path=["MATCH path = (r:Recall {id: $id})-[:CONCERNS_INGREDIENT]->(i:Ingredient)<-[:IS_A*0..4]-"
+                          "(:Ingredient)<-[:HAS_INGREDIENT]-(p:Product {code: $code}) WHERE i.id IN $ings " + _PATH_RET]))
+    out[-1]["ingredients_named"] = named
+    out[-1]["cypher"] = [x["cypher"] for x in q.log[n:]]
+    # ring 3: the group, through the plant operator or the owner of the recalled brand (own labels left out: a
+    # retailer's label says who sells, not who makes)
+    n = len(q.log)
+    fams = [x["key"] for x in q("""
+MATCH (p:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
+WHERE p.code IN $codes RETURN DISTINCT f.key AS key""", {"codes": r0})] if r0 else []
+    fams = [f for f in fams if f not in (own_labels or set())]
+    groups = q(f"""
+MATCH (pl:Plant)-[o:OPERATED_BY]->(:Company)-[ps:PART_OF*0..8]->(g:Company)
+WHERE pl.code IN $plants AND ($strict = false OR o.kind = 'register') {kind}
+  AND NOT EXISTS {{ MATCH (g)-[y:PART_OF]->() WHERE $strict = false OR y.kind = 'register' }}
+RETURN DISTINCT g.id AS id, g.name AS name, 'operator of the plant' AS via
+UNION
+MATCH (f:BrandFamily)-[o:OWNED_BY]->(:Company)-[ps:PART_OF*0..8]->(g:Company)
+WHERE f.key IN $fams AND ($strict = false OR o.kind = 'register') {kind}
+  AND NOT EXISTS {{ MATCH (g)-[y:PART_OF]->() WHERE $strict = false OR y.kind = 'register' }}
+RETURN DISTINCT g.id AS id, g.name AS name, 'owner of the recalled brand' AS via""",
+               {"plants": plants, "fams": fams, "strict": strict})
+    gids = sorted({g["id"] for g in groups})
+    r3 = [x["code"] for x in q(f"""
+MATCH (g:Company) WHERE g.id IN $groups
+MATCH (g)<-[ps:PART_OF*0..8]-(:Company)<-[o:OPERATED_BY]-(:Plant)<-[:MADE_AT]-(p:Product)
+WHERE ($strict = false OR o.kind = 'register') {kind}
+RETURN DISTINCT p.code AS code
+UNION
+MATCH (g:Company) WHERE g.id IN $groups
+MATCH (g)<-[ps:PART_OF*0..8]-(:Company)<-[o:OWNED_BY]-(:BrandFamily)<-[:IN_FAMILY]-(:Brand)<-[:HAS_BRAND]-(p:Product)
+WHERE ($strict = false OR o.kind = 'register') {kind}
+RETURN DISTINCT p.code AS code""", {"groups": gids, "strict": strict})] if gids else []
+    up = (("(r:Recall {id: $id})-[:AT_PLANT|RECALLS]->(x)-[:MADE_AT*0..1]->(pl:Plant)-[:OPERATED_BY]->(:Company)",
+           "AND NOT pl.code IN $excluded ") if excl else
+          ("(r:Recall {id: $id})-[:AT_PLANT|RECALLS]->(x)-[:MADE_AT*0..1]->(:Plant)-[:OPERATED_BY]->(:Company)", ""),
+          ("(r:Recall {id: $id})-[:RECALLS]->(:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(:BrandFamily)-[:OWNED_BY]->(:Company)", ""))
+    down = ("(:Company)<-[:OPERATED_BY]-(:Plant)<-[:MADE_AT]-(p:Product {code: $code})",
+            "(:Company)<-[:OWNED_BY]-(:BrandFamily)<-[:IN_FAMILY]-(:Brand)<-[:HAS_BRAND]-(p:Product {code: $code})")
+    paths = [f"MATCH path = {a}-[:PART_OF*0..8]->(g:Company)<-[:PART_OF*0..8]-{b} WHERE g.id IN $groups {c}"
+             "AND ($strict = false OR all(x IN relationships(path) WHERE NOT type(x) IN ['PART_OF', 'OWNED_BY', "
+             "'OPERATED_BY'] OR x.kind = 'register')) " + _PATH_RET for a, c in up for b in down]
+    out.append(ring(3, r3, extra=dict({"groups": gids, "strict": strict}, **({"excluded": excl} if excl else {})), path=paths,
+                    note=None if gids else "No corporate group known behind the plant or the brand (independent "
+                                           "company, own label, or operator missing from the official lists)."))
+    if gids and not out[-1]["counts"]["products"]:   # e.g. a company that runs this plant only
+        out[-1]["note"] = ("The group behind the plant or the brand adds no product beyond the inner rings: no other "
+                           "plant or brand of it in the graph.")
+    out[-1]["groups"] = groups
+    out[-1]["cypher"] = [x["cypher"] for x in q.log[n:]]
+    return {"recall": rec, "as_of": asof, "links": "strict" if strict else "all", "scope": scope, "rings": out,
+            "summary": {f"ring_{x['ring']}": x["counts"] for x in out}, "caveat": RINGS_CAVEAT}
+
+
+@app.get("/api/recall/{rid}/rings")
+def recall_rings(rid: str, as_of: str = "", asof: str = "", links: str = "strict"):
+    """The rings around one recall: same barcode, same plant, same ingredient, same group. as_of (YYYY-MM-DD): only the
+    products' own notices published on or before that day count. links=all also follows corporate links matched by name."""
+    d = as_of or asof
+    d = d if re.match(r"^\d{4}-\d{2}-\d{2}$", d or "") else None
+    links = "all" if links == "all" else "strict"
+    own = own_label_families()
+
+    def go():
+        q = Q()
+        res = _rings(q, rid, d, links, own)
+        if res is None:
+            raise HTTPException(404, "recall not found")
+        return reply(q, **res)
+    return cached(("rings", rid, d, links), go)
+
+
+class TxQ:
+    """Same interface as Q, but runs on the Relate thread inside an open transaction (what-if): no lock, no queue."""
+
+    def __init__(self):
+        self.log = []
+
+    def __call__(self, cypher, params=None):
+        t = time.time()
+        rows = [_clean({k: r[k] for k in r.keys()}) for r in _db.execute(cypher, params or {})]
+        self.log.append({"cypher": cypher.strip(), "params": params or {}, "ms": round((time.time() - t) * 1000, 1),
+                         "rows": len(rows)})
+        return rows
+
+
+WHATIF_COUNTS = ("MATCH (n) RETURN count(n) AS nodes", "MATCH ()-[x]->() RETURN count(x) AS relationships",
+                 "MATCH (r:Recall) RETURN count(r) AS recalls")
+
+
+@app.get("/api/whatif/plant/{code}")
+def whatif_plant(code: str, as_of: str = "", links: str = "strict", ingredient: str = ""):
+    """What if this plant were recalled (optionally: for this contaminated ingredient)? A fictitious Recall, its AT_PLANT
+    edge (and its CONCERNS_INGREDIENT edge) are written in a Relate transaction, the rings are read inside it, then the
+    transaction is ROLLED BACK. The answer carries the store counts read before the transaction, inside it and after
+    the rollback: the store is left as it was."""
+    code = code.strip().upper()[:40]
+    ing = _ingredient_id(ingredient) if ingredient else None   # resolved before the transaction (it takes the lock)
+    if ingredient and not ing:
+        raise HTTPException(404, "ingredient not found")
+    d = as_of if re.match(r"^\d{4}-\d{2}-\d{2}$", as_of or "") else None
+    links = "all" if links == "all" else "strict"
+    own = own_label_families()      # read before the transaction (it caches its own queries)
+    fake = "whatif-" + re.sub(r"[^A-Z0-9-]", "", code) + ("-" + re.sub(r"[^a-z0-9-]", "", ing) if ing else "")
+    today = datetime.date.today().isoformat()
+
+    def job():
+        q = TxQ()
+        counts = lambda: {k: v for c in WHATIF_COUNTS for k, v in q(c)[0].items()}
+        if not q("MATCH (pl:Plant {code: $code}) RETURN pl.code AS code", {"code": code}):
+            return None
+        before = counts()
+        _db.autocommit = False
+        try:
+            q("""
+CREATE (r:Recall {id: $id, date: $date, title: 'what-if: this plant is recalled', link: 'health_mark', whatif: true})
+WITH r MATCH (pl:Plant {code: $code}) CREATE (r)-[:AT_PLANT]->(pl)""", {"id": fake, "date": today, "code": code})
+            if ing:
+                q("""
+MATCH (r:Recall {id: $id}) MATCH (i:Ingredient {id: $ing})
+CREATE (r)-[:CONCERNS_INGREDIENT {how: 'whatif', confidence: 1.0, agent: 'whatif'}]->(i)""", {"id": fake, "ing": ing})
+            inside = counts()
+            res = _rings(q, fake, d, links, own)
+        finally:
+            _db.rollback()
+            _db.autocommit = True
+        after = counts()
+        left = q("MATCH (r:Recall {id: $id}) RETURN count(r) AS n", {"id": fake})[0]["n"]
+        return q, res, {"before": before, "inside_transaction": inside, "after_rollback": after,
+                        "fictitious_recall_left": left, "identical": before == after and left == 0}
+
+    with _lock:   # nothing else may run on the connection while the transaction is open
+        got = _exec.submit(job).result()
+    if got is None:
+        raise HTTPException(404, "plant not found")
+    q, res, proof = got
+    res["recall"]["fictitious"] = True
+    return reply(q, plant=code, ingredient=ing, whatif=res, proof=proof,
+                 method="CREATE of a fictitious Recall + AT_PLANT (+ CONCERNS_INGREDIENT) in a Relate transaction, "
+                        "rings read inside it, ROLLBACK")
+
+
 from mcp_tools import router as mcp_tools_router; app.include_router(mcp_tools_router)  # food tools over MCP, /tools/mcp
 from agent_api import router as agent_router; app.include_router(agent_router)  # recall agent (Claude Code + Relate MCP)
 from brands import router as brands_router; app.include_router(brands_router)  # brand pages and recall record, /api/brand(s)
