@@ -33,7 +33,11 @@ _lock = threading.Lock()
 # Relate connections are thread-affine: one dedicated thread owns the connection, every query goes through it.
 _exec = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="relate")
 _db = _exec.submit(relate.connect, STORE).result()
-_cache = {}
+# Answers cache: bounded and least recently used out first (a public API sees endless new keys: search terms, as_of
+# dates). SP_CACHE_ENTRIES caps it (the VM sets 300: an answer of the rings weighs about 150 KiB in memory).
+CACHE_ENTRIES = max(1, int(os.environ.get("SP_CACHE_ENTRIES") or 2000))
+_cache = collections.OrderedDict()
+_cache_lock = threading.Lock()
 
 
 @app.middleware("http")
@@ -83,14 +87,29 @@ class Q:
 
     def __call__(self, cypher, params=None):
         rows, ms = run(cypher, params)
-        self.log.append({"cypher": cypher.strip(), "params": params or {}, "ms": ms, "rows": len(rows)})
+        self.log.append({"cypher": cypher.strip(), "params": _log_params(params), "ms": ms, "rows": len(rows)})
         return rows
 
 
+def _log_params(p, n=20):
+    """Parameters as shown with the Cypher: long lists (e.g. $codes) cut to n items and a count. The query ran with the
+    full list; the log only shows it (the page cuts it further). Without this, 84 to 97 % of a rings answer was log."""
+    return {k: (v[:n] + [f"... {len(v) - n} more"] if isinstance(v, list) and len(v) > n else v)
+            for k, v in (p or {}).items()}
+
+
 def cached(key, fn):
-    if key not in _cache:
-        _cache[key] = fn()
-    return _cache[key]
+    with _cache_lock:
+        if key in _cache:
+            _cache.move_to_end(key)
+            return _cache[key]
+    value = fn()        # outside the lock: two threads may compute the same key once each, the answer is the same
+    with _cache_lock:
+        _cache[key] = value
+        _cache.move_to_end(key)
+        while len(_cache) > CACHE_ENTRIES:
+            _cache.popitem(last=False)
+    return value
 
 
 _PLANT_META = None
@@ -895,13 +914,23 @@ def _gtin_variants(code):
     return [x for x in out if x]
 
 
-_OFF_CACHE = {}
+_OFF_CACHE = collections.OrderedDict()   # bounded: 5,000 products looked up
+_OFF_CALLS = collections.deque()          # times of the calls to Open Food Facts in the last minute
+_OFF_LOCK = threading.Lock()
+OFF_CALLS_PER_MIN = int(os.environ.get("SP_OFF_CALLS_PER_MIN") or 60)   # whole server: never a flood towards OFF
 
 
 def off_lookup(code):
     """Product outside our graph: name, image and scores from the Open Food Facts API (cached, 4 s timeout)."""
-    if code in _OFF_CACHE:
-        return _OFF_CACHE[code]
+    with _OFF_LOCK:
+        if code in _OFF_CACHE:
+            return _OFF_CACHE[code]
+        now = time.time()
+        while _OFF_CALLS and now - _OFF_CALLS[0] > 60:
+            _OFF_CALLS.popleft()
+        if len(_OFF_CALLS) >= OFF_CALLS_PER_MIN:
+            return None             # over the budget: answered as unknown, not cached (asked again later)
+        _OFF_CALLS.append(now)
     import urllib.request
     res = None
     try:
@@ -924,7 +953,10 @@ def off_lookup(code):
                    "emb_codes": p.get("emb_codes_tags") or [], "source": "openfoodfacts-live"}
     except Exception:
         res = None
-    _OFF_CACHE[code] = res
+    with _OFF_LOCK:
+        _OFF_CACHE[code] = res
+        while len(_OFF_CACHE) > 5000:
+            _OFF_CACHE.popitem(last=False)
     return res
 
 
@@ -1213,6 +1245,7 @@ def _episode_for(rid):
 
 @app.get("/api/cascades/top")
 def cascades_top(limit: int = 30):
+    limit = max(1, min(limit, 50))
     q, eps = _all_episodes()
     return JSONResponse({"data": _with_plant_names({"cascades": [{k: v for k, v in e.items() if k != "ids"} for e in eps[:limit]]}),
                          "queries": q.log})
@@ -1817,13 +1850,19 @@ class TxQ:
     def __call__(self, cypher, params=None):
         t = time.time()
         rows = [_clean({k: r[k] for k in r.keys()}) for r in _db.execute(cypher, params or {})]
-        self.log.append({"cypher": cypher.strip(), "params": params or {}, "ms": round((time.time() - t) * 1000, 1),
+        self.log.append({"cypher": cypher.strip(), "params": _log_params(params), "ms": round((time.time() - t) * 1000, 1),
                          "rows": len(rows)})
         return rows
 
 
 WHATIF_COUNTS = ("MATCH (n) RETURN count(n) AS nodes", "MATCH ()-[x]->() RETURN count(x) AS relationships",
                  "MATCH (r:Recall) RETURN count(r) AS recalls")
+# A what-if holds the single Relate connection; its cost grows with ring 2, the products that list the ingredient or a
+# kind of it. Measured on the VPS (lot 24, plants FR-72-331-001 and FR-72-264-002): none 0.6 s, E410 (3,195 products)
+# 0.77 s, E415 (5,487) 0.92 s, skimmed milk powder (6,096) 1.0 s, pepper (12,246) 1.9 s, wheat flour (14,435) 2.0 to
+# 2.3 s, milk (29,077) 5.9 to 6.2 s. Above this many products the public API refuses (422) and points to the browser.
+WHATIF_MAX_PRODUCTS = int(os.environ.get("SP_WHATIF_MAX_PRODUCTS") or 6000)
+WHATIF_IN_BROWSER = "https://whopakit.org/static/play/index.html#feat=whatif"
 
 
 @app.get("/api/whatif/plant/{code}")
@@ -1836,6 +1875,18 @@ def whatif_plant(code: str, as_of: str = "", links: str = "strict", ingredient: 
     ing = _ingredient_id(ingredient) if ingredient else None   # resolved before the transaction (it takes the lock)
     if ingredient and not ing:
         raise HTTPException(404, "ingredient not found")
+    if ing:
+        n_ing = run("""
+MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(:Ingredient)<-[:HAS_INGREDIENT]-(p:Product)
+RETURN count(DISTINCT p) AS n""", {"id": ing})[0][0]["n"]
+        if n_ing > WHATIF_MAX_PRODUCTS:
+            raise HTTPException(422, {
+                "error": "ingredient_too_common",
+                "message": f"{ing} is listed by {n_ing:,} products (with its kinds): too many for a live transaction on "
+                           f"this public server, which allows up to {WHATIF_MAX_PRODUCTS:,}. Run the what-if without "
+                           "the ingredient, or the same transaction in your browser.",
+                "ingredient": ing, "products": n_ing, "max_products": WHATIF_MAX_PRODUCTS,
+                "run_it_in_your_browser": WHATIF_IN_BROWSER})
     d = as_of if re.match(r"^\d{4}-\d{2}-\d{2}$", as_of or "") else None
     links = "all" if links == "all" else "strict"
     own = own_label_families()      # read before the transaction (it caches its own queries)
@@ -1860,8 +1911,11 @@ CREATE (r)-[:CONCERNS_INGREDIENT {how: 'whatif', confidence: 1.0, agent: 'whatif
             inside = counts()
             res = _rings(q, fake, d, links, own)
         finally:
-            _db.rollback()
-            _db.autocommit = True
+            try:
+                _db.rollback()
+                _db.autocommit = True
+            except Exception:
+                os._exit(1)   # never keep serving a connection that may still hold the fictitious recall
         after = counts()
         left = q("MATCH (r:Recall {id: $id}) RETURN count(r) AS n", {"id": fake})[0]["n"]
         return q, res, {"before": before, "inside_transaction": inside, "after_rollback": after,

@@ -1,8 +1,9 @@
 /* Ask the recall agent. Live mode: POST /api/agent/ask then poll GET /api/agent/run/{id}?since=n.
    Static copy (no backend): falls back to recorded runs in /static/agent/replay-*.json, same animations.
    Interface texts: static/i18n (SPI18n); recorded runs and agent answers keep their own language. */
-// Public copy on Vercel: the live agent API is served by the Whopakit public instance (Tailscale Funnel, /api/agent/ only).
-const API_BASE = (location.hostname === 'same-plant.vercel.app') ? 'https://vps.tailc7012c.ts.net:10000' : '';
+// The live agent API is on the same origin (/api/agent/, rewritten to the API host by the showcase); the showcase
+// snapshot script rewrites this line to '' as well.
+const API_BASE = "";
 (function(){
 'use strict';
 const $ = s => document.querySelector(s);

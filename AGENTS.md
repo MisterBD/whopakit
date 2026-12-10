@@ -70,7 +70,7 @@ Full store: `./scripts/fetch_store.sh` (GitHub release asset, sha256 checked) or
 ## MCP
 
 - `/tools/mcp` (streamable HTTP, JSON responses), 10 tools: `check_barcode`, `recall_sister_products`, `plant_profile`, `why_on_list`, `search`, `list_recalls`, `recall_cascade_backtest`, `allergen_backtest`, `recall_rings`, `ingredient_exposure`.
-- `/mcp`: Relate's MCP server, read-only and safe mode: `get_schema`, `read_cypher` (argument `statement`; reads need a `LIMIT` or an aggregate).
+- Relate's own MCP server is not on this host (free Cypher stays off a shared server, by choice): run it locally, `relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio`, tools `get_schema`, `read_cypher` (argument `statement`). `/tools/mcp` takes one JSON-RPC message per POST.
 - Local: `relate serve --database examples/morbier.rl --read-only --mcp stdio`.
 
 ## Conventions

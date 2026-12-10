@@ -115,25 +115,21 @@ curl -s $API/tools/mcp -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0",
 True ['17495', '17473'] FR-25-155-001 141
 ```
 
-Relate's own MCP server on the full graph (`/mcp`, read-only, safe mode: add a `LIMIT`):
+Relate's own MCP server (`get_schema`, `read_cypher`) is not on that host, by choice: free Cypher on a shared server lets one query take all its memory. It runs on your machine instead, over stdio, on the 0.5 MB Morbier cut loaded from its URL (no clone; [Relate CLI](https://relatedb.ai) needed). One read, then a write that is refused:
 
 ```bash
-curl -s $API/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_cypher","arguments":{"statement":"MATCH (r:Recall {id: \"17265\"})-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(p:Product) WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(p) } RETURN pl.code AS plant, count(DISTINCT p) AS sisters LIMIT 5"}}}' | python3 -c "import json,sys; print(json.loads(json.load(sys.stdin)['result']['content'][0]['text'])['rows'])"
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"judge","version":"0"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_cypher","arguments":{"statement":"MATCH (r:Recall {id: \"17265\"})-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(p:Product) WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(p) } RETURN pl.code AS plant, count(DISTINCT p) AS sisters LIMIT 5"}}}' \
+  '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_cypher","arguments":{"statement":"CREATE (n:Test) RETURN n"}}}' \
+| relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio 2>/dev/null \
+| python3 -c "import json,sys; [print(r['id'], r['result']['content'][0]['text'][:80] if r['id'] == 3 else json.loads(r['result']['content'][0]['text'])['rows']) for r in map(json.loads, sys.stdin) if r.get('id') in (2, 3)]"
 ```
 ```text
-[{'plant': 'FR-25-155-001', 'sisters': 142}]
+2 [{'plant': 'FR-25-155-001', 'sisters': 142}]
+3 Only MATCH queries are allowed for read-query
 ```
 
-A write is refused:
-
-```bash
-curl -s $API/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_cypher","arguments":{"statement":"CREATE (n:Test) RETURN n"}}}' | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['content'][0]['text'])"
-```
-```text
-Only MATCH queries are allowed for read-query
-```
-
-To use it from Claude Code: `claude mcp add --transport http whopakit $API/tools/mcp`. In the Claude app: Settings, Connectors, Add custom connector, paste the `/tools/mcp` URL.
+To use them from Claude Code: `claude mcp add --transport http whopakit $API/tools/mcp`, and `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio`. In the Claude app: Settings, Connectors, Add custom connector, paste the `/tools/mcp` URL.
 
 ## Minute 4: one Cypher query, without cloning
 

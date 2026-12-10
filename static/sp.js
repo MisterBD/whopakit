@@ -387,7 +387,8 @@ function btSection(j, page){
     </section>${page ? '' : `<div class="more"><a class="btn sm" href="#/allergens">${T('bt.open_page')} →</a></div>`}${terminal(j.queries)}`;
 }
 
-/* home: connect your own AI to the graph (public read-only MCP endpoint of the contest VM). Empty URL = no section. */
+/* home: connect your own AI to the graph: the food tools over MCP (public, read-only, on the contest VM) and Relate's
+   own MCP server run locally on a file loaded from its URL (not served by the VM). Empty URL = no section. */
 const MCP_URL = (window.SAME_PLANT_MCP_URL !== undefined) ? window.SAME_PLANT_MCP_URL : 'https://mcp.whopakit.org/tools/mcp';
 function mcpSection(){
   if(!MCP_URL) return '';
@@ -405,7 +406,7 @@ function mcpSection(){
         ${snip(T('mcp.claude_code'), `claude mcp add --transport http whopakit ${u}`)}
         ${snip(T('mcp.claude_app'), esc(t('mcp.claude_app_steps')))}
         ${snip(T('mcp.other'), esc(JSON.stringify({mcpServers: {'whopakit': {url: MCP_URL}}}, null, 2)))}
-        ${snip(T('mcp.local'), 'relate serve --database examples/morbier.rl --read-only --mcp stdio')}
+        ${snip(T('mcp.local'), 'claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio')}
       </div>
     </section>`;
 }
@@ -989,6 +990,8 @@ const RG_EN = {
   'rg.wi_sub': 'Whopakit writes a fictitious recall of the plant in a Relate transaction, reads its rings inside it, then rolls the transaction back. The counts before and after show the graph is left as it was.',
   'rg.wi_run': 'Simulate a recall of {plant}', 'rg.wi_ing': 'With the same contaminated ingredient: {name}',
   'rg.wi_busy': 'Transaction running…', 'rg.wi_error': 'This server does not run what-if transactions.',
+  'rg.wi_too_common': '{name} is listed by {n} products: too many for a live transaction on this public server (up to {max}). Run it without the ingredient, or {play}.',
+  'rg.wi_play': 'in your browser',
   'rg.wi_lead': 'A fictitious recall of {plant} would draw {r1} at the same plant, {r2} through the ingredient and {r3} in the same group.',
   'rg.wi_lead_noing': 'A fictitious recall of {plant} would draw {r1} at the same plant and {r3} in the same group.',
   'rg.wi_before': 'Before', 'rg.wi_inside': 'Inside the transaction', 'rg.wi_after': 'After ROLLBACK',
@@ -1150,7 +1153,7 @@ function whatifCard(plants, ing){
     <div class="eyebrow"><i></i>${TR('rg.wi_eyebrow')}</div>
     <h3 class="rg-wi-t">${TR('rg.wi_title')}</h3>
     <p class="rg-wi-s">${TR('rg.wi_sub')}</p>
-    ${ing ? `<label class="rg-wi-ing"><input type="checkbox" id="rg-wi-ing" value="${esc(ing.id)}"> <span>${TR('rg.wi_ing', {name: ing.name})}</span></label>` : ''}
+    ${ing ? `<label class="rg-wi-ing"><input type="checkbox" id="rg-wi-ing" value="${esc(ing.id)}" data-name="${esc(ing.name)}"> <span>${TR('rg.wi_ing', {name: ing.name})}</span></label>` : ''}
     <div class="rg-wi-btns">${plants.map(p => `<button type="button" class="btn sm" data-wi="${esc(p.code)}">${picon('xs')}<span>${TR('rg.wi_run', {plant: plantShort(p.code, p.name)})}</span></button>`).join('')}</div>
     <div class="rg-wi-out" aria-live="polite"></div>
   </section>`;
@@ -1235,11 +1238,19 @@ function wireWhatif(box){
     const seq = ++wseq, code = b.dataset.wi, ing = ingEl && ingEl.checked ? ingEl.value : '';
     btns.forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); });
     out.innerHTML = `<p class="rg-wi-busy">${TR('rg.wi_busy')}</p>`;
-    let j = null;
-    try{ j = await api('/api/whatif/plant/' + encodeURIComponent(code) + (ing ? '?ingredient=' + encodeURIComponent(ing) : '')); }catch(e){ j = null; }
+    let j = null, big = null;
+    try{
+      /* 422 = the public API refuses an ingredient listed by too many products (one transaction holds its connection) */
+      const r = await fetch('/api/whatif/plant/' + encodeURIComponent(code) + (ing ? '?ingredient=' + encodeURIComponent(ing) : ''));
+      if(r.status === 422){ const e = await r.json().catch(() => null); big = e && e.detail && e.detail.error === 'ingredient_too_common' ? e.detail : null; }
+      else if(r.ok) j = notePlants(await r.json());
+    }catch(e){ j = null; }
     if(seq !== wseq || !document.body.contains(card)) return;
     btns.forEach(x => { x.disabled = false; });
-    out.innerHTML = j && j.data && j.data.proof ? whatifResult(j) : `<p class="rg-note">${TR('rg.wi_error')}</p>`;
+    const play = I.raw(`<a href="/static/play/index.html#feat=whatif">${TR('rg.wi_play')}</a>`);
+    out.innerHTML = j && j.data && j.data.proof ? whatifResult(j)
+      : big ? `<p class="rg-note">${TR('rg.wi_too_common', {name: (ingEl && ingEl.dataset.name) || big.ingredient || '', n: Number(big.products) || 0, max: Number(big.max_products) || 0, play})}</p>`
+      : `<p class="rg-note">${TR('rg.wi_error')}</p>`;
   }));
 }
 

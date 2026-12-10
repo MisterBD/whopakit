@@ -74,12 +74,13 @@
 
   <h2>Minute 2 and 3: API and MCP <span class="t">terminal</span></h2>
   <div class="card">
-    <p>Every answer carries the Cypher that produced it (<code>queries</code>). The food tools MCP server and Relate's own MCP server are public and read-only.</p>
+    <p>Every answer carries the Cypher that produced it (<code>queries</code>). The food tools MCP server is public and read-only (10 tools, one message per request). Relate's own MCP server (free read-only Cypher) runs on your machine, on a file it loads from a URL: no clone, no account, and not our server.</p>
 <pre>API=https://mcp.whopakit.org
 curl -s $API/api/recall/17265 | python3 -c "import json,sys; print(json.load(sys.stdin)['data']['sibling_totals'])"</pre>
 <pre class="out">{'total': 142, 'with_own': 15, 'before': 7, 'later': 8, 'to_check': 127}</pre>
 <pre>claude mcp add --transport http whopakit $API/tools/mcp        # food tools: check_barcode, recall_sister_products, ...
-claude mcp add --transport http whopakit-graph $API/mcp        # Relate's MCP: get_schema, read_cypher (read-only)</pre>
+# Relate's own MCP server (get_schema, read_cypher), local, on the 0.5 MB Morbier cut of the graph:
+claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio</pre>
     <p style="margin-top:10px">In the Claude app: Settings, Connectors, Add custom connector, paste the <code>/tools/mcp</code> URL, then ask "Is barcode 3760074963249 recalled, and what else comes out of its plant?"</p>
   </div>
 

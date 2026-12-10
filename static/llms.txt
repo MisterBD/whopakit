@@ -13,12 +13,12 @@ Important: same plant does not mean affected. Sister products share a plant, not
 - [Relate in your browser](https://whopakit.org/static/play/index.html): the graph engine in WebAssembly, no server
 - [Pitch deck](https://whopakit.org/static/deck/index.html)
 
-## API and MCP (public, read-only)
+## API and MCP
 
 - HTTP API: https://mcp.whopakit.org/api/ (for example /api/stats); every answer carries the Cypher that produced it
 - Rings of a recall: https://mcp.whopakit.org/api/recall/4157/rings; "what if this plant were recalled", written then rolled back: /api/whatif/plant/{code}
-- Food tools MCP server (10 tools, recall_rings and ingredient_exposure among them): https://mcp.whopakit.org/tools/mcp
-- Relate's MCP server (get_schema, read_cypher): https://mcp.whopakit.org/mcp
+- Food tools MCP server, public and read-only (10 tools, recall_rings and ingredient_exposure among them; one JSON-RPC message per POST): https://mcp.whopakit.org/tools/mcp
+- Relate's own MCP server (get_schema, read_cypher), on your machine, on a file it loads from a URL, no clone and no server of ours: relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio
 
 ## Code and data
 

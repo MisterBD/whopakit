@@ -107,11 +107,11 @@
 
   <section class="sec" aria-labelledby="mcp">
     <h2 id="mcp">4. Connect your own AI (MCP)</h2>
-    <p>Two public MCP servers, both read-only, give any MCP client the same graph: the food tools (check a barcode, list the sister products of a recall, and more) and Relate's own server (schema and read-only Cypher).</p>
-<pre><span class="c"># food tools</span>
+    <p>A public MCP server, read-only, gives any MCP client the food tools on the same graph: check a barcode, list the sister products of a recall, draw the rings of a recall, and more (10 tools, one message per request). Relate's own MCP server (schema and read-only Cypher) runs on your machine: the Relate CLI loads the file from its URL, keeps nothing on disk and needs no server of ours.</p>
+<pre><span class="c"># food tools (public)</span>
 claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp
-<span class="c"># Relate's MCP server: get_schema, read_cypher</span>
-claude mcp add --transport http whopakit-graph https://mcp.whopakit.org/mcp</pre>
+<span class="c"># Relate's MCP server, local: get_schema, read_cypher on the 0.5 MB Morbier cut</span>
+claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio</pre>
     <p>In the Claude app: Settings, Connectors, Add custom connector, then paste <code>https://mcp.whopakit.org/tools/mcp</code>. The plain HTTP API lives on the same host, for example <code>https://mcp.whopakit.org/api/stats</code>, and every answer carries the Cypher that produced it.</p>
   </section>
 

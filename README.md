@@ -16,7 +16,7 @@
 | Documentation and reproducibility (15) | every number next to its command; a benchmark sealed before any answer; [a 5-minute path](docs/JUDGES.md) | `python scripts/verify.py` |
 | Creativity (10) | the join key is printed on the pack; a "what if" recall written, read, then rolled back | `GET /api/whatif/plant/FR-72-331-001` |
 
-**With no server of ours:** from a clone, `pip install -r requirements.txt && python scripts/verify.py` runs on the committed 0.5 MB example ([full app](#run-it-yourself)); with no clone, Relate's own MCP server on that same cut: `claude mcp add whopakit-local -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio` ([docs/MCP.md](docs/MCP.md)).
+**With no server of ours:** from a clone, `pip install -r requirements.txt && python scripts/verify.py` runs on the committed 0.5 MB example ([full app](#run-it-yourself)); with no clone, Relate's own MCP server on that same cut: `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio` ([docs/MCP.md](docs/MCP.md)).
 
 On 29 January 2025, a Morbier was recalled in France. The notice printed the pack's oval mark, `FR 25.155.001 CE`: the plant that made it. That plant packs about 140 other products under two dozen brands, and 8 of them were recalled within three weeks.
 
@@ -41,7 +41,7 @@ About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 Euro
 | `shortestPath` on typed relationships | "Why this product?": the chain from a recall to any product, up to 8 hops | [why](https://whopakit.org/#/why/17265/3760074963249) |
 | `EXISTS { }` subqueries, full-text index | sister products filtered by date and country; product search (`db.index.fulltext.queryNodes`) | `GET /api/search?q=morbier` |
 | PROFILE, WebAssembly build, OPFS | the plan of each answer drawn under it; the graph opened in a Web Worker, kept in the browser's private file system | [In your browser](https://whopakit.org/static/play/index.html) |
-| MCP server, read-only, safe mode | `https://mcp.whopakit.org/mcp` (`get_schema`, `read_cypher`); writes refused | [docs/MCP.md](docs/MCP.md) |
+| MCP server, read-only | Relate's own (`get_schema`, `read_cypher`), local via `--mcp stdio`: free Cypher stays off our host | [docs/MCP.md](docs/MCP.md) |
 | CLI as an agent tool, memory in the graph | the in-app agent runs `relate` on a read-only copy, then writes `(:AgentRun)-[:RAN]->(:AgentQuery)` back | [docs/AGENT-API.md](docs/AGENT-API.md) |
 
 ## What was checked
