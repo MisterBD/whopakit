@@ -67,6 +67,8 @@ def main():
     gt = {q["id"]: q for q in gtf["questions"]}
     graded = {}
     for path in sorted(glob.glob(os.path.join(HERE, "answers", "*", "pass*", "*.json"))):
+        if path.endswith(".audit.json"):  # the audit notes written next to some answers are not answers
+            continue
         with open(path) as f:
             rec = json.load(f)
         q = gt.get(rec["qid"])
