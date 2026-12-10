@@ -24,6 +24,8 @@ claude mcp add --transport http whopakit-graph https://mcp.whopakit.org/mcp
 
 ```bash
 relate serve --database examples/morbier.rl --read-only --mcp stdio          # Relate's MCP on the small example
+relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio   # the same, without cloning
+claude mcp add whopakit-local -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio
 claude mcp add whopakit-local -- relate serve --database "$PWD/store/sameplant.rl" --read-only --mcp stdio
 # with ./run.sh running, the food tools are at http://127.0.0.1:8000/tools/mcp
 ```

@@ -2,17 +2,60 @@
 
 # Whopakit (who packs it?)
 
+**For a retailer's quality team, the day a supplier plant has a recall: what else to check first.**
+
+**A recall is one point. Whopakit draws rings around it: same plant (2 hops; a new recall there about 4 times as often as at similar plants), same ingredient (up to 6 hops; about 1.7 times), and the plant's group as context (6 hops; measured, no signal). Each ring says where to look first, never which lot is affected.**
+
+## For judges
+
+| Criterion (weight) | Where it shows | Check it |
+|---|---|---|
+| Relate and connected context (30) | [one file, six surfaces](#how-relate-is-used); [the rings](#the-rings) are variable-length paths; a rolled-back transaction, WebAssembly, MCP | `relate --load`, [no clone](#try-it) |
+| Functionality and completeness (25) | [a recall and its rings](https://whopakit.org/#/recall/4157), [the oval check](https://whopakit.org/?lang=en#/product/3250392551063), [the whole graph in your browser](https://whopakit.org/static/play/index.html) | `python -m pytest` (136 tests) |
+| Usefulness (20) | what to check first, each ring with [its measured strength](#what-was-checked); "check the oval" before "recalled" | `python scripts/rings_backtest.py store/sameplant.rl` |
+| Documentation and reproducibility (15) | every number next to its command; a benchmark sealed before any answer; [a 5-minute path](docs/JUDGES.md) | `python scripts/verify.py` |
+| Creativity (10) | the join key is printed on the pack; a "what if" recall written, read, then rolled back | `GET /api/whatif/plant/FR-72-331-001` |
+
+**With no server of ours:** from a clone, `pip install -r requirements.txt && python scripts/verify.py` runs on the committed 0.5 MB example ([full app](#run-it-yourself)); with no clone, Relate's own MCP server on that same cut: `claude mcp add whopakit-local -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio` ([docs/MCP.md](docs/MCP.md)).
+
 On 29 January 2025, a Morbier was recalled in France. The notice printed the pack's oval mark, `FR 25.155.001 CE`: the plant that made it. That plant packs about 140 other products under two dozen brands, and 8 of them were recalled within three weeks.
 
-<p align="center"><img src="docs/screenshots/walkthrough.gif" alt="The app in 15 seconds: a Morbier barcode, its recalls, its plant, the other products made there, the graph and the Cypher."></p>
+<p align="center"><img src="docs/screenshots/walkthrough.gif" alt="The app in 15 seconds: a Morbier barcode, its recalls, its plant, its sister products, the graph and the Cypher."></p>
 
-**A recall is one point. Whopakit draws rings around it: same plant (2 hops), same ingredient (up to 6 hops), same group (6 hops on our showcase recall). Each ring is a lead with a measured strength, never a verdict.**
+> **What the data showed**
+> - **The barcode is not enough.** 76 of 14,223 French food recall notices say it themselves: only packs from one plant are concerned. Of the 33 barcodes in the graph that such a notice limits to one oval, 26 have another plant in Open Food Facts. 56 barcodes were recalled by notices naming different French plants.
+> - **Knowable on the day.** 98% of the recalled products tied to a plant by barcode (2,537 of 2,584) already had their Open Food Facts page before the notice; with barcode links kept only for those, ring 1 stays x4.08.
+> - **Two gaps found in Open Food Facts, ready to report:** its CSV export leaves `allergens` empty for 83% of the products whose `allergens_en` is filled (652,470 of 786,172); 12,488 products list carob seed flour, a legal name of E410, without E410 among their additives ([how](docs/NUMBERS.md#found-in-the-sources)).
 
-About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 European countries, 7,000 companies and 1,300 ingredients, in one [Relate](https://relatedb.ai) file (Neo4j's embedded graph database).
+## How Relate is used
+
+About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 European countries, 7,000 companies and 1,300 ingredients, in one [Relate](https://relatedb.ai) file (Neo4j's embedded graph database), `store/sameplant.rl`, opened in-process: no database server. Every API answer returns its Cypher. More: [docs/RELATE.md](docs/RELATE.md).
+
+| Relate feature | Where it works in Whopakit | See it |
+|---|---|---|
+| Single-file store | the app and API (embedded Python), the agent's CLI and Relate's MCP server read the same file; the tests run on a 0.5 MB cut of it, the browser on an image made by the same engine | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| `--load` from an https URL | the 0.5 MB Morbier cut, queried or served over MCP without cloning | [Try it](#try-it) |
+| Fixed path, 2 hops | ring 1: recall `AT_PLANT` plant `<-MADE_AT-` products, split by the dates of their own notices | [recall 17265](https://whopakit.org/#/recall/17265) |
+| Variable-length paths | ring 2 down the ingredient taxonomy (`IS_A*0..4`), ring 3 up and down the company tree (`PART_OF*0..8`) | [recall 4157](https://whopakit.org/#/recall/4157), `GET /api/recall/4157/rings` |
+| Explicit transaction, rolled back | "what if this plant were recalled tomorrow?": a fictitious recall written, its rings read, then ROLLBACK (249,059 nodes before and after) | `GET /api/whatif/plant/FR-72-331-001` |
+| `shortestPath` on typed relationships | "Why this product?": the chain from a recall to any product, up to 8 hops | [why](https://whopakit.org/#/why/17265/3760074963249) |
+| `EXISTS { }` subqueries, full-text index | sister products filtered by date and country; product search (`db.index.fulltext.queryNodes`) | `GET /api/search?q=morbier` |
+| PROFILE, WebAssembly build, OPFS | the plan of each answer drawn under it; the graph opened in a Web Worker, kept in the browser's private file system | [In your browser](https://whopakit.org/static/play/index.html) |
+| MCP server, read-only, safe mode | `https://mcp.whopakit.org/mcp` (`get_schema`, `read_cypher`); writes refused | [docs/MCP.md](docs/MCP.md) |
+| CLI as an agent tool, memory in the graph | the in-app agent runs `relate` on a read-only copy, then writes `(:AgentRun)-[:RAN]->(:AgentQuery)` back | [docs/AGENT-API.md](docs/AGENT-API.md) |
+
+## What was checked
+
+Each line: a measure and the command that reruns it (outputs in [docs/JUDGES.md](docs/JUDGES.md)).
+
+- **Graph versus web search, key sealed first: 38 of 39 against 26 of 39.** 39 food questions on this store, answers committed and hashed before any agent saw a question (commit `e9c08a0`, [SEAL.md](bench/v10/SEAL.md)); Claude with our graph API got 38 in each of three passes, Claude with web search alone 26 in its full pass; with a list or a count, 18 of 19 against 8 of 19. Every reply and its grade: [bench/v10/RESULTS.md](bench/v10/RESULTS.md)
+- **Ring 1, same plant: about 4 times.** After a first recall at a plant, a new episode (not the same hazard within 7 days, lot or product) followed within 90 days in 14% of cases (175 of 1,222), against 3.5% of similar plants: x4.08 (95% interval 3.47 to 4.72); x8.3 counting every notice. With barcode links kept only for products already in Open Food Facts before the notice: still x4.08 (3.45 to 4.71; key `as_of_off` of [the output](docs/rings/rings-backtest.json)).
+- **Ring 2, moderate, about 1.7 times; ring 3, context, not a signal.** Same ingredient: x2.88 (1.38 to 5.12) counting every notice, mostly the 2021 ethylene oxide wave; that wave set aside for every product, x1.72 (1.23 to 2.33) per episode, partly the products themselves (x1.41 for other hazards). Same group: x1.05 (0.81 to 1.49) per episode. Rings 1 to 3: `python scripts/rings_backtest.py store/sameplant.rl`, recounted apart ([details](docs/BACKTESTS.md#rerun))
+- **An independent recount: 4,613 of 4,613.** Plain Python, without Relate, recomputes the sister products of every French recall naming a plant (289,412 compared). `python scripts/crosscheck.py store/sameplant.rl`
+- **The Morbier story, rechecked by Cypher (3 checks), and 136 tests.** `python scripts/verify.py && python -m pytest`
 
 ## Try it
 
-- **A recall and its rings**, no account: [recall 4157](https://whopakit.org/#/recall/4157). **The oval check** on the recalled Morbier: [its barcode](https://whopakit.org/?lang=en#/product/3250392551063).
 - **In your browser**, no server: [Relate's WebAssembly build opens the whole graph in the tab](https://whopakit.org/static/play/index.html).
 - **With your own AI**, over MCP: `claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp`
 - **From your terminal, without cloning**: a Cypher query on a 0.5 MB cut of the graph, loaded from its URL by the [Relate CLI](https://relatedb.ai) (`curl -sSfL https://relatedb.ai/install.sh | bash`).
@@ -28,43 +71,11 @@ relate --load https://whopakit.org/static/data/morbier.rl --mode table "
          count(CASE WHEN first > r.date THEN 1 END) AS recalled_later"
 ```
 ```text
-+-----------------+-----------------+-----------------+----------------+
 | plant           | sister_products | recalled_before | recalled_later |
-+-----------------+-----------------+-----------------+----------------+
 | "FR-25-155-001" | 142             | 7               | 8              |
-+-----------------+-----------------+-----------------+----------------+
 ```
 
 `--load` reads the file into memory and keeps nothing. Windows, `uv` and more queries: [docs/TRY-WITHOUT-CLONE.md](docs/TRY-WITHOUT-CLONE.md).
-
-## What was checked
-
-Each line: a measure and the command that reruns it (9 December 2026; outputs in [docs/JUDGES.md](docs/JUDGES.md)).
-
-- **The Morbier story, rechecked by Cypher (3 checks), and 136 tests.** `python scripts/verify.py && python -m pytest`
-- **An independent recount: 4,613 of 4,613.** Plain Python, without Relate, recomputes the sister products of every French recall naming a plant (289,412 compared). `python scripts/crosscheck.py store/sameplant.rl`
-- **Ring 1, same plant: about 4 times.** After a first recall at a plant, a new episode (not the same hazard within 7 days, lot or product) followed within 90 days in 14% of cases (175 of 1,222), against 3.5% of similar plants: x4.08 (95% interval 3.47 to 4.72); x8.3 counting every notice.
-- **Ring 2, moderate, about 1.7 times; ring 3, context, not a signal.** Same ingredient: x2.88 (1.38 to 5.12) counting every notice, mostly the 2021 ethylene oxide wave; that wave set aside for every product, x1.72 (1.23 to 2.33) per episode, partly the products themselves (x1.41 for other hazards). Same group: x1.05 (0.81 to 1.49) per episode. Rings 1 to 3: `python scripts/rings_backtest.py store/sameplant.rl`, recounted apart ([details](docs/BACKTESTS.md#rerun))
-- **Graph versus web search: 24 of 25 against 13 of 25.** Same model (GPT-6.2 Sol), 25 food questions, our MCP tools or web search; with a join or a count, 11 of 12 against 2 of 12; graded against the graph, on an earlier French-only build ([bench/RESULTS.md](bench/RESULTS.md)). `cd bench && python3 run.py --force`
-
-## How Relate is used
-
-One Relate file, `store/sameplant.rl`, opened in-process: no database server. Every API answer returns its Cypher. More: [docs/RELATE.md](docs/RELATE.md).
-
-| Relate feature | Where it works in Whopakit | See it |
-|---|---|---|
-| Single-file store | the app and API (embedded Python), the agent's CLI and Relate's MCP server read the same file; the tests run on a 0.5 MB cut of it, the browser on an image made by the same engine | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| `--load` from an https URL | the 0.5 MB Morbier cut, queried without cloning | [the line above](#try-it) |
-| Fixed path, 2 hops | ring 1: recall `AT_PLANT` plant `<-MADE_AT-` products, split by the dates of their own notices | [recall 17265](https://whopakit.org/#/recall/17265) |
-| Variable-length paths | ring 2 down the ingredient taxonomy (`IS_A*0..4`), ring 3 up and down the company tree (`PART_OF*0..8`) | [recall 4157](https://whopakit.org/#/recall/4157), `GET /api/recall/4157/rings` |
-| Explicit transaction, rolled back | "what if this plant were recalled tomorrow?": a fictitious recall written, its rings read, then ROLLBACK (249,059 nodes before and after) | `GET /api/whatif/plant/FR-72-331-001` |
-| `shortestPath` on typed relationships | "Why this product?": the chain from a recall to any product, up to 8 hops | [why](https://whopakit.org/#/why/17265/3760074963249) |
-| `EXISTS { }` subqueries, full-text index | sister products filtered by date and country; product search (`db.index.fulltext.queryNodes`) | `GET /api/search?q=morbier` |
-| PROFILE, WebAssembly build, OPFS | the plan of each answer drawn under it; the graph opened in a Web Worker, kept in the browser's private file system | [In your browser](https://whopakit.org/static/play/index.html) |
-| MCP server, read-only, safe mode | `https://mcp.whopakit.org/mcp` (`get_schema`, `read_cypher`); writes refused | [docs/MCP.md](docs/MCP.md) |
-| CLI as an agent tool, memory in the graph | the in-app agent runs `relate` on a read-only copy, then writes `(:AgentRun)-[:RAN]->(:AgentQuery)` back | [docs/AGENT-API.md](docs/AGENT-API.md) |
-
-**Why a graph:** each ring is one more pattern on the same path, not a new pipeline. Time, country, allergen, ingredient or group is one more `MATCH` or `WHERE`. **Why one file:** it can be copied, attached to an investigation, checked by sha256 and opened offline; what you check is what the app serves.
 
 ## The rings
 
@@ -77,11 +88,11 @@ Recall 4157 (chicken rillettes, 21 October 2021, ethylene oxide in cayenne peppe
 | 2. Same ingredient | recall, ingredient, kinds of it (`IS_A`), products: up to 6 hops | 3,552 products list the pepper | moderate, about 1.7 times per episode |
 | 3. Same group | recall, plant, operator, group, sister company, its plant, product | 536 products, 6 hops | context, not a signal |
 
-The taxonomy earns its hops: from a 2021 cream recall naming E410, ring 2 reaches products listing carob seed flour, the same thickener under another name (4 hops through `IS_A`). Crossing rings 2 and 3 on recall 4157 gives 34 products in two other plants of the group (8 ms): a short list to check, not a finding, since the crossing is not backtested. A ring says where to look first, never which lot is affected.
+The taxonomy earns its hops: from a 2021 cream recall naming E410, ring 2 reaches products listing carob seed flour, the same thickener under another name (4 hops through `IS_A`). Crossing rings 2 and 3 on recall 4157 gives 34 products in two other plants of the group (8 ms): a short list to check, not a finding, since the crossing is not backtested. **Why a graph:** each ring is one more pattern on the same path, not a new pipeline.
 
 ## The barcode is not enough: the oval decides
 
-56 barcodes were recalled by notices naming different French plants, and 76 of 14,223 French food recall notices say it themselves: only packs from one plant are concerned. On the Morbier, the notice concerns `FR 25.155.001 CE`; Open Food Facts (contributor data) gives a second plant for the same barcode, shown as not concerned. Whopakit asks which oval is on your pack; if it cannot be read, the answer is "Plant undetermined: check the oval mark", never "recalled".
+On the Morbier, the notice concerns `FR 25.155.001 CE`; Open Food Facts (contributor data) gives a second plant for the same barcode, shown as not concerned. Whopakit asks which oval is on your pack; if it cannot be read, the answer is "Plant undetermined: check the oval mark", never "recalled".
 
 ## Architecture
 
@@ -94,36 +105,34 @@ The taxonomy earns its hops: from a 2021 cream recall naming E410, ring 2 reache
 <p align="center"><sub>Drawn from the store by <code>python scripts/schema_figure.py store/sameplant.rl</code>, before the group and ingredient layers.</sub></p>
 
 - **Data:** `Product`, `Plant`, `Brand`, `BrandFamily`, `Country`, `Recall`, `Additive`, `Source`, then `Company` (`OPERATED_BY`, `OWNED_BY`, `PART_OF`), `Ingredient` (`HAS_INGREDIENT`, `IS_A`, `CONCERNS_INGREDIENT`) and `Alert`. The core walk is `(:Recall)-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(:Product)<-[:RECALLS]-(:Recall)`.
-- **Build:** `build.py` rebuilds the French part from the committed extracts in about 2 minutes; the release file adds the other countries' notices and the two layers (11 minutes for the full store on our server). `scripts/fetch_store.sh` downloads it, sha256 checked.
-- **Serve:** a FastAPI app (`app.py`) where every route is one or a few Cypher queries; two MCP servers; the browser page runs Relate's WebAssembly build on an image written by the same engine in Node.
-- **Check:** `scripts/verify.py`, `scripts/crosscheck.py`, 136 tests in CI on the committed example, and a daily comparison with the live French recall feed.
+- **Build:** `build.py` rebuilds the French part from the committed extracts in about 2 minutes; the release file adds the other countries' notices and the two layers. `scripts/fetch_store.sh` downloads it, sha256 checked.
+- **Serve:** a FastAPI app (`app.py`) where every route is one or a few Cypher queries; two MCP servers; the browser page runs Relate's WebAssembly build on an image written by the same engine.
 
-Data model, real queries, exact counts: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/NUMBERS.md](docs/NUMBERS.md).
+**Why one file:** it can be copied, checked by sha256 and opened offline; what you check is what the app serves. Data model, real queries, exact counts: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/NUMBERS.md](docs/NUMBERS.md).
 
 ## What you can do with it
 
-- **Scan a barcode**: is it recalled, which plant packed it, its sister products, scores, additives with their sources, allergens handled in the plant.
 - **Check a recall**: its rings, every sister product sorted into recalled before, recalled later and to check, with an "as of" date and a country filter.
-- **Ask why**: the path from a recall to one product, link by link, with the product's own notices and lots.
-- **Check a whole range** (quality teams): up to 500 barcodes against one recall, CSV export, plain Cypher.
-- **Read recalls from 24 European countries**, each saying how it reaches the graph (barcode, health mark, pack photo or brand name only): [docs/EUROPE.md](docs/EUROPE.md).
+- **Check a whole range** (quality teams): up to 500 barcodes against one recall, CSV export.
+- **Scan a barcode**: is it recalled, which plant packed it, its sister products, scores, additives with their sources.
+- **Read recalls from 24 European countries**, each saying how it reaches the graph: [docs/EUROPE.md](docs/EUROPE.md).
 - **Brand pages**, a Galaxy of plants, an agent that writes read-only Cypher, 8 languages, and a [desktop app](https://github.com/MisterBD/whopakit/releases/tag/desktop-v1.1.0) for macOS, Windows and Linux that works offline (previous store, no rings).
 
-Every feature, with a screenshot: [docs/FEATURES.md](docs/FEATURES.md). Backtests in full: [docs/BACKTESTS.md](docs/BACKTESTS.md).
+Every feature, with a screenshot: [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Run it yourself
 
-<a href="https://github.com/MisterBD/whopakit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MisterBD/whopakit/actions/workflows/ci.yml/badge.svg"></a> <a href="https://github.com/MisterBD/whopakit/actions/workflows/daily-check.yml"><img alt="Daily data check" src="https://github.com/MisterBD/whopakit/actions/workflows/daily-check.yml/badge.svg"></a> <img alt="Relate 1.5.0" src="https://img.shields.io/badge/Relate-1.5.0-4C7DFF"> <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-C9654C">
+<a href="https://github.com/MisterBD/whopakit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MisterBD/whopakit/actions/workflows/ci.yml/badge.svg"></a> <a href="https://github.com/MisterBD/whopakit/actions/workflows/daily-check.yml"><img alt="Daily data check" src="https://github.com/MisterBD/whopakit/actions/workflows/daily-check.yml/badge.svg"></a>
 
 Python 3.10 or later; no database server.
 
 ```bash
 git clone https://github.com/MisterBD/whopakit.git && cd whopakit
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt            # relate-db 1.5.0, fastapi, uvicorn
-python scripts/verify.py                   # on the committed example, examples/morbier.rl
-./scripts/fetch_store.sh                   # the full store, sha256 checked
-./run.sh                                   # http://127.0.0.1:8000
+pip install -r requirements.txt     # relate-db 1.5.0, fastapi, uvicorn
+python scripts/verify.py            # on the committed example, examples/morbier.rl
+./scripts/fetch_store.sh            # the full store, sha256 checked
+./run.sh                            # http://127.0.0.1:8000
 ```
 
 Only the in-app agent needs a key: your own OpenRouter key in `OPENROUTER_API_KEY`, model in `OPENROUTER_MODEL` (default DeepSeek V4.1 Flash), see [docs/AGENT-API.md](docs/AGENT-API.md). Rebuild, tests, desktop app and local MCP: [docs/SETUP.md](docs/SETUP.md), [docs/MCP.md](docs/MCP.md).
@@ -147,7 +156,7 @@ Extract dates and rebuild commands: [DATA.md](DATA.md). Brand names appear as da
 - **Same plant does not mean affected.** A sister product shares the plant, not necessarily the line, the recipe or the batch. The same goes for an ingredient or a group.
 - **A plant code can be a repacking or cutting site**, not the original maker.
 - **A snapshot**: Open Food Facts (contributor data) of 8 December 2026, notices up to that day; "not recalled" means no notice in it.
-- **Backtests are a retrospective reconstruction, not predictions**: notices as published at each date, product-to-plant links from today's Open Food Facts; French notices only.
+- **Backtests are a retrospective reconstruction, not predictions**: notices as published at each date, French notices only; the plant on each product page is read from today's Open Food Facts, which dates a page's creation, not its plant code.
 - **Recalls outside France link thinly**: few authorities print the oval mark, so most of their notices only name a brand family.
 - **The store is not updated live**: a daily job counts the new French notices a rebuild would link.
 
@@ -162,22 +171,3 @@ Built with AI coding agents (Claude Code) under human direction: a person set th
 ## License
 
 Code: MIT ([LICENSE](LICENSE)). Derived data: ODbL, with the credits above; the recall notices of the other European authorities keep their own terms ([docs/EUROPE.md](docs/EUROPE.md)).
-
----
-
-<details>
-<summary><b>For the Relate by Neo4j judges</b>: each criterion, where to look, how to rerun it</summary>
-
-<br>
-
-A step-by-step path with expected outputs: [docs/JUDGES.md](docs/JUDGES.md) (about 5 minutes).
-
-| Criterion (weight) | Where to look | Rerun it |
-|---|---|---|
-| **Relate and connected context** (30) | [How Relate is used](#how-relate-is-used), [the rings](#the-rings), [docs/RELATE.md](docs/RELATE.md): one file, six surfaces, variable-length paths, a rolled-back transaction, WebAssembly, MCP. | the no-clone line in [Try it](#try-it) |
-| **Functionality and completeness** (25) | [Try it](#try-it), [What you can do](#what-you-can-do-with-it), [docs/FEATURES.md](docs/FEATURES.md). | `python -m pytest` (136 tests) |
-| **Usefulness** (20) | A retailer's quality team, when a supplier plant has a recall: what to check first ([the rings](#the-rings), [docs/BACKTESTS.md](docs/BACKTESTS.md)), and the oval before "recalled". | `curl -s https://mcp.whopakit.org/api/recall/4157/rings` |
-| **Documentation and reproducibility** (15) | This README, [docs/JUDGES.md](docs/JUDGES.md), [docs/NUMBERS.md](docs/NUMBERS.md), [DATA.md](DATA.md), CI, an independent recount. | `python scripts/crosscheck.py store/sameplant.rl` |
-| **Creativity** (10) | The join key is printed on the pack; rings around a recall; the oval that changes the answer; a "what if" before the recall exists. | [docs/MCP.md](docs/MCP.md) |
-
-</details>
