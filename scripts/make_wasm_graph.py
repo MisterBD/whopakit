@@ -43,8 +43,11 @@ Format "whopakit-wasm/2" (JSON, gzip):
   the pairs are sorted and a is delta-encoded (a[i] is the gap from the previous pair), which gzip likes;
   p holds the relationship properties, in the order of props.
 Em and en dashes in texts are replaced with a hyphen, as the app does when it serves them.
+Product names: a few Open Food Facts entries are test scans named after a third-party app. The same rule as _clean()
+and _TEST_SCAN in app.py: the test prefix goes, the rest of the name stays, a name left empty is '' (kept as '',
+as the API serves it). Nothing else changes.
 """
-import argparse, datetime, gzip, json, os, sys, time
+import argparse, datetime, gzip, json, os, re, sys, time
 
 os.environ.setdefault("RELATE_TELEMETRY", "0")
 import relate
@@ -93,6 +96,16 @@ def clean(v):
     return v
 
 
+_TEST_SCAN = re.compile(r"(?i)\b(?:test[\s_-]*yuka|yuka[\s_-]*tes?t?|yuka)\b[\s_:-]*")   # as in app.py
+
+
+def clean_name(v):
+    """A product name, as app.py's _clean() serves it (after the dash rule of clean())."""
+    if isinstance(v, str) and "yuka" in v.lower():
+        v = _TEST_SCAN.sub(" ", v).strip(" -:_")
+    return v
+
+
 def rows(q, p=None):
     return [{k: clean(r[k]) for k in r.keys()} for r in S.execute(q, p or {})]
 
@@ -106,11 +119,13 @@ def keep(v):
 
 
 # ---------------------------------------------------------------- read everything once
-data = {}
+data, n_test_names = {}, 0
 for label in ORDER:
     data[label] = {}
     for r in rows(f"MATCH (n:{label}) RETURN properties(n) AS n"):
         d = {k: v for k, v in r["n"].items() if k not in DROP.get(label, ()) and keep(v)}
+        if label == "Product" and "name" in d and clean_name(d["name"]) != d["name"]:
+            d["name"], n_test_names = clean_name(d["name"]), n_test_names + 1
         data[label][d[KEYS[label]]] = d
 edges = {}
 for typ, fl, tl in REL_ENDS:
@@ -119,7 +134,7 @@ for typ, fl, tl in REL_ENDS:
         q += ", properties(x) AS p"
     edges[(typ, fl)] = [(r["a"], r["b"], {k: v for k, v in (r.get("p") or {}).items() if keep(v)} or None) for r in rows(q)]
 print(f"  read {sum(map(len, data.values()))} nodes, {sum(map(len, edges.values()))} relationships, "
-      f"{time.time() - t0:.0f} s", file=sys.stderr)
+      f"{time.time() - t0:.0f} s, {n_test_names} test-scan product names cleaned", file=sys.stderr)
 
 # ---------------------------------------------------------------- selection (sets of keys per label)
 selection = {"scope": args.scope}

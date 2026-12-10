@@ -42,13 +42,13 @@
   },
   "full": {
    "store": "whopakit-full",
-   "version": "2026-12-09T21:24:08Z",
+   "version": "2026-12-10T01:53:40Z",
    "dir": "full/",
    "engine": "@relate/relate-wasm 1.6.0",
    "nodes": 249059,
    "rels": 1011124,
-   "bytes": 160235783,
-   "gz": 14724395,
+   "bytes": 160235699,
+   "gz": 14724344,
    "counts": {
     "nodes": {
      "Country": 129,
