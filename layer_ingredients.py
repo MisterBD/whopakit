@@ -149,6 +149,6 @@ def load_ingredients(db, recall_ids, product_codes, additive_codes=(), alert_ids
     stats["ingredients_named"] = sum(1 for n in rows["nodes"] if n["n_recalls"] or n["n_alerts"])
     stats["data"] = {f: _sha(f) for f in ("ingredients.jsonl", "is_a.tsv", os.path.basename(kw.get("cut", CUT)),
                                           "recall_ingredient.jsonl")}
-    stats["data_folder"] = FOLDER
+    stats["data_folder"] = os.path.basename(os.path.normpath(FOLDER))  # no host path in the published meta
     stats["seconds"] = round(time.time() - t0, 1)
     return stats

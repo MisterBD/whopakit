@@ -136,7 +136,7 @@ def read_rows(family_keys=None, plant_codes=None):
              "by_source_kind": {k: dict(collections.Counter(_kind(r["source"]) for r in v))
                                 for k, v in (("owned_by", owned), ("operated_by", operated), ("part_of", part_of))},
              "data": {f: _sha(f) for f in ("companies.jsonl", "owned_by.jsonl", "operated_by.jsonl", "part_of.jsonl")},
-             "data_folder": DATA}
+             "data_folder": os.path.basename(os.path.normpath(DATA))}  # no host path in the published meta
     for r in owned + operated + part_of:
         r["kind"] = _kind(r["source"])
     return {"companies": rows, "owned": owned, "operated": operated, "part_of": part_of}, stats

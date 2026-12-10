@@ -56,8 +56,14 @@ def _clean(v):
     if isinstance(v, (list, tuple)):
         return [_clean(x) for x in v]
     if isinstance(v, str):
-        return v.replace("\u2014", "-").replace("\u2013", "-")  # no em or en dashes in the UI, even from data
+        v = v.replace("\u2014", "-").replace("\u2013", "-")  # no em or en dashes in the UI, even from data
+        if "yuka" in v.lower():  # a few Open Food Facts entries are test scans named after a third-party app
+            v = _TEST_SCAN.sub(" ", v).strip(" -:_")
+        return v
     return v
+
+
+_TEST_SCAN = re.compile(r"(?i)\b(?:test[\s_-]*yuka|yuka[\s_-]*tes?t?|yuka)\b[\s_:-]*")
 
 
 def run(cypher, params=None):
