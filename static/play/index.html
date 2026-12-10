@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../theme.css?v=4">
 <link rel="stylesheet" href="../i18n/i18n.css?v=4">
-<link rel="stylesheet" href="play.css?v=6">
+<link rel="stylesheet" href="play.css?v=8">
 </head>
 <body>
 <header class="bar">
@@ -64,6 +64,12 @@
       <p class="bnote" id="bnote" hidden></p>
       <button type="button" class="btn ghost" id="restart" hidden><span data-i18n="play.restart">Restart the engine</span></button>
     </aside>
+  </section>
+
+  <section class="card feats" id="features" aria-labelledby="feats-h">
+    <div class="card-h"><h2 id="feats-h">Relate features, one click each</h2></div>
+    <p class="csub">Six things the Relate engine in this tab does on the graph it opened above. Each card puts its Cypher in the editor, runs it here, times it and reads its <code>PROFILE</code>. The rows land in the result panel below.</p>
+    <ol class="feats-list" id="feats"></ol>
   </section>
 
   <div class="grid">
@@ -122,15 +128,16 @@
   <section class="card about" aria-labelledby="about-h">
     <div class="card-h"><h2 id="about-h" data-i18n="play.about_h">What is in this tab</h2></div>
     <div class="about-grid">
-      <p id="about-sel" data-i18n="play.about_sel_html">This tab holds the whole Whopakit graph, kept in your browser's private storage.</p>
+      <p id="about-sel">This tab holds the whole Whopakit graph, kept in your browser's private storage.</p>
       <p data-i18n="play.about_same_html">On the full graph the nine questions return the same rows as the app's own store.</p>
       <p data-i18n="play.about_how_html">Relate's WebAssembly build keeps a durable store in your browser's private file system (OPFS).</p>
     </div>
     <p class="credits" data-i18n="play.credits_html">Data: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL), <a href="https://rappel.conso.gouv.fr" target="_blank" rel="noopener">RappelConso</a> (Licence Ouverte 2.0), recall notices of other European food safety authorities (each under its own terms), official lists of approved establishments. Engine: <a href="https://www.npmjs.com/package/@relate/relate-wasm" target="_blank" rel="noopener">@relate/relate-wasm</a> 1.6.0 (Apache-2.0), served from this site.</p>
   </section>
 </main>
-<script src="../i18n/i18n.js?v=16"></script>
+<script src="../i18n/i18n.js?v=18"></script>
 <script src="/static/navmenu.js?v=1"></script>
-<script src="play.js?v=15"></script>
+<script src="features.js?v=5"></script>
+<script src="play.js?v=17"></script>
 </body>
 </html>

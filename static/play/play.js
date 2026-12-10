@@ -18,7 +18,7 @@
   const IMAGES_URL = new URL('data/images.json', HERE).href;
   const QUICK_JSON = new URL('data/whopakit-quick.json.gz?v=3', HERE).href;   // the in-memory fallback (no OPFS)
   const WASM_URL = new URL('vendor/relate-wasm-1.6.0/relate_bg.wasm?v=1.6.0', HERE).href;
-  const WORKER_URL = new URL('worker.js?v=7', HERE).href;
+  const WORKER_URL = new URL('worker.js?v=8', HERE).href;
   const WASM_GZ_URL = new URL('vendor/relate-wasm-1.6.0/relate_bg.wasm.gz?v=1.6.0', HERE).href;
   const ENGINE_BYTES = 3436750;   // relate_bg.wasm.gz of 1.6.0 (the progress total until the server says)
   const CYTO = 'https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js';
@@ -125,7 +125,7 @@ ORDER BY notices DESC, country` },
     ta.style.height = 'auto';
     ta.style.height = Math.max(ta.scrollHeight, window.innerWidth < 640 ? 190 : 210) + 'px';
   }
-  ta.addEventListener('input', () => { syncEditor(); markExample(null); });
+  ta.addEventListener('input', () => { syncEditor(); markExample(null); if (curFeat && ta.value !== curFeatText) curFeat = null; });
   ta.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
     if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -196,6 +196,7 @@ ORDER BY notices DESC, country` },
         <span class="sz-t">${esc(t('play.size_' + s))}${have ? `<span class="sz-saved" title="${esc(t('play.badge_saved'))}"><i aria-hidden="true"></i>OPFS</span>` : ''}</span>
         <span class="sz-d">${d}</span><span class="sz-c">${esc(cost)}</span></button>`;
     }).join('');
+    renderAbout();
   }
   $('#sizes').addEventListener('click', (e) => {
     const b = e.target.closest('.size');
@@ -257,6 +258,9 @@ ORDER BY notices DESC, country` },
   }
   function start(force) {
     ready = false; booting = true; info = null;
+    Object.keys(featState).forEach((k) => delete featState[k]);
+    curFeat = null;
+    renderFeatures();
     if (notice !== 'phone') notice = null;
     runBtn.disabled = true;
     boot.classList.remove('ready', 'failed');
@@ -452,9 +456,14 @@ ORDER BY notices DESC, country` },
       renderSizes();
       renderReady();
       runBtn.disabled = false;
-      const h = /ex=([a-z_]+)/.exec(location.hash || '');
-      loadExample(h ? h[1] : EXAMPLES[0].id, false);
-      run().then(loadSchema);
+      const h = /ex=([a-z_]+)/.exec(location.hash || ''), fh = /feat=([a-z_]+)/.exec(location.hash || '');
+      if (fh && FEATURES.some((x) => x.id === fh[1])) {
+        // a link to one of the "Relate features" cards (#feat=whatif): run that card first
+        loadLayers().then(() => { renderFeatures(); return runFeature(fh[1]); }).then(loadSchema);
+      } else {
+        loadExample(h ? h[1] : EXAMPLES[0].id, false);
+        run().then(loadLayers).then(() => { renderFeatures(); loadSchema(); });
+      }
     } else if (m.type === 'fail') {
       fail(m.message);
     } else if (m.type === 'forgot') {
@@ -466,6 +475,7 @@ ORDER BY notices DESC, country` },
         ready = false; runBtn.disabled = true;
         boot.classList.remove('ready'); boot.classList.add('failed');
         $('#bsum').textContent = t('play.crashed');
+        renderFeatures();
         $('#restart').hidden = false;
       }
     }
@@ -491,11 +501,23 @@ ORDER BY notices DESC, country` },
     if (info.modified) notes.push(t('play.note_modified'));
     $('#bnote').hidden = !notes.length;
     $('#bnote').textContent = notes.join(' ');
-    const mk = info.mark || {};
-    const c = (info.counts && info.counts.nodes) || (mk.counts && mk.counts.nodes) || {};
-    $('#about-sel').innerHTML = T('play.about_sel_html', {
-      nodes: info.nodes, rels: info.rels, full: mk.full_store_nodes || 0,
-      plants: c.Plant || 0, products: c.Product || 0, recalls: c.Recall || 0 });
+    renderAbout();
+  }
+  /* "What is in this tab": always filled with numbers (from the engine once ready, from the image manifest while
+     the graph opens). The paragraph carries no data-i18n: the dictionary text is a template with {nodes}, {rels}... */
+  function renderAbout() {
+    const el = $('#about-sel');
+    if (!el) return;
+    let v = null;
+    if (info) {
+      const mk = info.mark || {};
+      const c = (info.counts && info.counts.nodes) || (mk.counts && mk.counts.nodes) || {};
+      v = { nodes: info.nodes, rels: info.rels, full: mk.full_store_nodes || 0, plants: c.Plant || 0, products: c.Product || 0, recalls: c.Recall || 0 };
+    } else if (scope && imgOf(scope)) {
+      const im = imgOf(scope), c = (im.counts && im.counts.nodes) || {};
+      v = { nodes: im.nodes || 0, rels: im.rels || 0, full: im.full_store_nodes || 0, plants: c.Plant || 0, products: c.Product || 0, recalls: c.Recall || 0 };
+    }
+    if (v) el.innerHTML = T('play.about_sel_html', v);
   }
   function exec(cypher, write) {
     return new Promise((resolve) => {
@@ -506,10 +528,187 @@ ORDER BY notices DESC, country` },
     });
   }
 
+  function execTxn(steps, params, probe) {
+    return new Promise((resolve) => {
+      const id = ++seq;
+      const t0 = performance.now();
+      pending.set(id, (m) => { m.roundTrip = performance.now() - t0; resolve(m); });
+      worker.postMessage({ type: 'txn', id, steps, params, probe });
+    });
+  }
+
+  /* ---------------------------------------------------------------- "Relate features": six one-click proofs
+     Definitions in features.js. Each card puts its Cypher in the editor, runs it in this tab, shows a headline
+     read from its rows, the engine time and a PROFILE summary; the rows land in the Result panel below. */
+  const FEATURES = (window.SPPlayFeatures && window.SPPlayFeatures.FEATURES) || [];
+  const featState = {};       // id -> { status, headline, ms, profile, note, deep, txn, error }
+  window.__playFeatures = featState;   // read by the browser tests
+  let layers = new Set();     // labels of the opened store: a card's `deep` variant needs its labels
+  let curFeat = null, curFeatText = '';
+  let whatifPlant = (window.SPPlayFeatures && window.SPPlayFeatures.WHATIF_PLANT) || 'FR-25-155-001';
+  const featDef = (id) => {
+    const c0 = FEATURES.find((x) => x.id === id);
+    if (!c0) return null;
+    const deep = !!(c0.deep && c0.deep.needs.every((l) => layers.has(l)));
+    const sc = (info && info.mark && info.mark.scope) || scope;   // the image actually opened
+    const base = c0.byScope && c0.byScope[sc] ? Object.assign({}, c0, c0.byScope[sc]) : c0;
+    const c = deep ? Object.assign({}, base, c0.deep, { isDeep: true }) : Object.assign({}, base, { isDeep: false });
+    if (c.id === 'whatif') c.params = Object.assign({}, c0.params, { plant: whatifPlant });
+    c.readMode = !!(c.readIfPresent && layers.has(c.readIfPresent.label));
+    return c;
+  };
+  const stripLead = (q) => q.replace(/^\s*(?:\/\/[^\n]*\n\s*)*/, '').replace(/^(PROFILE|EXPLAIN)\s+/i, '');
+  // the oval as printed ("FR 25.155.001 CE") or as stored ("FR-25-155-001")
+  const normPlant = (s) => String(s || '').trim().toUpperCase().replace(/\s+(CE|EC|EG|EK|EY|EF|EB|EZ|ES)$/, '').replace(/[\s.]+/g, '-').replace(/-+/g, '-');
+  function planSummary(env) {
+    const root = env && env.plan && env.plan.root;
+    if (!root) return null;
+    let ops = 0, hits = 0, hot = null;
+    const walk = (n) => {
+      ops++;
+      const a = n.actual || {};
+      hits += a.db_hits || 0;
+      if (!hot || (a.time_ms || 0) > ((hot.actual && hot.actual.time_ms) || 0)) hot = n;
+      (n.children || []).forEach(walk);
+    };
+    walk(root);
+    return { ops, hits, hot: hot ? hot.operator : '', hotMs: (hot && hot.actual && hot.actual.time_ms) || 0, ms: env.elapsed_ms || 0 };
+  }
+  async function loadLayers() {
+    const m = await exec('CALL db.labels() YIELD label RETURN label');
+    try { layers = new Set((JSON.parse(m.envelope).rows || []).map((r) => r.label)); } catch (e) { layers = new Set(); }
+  }
+  function renderFeatures() {
+    const box = $('#feats');
+    if (!box || !FEATURES.length) return;
+    box.innerHTML = FEATURES.map((c0) => {
+      const c = featDef(c0.id), s = featState[c.id] || {};
+      const busy = s.status === 'run';
+      let out = '';
+      if (busy) out = `<p class="ft-h"><span class="pill">${esc(s.note || 'Running in this tab')}</span></p>`;
+      else if (s.status === 'err') out = `<pre class="err-box ft-err">${esc(String(s.error || 'error').slice(0, 400))}</pre>`;
+      else if (s.status === 'ok') {
+        const bits = [`<span class="ft-ms"><b class="mono">${esc(ms(s.ms))} ms</b> in the engine</span>`];
+        if (s.profile) bits.push(`<button type="button" class="ft-plan" data-plan="${c.id}"><span class="mono">PROFILE</span> ${esc(num(s.profile.ops))} operators · ${esc(num(s.profile.hits))} db hits · hottest ${esc(s.profile.hot)}</button>`);
+        out = `<p class="ft-h">${esc(s.headline || '')}</p><p class="ft-m">${bits.join('')}</p>`
+          + (s.txn ? txnBlock(s.txn) : '')
+          + (s.indexNote ? `<p class="ft-note">${esc(s.indexNote)}</p>` : '')
+          + `<a href="#result" class="ft-rows" data-rows="${c.id}">See the rows</a>`;
+      }
+      const input = c.id === 'whatif' ? `<label class="ft-in"><span>Plant code</span><input type="text" id="ft-plant" value="${esc(whatifPlant)}" spellcheck="false" autocapitalize="characters" autocomplete="off" inputmode="text" maxlength="24"></label>` : '';
+      return `<li class="ft${s.status === 'ok' ? ' done' : ''}${busy ? ' busy' : ''}" data-feat="${c.id}">
+        <div class="ft-top"><span class="ft-tag mono">${esc(c.tag)}</span>${c.isDeep ? '<span class="ft-deep">group layer</span>' : ''}${c.readMode ? '<span class="ft-deep">from this image</span>' : ''}</div>
+        <h3 class="ft-t">${esc(c.title)}</h3>
+        <p class="ft-p">${esc(c.proves)}</p>${input}
+        <div class="ft-out" aria-live="polite">${out}</div>
+        <button type="button" class="btn small ${s.status === 'ok' ? '' : 'primary '}ft-run" data-run="${c.id}"${ready && !busy ? '' : ' disabled'}>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+          <span>${s.status === 'ok' ? 'Run again' : 'Run in this tab'}</span></button>
+      </li>`;
+    }).join('');
+  }
+  function txnBlock(x) {
+    const p = x.probe || {}, keys = p.before ? Object.keys(p.before).filter((k) => k !== 'ms' && k !== 'error') : [];
+    const same = x.before && x.after && x.before.nodes === x.after.nodes && x.before.rels === x.after.rels
+      && keys.every((k) => p.after && p.before[k] === p.after[k]);
+    const pv = (o) => keys.map((k) => `${k.replace(/_/g, ' ')} ${num(o && o[k] != null ? o[k] : 0)}`).join(' · ');
+    const tot = (o) => o ? `${num(o.nodes)} nodes · ${num(o.rels)} relationships` : '';
+    return `<ol class="ft-tx">
+      <li><span>Before</span><span class="mono">${esc(tot(x.before))}<br>${esc(pv(p.before))}</span></li>
+      <li class="in"><span>Inside the transaction</span><span class="mono">${esc(pv(p.inside))}</span></li>
+      <li class="${same ? 'same' : 'diff'}"><span>After ROLLBACK</span><span class="mono">${esc(tot(x.after))}<br>${esc(pv(p.after))}</span></li>
+    </ol><p class="ft-same ${same ? 'ok' : 'bad'}">${same ? 'Identical before and after: nothing was kept.' : 'The counts differ: check the Envelope tab.'}</p>`;
+  }
+  function featToEditor(c) {
+    ta.value = c.kind === 'txn' && !c.readMode ? c.script(c.params) : (c.readMode ? c.readIfPresent.cypher : c.cypher);
+    syncEditor();
+    markExample(null);
+    curFeat = c.id; curFeatText = ta.value;
+    $('#ed-title').textContent = c.title;
+    try { history.replaceState(history.state, '', location.pathname + location.search + '#feat=' + c.id); } catch (e) { /* keep the URL */ }
+  }
+  async function runFeature(id) {
+    if (!ready) return;
+    const c = featDef(id);
+    if (!c) return;
+    const st = featState[id] = { status: 'run', deep: c.isDeep };
+    featToEditor(c);
+    renderFeatures();
+    runBtn.disabled = true;
+    $('#timing').innerHTML = `<span class="pill">${esc(t('play.running'))}</span>`;
+    try {
+      if (c.kind === 'txn' && !c.readMode) {
+        const m = await execTxn(c.steps.map((s) => ({ cypher: s.cypher, write: !!s.write, profile: !!s.main })), c.params, c.probe);
+        if (m.type === 'dead') throw new Error(t('play.crashed'));
+        if (!m.txn) throw new Error(m.error || 'no transaction result');
+        const steps = m.txn.steps.map((s) => JSON.parse(s.envelope));
+        const bad = steps.find((e) => e.error);
+        if (bad) throw new Error(bad.error);
+        if (m.error) throw new Error(m.error);
+        const mi = c.steps.findIndex((s) => s.main);
+        const main = steps[mi], prof = steps[mi + 1];
+        last = { env: main, raw: m.txn.steps[mi].envelope, ms: main.elapsed_ms, roundTrip: m.roundTrip, write: false, cypher: c.steps[mi].cypher, plan: prof, txn: true };
+        Object.assign(st, { status: 'ok', ms: main.elapsed_ms, headline: c.headline(main.rows || [], { num }), profile: planSummary(prof), txn: m.txn, total: m.ms });
+      } else {
+        if (c.kind === 'fulltext') {
+          st.note = 'Checking the full-text index'; renderFeatures();
+          const have = await exec("SHOW INDEXES YIELD name, type WHERE type = 'FULLTEXT' RETURN name");
+          const names = (JSON.parse(have.envelope || '{}').rows || []).map((r) => r.name);
+          if (!names.includes(c.index.name)) {
+            st.note = 'Building the full-text index in this tab, once'; renderFeatures();
+            const mk = await exec(c.index.create, true);
+            const e = JSON.parse(mk.envelope || '{"error":"' + (mk.error || 'no envelope') + '"}');
+            if (e.error) throw new Error(e.error);
+            st.indexMs = e.elapsed_ms;
+            st.indexNote = `Index built in this tab in ${secs(e.elapsed_ms)} s (CREATE FULLTEXT INDEX), kept in this browser for the next runs.`;
+          } else st.indexNote = 'Full-text index found in this browser\'s copy of the graph.';
+          st.note = null;
+        }
+        const cypher = c.readMode ? c.readIfPresent.cypher : c.cypher;
+        const m = await exec(cypher, false);
+        if (!m.envelope) throw new Error(m.error || 'error');
+        const env = JSON.parse(m.envelope);
+        if (env.error) { last = { env, raw: m.envelope, ms: m.ms, roundTrip: m.roundTrip, write: false, cypher, plan: null }; throw new Error(env.error); }
+        last = { env, raw: m.envelope, ms: m.ms, roundTrip: m.roundTrip, write: false, cypher, plan: null };
+        const p = await exec('PROFILE ' + stripLead(cypher), false);
+        let pe = null; try { pe = JSON.parse(p.envelope); } catch (e) { pe = { error: p.error || 'no envelope' }; }
+        last.plan = pe;
+        const head = c.readMode ? `${num((env.rows || []).length)} runs in the agent's memory` : c.headline(env.rows || [], { num });
+        Object.assign(st, { status: 'ok', ms: env.elapsed_ms, headline: head, profile: planSummary(pe) });
+      }
+    } catch (err) {
+      Object.assign(st, { status: 'err', error: String(err && err.message || err) });
+    }
+    runBtn.disabled = !ready;
+    renderFeatures();
+    renderTiming();
+    renderView();
+  }
+  const feats = $('#feats');
+  if (feats) {
+    feats.addEventListener('click', (e) => {
+      const r = e.target.closest('[data-run]');
+      if (r) { runFeature(r.dataset.run); return; }
+      const p = e.target.closest('[data-plan]');
+      if (p) { setView('plan'); $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      const rows = e.target.closest('[data-rows]');
+      if (rows) { e.preventDefault(); setView('table'); $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    feats.addEventListener('change', (e) => {
+      if (e.target.id !== 'ft-plant') return;
+      const v = normPlant(e.target.value);
+      if (/^[A-Z0-9][A-Z0-9-]{1,23}$/.test(v)) { whatifPlant = v; e.target.value = v; } else e.target.value = whatifPlant;
+    });
+    feats.addEventListener('keydown', (e) => {
+      if (e.target.id === 'ft-plant' && e.key === 'Enter') { e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true })); runFeature('whatif'); }
+    });
+  }
+
   /* ---------------------------------------------------------------- run and render */
   let last = null, view = 'table';
   async function run() {
     if (!ready) return;
+    if (curFeat && ta.value === curFeatText) { runFeature(curFeat); return; }
     const cypher = ta.value.trim();
     if (!cypher) return;
     const write = $('#write').checked;
@@ -783,12 +982,14 @@ ORDER BY notices DESC, country` },
   if (tabs && onTab && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = Math.max(0, onTab.offsetLeft - (tabs.clientWidth - onTab.offsetWidth) / 2);
 
   I.ready.then(() => {
+    renderFeatures();
     renderExamples();
     markExample(current);
     syncEditor();
     init();
   });
   I.on(() => {
+    renderFeatures();
     renderExamples();
     markExample(current);
     if (scope) renderSizes();

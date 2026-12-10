@@ -10,7 +10,7 @@
    memory from JSON with UNWIND statements instead, as the first version of this page did.
 
    Messages in:  {type:'status'} {type:'boot', ...} {type:'retarget', store, version, imageBase} {type:'run', id, cypher, write}
-                 {type:'forget', store}
+                 {type:'forget', store} {type:'txn', id, steps:[{cypher, write, profile}], params, probe} (always rolled back)
    Messages out: hello, status, progress, step, phase, build, ready, fail, result, dead, forgot, retargeted, retarget-late */
 import init, { RelateDb } from './vendor/relate-wasm-1.6.0/relate.js';
 
@@ -337,6 +337,45 @@ self.onmessage = async (e) => {
       if (root) await dropStore(root, ident(m.store));
       post('forgot', { store: m.store });
     } catch (err) { post('fail', { message: errText(err) }); }
+    return;
+  }
+  if (m.type === 'txn') {
+    // The "Relate features" cards that write: ONE explicit transaction (RelateDb.begin), ALWAYS ended with
+    // RelateDb.rollback(), never committed, so the store in OPFS is left exactly as it was (nothing is appended
+    // to its WAL). Whole-store counts are read before and after; m.probe (a cheap, label-scoped count) is read
+    // before, inside and after: inside a transaction that wrote, count() scans the store instead of its counters.
+    if (!db) { post('result', { id: m.id, error: 'engine not ready' }); return; }
+    const T = now();
+    const one = (cypher, params, write) => {
+      const t = now();
+      const envelope = db.execute(cypher, params ? JSON.stringify(params) : null, write ? null : { readOnly: true });
+      return { envelope, ms: now() - t };
+    };
+    const totals = () => {
+      const a = JSON.parse(one('MATCH (n) RETURN count(n) AS n').envelope), b = JSON.parse(one('MATCH ()-[r]->() RETURN count(r) AS n').envelope);
+      return { nodes: a.rows ? a.rows[0].n : null, rels: b.rows ? b.rows[0].n : null, ms: (a.elapsed_ms || 0) + (b.elapsed_ms || 0) };
+    };
+    const probe = () => { if (!m.probe) return null; const r = one(m.probe); const e = JSON.parse(r.envelope); return e.rows ? Object.assign({ ms: r.ms }, e.rows[0]) : { error: e.error }; };
+    const out = { before: null, after: null, probe: {}, steps: [], rolledBack: false };
+    let began = false, error = null;
+    try {
+      out.before = totals(); out.probe.before = probe();
+      db.begin(); began = true;
+      for (const s of m.steps) {
+        const r = one(s.cypher, m.params, s.write);
+        out.steps.push(r);
+        if (JSON.parse(r.envelope).error) break;
+        if (s.profile) out.steps.push(Object.assign(one('PROFILE ' + s.cypher, m.params, false), { profileOf: out.steps.length - 1 }));
+      }
+      out.probe.inside = probe();
+    } catch (err) {
+      if (isTrap(err)) { db = null; post('dead', { id: m.id, message: errText(err) }); return; }
+      error = errText(err);
+    } finally {
+      if (began && db) { try { db.rollback(); out.rolledBack = true; } catch (e) { error = error || errText(e); } }
+    }
+    try { out.after = totals(); out.probe.after = probe(); } catch (e) { error = error || errText(e); }
+    post('result', { id: m.id, txn: out, error, ms: now() - T, memory: mem() });
     return;
   }
   if (m.type === 'run') {

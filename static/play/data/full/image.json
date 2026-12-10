@@ -3,17 +3,19 @@
  "engine": "@relate/relate-wasm 1.6.0",
  "store": "whopakit-full",
  "scope": "full",
- "data_built": "2026-12-09T16:53:39+00:00",
- "image_built": "2026-12-09T16:55:47Z",
- "source": "v9-copy.rl",
- "full_store_nodes": 232430,
- "full_store_rels": 729029,
- "full_store_mb": 117,
+ "data_built": "2026-12-09T21:20:42+00:00",
+ "image_built": "2026-12-09T21:24:08Z",
+ "source": "store-v10-proposed-copy.rl",
+ "full_store_nodes": 249059,
+ "full_store_rels": 1011124,
+ "full_store_mb": 128,
  "left_out": "image URLs; Product.additive_codes, has_allergen_info, has_ingredients, our_score_parts, our_score_nutrition, our_score_additives, our_score_processing; empty strings and empty lists",
  "credits": [
   "Open Food Facts (ODbL): products, plant codes, scores, allergens, additives",
   "RappelConso (Licence Ouverte 2.0) and the official notices of other European food safety authorities, each under its own terms: recall notices",
-  "National lists of approved establishments: plant names (French Ministry of Agriculture, DGAL; other EU lists)"
+  "National lists of approved establishments: plant names and operators (French Ministry of Agriculture, DGAL; other EU lists)",
+  "Corporate links: Wikidata (CC0), recherche-entreprises.api.gouv.fr (legal entities only), Open Food Facts owner field",
+  "Ingredient taxonomy: Open Food Facts (ODbL); ingredient alerts: RASFF Window and national authorities"
  ],
  "selection": {
   "scope": "full"
@@ -23,30 +25,40 @@
    "Country": 129,
    "Source": 32,
    "Additive": 407,
+   "Ingredient": 1296,
+   "Company": 7266,
    "Plant": 18959,
    "BrandFamily": 20118,
    "Brand": 20551,
    "Recall": 11524,
+   "Alert": 8067,
    "Product": 160710
   },
   "rels": {
    "EVIDENCE": 211,
+   "IS_A": 1443,
+   "IS_ADDITIVE": 14,
+   "PART_OF": 1251,
+   "OPERATED_BY": 8101,
+   "OWNED_BY": 2995,
    "IN_FAMILY": 20551,
-   "ISSUED_IN": 11524,
+   "ISSUED_IN": 19591,
    "NAMES_BRAND": 9298,
    "AT_PLANT": 5426,
    "RECALLS": 2785,
+   "CONCERNS_INGREDIENT": 15921,
    "LIKELY_PRODUCT": 84,
    "MADE_AT": 180826,
    "HAS_BRAND": 161152,
    "SOLD_IN": 179504,
+   "HAS_INGREDIENT": 244303,
    "CONTAINS": 157668
   }
  },
- "nodes": 232430,
- "rels": 729029,
- "bytes": 122625943,
- "gz": 11781333,
+ "nodes": 249059,
+ "rels": 1011124,
+ "bytes": 160235783,
+ "gz": 14724395,
  "files": [
   {
    "file": "catalog",
@@ -57,20 +69,20 @@
   {
    "file": "slot-59",
    "holds": ".relate/schema/schema.cypher",
-   "bytes": 522,
-   "gz": 184
+   "bytes": 713,
+   "gz": 220
   },
   {
    "file": "slot-61",
    "holds": "graph.json",
-   "bytes": 122625174,
-   "gz": 11780890
+   "bytes": 160234821,
+   "gz": 14723914
   },
   {
    "file": "slot-60",
    "holds": "manifest.json",
-   "bytes": 120,
-   "gz": 108
+   "bytes": 122,
+   "gz": 110
   },
   {
    "file": "slot-62",

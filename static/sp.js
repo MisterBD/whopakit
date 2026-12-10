@@ -927,9 +927,326 @@ function brandOnlyCard(d){
     ${fams.length ? `<div class="bonly-fams">${famChips(fams)}</div><p class="bonly-s">${T('recall.brand_only_sub')}</p>` : ''}
   </section>${likelySection(d)}`;
 }
+/* ---------- the rings around a recall (store v10) ----------
+   A recall is one point. Ring 0: the barcodes it lists (1 hop). Ring 1: same plant (2 hops, 3 through a recalled
+   product). Ring 2: same contaminated ingredient (2 to 6 hops: IS_A*0..4 between the ingredient the notice names and
+   the one a product lists). Ring 3: same corporate group (4 hops or more, through the plant operator or the owner of
+   the recalled brand). The rings are exclusive (a product counts once, in the nearest ring) and come from
+   /api/recall/<id>/rings in strict mode (links read in the notice text or in a register, no name match). A notice
+   limited to one plant ("only packs marked FR 25.155.001 CE") starts the rings from that plant only: the answer's
+   field scope names the plants of the same barcode it leaves out, and the head of the section says so.
+   Each ring is a lead with a measured strength, never a verdict: RING_FORCE comes from ring3_backtest.py over all
+   French notices (anneau3/RAPPORT.md), the same figures for every recall; ring 2 per episode from recheck_tiers.py.
+   "What if this plant were recalled?" calls /api/whatif/plant/<code>: a fictitious Recall written in a Relate
+   transaction, its rings read inside it, then ROLLBACK, with the store counts before, inside and after.
+   An API without the v10 layers (no Ingredient label in /api/stats) has neither route: never ask it, no 404 in the console. */
+const RING_FORCE = {   /* ring3_backtest.py on store v10 (strict), RappelConso 2021 to 2026, 90 days, 95% bootstrap interval,
+                          one count per episode (same hazard within 7 days, same lot or same product = one episode);
+                          ring 2 per episode: explore/recheck_tiers.py, the trigger's wave taken out for every product,
+                          oh = recalls for another hazard than the trigger's only */
+  1: {level: 3, x: 4.08, lo: 3.47, hi: 4.72, raw: 8.32},                  /* ring 1: new episode at the same plant */
+  2: {level: 2, x: 2.88, lo: 1.38, hi: 5.12, ep: 1.72, eplo: 1.23, ephi: 2.33, oh: 1.41},   /* contaminants: one wave, then about 1.7 times */
+  3: {level: 0, x: 1.05, lo: 0.81, hi: 1.49, raw: 1.10}                   /* no signal, raw or per episode */
+};
+/* English text when a cached dictionary does not have the keys yet (static/i18n/*.json carry them) */
+const RG_EN = {
+  'rg.eyebrow': 'Rings around this recall', 'rg.title': 'Who else should check?',
+  'rg.lead': 'A recall is one point. Whopakit draws rings around it: same plant (2 hops), same ingredient (up to 6), same group (4 or more). Each ring is a lead with a measured strength, never a verdict.',
+  'rg.fig_cap': 'Products in each ring. A product counts once, in the nearest ring.',
+  'rg.band_aria': 'Ring {k}, {name}: {n}', 'rg.fs1': 'strong', 'rg.fs2': 'moderate', 'rg.fs3': 'context',
+  'rg.name_0': 'Same barcode', 'rg.name_1': 'Same plant', 'rg.name_2': 'Same ingredient', 'rg.name_3': 'Same group',
+  'rg.rule_0': 'The products whose barcode the notice lists. 1 hop.',
+  'rg.rule_1': 'Other products made at a plant the notice names. 2 hops, 3 through a recalled product.',
+  'rg.rule_2': 'Products that list the contaminated ingredient the notice names, or a kind of it. 2 to 6 hops.',
+  'rg.rule_3': 'Products of the other plants and brands of the group that runs the plant or owns the recalled brand. 4 hops or more.',
+  'rg.f0': 'The notice itself', 'rg.f1': 'Strong lead, about {x} times', 'rg.f2': 'Moderate lead, about {x} times', 'rg.f3': 'Context, not a signal',
+  'rg.f1_sub': 'Measured over all French notices since 2021, one count per episode: after a first recall, the same plant gets a notice from a new episode within 90 days {x} times as often as similar plants (95% interval {lo} to {hi}). Counting every notice, {raw} times: many follow-ups belong to the same episode.',
+  'rg.f2_sub': 'Products that list a contaminated ingredient named in a notice are recalled {x} times as often within 90 days (95% interval {lo} to {hi}), mostly the 2021 ethylene oxide wave. With that wave set aside for every product, one count per episode: {ep} times ({eplo} to {ephi}), partly because these products are also recalled more often for other hazards ({oh} times). Check them now.',
+  'rg.f3_sub': 'No measurable signal, one count per episode: the other plants of a group get a notice within 90 days as often as similar plants outside it ({x} times, 95% interval {lo} to {hi}). The group shows who runs the plant, not which plant comes next.',
+  'rg.own': 'Already recalled on their own: {before} before this notice, {later} later. The others: to check.',
+  'rg.own_asof': 'Already recalled on their own up to {date}: {before} before this notice, {later} later. The others: to check.',
+  'rg.own_none': 'None recalled on its own: to check.',
+  'rg.through': 'Through', 'rg.via_operator': 'runs the plant', 'rg.via_owner': 'owns the recalled brand',
+  'rg.note_0': 'The notice lists no barcode found in the graph.',
+  'rg.note_1': 'The notice names no plant of the graph (no health mark, no recalled product with a known plant).',
+  'rg.note_2': 'The notice names no contaminated ingredient in its text (strict links only).',
+  'rg.note_2a': 'The notice names an undeclared allergen or a class word, not a contaminated ingredient.',
+  'rg.note_3': 'No corporate group known behind the plant or the brand (independent company, own label, or operator missing from the official lists).',
+  'rg.ex': 'Examples: {n} of {total}', 'rg.st_before': 'recalled before', 'rg.st_later': 'recalled later', 'rg.st_check': 'to check',
+  'rg.k_group': 'Group',
+  'rg.ovs_note': 'This notice only concerns packs marked {marks}. The rings also follow {plants}, reached through the barcode in Open Food Facts: the notice says its packs are not concerned.',
+  'rg.scope_marks': 'This notice only concerns packs marked {marks}.',
+  'rg.scope_code': 'This notice only concerns packs with the code {codes} after the barcode, marked {marks}.',
+  'rg.scope_start': 'The rings start from that plant only;', 'rg.scope_start_n': 'The rings start from those plants only;',
+  'rg.scope_left': '{plants}, which packs the same barcode, is left out as the notice says.',
+  'rg.scope_left_n': '{plants}, which pack the same barcode, are left out as the notice says.',
+  'rg.and': ' and ',
+  'rg.note_1s': 'The notice concerns a plant missing from the graph: the other plants its barcode reaches are left out, as the notice says.',
+  'rg.note_3e': 'The group behind the plant or the brand adds no product beyond the inner rings: no other plant or brand of it in the graph.',
+  'rg.caution_strong': 'A ring is a list to check, never a list of affected products.',
+  'rg.caution_rest': 'Same plant, same ingredient or same group does not mean same line or same batch. Each strength is measured once over all French notices, not for this recall.',
+  'rg.wi_eyebrow': 'What if?', 'rg.wi_title': 'And if this plant were recalled tomorrow?',
+  'rg.wi_sub': 'Whopakit writes a fictitious recall of the plant in a Relate transaction, reads its rings inside it, then rolls the transaction back. The counts before and after show the graph is left as it was.',
+  'rg.wi_run': 'Simulate a recall of {plant}', 'rg.wi_ing': 'With the same contaminated ingredient: {name}',
+  'rg.wi_busy': 'Transaction running…', 'rg.wi_error': 'This server does not run what-if transactions.',
+  'rg.wi_lead': 'A fictitious recall of {plant} would draw {r1} at the same plant, {r2} through the ingredient and {r3} in the same group.',
+  'rg.wi_lead_noing': 'A fictitious recall of {plant} would draw {r1} at the same plant and {r3} in the same group.',
+  'rg.wi_before': 'Before', 'rg.wi_inside': 'Inside the transaction', 'rg.wi_after': 'After ROLLBACK',
+  'rg.wi_nodes': 'Nodes', 'rg.wi_rels': 'Relationships', 'rg.wi_recalls': 'Recalls',
+  'rg.wi_ok': 'Rolled back: same counts as before, {n} fictitious recall left.', 'rg.wi_ko': 'The counts differ after the rollback.',
+  'chain.k_Company': 'Company', 'chain.k_Ingredient': 'Ingredient',
+  'chain.OPERATED_BY': 'run by', 'chain.PART_OF': 'part of', 'chain.OWNED_BY': 'owned by',
+  'chain.CONCERNS_INGREDIENT': 'names the ingredient', 'chain.HAS_INGREDIENT': 'lists it', 'chain.IS_A': 'a kind of'
+};
+const TR = (k, v) => I.has(k) ? T(k, v) : esc(RG_EN[k] || k).replace(/\{(\w+)\}/g, (m, x) => !v || !(x in v) ? m
+  : (v[x] && typeof v[x] === 'object' && '__html' in v[x]) ? v[x].__html : esc(typeof v[x] === 'number' ? fmt(v[x]) : v[x]));
+const tx = k => I.has(k) ? t(k) : (RG_EN[k] || k);   /* plain text (attributes set as text) */
+const num2 = x => I.num(Number(x) || 0, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const ringsOn = () => stats().then(c => !!(c && Number(c.Ingredient) > 0)).catch(() => false);
+const ringsP = {};
+const ringsGet = (id, asof) => { const k = id + '|' + (asof || '');
+  return ringsP[k] || (ringsP[k] = api('/api/recall/' + encodeURIComponent(id) + '/rings' + (asof ? '?as_of=' + encodeURIComponent(asof) : '')).catch(e => { delete ringsP[k]; throw e; })); };
+let ringsSeq = 0;
+
+/* the target: three bands around the recall, a dot per product up to a cap (log scale), the product count on each band */
+function ringsTarget(rings){
+  const C = 160, R = [0, 64, 104, 144], W = 30;
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const band = k => {
+    const r = rings[k] || {counts: {products: 0}}, n = r.counts.products || 0;
+    const dots = n ? Math.min(90, Math.round(5 + 13 * Math.log10(1 + n))) : 0;
+    let d = '';
+    for(let i = 0; i < dots; i++){ const a = rnd() * 2 * Math.PI, rr = R[k] + (rnd() - .5) * (W - 10); d += `<circle class="rg-dot" cx="${(C + rr * Math.cos(a)).toFixed(1)}" cy="${(C + rr * Math.sin(a)).toFixed(1)}" r="2.6"/>`; }
+    const lab = fmt(n);
+    return `<g class="rg-b rg-k${k}${n ? '' : ' rg-empty'}" data-ring="${k}" tabindex="0" role="button" aria-label="${TR('rg.band_aria', {k, name: tx('rg.name_' + k), n: I.raw(cnt(n, 'products'))})}">
+      <circle class="rg-band" cx="${C}" cy="${C}" r="${R[k]}" stroke-width="${W}"/>${d}
+      <text class="rg-lab" x="${C}" y="${C - R[k] + 5}" text-anchor="middle">${esc(lab)}</text>
+      <text class="rg-idx" x="${C - R[k]}" y="${C + 4.5}" text-anchor="middle">${k}</text></g>`;
+  };
+  const r0 = (rings[0] && rings[0].counts.products) || 0;
+  return `<svg class="rg-svg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">${band(3)}${band(2)}${band(1)}
+    <g class="rg-b rg-k0${r0 ? '' : ' rg-empty'}" data-ring="0" tabindex="0" role="button" aria-label="${TR('rg.band_aria', {k: 0, name: tx('rg.name_0'), n: I.raw(cnt(r0, 'products'))})}">
+      <circle class="rg-core" cx="${C}" cy="${C}" r="30"/><g transform="translate(${C - 13} ${C - 14}) scale(1.08)" class="rg-ico">${RECALL_PATHS}</g></g></svg>`;
+}
+/* the legend under the target: number, name, products, force (it reads as the whole picture on a phone) */
+const ringsLegend = rings => `<ol class="rg-leg">${rings.map(r => { const k = r.ring, f = RING_FORCE[k];
+  return `<li class="rg-k${k}${r.counts.products ? '' : ' rg-empty'}"><button type="button" data-ring="${k}"><i>${k}</i><span class="nm">${TR('rg.name_' + k)}</span><b>${fmt(r.counts.products)}</b>${f ? `<span class="fw">${TR('rg.fs' + k)}</span>` : '<span class="fw"></span>'}</button></li>`; }).join('')}</ol>`;
+/* the force of a ring: three bars (strong 3, moderate 2, context 0), the words, the measured figure in the card */
+function ringForce(k){
+  if(!k) return `<span class="rg-f f0">${TR('rg.f0')}</span>`;
+  const f = RING_FORCE[k], bars = [0, 1, 2].map(i => `<i class="${i < f.level ? 'on' : ''}"></i>`).join('');
+  const words = k === 1 ? TR('rg.f1', {x: Math.round(f.x)}) : k === 2 ? TR('rg.f2', {x: num1(f.ep)}) : TR('rg.f' + k);
+  return `<span class="rg-f f${k}"><span class="rg-bars" aria-hidden="true">${bars}</span>${words}</span>`;
+}
+const ringForceSub = k => { const f = RING_FORCE[k]; if(!f) return '';
+  const v = {}; ['x', 'lo', 'hi', 'raw', 'ep', 'eplo', 'ephi', 'oh'].forEach(n => { if(f[n] != null) v[n] = num2(f[n]); });
+  return `<p class="rg-fs">${TR('rg.f' + k + '_sub', v)}</p>`; };
+/* the example path, hop by hop, with the direction of each relationship (PART_OF goes up to the group, then down) */
+const RP_DIR = {AT_PLANT: 'Recall', RECALLS: 'Recall', MADE_AT: 'Product', HAS_BRAND: 'Product', IN_FAMILY: 'Brand', OPERATED_BY: 'Plant',
+  OWNED_BY: 'BrandFamily', CONCERNS_INGREDIENT: 'Recall', HAS_INGREDIENT: 'Product'};
+function ringPath(r, ing){
+  const p = r.example_path;
+  if(!p || !Array.isArray(p.nodes) || !Array.isArray(p.rels) || p.rels.length !== p.nodes.length - 1) return '';
+  const gids = algList(r.groups).map(g => g.id), gi = (p.keys || []).findIndex(k => gids.includes(k));
+  const node = (i) => {
+    const kind = p.labels[i], key = (p.keys || [])[i], nm = p.nodes[i];
+    const grp = kind === 'Company' && i === gi;
+    let big = cap(nm || key), small = '', href = '';
+    if(kind === 'Plant'){ big = plantShort(key, nm); small = codeTxt(key); href = '#/plant/' + encodeURIComponent(key); }
+    else if(kind === 'Company') big = niceName(nm || key);
+    else if(kind === 'Ingredient') big = cap(ing[key] || nm || key);
+    else if(kind === 'Product'){ href = '#/product/' + encodeURIComponent(key); }
+    else if(kind === 'Recall'){ big = cap(String(nm || '').slice(0, 70)) + (String(nm || '').length > 70 ? '…' : ''); small = key; }
+    const tag = href ? 'a' : 'span';
+    return `<${tag} class="ch-n k-${esc(String(kind).toLowerCase())}${grp ? ' k-group' : ''}"${href ? ` href="${href}"` : ''}><small>${grp ? TR('rg.k_group') : TR('chain.k_' + kind)}</small><b>${esc(big)}</b>${small ? `<i>${esc(small)}</i>` : ''}</${tag}>`;
+  };
+  const edge = i => { const rt = p.rels[i], a = p.labels[i];
+    const fwd = rt === 'PART_OF' ? (gi < 0 || i < gi) : rt === 'IS_A' ? false : RP_DIR[rt] === a;
+    return `<span class="ch-e"><span class="mono">${fwd ? '' : '←'}${esc(rt)}${fwd ? '→' : ''}</span><small>${TR('chain.' + rt)}</small></span>`; };
+  return `<div class="rg-path"><div class="h3">${T('chain.eyebrow', {n: p.rels.length})}</div>
+    <div class="ch-row">${p.nodes.map((x, i) => (i ? edge(i - 1) : '') + node(i)).join('')}</div></div>`;
+}
+/* the Cypher of one ring: its slice of the query log, long code lists cut so the terminal stays readable */
+const cutParams = o => { const out = {}; Object.entries(o || {}).forEach(([k, v]) => { out[k] = Array.isArray(v) && v.length > 6 ? v.slice(0, 5).concat([`… +${fmt(v.length - 5)}`]) : v; }); return out; };
+function ringQueries(j){
+  const rings = j.data.rings, log = algList(j.queries), total = rings.reduce((a, r) => a + algList(r.cypher).length, 0);
+  let at = log.length - total;
+  return rings.map(r => {
+    const cs = algList(r.cypher), qs = log.slice(Math.max(0, at), at + cs.length);
+    at += cs.length;
+    const same = qs.length === cs.length && qs.every((q, i) => String(q.cypher || '').trim() === String(cs[i]).trim());
+    const list = same ? qs.map(q => Object.assign({}, q, {params: cutParams(q.params)})) : cs.map(c => ({cypher: c, params: {}, ms: 0, rows: 0}));
+    list.matched = same;
+    return list;
+  });
+}
+const RG_NOTE = r => { const s = String(r.note || '');
+  if(r.ring === 0) return r.counts.products ? '' : TR('rg.note_0');
+  if(!s) return '';
+  if(r.ring === 1) return algList(r.plants_left_out).length ? TR('rg.note_1s') : TR('rg.note_1');
+  if(r.ring === 2) return /allergen/i.test(s) ? TR('rg.note_2a') : TR('rg.note_2');
+  if(r.ring === 3) return algList(r.groups).length ? TR('rg.note_3e') : TR('rg.note_3');
+  return esc(s); };
+function ringCard(r, qs, ctx){
+  const k = r.ring, c = r.counts, own = r.own_recalls || {};
+  const counts = ['products', 'plants', 'brands'].map(x => `<span><b>${fmt(c[x])}</b> ${lbl(c[x], x)}</span>`).join('');
+  const ownTxt = !c.products || !k ? '' : (own.before || own.later)
+    ? TR(ctx.asof ? 'rg.own_asof' : 'rg.own', {before: own.before || 0, later: own.later || 0, date: I.date(ctx.asof)}) : TR('rg.own_none');
+  let via = '';
+  if(k === 1 && algList(r.plants_named).length){
+    const seen = new Set(), pl = r.plants_named.filter(cd => { const s = ovSite(cd); if(seen.has(s)) return false; seen.add(s); return true; });
+    via = pl.map(cd => `<a class="chip rg-chip" href="#/plant/${encodeURIComponent(cd)}">${picon('xs')}${esc(plantShort(cd))} <span class="mono">${esc(codeTxt(cd))}</span></a>`).join(' ');
+  }
+  if(k === 2) via = algList(r.ingredients_named).filter(x => x.agent !== 'undeclared_allergen').map(x => `<span class="chip rg-chip">${esc(cap(ctx.ing[x.id] || x.name || x.id))}</span>`).join(' ');
+  if(k === 3) via = algList(r.groups).map(g => `<span class="chip rg-chip">${esc(niceName(g.name))} <small>${g.via === 'owner of the recalled brand' ? TR('rg.via_owner') : TR('rg.via_operator')}</small></span>`).join(' ');
+  const ex = algList(r.examples), ST = {'recalled before': 'before', 'recalled later': 'later'};
+  const exl = ex.length ? `<details class="rg-ex"><summary>${TR('rg.ex', {n: ex.length, total: c.products})}</summary><div class="rg-exl">${ex.map(e => {
+    const st = ST[e.status] || 'check';
+    return `<a class="rg-exi" href="#/product/${encodeURIComponent(e.code)}">${pimg(e.image)}<span class="t">${esc(cap(e.name || e.code))}<small>${esc(algList(e.brands).slice(0, 2).join(', '))}</small></span><span class="rg-st ${st}">${TR('rg.st_' + st)}</span></a>`; }).join('')}</div></details>` : '';
+  const note = RG_NOTE(r);
+  return `<li class="card rg-card rg-k${k}${c.products ? '' : ' rg-empty'}" id="rg-card-${k}" data-q="${qs && qs.matched ? 1 : 0}">
+    <div class="rg-h"><span class="rg-n">${k}</span><div class="rg-tt"><b>${TR('rg.name_' + k)}</b><small>${TR('rg.rule_' + k)}</small></div>${ringForce(k)}</div>
+    <div class="rg-c">${counts}</div>
+    ${ownTxt ? `<p class="rg-own">${ownTxt}</p>` : ''}
+    ${note ? `<p class="rg-note">${note}</p>` : ''}
+    ${via ? `<div class="rg-via"><span class="rg-vl">${TR('rg.through')}</span>${via}</div>` : ''}
+    ${ringForceSub(k)}
+    ${ringPath(r, ctx.ing)}
+    ${exl}
+    ${terminal(qs)}
+  </li>`;
+}
+/* a notice limited to one plant (API field scope): the rings start from the plant it concerns, the plants of the same
+   barcode it leaves out (and that the barcode reaches in the graph) are named, as the notice says */
+const scopeLeft = s => algList(s && s.excluded).filter(x => x.reached && x.code);
+function scopeNote(s){
+  const marks = algList(s && s.concerned_marks), codes = algList(s && s.codes_after_barcode), site = new Map();
+  /* one entry per site (an approved plant and the packer code of the same commune are one site), the named one first */
+  scopeLeft(s).forEach(x => { const k = ovSite(x.code), o = site.get(k); if(!o || (!plantOf(o.code, o.name).name && plantOf(x.code, x.name).name)) site.set(k, x); });
+  const left = [...site.values()];
+  if(!left.length || !marks.length) return '';
+  const pl = left.map(x => { const nm = plantOf(x.code, x.name).name;
+    return nm ? `<b>${esc(nm)}</b> (<span class="mono">${esc(markTxt(x.code))}</span>)` : `<b class="mono">${esc(markTxt(x.code))}</b>`; });
+  const list = pl.length > 1 ? pl.slice(0, -1).join(', ') + TR('rg.and') + pl[pl.length - 1] : pl[0];
+  const head = s.kind === 'code_after_barcode' && codes.length ? TR('rg.scope_code', {codes: I.raw(codeList(codes)), marks: I.raw(markList(marks))})
+    : TR('rg.scope_marks', {marks: I.raw(markList(marks))});
+  return `${head} ${TR(marks.length > 1 ? 'rg.scope_start_n' : 'rg.scope_start')} ${TR(left.length > 1 ? 'rg.scope_left_n' : 'rg.scope_left', {plants: I.raw(list)})}`;
+}
+function ringsMain(j, ctx){
+  const d = j.data, rings = algList(d.rings).slice().sort((a, b) => a.ring - b.ring), qs = ringQueries({data: {rings}, queries: j.queries});
+  const sn = d.scope ? scopeNote(d.scope) : '';
+  return `<div class="shead rg-head"><div><div class="eyebrow"><i></i>${TR('rg.eyebrow')}</div><h2>${TR('rg.title')}</h2><p>${TR('rg.lead')}</p></div></div>
+    <div class="rg-ovs" id="rg-ovs"${sn ? ` data-src="api">${ICON_INFO}<p>${sn}</p>` : ' hidden>'}</div>
+    <div class="rg-grid">
+      <figure class="rg-fig">${ringsTarget(rings)}<figcaption>${ringsLegend(rings)}<p>${TR('rg.fig_cap')}</p></figcaption></figure>
+      <ol class="rg-list">${rings.map((r, i) => ringCard(r, qs[i], ctx)).join('')}</ol>
+    </div>
+    ${caution(TR('rg.caution_strong'), TR('rg.caution_rest'))}`;
+}
+/* "what if": one button per plant the notice names; the same contaminated ingredient as an option */
+function whatifCard(plants, ing){
+  return `<section class="card rg-wi" id="rg-wi">
+    <div class="eyebrow"><i></i>${TR('rg.wi_eyebrow')}</div>
+    <h3 class="rg-wi-t">${TR('rg.wi_title')}</h3>
+    <p class="rg-wi-s">${TR('rg.wi_sub')}</p>
+    ${ing ? `<label class="rg-wi-ing"><input type="checkbox" id="rg-wi-ing" value="${esc(ing.id)}"> <span>${TR('rg.wi_ing', {name: ing.name})}</span></label>` : ''}
+    <div class="rg-wi-btns">${plants.map(p => `<button type="button" class="btn sm" data-wi="${esc(p.code)}">${picon('xs')}<span>${TR('rg.wi_run', {plant: plantShort(p.code, p.name)})}</span></button>`).join('')}</div>
+    <div class="rg-wi-out" aria-live="polite"></div>
+  </section>`;
+}
+function whatifResult(j){
+  const d = j.data, w = d.whatif || {}, pr = d.proof || {}, rings = algList(w.rings);
+  const byK = k => (rings.find(r => r.ring === k) || {counts: {products: 0}}).counts;
+  const one = k => cnt(byK(k).products, 'products');
+  const pl = plantShort(d.plant, d.plant_name), ks = d.ingredient ? [1, 2, 3] : [1, 3];
+  const lead = d.ingredient ? TR('rg.wi_lead', {plant: pl, r1: I.raw(one(1)), r2: I.raw(one(2)), r3: I.raw(one(3))})
+                            : TR('rg.wi_lead_noing', {plant: pl, r1: I.raw(one(1)), r3: I.raw(one(3))});
+  const row = (lab, o, cls) => `<tr class="${cls}"><th scope="row">${lab}</th><td>${fmt(o && o.nodes)}</td><td>${fmt(o && o.relationships)}</td><td>${fmt(o && o.recalls)}</td></tr>`;
+  const ok = pr.identical && pr.fictitious_recall_left === 0;
+  const mini = ks.map(k => `<span class="rg-mini rg-k${k}"><i>${k}</i><b>${fmt(byK(k).products)}</b> ${lbl(byK(k).products, 'products')}</span>`).join('');
+  const qs = algList(j.queries).map(q => Object.assign({}, q, {params: cutParams(q.params)}));
+  return `<p class="rg-wi-lead">${lead}</p><div class="rg-minis">${mini}</div>
+    <div class="rg-proof-w"><table class="rg-proof"><thead><tr><th></th><th scope="col">${TR('rg.wi_nodes')}</th><th scope="col">${TR('rg.wi_rels')}</th><th scope="col">${TR('rg.wi_recalls')}</th></tr></thead>
+      <tbody>${row(TR('rg.wi_before'), pr.before, '')}${row(TR('rg.wi_inside'), pr.inside_transaction, 'in')}${row(TR('rg.wi_after'), pr.after_rollback, ok ? 'ok' : 'ko')}</tbody></table></div>
+    <p class="rg-wi-v ${ok ? 'ok' : 'ko'}">${ok ? ICON_CHECK : ''}${ok ? TR('rg.wi_ok', {n: pr.fictitious_recall_left || 0}) : TR('rg.wi_ko')}</p>
+    ${terminal(qs)}`;
+}
+/* the section: shown only on an API with the v10 layers, refreshed when the "as of" filter changes */
+async function ringsShow(id, d, f){
+  const box = document.getElementById('rings');
+  if(!box) return;
+  const seq = ++ringsSeq;
+  if(!(await ringsOn())){ box.hidden = true; return; }
+  if(seq !== ringsSeq) return;
+  const main = box.querySelector('.rg-main');
+  if(main) main.classList.add('busy');
+  let j = null;
+  try{ j = await ringsGet(id, f.asof); }catch(e){ j = null; }
+  if(seq !== ringsSeq || !document.body.contains(box)) return;
+  if(!j || !j.data || !Array.isArray(j.data.rings) || !j.data.rings.some(r => r.counts && r.counts.products)){ box.hidden = true; return; }
+  /* ingredient names in the active language when the recall answer has them (name_fr) */
+  const ing = {};
+  algList(d.ingredients).forEach(x => { if(x.id) ing[x.id] = (I.lang() === 'fr' && x.name_fr) || x.name; });
+  let m = main;
+  if(!m){ box.innerHTML = '<div class="rg-main"></div><div class="rg-wib"></div>'; m = box.querySelector('.rg-main'); }
+  const keep = [...m.querySelectorAll('details[open]')].map(x => [(x.closest('.rg-card') || {}).id, x.classList.contains('term') ? 'term' : 'rg-ex']);
+  box.hidden = false;
+  m.innerHTML = ringsMain(j, {asof: f.asof, ing});
+  m.classList.remove('busy'); box.classList.remove('rg-wait');
+  keep.forEach(([cid, cls]) => { const el = cid && document.getElementById(cid), dt = el && el.querySelector('details.' + cls); if(dt) dt.open = true; });
+  box.querySelectorAll('.rg-b, .rg-leg button').forEach(g => {
+    const go = () => { const c = document.getElementById('rg-card-' + g.dataset.ring); if(!c) return; c.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); };
+    g.addEventListener('click', go);
+    if(g.tagName.toLowerCase() === 'g') g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+  });
+  /* an API without the field scope (v10 before the scope fix): its rings follow the barcode to every plant, the static
+     file says which plant the notice leaves out */
+  if(!('scope' in j.data)) ovsLoad().then(o => {
+    const n = o && o.notices && o.notices[String(id)], el = document.getElementById('rg-ovs');
+    if(!el || seq !== ringsSeq || !n || n.scope_kind !== 'oval' || !algList(n.concerned_marks).length) return;
+    const ok = new Set(n.concerned_marks.map(ovSite)), r1 = j.data.rings.find(r => r.ring === 1) || {}, seen = new Set();
+    const out = algList(r1.plants_named).filter(cd => { const s = ovSite(cd); if(ok.has(s) || seen.has(s)) return false; seen.add(s); return true; });
+    if(!out.length) return;
+    el.innerHTML = `${ICON_INFO}<p>${TR('rg.ovs_note', {marks: I.raw(markList(n.concerned_marks)), plants: I.raw(out.map(cd => `<b>${esc(plantShort(cd))}</b> <span class="mono">${esc(markTxt(cd))}</span>`).join(TO('ovs.or')))})}</p>`;
+    el.hidden = false;
+  });
+  /* "what if": once per page, it does not follow the filters */
+  const wib = box.querySelector('.rg-wib');
+  if(wib && !wib.firstElementChild){
+    const out = new Set(scopeLeft(j.data.scope).map(x => x.code));
+    const plants = algList(d.plants).filter(p => p.code && !out.has(p.code)).slice(0, 3);
+    if(!plants.length) return;
+    const r2 = j.data.rings.find(r => r.ring === 2) || {};
+    /* the ingredient of the example path first (the most specific one the notice names), else the first contaminant */
+    const named = algList(r2.ingredients_named).filter(x => x.agent !== 'undeclared_allergen' && x.id), pk = ((r2.example_path || {}).keys || [])[1];
+    const i0 = named.find(x => x.id === pk) || named[0];
+    wib.innerHTML = whatifCard(plants, i0 ? {id: i0.id, name: cap(ing[i0.id] || i0.name || i0.id)} : null);
+  }
+  wireWhatif(box);
+}
+function wireWhatif(box){
+  const card = box.querySelector('#rg-wi');
+  if(!card || card.dataset.wired) return;
+  card.dataset.wired = '1';
+  const out = card.querySelector('.rg-wi-out'), btns = [...card.querySelectorAll('[data-wi]')], ingEl = card.querySelector('#rg-wi-ing');
+  let wseq = 0;
+  btns.forEach(b => b.addEventListener('click', async () => {
+    const seq = ++wseq, code = b.dataset.wi, ing = ingEl && ingEl.checked ? ingEl.value : '';
+    btns.forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); });
+    out.innerHTML = `<p class="rg-wi-busy">${TR('rg.wi_busy')}</p>`;
+    let j = null;
+    try{ j = await api('/api/whatif/plant/' + encodeURIComponent(code) + (ing ? '?ingredient=' + encodeURIComponent(ing) : '')); }catch(e){ j = null; }
+    if(seq !== wseq || !document.body.contains(card)) return;
+    btns.forEach(x => { x.disabled = false; });
+    out.innerHTML = j && j.data && j.data.proof ? whatifResult(j) : `<p class="rg-note">${TR('rg.wi_error')}</p>`;
+  }));
+}
+
 async function viewRecall(id, qs){
   setTab('recalls');
   loading(t('recall.loading'));
+  const ringsP0 = ringsOn();   /* in parallel: does this API draw the rings (store v10)? */
   let base;
   try{ base = await recallBase(id); }catch(e){ view.innerHTML = wrap(`<a class="back" href="#/recalls">← ${T('recall.back')}</a><div class="empty">${T('recall.not_found')}</div>`); return; }
   const d = base.data, r = d.recall;
@@ -942,6 +1259,7 @@ async function viewRecall(id, qs){
     else { f = NOFILT; note = true; setRecallUrl(id, f); }   /* never show figures the server did not filter */
   }
   recallQs[id] = filtQs(f);
+  const rOn = await ringsP0;
   const nl = esc(noticeLang(r)), linked = graphLink(r), fams = algList(d.names_brands).filter(x => x.key);
   view.innerHTML = wrap(`<a class="back" href="#/recalls">← ${T('recall.back')}</a>
     <article class="card rhero">
@@ -965,7 +1283,9 @@ async function viewRecall(id, qs){
         </div>
       </div>
     </article>
+    ${rOn ? '<section class="rings rg-wait" id="rings" aria-label="' + esc(tx('rg.eyebrow')) + '"></section>' : ''}
     ${linked ? `${filterBar(r)}${likelySection(d)}<div id="nextc"></div><div class="rdyn" id="rdyn"></div>` : `${brandOnlyCard(d)}${terminal(base.queries)}`}`);
+  if(rOn) ringsShow(id, d, f);
   if(!linked) return;
   if(d.plants.length) cascade().then(cj => { const el = document.getElementById('nextc'); if(el && cj) el.innerHTML = nextCard(cj, d); });
   const dyn = $('#rdyn');
@@ -995,11 +1315,12 @@ async function viewRecall(id, qs){
     if(g.asof === cur.asof && g.country === cur.country){ sync(cur); return; }
     const seq = ++filtSeq;
     cur = g; sync(g); setRecallUrl(id, g); recallQs[id] = filtQs(g);
+    ringsShow(id, d, g);   /* the rings count own recalls up to the same day */
     bar.setAttribute('aria-busy', 'true'); dyn.classList.add('busy');
     let jj = base, ok = true;
     if(filtOn(g)){ try{ jj = await api('/api/recall/'+encodeURIComponent(id)+filtQs(g)); }catch(e){ jj = null; } ok = !!jj && filtMatch(jj.data, g); }
     if(seq !== filtSeq || !document.body.contains(dyn)) return;
-    if(!ok){ jj = base; cur = NOFILT; sync(cur); setRecallUrl(id, cur); recallQs[id] = ''; noteEl.hidden = false; }
+    if(!ok){ jj = base; cur = NOFILT; sync(cur); setRecallUrl(id, cur); recallQs[id] = ''; noteEl.hidden = false; ringsShow(id, d, cur); }
     bar.setAttribute('aria-busy', 'false'); dyn.classList.remove('busy');
     prev = renderRecallDyn(dyn, jj, cur, id, prev, actx);
   }
@@ -1366,10 +1687,140 @@ function lotsTable(lots){
   const FIRST = 4, extra = lots.length - FIRST > 1 ? lots.length - FIRST : 0;
   return `<div class="lots-wrap${extra ? ' cut' : ''}"><table class="lots"><thead><tr><th>${T('why.lot')}</th><th>${T('why.date_type')}</th><th>${T('why.date')}</th></tr></thead><tbody>${lots.map((l, i) => `<tr${extra && i >= FIRST ? ' class="x"' : ''}><td class="mono">${l.lot ? `<span lang="fr">${esc(l.lot)}</span>` : `<span class="blank">${T('why.lot_blank')}</span>`}</td><td lang="fr">${esc(l.date_type)}</td><td class="mono">${fdate(l.date)}</td></tr>`).join('')}</tbody></table></div>${extra ? `<button type="button" class="lnkbtn vd-lots" data-lotsall>${T('verdict.lots_all', {n: lots.length})}</button>` : ''}`;
 }
-function verdictCard(d, code){
-  const own = algList(d.own_recalls).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+/* ---------- the barcode is not enough: recalls limited to one plant ----------
+   Some official notices say that only packs bearing a given oval (or a given code printed after the barcode) are
+   concerned, because the same barcode is made by several producers ("partage de marché"). Those notices are listed in
+   static/data/recall_oval_scope.json (built from the notice text by written rules, hand-checked).
+   For such a barcode the answer depends on the oval on the pack, never on the barcode alone. The other plants of the
+   barcode come from the product's own MADE_AT plants (Open Food Facts); a plant in the town of the concerned mark is
+   never called "not concerned" (FR-25-155-001 and EMB-25155 are the same commune). A notice of the same barcode that
+   gives the same oval in its health mark field (scope_kind "same_mark", e.g. 17473 next to 17265) joins the group, but
+   only for the barcodes listed under by_gtin and only next to an explicit notice. */
+const OVS_V = '2';
+let ovsP = null;
+const ovsLoad = () => ovsP || (ovsP = fetch('/static/data/recall_oval_scope.json?v=' + OVS_V).then(r => r.ok ? r.json() : null).then(j => j && j.notices ? j : null).catch(() => null));
+/* English text when a cached dictionary does not have the keys yet (static/i18n/*.json carry them) */
+const OVS_EN = {
+  'ovs.tag': 'Recall limited to one plant', 'ovs.tag_code': 'Recall limited by a code on the pack',
+  'ovs.check': 'Check the oval on your pack', 'ovs.check_code': 'Check the code after the barcode',
+  'ovs.only': 'Only packs marked {marks} are concerned by this recall.',
+  'ovs.only_code': 'Only packs with the code {codes} printed after the barcode are concerned by this recall.',
+  'ovs.undetermined': 'Plant undetermined: check the oval mark',
+  'ovs.undetermined_sub': 'The barcode alone cannot tell which plant made your pack. This recall only covers packs marked {marks}.',
+  'ovs.undetermined_code': 'Undetermined: check the code after the barcode',
+  'ovs.undetermined_code_sub': 'The barcode alone is not enough. This recall only covers packs with the code {codes} printed after the barcode.',
+  'ovs.match_sub': 'Your pack carries {what}. Compare the lot and the date with the official notice.',
+  'ovs.other': 'Not concerned by this notice', 'ovs.other_n': 'Not concerned by these notices',
+  'ovs.other_sub': 'This recall only covers packs marked {what}.', 'ovs.other_sub_n': 'These recalls only cover packs marked {what}.',
+  'ovs.other_code_sub': 'This recall only covers packs with the code {what} after the barcode.',
+  'ovs.demo': 'Demo: the oval on your pack', 'ovs.demo_code': 'Demo: the code on your pack',
+  'ovs.btn_listed': 'One of the marks listed', 'ovs.btn_other': 'Another oval', 'ovs.btn_none': 'Oval unreadable',
+  'ovs.btn_code': 'Code {code}', 'ovs.btn_other_code': 'Another code', 'ovs.btn_none_code': 'Code unreadable',
+  'ovs.concerned_h': 'Concerned by the recall', 'ovs.others_h': 'Same barcode, other plants',
+  'ovs.not_concerned': 'Not concerned by this notice', 'ovs.not_concerned_n': 'Not concerned by these notices',
+  'ovs.others_src': 'Plants seen for this barcode in Open Food Facts.',
+  'ovs.notice_mark': 'Oval given by the notice', 'ovs.quote_h': 'The official notice says',
+  'ovs.why': 'One barcode, several plants: own-label products are often made by several producers. The oval on the pack tells them apart.',
+  'ovs.note_h': 'Limited to one plant', 'ovs.note': 'Only packs marked {what} are concerned by this notice.',
+  'ovs.or': ' or ',
+  'ovs.implied': 'Same barcode, same oval: this notice gives {marks} as the health mark of the recalled product.'
+};
+const TO = (k, v) => I.has(k) ? T(k, v) : esc(OVS_EN[k] || k).replace(/\{(\w+)\}/g, (m, x) => !v || !(x in v) ? m
+  : (v[x] && typeof v[x] === 'object' && '__html' in v[x]) ? v[x].__html : esc(typeof v[x] === 'number' ? fmt(v[x]) : v[x]));
+const ovSite = c => { c = String(c || ''); let m = /^FR-(\d{2}|2A|2B)-(\d{3})-\d{3}$/.exec(c); if(m) return 'FR:' + m[1] + m[2];
+  m = /^EMB-(\d{2}|2A|2B)(\d{3})/.exec(c); if(m) return 'FR:' + m[1] + m[2]; return c.replace(/-/g, ''); };
+/* "FR-25-155-001" -> "FR 25.155.001 CE", "EMB-69044" -> "EMB 69044", other countries as printed parts */
+const markTxt = c => { const p = String(c || '').split('-'); return p[0] === 'FR' && p.length === 4 ? `FR ${p.slice(1).join('.')} CE` : p.join(' '); };
+const markList = ms => ms.map(m => `<b class="ovs-m">${esc(markTxt(m))}</b>`).join(TO('ovs.or'));
+const codeList = cs => cs.map(c => `<b class="ovs-m">${esc(c)}</b>`).join(TO('ovs.or'));
+let ovsCtx = null;
+function ovsScope(d, code, ov){
+  if(!ov) return null;
+  const scoped = [], plain = [];
+  const c0 = String(code).replace(/^0+/, ''), here = algList((ov.by_gtin || {})[c0]).map(String);
+  algList(d.own_recalls).forEach(r => { const id = String(r.id), n = ov.notices[id];
+    if(n && (n.scope_kind !== 'same_mark' || here.includes(id))) scoped.push({r, n}); else plain.push(r); });
+  if(!scoped.some(s => s.n.scope_kind !== 'same_mark')) return null;   /* an implied notice alone: plain recall */
+  scoped.sort((a, b) => String(b.r.date || '').localeCompare(String(a.r.date || '')));
+  const kind = scoped.every(s => s.n.scope_kind === 'code_after_barcode') ? 'code' : 'oval';
+  const marks = [...new Set(scoped.flatMap(s => algList(s.n.concerned_marks)))];
+  const codes = [...new Set(scoped.flatMap(s => { const by = s.n.code_after_barcode_by_gtin || {};
+    const k = Object.keys(by).find(g => g.replace(/^0+/, '') === c0); return k ? [by[k]] : algList(s.n.codes_after_barcode); }))];
+  const msites = new Set(marks.map(ovSite));
+  const others = kind === 'oval' && msites.size ? algList(d.plants).filter(p => p.code && !msites.has(ovSite(p.code))) : [];
+  const names = {};
+  scoped.forEach(s => algList(s.n.concerned_plants).forEach(p => { if(p && p.code) names[p.code] = p; }));
+  return {scoped, plain, kind, marks, codes, others, names};
+}
+/* what the notice limits the recall to, as HTML: the marks (oval notices) or the codes after the barcode */
+const ovsWhat = sc => sc.kind === 'code' ? codeList(sc.codes) : markList(sc.marks);
+function ovsHead(sc, st){
+  const code = sc.kind === 'code', r = sc.scoped[0].r, what = I.raw(ovsWhat(sc));
+  const lead = code ? TO('ovs.only_code', {codes: what}) : TO('ovs.only', {marks: what});
+  const [title, sub] = st === 'match' ? [r.date ? T('verdict.recalled', {date: I.date(r.date)}) : T('recall.tag'), TO('ovs.match_sub', {what})]
+    : st === 'other' ? [TO(sc.scoped.length > 1 ? 'ovs.other_n' : 'ovs.other'), code ? TO('ovs.other_code_sub', {what}) : TO(sc.scoped.length > 1 ? 'ovs.other_sub_n' : 'ovs.other_sub', {what})]
+    : st === 'none' ? [code ? TO('ovs.undetermined_code') : TO('ovs.undetermined'), code ? TO('ovs.undetermined_code_sub', {codes: what}) : TO('ovs.undetermined_sub', {marks: what})]
+    : [code ? TO('ovs.check_code') : TO('ovs.check'), lead];
+  return `<span class="vd-tag ovs-tag">${code ? TO('ovs.tag_code') : TO('ovs.tag')}</span>
+      <h1 class="vd-t">${title}</h1><p class="vd-s">${sub}</p>`;
+}
+const OVS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="7"/><path d="M9.6 10.2a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.3"/><path d="M12 16.6h.01"/></svg>';
+function ovsDemo(sc){
+  const code = sc.kind === 'code';
+  const yes = code ? sc.codes.slice(0, 2).map(c => [c, TO('ovs.btn_code', {code: c})])
+    : sc.marks.length <= 2 ? sc.marks.map(m => [m, esc(markTxt(m))]) : [['*', TO('ovs.btn_listed')]];
+  const b = (st, label, cls) => `<button type="button" class="ovs-b${cls ? ' ' + cls : ''}" data-ovs="${esc(st)}" aria-pressed="false">${label}</button>`;
+  return `<div class="ovs-demo" role="group" aria-label="${code ? TO('ovs.demo_code') : TO('ovs.demo')}">
+      <span class="ovs-dl">${code ? TO('ovs.demo_code') : TO('ovs.demo')}</span>
+      <div class="ovs-bs">${yes.map(([v, l]) => b('match:' + v, l, 'y')).join('')}${b('other', code ? TO('ovs.btn_other_code') : TO('ovs.btn_other'), 'n')}${b('none', code ? TO('ovs.btn_none_code') : TO('ovs.btn_none'), 'u')}</div>
+    </div>`;
+}
+function ovsPlant(code, p, cls, href, many){
+  const tag = href ? 'a' : 'div', site = p ? plantSite(p.name, p.town) : '';
+  return `<${tag} class="ovs-pl ${cls}"${href ? ` href="${href}"` : ''}>${oval(code, 'ovs-ov')}<span class="ovs-pt">${site ? `<span class="ovs-pn">${site}</span>` : ''}<span class="ovs-pc">${esc(markTxt(code))}</span>${cls === 'no' ? `<span class="ovs-nc">${TO(many ? 'ovs.not_concerned_n' : 'ovs.not_concerned')}</span>` : ''}</span></${tag}>`;
+}
+function ovsQuotes(sc){   /* the official sentences first, then the notices that only give the same oval */
+  return [...sc.scoped].sort((x, y) => (x.n.quote ? 0 : 1) - (y.n.quote ? 0 : 1)).map(s => `<blockquote class="ovs-q${s.n.quote ? '' : ' imp'}">${s.n.quote ? `<p lang="fr">${esc(cap(s.n.quote))}</p>`
+      : `<p class="ovs-imp">${TO('ovs.implied', {marks: I.raw(markList(algList(s.n.concerned_marks)))})}</p>`}
+      <footer>${noticeLine(s.r)}${s.n.url || s.r.url ? `<a href="${esc(s.n.url || s.r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}</footer></blockquote>`).join('');
+}
+function ovsVerdict(d, code, sc, plantLine){
+  ovsCtx = sc;
+  const r = sc.scoped[0].r, lots = algList(r.lots), code_ = sc.kind === 'code';
+  const shown = sc.marks.slice(0, 4), more = sc.marks.length - shown.length;
+  const yes = shown.map(m => ovsPlant(m, sc.names[m], 'yes')).join('') + (more > 0 ? `<span class="ovs-more">+${fmt(more)}</span>` : '');
+  const no = sc.others.map(p => ovsPlant(p.code, p, 'no', '#/plant/' + encodeURIComponent(p.code), sc.scoped.length > 1)).join('');
+  return `<section class="card verdict ovs" data-ovs-card>
+    <div class="vd-top"><span class="vd-ic">${OVS_ICON}</span><div class="vd-hd ovs-head">${ovsHead(sc, '')}</div></div>
+    ${ovsDemo(sc)}
+    <div class="ovs-body">
+      ${sc.marks.length || no ? `<div class="ovs-plants${no ? '' : ' one'}">
+        ${sc.marks.length ? `<div class="ovs-col"><div class="vd-lh">${code_ ? TO('ovs.notice_mark') : TO('ovs.concerned_h')}</div><div class="ovs-list">${yes}</div></div>` : ''}
+        ${no ? `<div class="ovs-col"><div class="vd-lh">${TO('ovs.others_h')}</div><div class="ovs-list">${no}</div><p class="ovs-src">${TO('ovs.others_src')}</p></div>` : ''}
+      </div>` : ''}
+      <div class="ovs-quotes"><div class="vd-lh">${TO('ovs.quote_h')}${srcFr()}</div>${ovsQuotes(sc)}</div>
+      ${lots.length ? `<div class="ovs-lots"><div class="vd-lh">${T('verdict.lots_h')}</div>${lotsTable(lots)}</div>` : ''}
+      <div class="vd-acts">${r.url ? `<a class="btn red sm" href="${esc(r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}<a class="btn sm" href="#/recall/${encodeURIComponent(r.id)}">${T('verdict.open_recall')} →</a></div>
+      <p class="ovs-why">${picon('xs')}<span>${TO('ovs.why')}</span></p>
+    </div>
+    ${plantLine}
+  </section>`;
+}
+/* a barcode with its own unrestricted recall and an oval-limited one: the red verdict stays, the limited notice is shown apart */
+function ovsNotes(sc){
+  return `<div class="ovs-note"><div class="vd-lh">${TO('ovs.note_h')}</div>${sc.scoped.filter(s => s.n.scope_kind !== 'same_mark').map(s => {
+    const one = {kind: s.n.scope_kind === 'code_after_barcode' ? 'code' : 'oval', marks: algList(s.n.concerned_marks), codes: algList(s.n.codes_after_barcode)};
+    return `<p class="ovs-nl">${noticeLine(s.r)}<span>${one.kind === 'code' ? TO('ovs.only_code', {codes: I.raw(ovsWhat(one))}) : TO('ovs.note', {what: I.raw(ovsWhat(one))})}</span></p>`; }).join('')}
+    ${ovsQuotes(sc)}</div>`;
+}
+function verdictCard(d, code, ov){
+  const sc = ovsScope(d, code, ov);
   const other = plantOtherRecalls(d);
-  const plantLine = other > 0 ? `<p class="vd-plant">${picon('xs')}<span>${T('verdict.plant_other', {n: other})}</span>${algList(d.plant_recalls).length ? `<button type="button" class="lnkbtn" data-jump="pv-precalls">${T('verdict.plant_other_btn')}</button>` : ''}</p>` : '';
+  const plantLine0 = other > 0 ? `<p class="vd-plant">${picon('xs')}<span>${T('verdict.plant_other', {n: other})}</span>${algList(d.plant_recalls).length ? `<button type="button" class="lnkbtn" data-jump="pv-precalls">${T('verdict.plant_other_btn')}</button>` : ''}</p>` : '';
+  if(sc && !sc.plain.length) return ovsVerdict(d, code, sc, plantLine0);
+  ovsCtx = null;
+  const own = (sc ? sc.plain : algList(d.own_recalls)).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const plantLine = plantLine0;
   if(!own.length) return `<section class="card verdict ok">
       <div class="vd-top"><span class="vd-ic">${ICON_OK}</span><div><h1 class="vd-t">${T('verdict.none')}</h1><p class="vd-s">${T('verdict.none_sub')}</p></div></div>${plantLine}</section>`;
   const r = own[0], lots = algList(r.lots), today = isoDay(new Date());
@@ -1399,6 +1850,7 @@ function verdictCard(d, code){
       ${r.image ? `<div class="vd-img">${pimg(r.image)}${imgCredit(r.image, r.authority, r.url)}</div>` : ''}
     </div>
     ${earlier.length ? `<div class="vd-earlier"><div class="vd-lh">${T('verdict.earlier_h')}${listSrc(earlier)}</div>${earlier.map(o => `<a class="list-item" href="${esc(o.url || OFF_URL(code))}" target="_blank" rel="noopener"><div class="d">${flag(o.country || 'FR')}${fdate(o.date)}</div><div class="t">${ntitle(o, {badge: !listLangs(earlier)})} ↗</div>${o.reason ? `<div class="r" lang="${esc(noticeLang(o))}">${esc(cap(o.reason))}</div>` : ''}</a>`).join('')}</div>` : ''}
+    ${sc ? ovsNotes(sc) : ''}
     ${plantLine}
   </section>`;
 }
@@ -1719,6 +2171,7 @@ async function viewProduct(code, seq){
   const c = String(code || '').replace(/[\s.-]/g, '');
   if(!/^\d{6,14}$/.test(c) || /^0+$/.test(c)){ view.innerHTML = wrap(`<div class="pv">${viewProductSoft('bad', c)}</div>`); return; }
   loading(t('product.loading'));
+  const ovP = ovsLoad();   /* notices limited to one oval (static file, loaded once, in parallel) */
   const key = c + '|' + I.lang();   /* additive names come in the active language */
   let j = prodCache.get(key) || null, off = false, bad = false;
   if(!j){
@@ -1732,6 +2185,8 @@ async function viewProduct(code, seq){
   }
   if(bad){ view.innerHTML = wrap(`<div class="pv">${viewProductSoft('bad', c)}</div>`); return; }
   if(off){ view.innerHTML = wrap(`<div class="pv">${viewProductSoft('off', c)}</div>`); return; }
+  const ov = await ovP;
+  if(seq !== routeSeq) return;
   const d = j.data, p = d.product, own = algList(d.own_recalls);
   const unknown = !p && !own.length;
   const name = p && p.name ? cap(p.name) : own[0] && own[0].title ? cap(own[0].title) : unknown ? t('product.nf_h') : c;
@@ -1739,7 +2194,7 @@ async function viewProduct(code, seq){
   const api = `<p class="pv-api">${T('product.api_line')} <a class="mono" href="/api/product/${c}" target="_blank" rel="noopener">/api/product/${c}</a></p>`;
   if(unknown){ view.innerHTML = wrap(`<div class="pv">${notFoundCard(c)}${api}${terminal(j.queries)}</div>`); return; }
   view.innerHTML = wrap(`<div class="pv">
-    ${verdictCard(d, c)}
+    ${verdictCard(d, c, ov)}
     ${likelyNotices(d)}
     <div class="pv-two pv-top">${productCard(d, c)}${madeAt(d, c)}</div>
     ${sisterSection(d)}
@@ -1758,6 +2213,19 @@ view.addEventListener('click', e => {
   if(!b) return;
   const el = document.getElementById(b.dataset.jump);
   if(el){ e.preventDefault(); el.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'}); }
+});
+/* demo switch of the one-plant verdict: the oval read on the pack (the concerned one, another one, unreadable) changes the answer */
+view.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ovs]');
+  const card = b && b.closest('[data-ovs-card]');
+  if(!card || !ovsCtx) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  const st = on ? String(b.dataset.ovs).split(':')[0] : '';
+  card.querySelectorAll('[data-ovs]').forEach(x => x.setAttribute('aria-pressed', String(on && x === b)));
+  card.classList.remove('is-match', 'is-other', 'is-none');
+  if(st) card.classList.add('is-' + st);
+  const h = card.querySelector('.ovs-head');
+  if(h) h.innerHTML = ovsHead(ovsCtx, st);
 });
 view.addEventListener('submit', e => {
   const f = e.target.closest && e.target.closest('form[data-pvsearch]');
