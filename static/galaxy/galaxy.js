@@ -68,6 +68,19 @@
   let graph, renderer, data;
   const state = { hovered: null, selected: null, mode: "all", focus: null, focusSet: null, countries: true, logos: readPref() };
 
+  // ---------------------------------------------------------------- phones (mobile lot, 11/12)
+  // Same graph, framed for a narrow portrait screen: the sigma stage fills the screen, the header and the bottom dock
+  // float over it, and the camera frames the graph in the free band between them (or between the menu row and the
+  // bottom sheet when a panel is open). The layout is turned a quarter turn when that band is taller than wide, labels
+  // are larger, haloed and placed without overlap. Nothing here runs on screens wider than 760 px.
+  const PHONE_MQ = window.matchMedia("(max-width: 760px)");
+  const isPhone = () => PHONE_MQ.matches;
+  const PHONE_LABEL = 14;
+  const phone = { rotated: false, atHome: false, touch: false, band: null, labels: [], ctx: null, defaultLabel: null };
+  // "Legend" is not in the shared dictionaries yet: a galaxy.legend key there wins over this local fallback
+  const LEGEND_WORD = { en: "Legend", fr: "Légende", de: "Legende", es: "Leyenda", it: "Legenda", nl: "Legenda", pl: "Legenda", pt: "Legenda" };
+  const legendWord = () => (I.has && I.has("galaxy.legend") ? t("galaxy.legend") : LEGEND_WORD[I.lang && I.lang()] || LEGEND_WORD.en);
+
   // ---------------------------------------------------------------- logos (Wikidata P154, shown live from Wikimedia Commons)
   const LOGO = () => (window.SPLogos && window.SPLogos.loaded ? window.SPLogos : null);
   const logoUrl = (key, name) => { const L = LOGO(); return L && state.logos ? (L.get(key) || (name ? L.get(name) : null)) : null; };
@@ -166,6 +179,10 @@
     const settings = Object.assign(FA2.inferSettings(graph), { barnesHutOptimize: true, outboundAttractionDistribution: true,
       gravity: 1, scalingRatio: 4, slowDown: 5, edgeWeightInfluence: 1 });
     if (!precomputed) FA2.assign(graph, { iterations: 400, settings, getEdgeWeight: "weight" });
+    // keep the layout as computed; phones may show it a quarter turn round (orient)
+    graph.updateEachNodeAttributes((id, a) => Object.assign(a, { ox: a.x, oy: a.y }));
+    phone.rotated = wantRotation();
+    if (phone.rotated) orient();
 
     // One program for every node (Sigma.rendering.createNodeImageProgram ships inside the sigma 3.0.2 UMD build,
     // no extra dependency): "background" mode draws the node color disc, and on top the node's image when it has one
@@ -181,17 +198,24 @@
       zIndex: true, minCameraRatio: 0.03, maxCameraRatio: 3, defaultEdgeColor: pm(EDGE_RGB.country, 0.10),
       defaultDrawNodeHover: drawHover, nodeReducer, edgeReducer, stagePadding: 40,
     });
+    phone.defaultLabel = renderer.getSetting("defaultDrawNodeLabel");
+    renderer.on("beforeRender", () => { phone.labels = []; });
+    renderer.on("afterRender", () => { if (isPhone() && phone.ctx) placeLabels(phone.ctx); phone.labels = []; });
+    applyPhoneSettings();
+    if (isPhone()) home(0);
     setTimeout(afterLayout, 50);
     $("loading").remove();
 
-    renderer.on("enterNode", ({ node }) => { state.hovered = node; renderer.refresh({ skipIndexation: true }); });
+    // a finger has no hover: on touch, the tap selects and nothing stays highlighted once the panel closes
+    renderer.on("enterNode", ({ node }) => { if (phone.touch) return; state.hovered = node; renderer.refresh({ skipIndexation: true }); });
     renderer.on("leaveNode", () => { state.hovered = null; renderer.refresh({ skipIndexation: true }); });
     renderer.on("clickNode", ({ node }) => select(node, false));
-    renderer.on("clickStage", () => { closePanel(); });
+    renderer.on("clickStage", () => { closePanel(); closeLegend(); closeFoot(); });
 
     buildLegend();
     buildSearch();
     wireControls();
+    wirePhone();
     if (window.SPLogos) window.SPLogos.ready.then(loadLogos);
     loadFlags();
     I.on(relang);
@@ -272,20 +296,72 @@
     return res;
   }
   function drawHover(ctx, d, settings) {
+    // after a tap sigma keeps the touched node as "hovered": on touch only the selected node gets its tag
+    if (phone.touch && !d.highlighted) return;
     const size = settings.labelSize, font = settings.labelFont, weight = settings.labelWeight;
     ctx.font = `${weight} ${size + 1}px ${font}`;
     const label = d.label || "";
     const w = ctx.measureText(label).width + 14, h = size + 12;
+    // phones: a tag that would run off the right edge goes on the left of the node
+    const left = isPhone() && d.x + d.size + 4 + w > renderer.getDimensions().width - 4;
+    const bx = left ? d.x - d.size - 4 - w : d.x + d.size + 4;
     ctx.shadowColor = "rgba(47,58,47,0.16)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
     ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = d.color; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.roundRect(d.x + d.size + 4, d.y - h / 2, w, h, 6); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(bx, d.y - h / 2, w, h, 6); ctx.fill();
     ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.stroke();
     ctx.beginPath(); ctx.arc(d.x, d.y, d.size + 2.5, 0, Math.PI * 2); ctx.strokeStyle = "#2F3A2F"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#2F3A2F"; ctx.fillText(label, d.x + d.size + 11, d.y + size / 3 + 1);
+    ctx.fillStyle = "#2F3A2F"; ctx.fillText(label, bx + 7, d.y + size / 3 + 1);
+  }
+
+  // ---------------------------------------------------------------- phone labels
+  // sigma hands every candidate label to collectLabel; after the frame they are drawn by priority (the selected or
+  // focused node, then the families sigma forces, then the rest by size), each one only where it overlaps no other
+  // label and stays inside the free band. Plant codes wait for a zoom or a selection: at full view they only add noise.
+  function collectLabel(ctx, d) { if (d.label) { phone.ctx = ctx; phone.labels.push(d); } }
+  function labelRank(d) {
+    const a = graph.getNodeAttributes(d.key);
+    if (d.key === state.selected || d.key === state.focusId) return 1e7;
+    const deg = (a.raw && a.raw.deg) || 0;
+    if (a.kind === "family") return (d.forceLabel ? 1e6 : 1e5) + deg * 10 + d.size;
+    if (a.kind === "country") return 1e4 + d.size;
+    return d.size;
+  }
+  function placeLabels(ctx) {
+    const { width: W } = renderer.getDimensions();
+    const b = band();
+    const act = activeSet();
+    const closeUp = renderer.getCamera().ratio < 0.45;
+    const items = phone.labels.filter((d) => graph.getNodeAttribute(d.key, "kind") !== "plant" || closeUp || (act && act.has(d.key)))
+      .map((d) => [labelRank(d), d]).sort((x, y) => y[0] - x[0]);
+    const placed = [], h = PHONE_LABEL + 4, MAX = 28;
+    ctx.save();
+    ctx.font = `700 ${PHONE_LABEL}px 'Nunito Sans', sans-serif`;
+    ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    for (const [, d] of items) {
+      if (placed.length >= MAX) break;
+      const w = ctx.measureText(d.label).width, g = d.size + 4;
+      const spots = [[d.x + g, d.y - h / 2], [d.x - g - w, d.y - h / 2], [d.x - w / 2, d.y + d.size + 3], [d.x - w / 2, d.y - d.size - 3 - h]];
+      for (const [x, y] of spots) {
+        if (x < 4 || x + w > W - 4 || y < b.top + 2 || y + h > b.bottom - 2) continue;
+        const r = [x - 3, y, x + w + 3, y + h];
+        if (placed.some((q) => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])) continue;
+        placed.push(r);
+        ctx.lineWidth = 4.5; ctx.strokeStyle = "rgba(247,248,244,0.94)"; ctx.strokeText(d.label, x, y + h / 2);
+        ctx.fillStyle = "#2F3A2F"; ctx.fillText(d.label, x, y + h / 2);
+        break;
+      }
+    }
+    ctx.restore();
+  }
+  function applyPhoneSettings() {
+    const on = isPhone();
+    renderer.setSetting("labelSize", on ? PHONE_LABEL : 12);
+    renderer.setSetting("defaultDrawNodeLabel", on ? collectLabel : phone.defaultLabel);
   }
 
   // ---------------------------------------------------------------- camera
   function fitNodes(nodes, duration) {
+    if (isPhone()) { frameNodes(nodes, duration || 700); return; }
     const pts = nodes.map((n) => renderer.getNodeDisplayData(n)).filter(Boolean);
     if (!pts.length) return;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -295,7 +371,70 @@
   }
   function zoomTo(node) {
     const p = renderer.getNodeDisplayData(node);
-    if (p) renderer.getCamera().animate({ x: p.x, y: p.y, ratio: 0.22 }, { duration: 700 });
+    if (!p) return;
+    if (isPhone()) { cameraAt(p, 0.3, 700); return; }
+    renderer.getCamera().animate({ x: p.x, y: p.y, ratio: 0.22 }, { duration: 700 });
+  }
+  // the whole graph: the default camera on a desktop, the free band on a phone
+  function home(duration) {
+    if (!isPhone()) { renderer.getCamera().animate({ x: 0.5, y: 0.5, ratio: 1 }, { duration }); return; }
+    const ids = [];
+    graph.forEachNode((id, a) => { if (state.countries || a.kind !== "country") ids.push(id); });
+    frameNodes(ids, duration, 26);
+    phone.atHome = true;  // until the visitor or a selection moves the camera
+  }
+
+  // ---------------------------------------------------------------- phone framing
+  // the free band, in stage pixels: under the header (or under the menu row while a sheet is open), above the dock or the sheet
+  function measureBand() {
+    const st = $("sigma").getBoundingClientRect();
+    const head = document.querySelector(".top");
+    const open = !$("panel").hidden;
+    let top = 0;
+    head.querySelectorAll(".gl-row, h1, .kpis").forEach((el) => { const r = el.getBoundingClientRect(); if (r.height) top = Math.max(top, r.bottom); });
+    const lowEl = open ? $("panel") : document.querySelector(".controls");
+    const bottom = lowEl.getBoundingClientRect().top;
+    phone.band = { top: top + 4 - st.top, bottom: bottom - 4 - st.top };
+    document.documentElement.style.setProperty("--gl-dock", Math.round(innerHeight - document.querySelector(".controls").getBoundingClientRect().top + 8) + "px");
+    return phone.band;
+  }
+  function band() { return phone.band || measureBand(); }
+  // turn the layout when that makes it larger in the band (the layout is about 1.4 times wider than tall)
+  function wantRotation() {
+    if (!isPhone()) return false;
+    const b = measureBand(), bw = $("sigma").clientWidth - 52, bh = b.bottom - b.top - 52;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    graph.forEachNode((id, a) => { x0 = Math.min(x0, a.ox); x1 = Math.max(x1, a.ox); y0 = Math.min(y0, a.oy); y1 = Math.max(y1, a.oy); });
+    const gw = x1 - x0 || 1, gh = y1 - y0 || 1;
+    return Math.min(bw / gh, bh / gw) >= Math.min(bw / gw, bh / gh);
+  }
+  // a quarter turn when the band is portrait: the layout is wider than tall, the phone the other way round
+  function orient() {
+    const r = phone.rotated;
+    graph.updateEachNodeAttributes((id, a) => Object.assign(a, { x: r ? a.oy : a.ox, y: r ? -a.ox : a.oy }), { attributes: ["x", "y"] });
+  }
+  // put a framed-graph point at the centre of the band, at the given ratio
+  function cameraAt(c, ratio, duration) {
+    const cam = renderer.getCamera(), st = cam.getState();
+    const b = band(), { height: H } = renderer.getDimensions();
+    const o = renderer.viewportToFramedGraph({ x: 0, y: 0 }), ux = renderer.viewportToFramedGraph({ x: 1, y: 0 }), uy = renderer.viewportToFramedGraph({ x: 0, y: 1 });
+    const k = ratio / st.ratio, dy = (b.top + b.bottom) / 2 - H / 2;
+    const next = { x: c.x - k * dy * (uy.x - o.x), y: c.y - k * dy * (uy.y - o.y), ratio };
+    phone.atHome = false;
+    if (duration) cam.animate(next, { duration }); else cam.setState(next);
+  }
+  // fit nodes inside the band (phones); pad leaves room for the node discs
+  function frameNodes(nodes, duration, pad) {
+    const cam = renderer.getCamera(), st = cam.getState();
+    const pts = nodes.map((n) => renderer.getNodeDisplayData(n)).filter(Boolean)
+      .map((p) => renderer.framedGraphToViewport(p, { cameraState: st }));
+    if (!pts.length) return;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    pts.forEach((p) => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+    const b = band(), { width: W } = renderer.getDimensions(), m = pad || 30;
+    const k = Math.max((x1 - x0) / Math.max(40, W - 2 * m), (y1 - y0) / Math.max(40, b.bottom - b.top - 2 * m));
+    const ratio = Math.min(renderer.getSetting("maxCameraRatio"), Math.max(0.06, st.ratio * k));
+    cameraAt(renderer.viewportToFramedGraph({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 }), ratio, duration);
   }
 
   // ---------------------------------------------------------------- modes and focus
@@ -312,7 +451,7 @@
     state.mode = mode; clearFocus(false);
     document.querySelectorAll("#modes button[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
     renderer.refresh({ skipIndexation: true });
-    renderer.getCamera().animate({ x: 0.5, y: 0.5, ratio: 1 }, { duration: 600 });
+    home(600);
   }
   function clearFocus(refresh) {
     state.focus = null; state.focusSet = null; state.focusId = null;
@@ -322,7 +461,7 @@
   function setFocus(key) {
     const id = "f:" + key;
     if (!graph.hasNode(id)) return;
-    if (state.focus === key) { clearFocus(); closePanel(); renderer.getCamera().animate({ x: 0.5, y: 0.5, ratio: 1 }, { duration: 600 }); return; }
+    if (state.focus === key) { clearFocus(); closePanel(); home(600); return; }
     state.mode = "all";
     document.querySelectorAll("#modes button[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === "all"));
     // the family, its plants, and every other family those plants also make for
@@ -335,8 +474,8 @@
     state.focus = key; state.focusSet = set; state.focusId = id; state.selected = null;
     document.querySelectorAll(".showme button").forEach((b) => b.classList.toggle("on", b.dataset.focus === key));
     renderer.refresh({ skipIndexation: true });
+    showFamily(id);  // the panel first: on a phone the bottom sheet sets the room left for the graph
     fitNodes([...set].filter((n) => graph.getNodeAttribute(n, "kind") === "plant").concat([id]));
-    showFamily(id);
   }
 
   // ---------------------------------------------------------------- panel
@@ -349,13 +488,29 @@
     if (zoom) {
       if (a.kind === "plant") fitNodes([node].concat(graph.neighbors(node).filter((n) => graph.getNodeAttribute(n, "kind") === "family" && graph.getNodeAttribute(n, "raw").known)));
       else zoomTo(node);
+    } else if (isPhone()) {
+      // a tap: the node slides into the band left above the sheet, same zoom
+      const p = renderer.getNodeDisplayData(node);
+      if (p) cameraAt(p, renderer.getCamera().ratio, 450);
     }
   }
   function closePanel() {
+    // phones: what sat in the middle of the band above the sheet stays in the middle of the larger band
+    let keep = null;
+    if (renderer && isPhone() && !$("panel").hidden) {
+      const b = measureBand();
+      keep = renderer.viewportToFramedGraph({ x: renderer.getDimensions().width / 2, y: (b.top + b.bottom) / 2 });
+    }
     state.selected = null; $("panel").hidden = true;
+    document.body.classList.remove("gl-sheet"); phone.band = null;
     renderer && renderer.refresh({ skipIndexation: true });
+    if (keep) cameraAt(keep, renderer.getCamera().ratio, 350);
   }
-  function openPanel(html) { $("pbody").innerHTML = html; $("panel").hidden = false; $("panel").scrollTop = 0; }
+  function openPanel(html) {
+    $("pbody").innerHTML = html; $("panel").hidden = false; $("panel").scrollTop = 0;
+    document.body.classList.add("gl-sheet"); phone.band = null;
+    closeLegend(); closeFoot();
+  }
   // re-render the open panel (logos loaded or toggled) without moving the camera
   function refreshPanel() {
     if ($("panel").hidden) return;
@@ -437,6 +592,68 @@
     $("legend").innerHTML = `<h4>${T("galaxy.l_plants")}</h4><div class="lp wide">${factoryBadge(COL.plant)}${T("galaxy.l_plant")}</div>
       <h4>${T("galaxy.l_families")}</h4><div class="big"><i style="background:${COL.retail}"></i>${T("galaxy.l_own")}</div><div class="big"><i style="background:${COL.group}"></i>${T("galaxy.l_group")}</div>
       <div><i style="background:${COL.brand}"></i>${T("galaxy.l_other")}</div><div><i class="lflag"></i>${T("galaxy.l_country")}</div>`;
+    const w = $("legendword");
+    if (w) w.textContent = legendWord();
+    placeToggles();
+  }
+  // phones: the two display toggles (countries, logos) live in the legend card, the chip row keeps the three views
+  function placeToggles() {
+    // kept by reference: rebuilding the legend (language switch) detaches them from the page
+    if (!phone.togs) phone.togs = [$("ctoggle"), $("ltoggle")];
+    const [c, l] = phone.togs;
+    if (!c || !l) return;
+    if (isPhone()) {
+      let box = $("legend").querySelector(".ltogs");
+      if (!box) { box = document.createElement("div"); box.className = "ltogs"; $("legend").appendChild(box); }
+      box.append(c, l);
+    } else if (c.parentNode !== $("modes")) { $("modes").append(c, l); }
+  }
+  // phones: the legend folds behind a button in the dock, the credits behind a link in the footer
+  function closeFoot() {
+    const f = document.querySelector(".foot"), b = $("footmore");
+    if (f) f.classList.remove("is-open");
+    if (b) b.setAttribute("aria-expanded", "false");
+  }
+  function closeLegend() {
+    const b = $("legendbtn");
+    $("legend").classList.remove("is-open");
+    if (b) b.setAttribute("aria-expanded", "false");
+  }
+  function wirePhone() {
+    const lb = $("legendbtn"), fm = $("footmore"), foot = document.querySelector(".foot");
+    if (lb) lb.addEventListener("click", () => {
+      const open = !$("legend").classList.contains("is-open");
+      if (open) measureBand();
+      $("legend").classList.toggle("is-open", open); lb.setAttribute("aria-expanded", String(open));
+    });
+    $("q").addEventListener("focus", () => { closeLegend(); closeFoot(); });
+    if (fm) fm.addEventListener("click", () => {
+      const open = !foot.classList.contains("is-open");
+      foot.classList.toggle("is-open", open); fm.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("pointerdown", (e) => { phone.touch = e.pointerType === "touch"; }, { capture: true, passive: true });
+    document.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") phone.touch = false; }, { capture: true, passive: true });
+    // a finger or a wheel on the stage: the visitor drives the camera, a later resize leaves it where it is
+    ["pointerdown", "wheel"].forEach((e) => $("sigma").addEventListener(e, () => { phone.atHome = false; }, { passive: true }));
+    let wasPhone = isPhone(), timer = 0;
+    const relayout = () => {
+      phone.band = null;
+      if (!isPhone() && !wasPhone) return;
+      const switched = isPhone() !== wasPhone;
+      if (switched) { wasPhone = isPhone(); applyPhoneSettings(); closeLegend(); placeToggles(); }
+      // once the visitor drives the camera (or types: the keyboard shrinks the screen), the layout stays put
+      if (!switched && (!phone.atHome || document.activeElement === $("q"))) return;
+      const rot = wantRotation();
+      if (rot !== phone.rotated) { phone.rotated = rot; orient(); renderer.refresh(); }
+      home(0);
+    };
+    const later = () => { clearTimeout(timer); timer = setTimeout(relayout, 120); };
+    window.addEventListener("resize", later);
+    // the header grows when the fonts arrive or the language changes, the dock when it wraps: the band follows
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => { if (isPhone()) later(); });
+      [document.querySelector(".top"), document.querySelector(".controls")].forEach((el) => el && ro.observe(el));
+    }
   }
   function buildSearch() {
     const opts = [];
@@ -453,12 +670,24 @@
       if (!best) best = index.find(([, s]) => s.includes(k));
       return best ? best[0] : null;
     }
-    const go = () => { const id = find($("q").value); if (id) { clearFocus(false); select(id, true); } };
+    let pending = null;
+    const go = () => {
+      const id = find($("q").value);
+      if (!id || id === pending) return;
+      // phones: drop the keyboard first (the blur also fires "change", hence pending), then frame the result in the screen it leaves
+      if (isPhone() && document.activeElement === $("q")) {
+        pending = id; $("q").blur();
+        setTimeout(() => { pending = null; clearFocus(false); select(id, true); }, 350);
+        return;
+      }
+      clearFocus(false); select(id, true);
+    };
     $("q").addEventListener("change", go);
     $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   }
   function wireControls() {
-    document.querySelectorAll("#modes button[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    // by attribute, not under #modes: on phones the countries and logos toggles sit in the legend card
+    document.querySelectorAll("button[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
     syncLogoToggle(); syncCountryToggle();
     document.querySelectorAll(".showme button").forEach((b) => b.addEventListener("click", () => setFocus(b.dataset.focus)));
     $("close").addEventListener("click", closePanel);

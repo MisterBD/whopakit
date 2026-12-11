@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="galaxy.css?v=5">
+<link rel="stylesheet" href="galaxy.css?v=6">
 <link rel="stylesheet" href="/static/i18n/i18n.css?v=7">
 <link rel="stylesheet" href="/static/navmenu.css?v=3">
 </head>
@@ -20,6 +20,7 @@
       <a href="/#/scan" data-tab="scan" data-fold="8"><svg class="nm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg><span data-i18n="nav.scan">Scan</span></a>
       <a href="/#/products" data-tab="products" data-fold="6.5" data-i18n="nav.products">Products</a>
       <a href="/#/plants" data-tab="plants" data-fold="7" data-i18n="nav.plants">Who really makes it?</a>
+      <a href="/#/inspections" data-tab="inspections" data-fold="5.5" data-i18n="nav.inspections">Inspections</a>
       <a href="/#/brands" data-tab="brands" data-fold="6" data-i18n="nav.brands">Brands</a>
       <a href="/#/allergens" data-tab="allergens" data-fold="4" data-i18n="nav.allergens">Allergens</a>
       <a href="/static/map/index.html" data-tab="map" data-fold="3" data-i18n="nav.map">Map</a>
@@ -47,9 +48,12 @@
   <div id="sigma"></div>
 
   <section class="controls">
-    <div class="search">
-      <input id="q" list="names" type="search" placeholder="Search a brand or a plant code (FR 56.094.004)" data-i18n-attr="placeholder:galaxy.search_ph;aria-label:galaxy.search_ph" autocomplete="off">
-      <datalist id="names"></datalist>
+    <div class="srow">
+      <div class="search">
+        <input id="q" list="names" type="search" placeholder="Search a brand or a plant code (FR 56.094.004)" data-i18n-attr="placeholder:galaxy.search_ph;aria-label:galaxy.search_ph" autocomplete="off">
+        <datalist id="names"></datalist>
+      </div>
+      <button type="button" class="legend-btn" id="legendbtn" aria-expanded="false" aria-controls="legend"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span id="legendword">Legend</span></button>
     </div>
     <div class="chips" id="modes">
       <button data-mode="all" class="on" data-i18n="galaxy.m_all">Everything</button>
@@ -79,16 +83,17 @@
 
 <footer class="foot">
   <span class="relate" data-i18n="galaxy.powered_html">Powered by <b>Relate</b></span>
-  <span data-i18n="galaxy.data_html">Data: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL), product images CC BY-SA. Plant = EU health mark on the pack.</span>
-  <span class="credit" id="logocredit" data-i18n="galaxy.credit_html">Logos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> via <a href="https://www.wikidata.org/wiki/Property:P154" target="_blank" rel="noopener">Wikidata</a>. Trademarks belong to their owners.</span>
+  <button type="button" class="foot-more" id="footmore" aria-expanded="false" aria-controls="footx" data-i18n="footer.sources_h">Sources and licences</button>
+  <span class="footx" id="footx"><span data-i18n="galaxy.data_html">Data: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL), product images CC BY-SA. Plant = EU health mark on the pack.</span>
+  <span class="credit" id="logocredit" data-i18n="galaxy.credit_html">Logos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> via <a href="https://www.wikidata.org/wiki/Property:P154" target="_blank" rel="noopener">Wikidata</a>. Trademarks belong to their owners.</span></span>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/graphology@0.26.0/dist/graphology.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/graphology-library@0.8.0/dist/graphology-library.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sigma@3.0.2/dist/sigma.min.js"></script>
 <script src="../assets/logos/logos.js"></script>
-<script src="/static/i18n/i18n.js?v=24"></script>
-<script src="galaxy.js?v=5"></script>
+<script src="/static/i18n/i18n.js?v=27"></script>
+<script src="galaxy.js?v=6"></script>
 <script src="/static/navmenu.js?v=3"></script>
 </body>
 </html>

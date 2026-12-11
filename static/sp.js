@@ -756,18 +756,33 @@ function prodGrid(list, mode, showPlant, first, total){
 /* ---------- hero + Recall check list ---------- */
 /* the hero title is sized for the English line: longer translations step down a little */
 const heroFit = () => { const n = t('hero.title_html').replace(/<[^>]*>|&shy;/g, '').length; return n > 41 ? 'long xlong' : n > 38 ? 'long' : ''; };
+/* jury-1112: the first screen is two doors onto the same graph, both answering at once (no profile to pick, a judge
+   sees a computed result without a click). Left, for quality teams: the rings of one real recall, live (4157, the one
+   the Devpost text and gallery use). Right, in the shop: one real pack from the plant of that same recall, what a scan
+   gives (the plant, the other brands it packs for). The video moves below the doors. */
+const DOOR_RECALL = '4157', DOOR_PACK = '3560070502394';
 function hero(){
-  return `<section class="hero"><div class="hero-grid">
-    <div>
-      <div class="eyebrow"><i data-eb="hero.eyebrow"></i>${T('hero.eyebrow')}</div>
-      <h1 class="${heroFit()}">${T('hero.title_html')}</h1>
-      <p class="lead">${T('hero.lead_html')}</p>
-      <div class="ctas"><a class="btn primary" href="#/recall/17265">${T('hero.cta_recall')} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="btn" href="#/plants">${T('hero.cta_plants')}</a><a class="btn" href="#/explore/plant/FR-25-155-001">${T('hero.cta_walk')}</a></div>
-      <p class="hero-judges"><a href="/static/judges.html">${T('hero.judges')} →</a></p>
+  return `<section class="hero hero2">
+    <div class="h2-top">
+      <div><div class="eyebrow"><i data-eb="hero.eyebrow"></i>${T('hero.eyebrow')}</div>
+        <h1 class="${heroFit()}">${T('hero.title_html')}</h1></div>
+      <div class="h2-lead"><p class="lead">${T('hero.lead_html')}</p>
+        <p class="hero-judges"><a href="/static/judges.html">${T('hero.judges')} →</a></p></div>
     </div>
-    <div class="hero-art hero-video">
-      <video controls playsinline preload="metadata" poster="/static/media/same-plant-demo-poster.jpg" aria-label="${T('hero.video')}"><source src="/static/media/same-plant-demo-web.mp4" type="video/mp4"></video>
-    </div></div>
+    <div class="doors">
+      <article class="door door-pro" id="door-pro" aria-busy="true">
+        <div class="door-h"><div class="eyebrow"><i data-eb="door.pro_eb"></i>${T('door.pro_eb')}</div><h2 class="door-t">${T('door.pro_title')}</h2></div>
+        <div class="door-b"><div class="door-skel" aria-hidden="true"></div></div>
+        <div class="door-acts"><a class="btn primary" href="#/recall/${DOOR_RECALL}">${T('door.pro_cta')} ${ICON_ARROW}</a><a class="lnkbtn" href="#/assortment">${T('footer.pros')}</a></div>
+      </article>
+      <article class="door door-shop" id="door-shop" aria-busy="true">
+        <img class="door-mascot" src="/static/assets/whopakit-symbol.svg" alt="" width="104" height="128" decoding="async">
+        <div class="door-h"><div class="eyebrow"><i data-eb="scan.home_eyebrow"></i>${T('scan.home_eyebrow')}</div><h2 class="door-t">${T('scan.home_title')}</h2></div>
+        <div class="door-b"><div class="door-skel" aria-hidden="true"></div></div>
+        <div class="door-acts"><button type="button" class="btn primary" data-scan="camera">${ICON_SCAN}<span>${T('scan.cta')}</span></button>
+          <span class="door-alt"><button type="button" class="lnkbtn" data-scan="type">${T('scan.type')}</button><button type="button" class="lnkbtn" data-scan="photo">${T('scan.photo_short')}</button><button type="button" class="lnkbtn sb-install" data-install>${T('scan.install')}</button></span></div>
+      </article>
+    </div>
     <div class="counters" id="counters">
       <div class="counter"><b data-k="Product">${fmt(160710)}</b><span>${T('hero.c_products')}</span></div>
       <div class="counter"><b data-k="Plant">${fmt(18959)}</b><span>${T('hero.c_plants')}</span></div>
@@ -777,6 +792,55 @@ function hero(){
 }
 function fillCounters(){
   stats().then(c => { $$('#counters [data-k]').forEach(b => { b.dataset.count = c[b.dataset.k] || 0; }); countUp($('#counters')); }).catch(e => console.warn(e));
+}
+/* the demo video, below the doors */
+const homeVideo = () => `<section class="homevid"><div class="hv-tx"><div class="eyebrow"><i data-eb="door.video_eb"></i>${T('door.video_eb')}</div><h2>${T('door.video_h')}</h2></div>
+  <div class="hero-art hero-video"><video controls playsinline preload="metadata" poster="/static/media/same-plant-demo-poster.jpg?v=3" aria-label="${T('door.video_h')}"><source src="/static/media/same-plant-demo-web.mp4?v=3" type="video/mp4"></video></div></section>`;
+/* left door: the rings of the recall, a row per ring that holds products; the recall itself on top */
+async function doorPro(){
+  const box = document.querySelector('#door-pro .door-b');
+  if(!box) return;
+  let j = null, b = null;
+  try{ [j, b] = await Promise.all([ringsGet(DOOR_RECALL), recallBase(DOOR_RECALL)]); }catch(e){ j = null; }
+  if(!document.body.contains(box)) return;
+  const el = box.closest('.door'); el.setAttribute('aria-busy', 'false');
+  const rings = j && j.data ? algList(j.data.rings).slice().sort((a, c) => a.ring - c.ring) : [];
+  if(!rings.some(r => r.counts && r.counts.products)){ box.remove(); return; }
+  const r = b && b.data && b.data.recall, href = '#/recall/' + DOOR_RECALL;
+  const rec = r ? `<a class="door-rec" href="${href}"><span class="dr-img">${pimg(r.image)}</span><span class="dr-tx"><small>${noticeLine(r)}</small><b>${ntitle(r)}</b><i lang="${esc(noticeLang(r))}">${esc(cap(r.reason))}</i></span></a>` : '';
+  const rows = rings.filter(x => x.counts && x.counts.products).map(x => { const n = x.counts.products;
+    return `<li class="rg-k${x.ring}"><a href="${href}"><span class="rg-n">${x.ring}</span><span class="dw-name">${TR('rg.name_' + x.ring)}</span><span class="dw-n"><b data-count="${n}">${fmt(n)}</b> ${lbl(n, 'products')}</span>${ringForce(x.ring)}</a></li>`; }).join('');
+  const f1 = RING_FORCE[1], meas = f1 && f1.x ? `<p class="door-meas"><b>${T('door.pro_meas_b', {x: Math.round(f1.x)})}</b> ${T('door.pro_meas')}</p>` : '';
+  box.innerHTML = `${rec}<div class="door-rg"><figure class="door-fig">${ringsTarget(rings)}</figure><ol class="door-rows">${rows}</ol></div>${meas}`;
+  box.querySelectorAll('.rg-b').forEach(g => { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.addEventListener('click', () => { location.hash = href; }); });
+  countUp(box);
+}
+/* right door: one real pack, what a scan gives: the plant behind it and the other brands that plant packs for */
+async function doorShop(){
+  const box = document.querySelector('#door-shop .door-b');
+  if(!box) return;
+  let j = null;
+  try{ j = await api('/api/product/' + DOOR_PACK); }catch(e){ j = null; }
+  if(!document.body.contains(box)) return;
+  box.closest('.door').setAttribute('aria-busy', 'false');
+  const d = j && j.data, p = d && d.product, pl = d && algList(d.plants)[0];
+  if(!p || !pl){ box.remove(); return; }
+  /* the other brands: not the pack's own brand nor its variants (Carrefour: CMI, Groupe Carrefour), not the plant's own name */
+  const own = new Set(algList(p.brands).map(x => brandKey(x))), plw = [...String(pl.name || '').toLowerCase().split(/\s+/), ...algList(p.brands).flatMap(x => String(x).toLowerCase().split(/\s+/))].filter(w => w.length > 3);
+  const seen = new Set(), brands = [];
+  algList(d.sisters).forEach(s => algList(s.brands).forEach(x => { const k = brandKey(x), lx = String(x).toLowerCase();
+    if(!k || own.has(k) || seen.has(k) || NOBRAND.test(String(x).trim()) || plw.some(w => lx.includes(w)) || /^groupe\s/i.test(x)) return; seen.add(k); brands.push(x); }));
+  const shown = brands.slice(0, 6), more = Math.max(0, (Number(pl.families) || 0) - shown.length - own.size);
+  box.innerHTML = `<a class="door-pack" href="#/product/${DOOR_PACK}"><span class="dp-img">${pimg(p.image)}</span>
+      <span class="dp-tx"><small>${T('door.shop_ex')}</small><b>${esc(cap(p.name))}</b><span class="chips">${algList(p.brands).slice(0, 1).map(x => chip(x)).join('')}</span></span></a>
+    <div class="dp-plant">${picon('sm')}<span><small>${T('product.made_eyebrow')}</small>${plantName(pl.code, pl.name, pl.town, {href: '#/plant/' + encodeURIComponent(pl.code)})}</span></div>
+    <div class="dp-sis"><small>${T('door.shop_packs')}</small><div class="chips">${shown.map(x => chip(x)).join('')}${more ? `<span class="chip dp-more">${T('door.more_fam', {n: more})}</span>` : ''}</div></div>
+    ${pl.recalls ? `<p class="dp-rec"><b>${cnt(pl.recalls, 'recalls')}</b> ${T('door.at_plant')}</p>` : ''}`;
+  /* the same count as the plant page: its notices by oval mark and by barcode (the product answer counts the first only) */
+  if(pl.recalls) api('/api/plant/' + encodeURIComponent(pl.code) + '?lang=' + encodeURIComponent(I.lang())).then(pj => {
+    const n = Math.max(Number(pl.recalls) || 0, algList(pj && pj.data && pj.data.recalls).length), b = box.querySelector('.dp-rec b');
+    if(b && n > Number(pl.recalls)) b.innerHTML = cnt(n, 'recalls');
+  }).catch(() => {});
 }
 function rcard(r){
   return `<a class="card rcard" href="#/recall/${encodeURIComponent(r.id)}">
@@ -843,7 +907,7 @@ async function viewRecalls(qs){
         <div class="stats3"><div class="mini pink"><b>${fmt(feat.siblings)}</b><span>${lbl(feat.siblings,'sisters')}</span></div><div class="mini"><b>${fmt(feat.families)}</b><span>${lbl(feat.families,'families')}</span></div><div class="mini"><b>${fmt(feat.countries)}</b><span>${lbl(feat.countries,'countries')}</span></div></div>
       </div></a>` : '';
   const SHOW = 3;
-  view.innerHTML = wrap(`${scanBand()}${hero()}
+  view.innerHTML = wrap(`${hero()}${homeVideo()}
     <div class="shead"><div><div class="eyebrow"><i data-eb="recalls.eyebrow"></i>${T('recalls.eyebrow')}</div><h2>${T('recalls.title')}</h2>
       <p>${T('recalls.intro')}</p></div></div>
     ${caution(T('caution.list_strong'), T('caution.list_rest'))}
@@ -855,6 +919,7 @@ async function viewRecalls(qs){
     <div id="bthome"></div>
     ${mcpSection()}`);
   fillCounters();
+  doorPro(); doorShop();
   wireMcp();
   backtest().then(bj => { const el = document.getElementById('bthome'); if(el && bj){ try{ el.innerHTML = btSection(bj); countIn(el); }catch(e){ console.warn(e); } } });
   const b = $('#rmore'); if(b) b.addEventListener('click', () => { $('#rgrid').innerHTML = rest.map(rcard).join(''); b.parentNode.remove(); });
@@ -929,7 +994,7 @@ function sisOf(d, c, f){
   if(!c.v2) return null;
   const days = d.siblings.filter(s => s._st === 'later' && s._days != null).map(s => s._days);
   const w90 = days.filter(x => x <= 90), rest = days.filter(x => x > 90);
-  return {total: c.total, check: c.check, later: c.later, within: w90.length, wmax: w90.length ? Math.max(...w90) : null,
+  return {total: c.total, shown: c.shown, check: c.check, later: c.later, within: w90.length, wmax: w90.length ? Math.max(...w90) : null,
     rest: Math.max(0, c.later - w90.length), rknown: rest.length, rmin: rest.length ? Math.min(...rest) : null, rmax: rest.length ? Math.max(...rest) : null,
     asof: f.asof, country: f.country, plants: d.plants.map(p => p.code)};
 }
@@ -978,7 +1043,7 @@ function renderRecallDyn(box, j, f, id, prev, actx){
   const netSub = capped ? T('recall.net_sub_capped', {n: c.shown, products: I.raw(cnt(c.total,'products')), families: I.raw(cnt(nf,'families'))})
                         : T('recall.net_sub', {products: I.raw(cnt(c.shown,'products')), families: I.raw(cnt(nf,'families'))});
   const listN = !c.v2 ? `<span class="n">${fmt(c.shown)}${c.shown >= 200 ? '+' : ''}</span>`
-    : capped ? `<span class="n cap">${T('recall.list_count', {sisters: I.raw(cnt(c.total,'sisters')), n: c.shown})}</span>` : `<span class="n">${fmt(c.total)}</span>`;
+    : capped ? `<span class="n cap" data-sisl>${T('recall.list_count', {sisters: I.raw(cnt(c.total,'sisters')), n: c.shown})}</span>` : `<span class="n" data-sisl>${fmt(c.total)}</span>`;
   const legend = LEG.recall + LEG.plant + (c.v2 ? LEG.before + LEG.later : LEG.red) + LEG.check + LEG.retail + LEG.big + LEG.country;
   const others = d.other_notices || [];
   /* fix-rappel (11/12): the answer first. No big cards nor story line (the rings lede says it, with the list's figures),
@@ -1272,6 +1337,18 @@ const rgRound = n => n < 1000 ? fmt(n) : TR('rg.about', {n: Math.round(n / (n < 
    number; a short line says why ring 1 counts more (the packer code of the same site). "Recalled later" is split at
    90 days, the window of the backtest: only a sister recalled within 90 days earns "on the check list on day one" */
 const daysTxt = (a, b) => a === b ? cnt(b, 'days') : TR('rg.range', {a, b: I.raw(cnt(b, 'days'))});
+/* jury-1112: ring 1 counts more than the list when it also follows the packer code of the same site (recall 4157:
+   247 = 201 under the oval mark + 46 under EMB 72331A). Every judge read "201" next to "247" as an inconsistency, so
+   when the gap is the same site the big figure, the plant line and the list header take ring 1's figure, and the
+   201 is named for what it is: the products under the oval mark. site false = plants reached through a recalled product */
+function siteGap(rings, S){
+  if(!S || S.total == null || S.country) return null;
+  const r1 = rings.find(r => r.ring === 1), n1 = ((r1 || {}).counts || {}).products || 0;
+  if(n1 <= S.total) return null;
+  const extra = algList(r1.plants_named).filter(cd => !S.plants.includes(cd));
+  const site = !!(extra.length && extra.every(cd => S.plants.some(p => ovSite(p) === ovSite(cd))));
+  return {site, r: n1, n: S.total, m: n1 - S.total, own: r1.own_recalls || {}};
+}
 function ringsLede(rings, sis){
   const byK = k => rings.find(r => r.ring === k), n = k => ((byK(k) || {}).counts || {}).products || 0;
   const first = [1, 2, 3].find(k => n(k) > 0);
@@ -1280,16 +1357,15 @@ function ringsLede(rings, sis){
   const then = [1, 2, 3].filter(k => k > first && n(k) > 0).map(k => TR('rg.then_' + k, {n: I.raw(`<b>${rgRound(n(k))}</b>`)}));
   const list = then.length > 1 ? then.slice(0, -1).join(', ') + TR('rg.and') + then[then.length - 1] : then[0];
   const S = first === 1 && sis && sis.total != null ? sis : null;
-  const big = S ? S.total : n(first);
+  const G = S ? siteGap(rings, S) : null, onSite = !!(G && G.site);
+  const big = S ? (onSite ? G.r : S.total) : n(first);
   let sub = '', gap = '', lat = '';
   if(S){
-    sub = S.check >= S.total ? TR('rg.none_yet') : TP(S.asof ? 'rg.not_by' : 'rg.not_yet', {n: S.check, date: I.date(S.asof)});
+    /* on the same site, "not recalled yet" counts ring 1: its products minus those with their own recall (never fewer than the list says) */
+    const tot = onSite ? G.r : S.total, rec = onSite ? Math.max((G.own.before || 0) + (G.own.later || 0), S.total - S.check) : S.total - S.check, chk = tot - rec;
+    sub = chk >= tot ? TR('rg.none_yet') : TP(S.asof ? 'rg.not_by' : 'rg.not_yet', {n: chk, date: I.date(S.asof)});
     /* ring 1 also follows the packer code of the same site (or the plant of a recalled product): say where the gap comes from */
-    if(!S.country && n(1) > S.total){
-      const extra = algList((byK(1) || {}).plants_named).filter(cd => !S.plants.includes(cd));
-      const site = extra.length && extra.every(cd => S.plants.some(p => ovSite(p) === ovSite(cd)));
-      gap = TR(site ? 'rg.gap' : 'rg.gap_other', {r: n(1), n: S.total, m: n(1) - S.total});
-    }
+    if(G) gap = TR(G.site ? 'rg.gap' : 'rg.gap_other', {r: G.r, n: G.n, m: G.m});
     const later = x => x != null ? TR('rg.later_by', {d: I.raw(x)}) : '';
     if(S.within) lat += `<p class="rg-later">${TP('rg.later90', {n: S.within, d: I.raw(cnt(S.wmax, 'days'))})} <span>${TP('rg.dayone', {n: S.within})}</span></p>`;
     if(S.rest) lat += `<p class="rg-since">${TP(S.within ? 'rg.since_more' : 'rg.since', {n: S.rest, later: I.raw(later(S.rknown === S.rest ? daysTxt(S.rmin, S.rmax) : null))})}</p>`;
@@ -1301,15 +1377,26 @@ function ringsLede(rings, sis){
   return `<div class="rg-lede rg-k${first}">
     <p class="rg-big"><b data-count="${big}">${fmt(big)}</b><span>${S ? TP('rg.big_sis', {n: big}) : TP(first === 3 ? 'rg.big_ctx' : 'rg.big', {n: big})}</span></p>
     ${sub ? `<p class="rg-sub">${sub}</p>` : ''}
+    ${gap && onSite ? `<p class="rg-gap rg-gap-top">${gap}</p>` : ''}
     <p class="rg-why">${TR('rg.why_' + first)} ${ringForce(first)}</p>
-    ${gap ? `<p class="rg-gap">${gap}</p>` : ''}
+    ${gap && !onSite ? `<p class="rg-gap">${gap}</p>` : ''}
     ${lat}
     ${then.length ? `<p class="rg-then">${TR('rg.then', {list: I.raw(list)})}</p>` : ''}
     ${warn}
   </div>`;
 }
 /* the recall answer arrived (or changed with a filter) after the rings: redraw the lede with the list's figures */
+/* jury-1112: the plant line of the header and the list header follow the big figure when ring 1 is the same site */
+function siteGapSync(id){
+  const L = ringsLast[id], S = recallSis[id], G = L && S ? siteGap(L.rings, S) : null, on = !!(G && G.site);
+  const h = document.querySelector('[data-sisn]'), l = document.querySelector('[data-sisl]');
+  if(h){ if(h.dataset.orig == null) h.dataset.orig = h.innerHTML; h.innerHTML = on ? cnt(G.r, 'sisters') : h.dataset.orig; }
+  if(l){ if(l.dataset.orig == null) l.dataset.orig = l.innerHTML;
+    const oval = on ? T('recall.list_oval', {n: G.n}) : '';
+    l.innerHTML = !on ? l.dataset.orig : S.shown < S.total ? T('recall.list_count', {sisters: I.raw(oval), n: S.shown}) : oval; }
+}
 function ringsLedeSync(id){
+  siteGapSync(id);
   const L = ringsLast[id], el = document.querySelector('#rings .rg-lede');
   if(!L || !el) return;
   const k = JSON.stringify(recallSis[id] || null);
@@ -1393,6 +1480,7 @@ async function ringsShow(id, d, f){
   const lede = m.querySelector('.rg-lede');
   if(lede) lede.dataset.sis = JSON.stringify(recallSis[id] || null);
   countUp(lede);
+  siteGapSync(id);
   keep.forEach(k => { const dt = typeof k === 'string' ? document.getElementById(k) : (k[0] && document.getElementById(k[0]) || {querySelector(){ return null; }}).querySelector('details.' + k[1]); if(dt) dt.open = true; });
   /* a band of the target opens its ring */
   box.querySelectorAll('.rg-b').forEach(g => {
@@ -1557,7 +1645,7 @@ async function viewRecall(id, qs){
           <dt>${T('recall.reason')}</dt><dd lang="${nl}">${esc(cap(r.reason))}</dd>
           ${r.risk && !sameTxt(r.reason, r.risk) ? `<dt>${T('recall.risk')}</dt><dd lang="${nl}">${esc(cap(r.risk))}</dd>` : ''}
           ${fams.length ? `<dt>${T('recall.names_brand')}</dt><dd class="rh-brands">${fams.map(rhBrand).join('')}</dd>` : ''}
-          <dt>${T('recall.plant')}</dt><dd class="rh-plants">${d.plants.length ? d.plants.map(p => `<div class="rh-plant">${picon('sm')}<div class="pmeta">${plantName(p.code, p.name, p.town, {href: '#/plant/'+encodeURIComponent(p.code), cls: 'lg'})}<span class="pcnt">${sisOne ? cnt(d.sibling_totals.total, 'sisters') : cnt(p.products,'products')} · ${cnt(sisOne ? sibFamCount(d.siblings) : p.families,'families')} · ${cnt(p.countries,'countries')}</span></div></div>`).join('') : r.health_mark ? `<span class="mono">${esc(r.health_mark)}</span>` : `<span class="nohm">${T('recall.no_plant_named')}</span>`}</dd>
+          <dt>${T('recall.plant')}</dt><dd class="rh-plants">${d.plants.length ? d.plants.map(p => `<div class="rh-plant">${picon('sm')}<div class="pmeta">${plantName(p.code, p.name, p.town, {href: '#/plant/'+encodeURIComponent(p.code), cls: 'lg'})}<span class="pcnt">${sisOne ? `<span data-sisn>${cnt(d.sibling_totals.total, 'sisters')}</span>` : cnt(p.products,'products')} · ${cnt(sisOne ? sibFamCount(d.siblings) : p.families,'families')} · ${cnt(p.countries,'countries')}</span>${/^FR-/.test(p.code) ? `<span class="insp-slot" data-insp="${esc(p.code)}" hidden></span>` : ''}</div></div>`).join('') : r.health_mark ? `<span class="mono">${esc(r.health_mark)}</span>` : `<span class="nohm">${T('recall.no_plant_named')}</span>`}</dd>
           ${r.distributors ? `<dt>${T('recall.sold_by')}</dt><dd>${esc(cap(r.distributors))}</dd>` : ''}
           ${r.link ? `<dt>${T('recall.link')}</dt><dd><span class="rls">${rhLinks(r.link)}</span></dd>` : ''}
         </dl>
@@ -1789,13 +1877,13 @@ async function viewPlant(code){
   view.innerHTML = wrap(`<a class="back" href="#/plants">← ${T('plant.back')}</a>
     <div class="phead plhead"><div class="ovrow">${picon('lg')}</div><div class="k"><div class="eyebrow"><i></i>${kind} · ${flag(p.country)}${esc(country(p.country))} · <a href="/static/map/index.html#${encodeURIComponent(p.code)}">${T('plant.see_map')}</a></div>
       <h1 class="pl-name">${plantName(p.code, p.name, p.town, {nocode: true})}</h1>
-      <div class="pl-sub">${oval(p.code, 'mini')}<span>${T('plant.title', {families: I.raw(cnt(p.families,'families')), countries: I.raw(cnt(p.countries,'countries'))})}</span></div></div></div>
+      <div class="pl-sub">${oval(p.code, 'mini')}<span>${T('plant.title', {families: I.raw(cnt(p.families,'families')), countries: I.raw(cnt(p.countries,'countries'))})}</span></div>${p.country === 'FR' ? `<div class="insp-slot" data-insp="${esc(p.code)}" hidden></div>` : ''}</div></div>
     <div class="card kpis">
       <div class="kpi pink"><b data-count="${p.families}">${fmt(p.families)}</b><span>${lbl(p.families,'families')}</span></div>
       <div class="kpi"><b data-count="${p.brands}">${fmt(p.brands)}</b><span>${lbl(p.brands,'brands')}</span></div>
       <div class="kpi teal"><b data-count="${p.countries}">${fmt(p.countries)}</b><span>${lbl(p.countries,'countries')}</span></div>
       <div class="kpi blue"><b data-count="${p.products}">${fmt(p.products)}</b><span>${lbl(p.products,'products')}</span></div>
-      <div class="kpi ${p.recalls ? 'red' : ''}"><b data-count="${p.recalls}">${fmt(p.recalls)}</b><span>${lbl(p.recalls,'recalls')}</span></div>
+      ${(() => { const nr = Math.max(Number(p.recalls) || 0, d.recalls.length); return `<div class="kpi ${nr ? 'red' : ''}"><b data-count="${nr}">${fmt(nr)}</b><span>${lbl(nr,'recalls')}</span></div>`; })()}
     </div>
     <div class="split">
       ${netCard(T('plant.net_title'), T('plant.net_sub'), LEG.plant + LEG.retail + LEG.big + LEG.other + LEG.country)}
@@ -1810,6 +1898,143 @@ async function viewPlant(code){
     ${terminal(j.queries)}`);
   countUp(view);
   buildGraph($('#graph'), [{id:'p:'+p.code, label:plantLabel(p.code, p.name), kind:'plant', level:4}], famCounts, links, [], {imgs, keys: fkeys});
+}
+
+/* ---------- Inspections (#/inspections): official food safety inspection results (Alim'confiance, French Ministry of
+   Agriculture, DGAL, Licence Ouverte) next to each French plant's recalls. Joined by approval number: the record's
+   72331001 is the oval mark FR 72.331.001 CE. Precomputed into /static/data/inspections.json by scripts/inspections_build.py
+   (the API is not used). Names come from the official list of approved plants only, never from the inspection file. ---------- */
+const INSP_URL = '/static/data/inspections.json?v=2';
+const INSP_EX = 'FR-72-331-001';   /* BAHIER, the plant of recall 4157 (DOOR_RECALL) */
+const GRADE_KEY = {1: 'very_satisfactory', 2: 'satisfactory', 3: 'to_improve', 4: 'urgent'};
+let INSP = null, INSP_P = null;
+const inspLoad = () => INSP ? Promise.resolve(INSP) : (INSP_P || (INSP_P = fetch(INSP_URL)
+  .then(r => { if(!r.ok) throw new Error('inspections ' + r.status); return r.json(); })
+  .then(j => (INSP = j)).catch(e => { INSP_P = null; throw e; })));
+/* a grade: four bars (four for "very satisfactory", one for "urgent corrections"), the official words, the date */
+const gradeChip = (g, d, o) => {
+  o = o || {};
+  if(!g) return `<span class="ig ig-0">${T('insp.none')}</span>`;
+  return `<span class="ig ig-${g}${o.cls ? ' ' + o.cls : ''}" title="${T('insp.grade_title')}"><span class="ig-b" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i${i <= 5 - g ? ' class="on"' : ''}></i>`).join('')}</span><span class="ig-t">${T('insp.g.' + GRADE_KEY[g])}</span>${d ? `<span class="ig-d">${fdate(d)}</span>` : ''}</span>`;
+};
+/* plant page and recall page: the plant's last inspection result, when one was published in the last 12 months */
+function inspFill(){
+  const els = Array.from(document.querySelectorAll('[data-insp]:not([data-insp-done])'));
+  if(!els.length) return;
+  els.forEach(el => { el.dataset.inspDone = '1'; });
+  inspLoad().then(d => els.forEach(el => {
+    const r = d.plants[el.dataset.insp]; if(!r || !r.grade || !el.isConnected) return;
+    const last = r.insp[r.insp.length - 1];
+    el.innerHTML = `<a class="ig-link" href="#/inspections">${gradeChip(r.grade, last.d)}<span class="ig-src">${T('insp.badge_src')}</span></a>`;
+    el.hidden = false;
+  })).catch(() => {});
+}
+const inspNorm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const inspRow = (r, o) => {
+  o = o || {};
+  const last = r.insp ? r.insp[r.insp.length - 1] : null;
+  const lr = r.last_recall;
+  return `<div class="iw-row${r.grade ? '' : ' iw-noinsp'}">
+    ${o.date && lr ? `<a class="iw-date" href="#/recall/${encodeURIComponent(lr.id)}" title="${T('insp.open_recall')}">${fdate(lr.date)}</a>` : ''}
+    <a class="iw-plant" href="#/plant/${encodeURIComponent(r.code)}">${picon('xs')}${plantName(r.code, r.name, r.town, {cls: 'sm'})}</a>
+    <span class="iw-n iw-rec"><b>${fmt(r.recalls)}</b> ${esc(t('lbl.recalls', {n: Number(r.recalls) || 0}))}</span>
+    <span class="iw-n"><b>${fmt(r.products)}</b> ${esc(t('lbl.products', {n: Number(r.products) || 0}))}</span>
+    <span class="iw-g">${gradeChip(r.grade, last && last.d)}</span></div>`;
+};
+async function viewInspections(seq){
+  setTab('inspections');
+  loading(t('insp.loading'));
+  let d;
+  try{ d = await inspLoad(); }catch(e){ console.warn(e); view.innerHTML = wrap(`<div class="empty">${T('insp.no_data')}</div>`); return; }
+  if(seq !== routeSeq) return;
+  document.title = t('insp.doc_title');
+  const s = d.stats, m = d.meta, ex = d.plants[INSP_EX];
+  const pctOf = (a, b) => I.num(b ? a / b : 0, {style: 'percent', maximumFractionDigits: 0});
+  /* 1. the hero: what is joined, three numbers, the example plant */
+  const exCard = ex ? `<aside class="ih-ex">
+      <div class="ih-ex-k">${T('insp.ex_eb')}</div>
+      <a class="ih-ex-p" href="#/plant/${encodeURIComponent(ex.code)}">${picon('sm')}${plantName(ex.code, ex.name, ex.town, {cls: 'lg'})}</a>
+      <div class="ih-ex-rows">
+        <div class="ih-ex-r rec"><b data-count="${ex.recalls}">${fmt(ex.recalls)}</b><span>${T('insp.ex_recalls', {n: ex.recalls})}</span></div>
+        <div class="ih-ex-r"><b data-count="${ex.products}">${fmt(ex.products)}</b><span>${T('insp.ex_products', {f: ex.families})}</span></div>
+        <div class="ih-ex-r grade"><span class="ih-ex-gl">${T('insp.ex_insp', {n: ex.insp.length})}</span>${ex.insp.slice().reverse().map(i => gradeChip(i.g, i.d)).join('')}</div>
+      </div>
+      <p class="ih-ex-note">${T('insp.ex_note', {n: fmt(ex.recalls), y: String(ex.first_recall || '').slice(0, 4)})}</p>
+      <a class="lnkbtn" href="#/recall/${encodeURIComponent(DOOR_RECALL)}">${T('insp.ex_open')} →</a></aside>` : '';
+  const hero = `<section class="ih">
+    <div class="ih-txt">
+      <div class="eyebrow"><i data-eb="insp.eyebrow"></i>${T('insp.eyebrow')}</div>
+      <h1>${T('insp.title')}</h1>
+      <p class="ih-lead">${T('insp.lead')}</p>
+      <div class="ih-join" aria-label="${T('insp.join_aria')}"><span class="ih-join-a">${oval(INSP_EX)}<small>${T('insp.join_pack')}</small></span><span class="ih-join-eq" aria-hidden="true">=</span><span class="ih-join-b"><code>72331001</code><small>${T('insp.join_record')}</small></span></div>
+      <p class="ih-kpis"><span><b data-count="${s.inspected}">${fmt(s.inspected)}</b> ${T('insp.kpi_inspected', {n: s.plants_fr})}</span><span><b data-count="${s.inspections}">${fmt(s.inspections)}</b> ${T('insp.kpi_inspections')}</span><span><b data-count="${s.watch}">${fmt(s.watch)}</b> ${T('insp.kpi_watch')}</span></p>
+    </div>${exCard}</section>`;
+  /* 2. two signals: share of plants with a recall on record, by lowest grade over the 12 months */
+  const bg = s.by_grade.filter(g => g.plants);
+  const big = bg.filter(g => g.plants >= 20), small = bg.filter(g => g.plants < 20);
+  const maxShare = Math.max(0.01, ...big.map(g => g.with_recall / g.plants));
+  const sig = `<section class="isec card">
+    <div class="eyebrow"><i data-eb="insp.sig_eb"></i>${T('insp.sig_eb')}</div>
+    <h2>${T('insp.sig_h')}</h2><p class="isec-sub">${T('insp.sig_sub')}</p>
+    <div class="isig">${big.map(g => { const sh = g.with_recall / g.plants; return `<div class="isig-r">
+      <span class="isig-l">${gradeChip(g.code)}</span>
+      <span class="isig-track"><i class="ig-fill-${g.code}" style="width:${(100 * sh / maxShare * 0.92).toFixed(1)}%"></i></span>
+      <span class="isig-v"><b>${pctOf(g.with_recall, g.plants)}</b><small>${T('insp.sig_row', {a: fmt(g.with_recall), b: fmt(g.plants)})}</small></span></div>`; }).join('')}
+    ${small.map(g => `<p class="isig-few">${gradeChip(g.code)} ${T('insp.sig_few', {a: fmt(g.with_recall), b: fmt(g.plants)})}</p>`).join('')}</div>
+    <p class="isec-note">${T('insp.sig_note')}</p></section>`;
+  /* 3. where to look first: plants recalled in the last 90 days, last recall first */
+  const W = d.watch, nNo = W.filter(r => !r.grade).length;
+  const watch = `<section class="isec card" id="insp-watch">
+    <div class="eyebrow"><i data-eb="insp.watch_eb"></i>${T('insp.watch_eb')}</div>
+    <h2>${T('insp.watch_h', {n: fmt(W.length), since: I.date(m.recent_since)})}</h2>
+    <p class="isec-sub">${T('insp.watch_sub_html')} <a href="#/cascades">${T('insp.watch_how')} →</a></p>
+    <div class="ifil" role="group" aria-label="${T('insp.filter_aria')}">
+      <button type="button" class="on" data-wf="all">${T('insp.f_all')} <small>${fmt(W.length)}</small></button>
+      <button type="button" data-wf="none">${T('insp.f_none')} <small>${fmt(nNo)}</small></button>
+      <button type="button" data-wf="insp">${T('insp.f_insp')} <small>${fmt(W.length - nNo)}</small></button></div>
+    <div class="iw-head" aria-hidden="true"><span>${T('insp.col_recall')}</span><span>${T('insp.col_plant')}</span><span>${T('insp.col_recalls')}</span><span>${T('insp.col_products')}</span><span>${T('insp.col_grade')}</span></div>
+    <div class="iw-list" data-wlist></div><p class="imore-w"><button type="button" class="imore" data-wmore hidden></button></p></section>`;
+  /* 4. every inspected plant, searchable */
+  const ALL = Object.values(d.plants).sort((a, b) => (b.recalls - a.recalls) || (b.products - a.products));
+  const allSec = `<section class="isec card" id="insp-all">
+    <div class="eyebrow"><i data-eb="insp.all_eb"></i>${T('insp.all_eb')}</div>
+    <h2>${T('insp.all_h', {n: fmt(ALL.length)})}</h2>
+    <div class="ifind"><input type="search" data-afind placeholder="${T('insp.search_ph')}" aria-label="${T('insp.search_ph')}">
+      <div class="ifil" role="group" aria-label="${T('insp.filter_aria')}"><button type="button" class="on" data-ag="0">${T('insp.f_all')}</button>${[1, 2, 3, 4].map(g => `<button type="button" data-ag="${g}">${T('insp.g.' + GRADE_KEY[g])}</button>`).join('')}</div></div>
+    <div class="iw-head iw-head-all" aria-hidden="true"><span>${T('insp.col_plant')}</span><span>${T('insp.col_recalls')}</span><span>${T('insp.col_products')}</span><span>${T('insp.col_grade')}</span></div>
+    <div class="iw-list iw-all" data-alist></div><p class="imore-w"><button type="button" class="imore" data-amore hidden></button></p></section>`;
+  /* 5. source and method */
+  const how = `<details class="isec card ihow"><summary>${T('insp.how_h')}</summary><div class="ihow-b">${T('insp.how_html', {from: I.date(m.window[0]), to: I.date(m.window[1]), fetched: I.date(m.fetched), matched: fmt(s.inspected), plants: fmt(s.plants_fr), until: I.date(m.recalls_until)})}
+    <p><a href="${esc(m.url)}" target="_blank" rel="noopener">${T('insp.how_src')} ↗</a></p></div></details>`;
+  view.innerHTML = wrap(`<div class="insp">${hero}${sig}${watch}${allSec}${how}</div>`);
+  countUp(view);
+  /* filters of the watch list */
+  const wl = view.querySelector('[data-wlist]'), wmore = view.querySelector('[data-wmore]');
+  let wf = 'all', wall = false;
+  const wdraw = () => {
+    const rows = W.filter(r => wf === 'all' || (wf === 'none' ? !r.grade : !!r.grade)), cut = wall ? rows.length : 15;
+    wl.innerHTML = rows.slice(0, cut).map(r => inspRow(r, {date: true})).join('');
+    wmore.hidden = rows.length <= cut; if(rows.length > cut) wmore.textContent = t('insp.more_all', {n: fmt(rows.length)});
+  };
+  view.querySelectorAll('[data-wf]').forEach(b => b.addEventListener('click', () => {
+    view.querySelectorAll('[data-wf]').forEach(x => x.classList.toggle('on', x === b)); wf = b.dataset.wf; wdraw(); }));
+  wmore.addEventListener('click', () => { wall = true; wdraw(); });
+  wdraw();
+  /* search and grade filter of all inspected plants, 25 at a time */
+  const al = view.querySelector('[data-alist]'), more = view.querySelector('[data-amore]'), fin = view.querySelector('[data-afind]');
+  const IDX = ALL.map(r => inspNorm([r.name, r.town, r.code, r.code.replace(/[^0-9A-Z]/g, ''), r.code.replace(/-/g, '.')].join(' ')));
+  let grade = 0, shown = 25, rows = ALL;
+  const draw = () => {
+    const q = inspNorm(fin.value);
+    rows = ALL.filter((r, i) => (!grade || r.grade === grade) && (!q || IDX[i].includes(q)));
+    al.innerHTML = rows.length ? rows.slice(0, shown).map(r => inspRow(r)).join('') : `<div class="empty">${T('insp.empty')}</div>`;
+    const left = rows.length - shown; more.hidden = left <= 0; if(left > 0) more.textContent = t('insp.more', {n: fmt(Math.min(25, left)), total: fmt(rows.length)});
+  };
+  fin.addEventListener('input', () => { shown = 25; draw(); });
+  view.querySelectorAll('[data-ag]').forEach(b => b.addEventListener('click', () => {
+    view.querySelectorAll('[data-ag]').forEach(x => x.classList.toggle('on', x === b)); grade = Number(b.dataset.ag) || 0; shown = 25; draw(); }));
+  more.addEventListener('click', () => { shown += 25; draw(); });
+  draw();
 }
 
 /* ---------- Cascades ---------- */
@@ -2912,6 +3137,7 @@ async function route(){
     if(h.startsWith('recall/')) return await viewRecall(h.slice(7), qs);
     if(h.startsWith('why/')){ const [rid, code] = h.slice(4).split('/'); return await viewWhy(rid, code || ''); }
     if(h.startsWith('search/')) return await viewSearch(h.slice(7));
+    if(h === 'inspections') return await viewInspections(seq);
     if(h.startsWith('plants')) return await viewPlants();
     if(h.startsWith('cascades')) return await viewCascades();
     if(h.startsWith('cascade/')){ const [c, st] = h.slice(8).split('/'); return await viewCascade(c, st || ''); }
@@ -2919,7 +3145,7 @@ async function route(){
   }catch(e){
     console.error(e);
     view.innerHTML = wrap(`<div class="empty">${T('app.error', {msg: e.message})}</div>`);
-  }finally{ exploreBtn(seq); }
+  }finally{ exploreBtn(seq); if(seq === routeSeq) inspFill(); }
 }
 $('#searchform').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value.trim(); if(q.length > 1) location.hash = '#/search/'+encodeURIComponent(q); });
 window.addEventListener('hashchange', () => { stopPlay(); window.scrollTo(0,0); route(); });

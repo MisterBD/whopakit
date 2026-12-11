@@ -1,0 +1,113 @@
+/* Whopakit: the Inspections page (#/inspections, viewInspections in sp.js) and the inspection badge on plant and recall
+   pages. Palette of theme.css. Grades: four bars, the official words. 1 very satisfactory (green ink), 2 satisfactory
+   (sage), 3 to improve (ochre ink, never ochre text on light), 4 urgent corrections (terracotta ink). */
+.insp{padding:26px 0 44px;display:flex;flex-direction:column;gap:22px}
+
+/* ---------- grade chip ---------- */
+.ig{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid var(--sp-border);background:#fff;font:700 13px/1.2 var(--sans);color:var(--sp-text);white-space:nowrap}
+.ig-b{display:inline-flex;align-items:flex-end;gap:2px;height:13px}
+.ig-b i{display:block;width:4px;border-radius:2px;background:var(--sp-border-2)}
+.ig-b i:nth-child(1){height:5px}.ig-b i:nth-child(2){height:8px}.ig-b i:nth-child(3){height:10.5px}.ig-b i:nth-child(4){height:13px}
+.ig-1 .ig-b i.on{background:var(--sp-plant-ink)} .ig-1{border-color:#C9D8C4}
+.ig-2 .ig-b i.on{background:var(--sp-plant)} .ig-2{border-color:#D3DECD}
+.ig-3 .ig-b i.on{background:var(--sp-own)} .ig-3{border-color:#EBD3AE;color:var(--sp-own-ink)}
+.ig-4 .ig-b i.on{background:var(--sp-recall)} .ig-4{border-color:#E8C2B6;color:var(--sp-recall-ink)}
+.ig-0{border-style:dashed;color:var(--sp-text-2);font-weight:600}
+.ig-d{font-weight:600;color:var(--sp-text-2);font-size:12px}
+.ig-d::before{content:"\00B7";margin-right:6px;color:var(--sp-border-2)}
+.insp-slot{display:flex;margin-top:8px}
+.insp-slot[hidden]{display:none}
+.ig-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.ig-link:hover .ig{border-color:var(--sp-plant-ink)}
+.ig-src{font-size:12px;color:var(--sp-text-2)}
+.rh-plant .insp-slot{margin-top:6px}
+
+/* ---------- hero ---------- */
+.ih{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:30px;align-items:center;background:#F3F7F1;border:1px solid #E1EBDD;border-radius:22px;padding:36px 38px}
+.ih h1{font:800 clamp(32px,3.6vw,50px)/1.04 var(--display);letter-spacing:-.022em;margin:14px 0 14px;color:var(--sp-text)}
+.ih-lead{margin:0;font-size:17px;line-height:1.58;color:#3B4840;max-width:600px}
+.ih-join{display:flex;align-items:center;gap:14px;margin:22px 0 0;flex-wrap:wrap}
+.ih-join-a,.ih-join-b{display:inline-flex;flex-direction:column;align-items:flex-start;gap:5px}
+.ih-join small{font:700 11.5px/1.25 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--sp-text-2);max-width:170px}
+.ih-join code{font:700 17px/1 var(--mono);background:#fff;border:1px solid var(--sp-border);border-radius:8px;padding:8px 10px;color:var(--sp-text)}
+.ih-join-eq{font:800 26px/1 var(--display);color:var(--sp-plant-ink);margin-top:-14px}
+.ih-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px;margin:26px 0 0;font-size:14px;line-height:1.4;color:var(--sp-text-2)}
+.ih-kpis b{display:block;font:800 30px/1.05 var(--display);color:var(--sp-text);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
+.ih-ex{background:#fff;border:1px solid var(--sp-border);border-top:4px solid var(--sp-recall);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 40px -30px rgba(47,58,47,.45)}
+.ih-ex-k{font:800 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--sp-recall-ink)}
+.ih-ex-p{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.ih-ex-rows{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--sp-border);padding-top:12px}
+.ih-ex-r{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ih-ex-r b{font:800 28px/1 var(--display);font-variant-numeric:lining-nums tabular-nums;color:var(--sp-text)}
+.ih-ex-r.rec b{color:var(--sp-recall-ink)}
+.ih-ex-r span{color:var(--sp-text-2);font-size:14.5px}
+.ih-ex-r.grade{align-items:center;gap:8px}
+.ih-ex-gl{width:100%;font-size:14.5px;color:var(--sp-text-2)}
+.ih-ex-note{margin:0;font-size:14.5px;line-height:1.5;color:var(--sp-text)}
+
+/* ---------- sections ---------- */
+.isec{padding:28px 30px;border-radius:22px}
+.isec h2{font:800 clamp(24px,2.4vw,32px)/1.12 var(--display);letter-spacing:-.015em;margin:10px 0 8px;color:var(--sp-text)}
+.isec-sub{margin:0 0 18px;color:var(--sp-text-2);font-size:15.5px;line-height:1.55;max-width:820px}
+.isec-sub b{color:var(--sp-text)}
+.isec-note{margin:18px 0 0;font-size:15px;line-height:1.55;color:var(--sp-text);max-width:820px}
+
+/* two signals */
+.isig{display:flex;flex-direction:column;gap:12px}
+.isig-r{display:grid;grid-template-columns:230px minmax(0,1fr) 210px;gap:16px;align-items:center}
+.isig-track{height:22px;background:var(--sp-check-soft);border-radius:8px;overflow:hidden}
+.isig-track i{display:block;height:100%;border-radius:8px;background:var(--sp-recall);opacity:.85;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.isig-v b{font:800 24px/1 var(--display);font-variant-numeric:lining-nums tabular-nums;color:var(--sp-text);margin-right:8px}
+.isig-v small{color:var(--sp-text-2);font-size:13px}
+.isig-few{margin:2px 0 0;font-size:14px;color:var(--sp-text-2);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* filters and search */
+.ifil{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.ifil button{border:1.5px solid var(--sp-border-2);background:#fff;border-radius:999px;padding:7px 14px;font:700 14px/1.1 var(--sans);color:var(--sp-text);cursor:pointer}
+.ifil button small{font-weight:700;color:var(--sp-text-2);margin-left:4px}
+.ifil button.on{background:var(--sp-plant-ink);border-color:var(--sp-plant-ink);color:#fff}
+.ifil button.on small{color:#DDE8D9}
+.ifil button:focus-visible{outline:3px solid var(--sp-plant);outline-offset:2px}
+.ifind{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin:6px 0 14px}
+.ifind input{flex:1 1 260px;min-width:0;border:1.5px solid var(--sp-border-2);border-radius:12px;padding:11px 14px;font:600 15px/1.2 var(--sans);color:var(--sp-text);background:#fff}
+.ifind input:focus{outline:0;border-color:var(--sp-plant-ink)}
+.ifind .ifil{margin:0}
+
+/* rows */
+.iw-head,.iw-row{display:grid;grid-template-columns:110px minmax(0,1.6fr) 110px 130px minmax(0,1.15fr);gap:14px;align-items:center}
+.iw-head.iw-head-all,.iw-all .iw-row{grid-template-columns:minmax(0,1.6fr) 110px 130px minmax(0,1.15fr)}
+.iw-head{padding:0 12px 8px;font:800 11.5px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--sp-text-2);border-bottom:1px solid var(--sp-border)}
+.iw-list{display:flex;flex-direction:column}
+.iw-row{padding:11px 12px;border-bottom:1px solid var(--sp-border)}
+.iw-row:hover{background:#F7FAF5}
+.iw-date{font:700 14px/1.2 var(--sans);color:var(--sp-recall-ink);text-decoration:none}
+.iw-date:hover{text-decoration:underline}
+.iw-plant{display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none;color:inherit}
+.iw-plant .pname{min-width:0}
+.iw-n{font-size:14px;color:var(--sp-text-2)}
+.iw-n b{font:800 17px/1 var(--display);color:var(--sp-text);font-variant-numeric:lining-nums tabular-nums;margin-right:3px}
+.iw-rec b{color:var(--sp-recall-ink)}
+.iw-g{min-width:0}
+.iw-g .ig{white-space:normal}
+.imore-w{margin:14px 0 0;text-align:center}
+.imore{border:1.5px solid var(--sp-border-2);background:#fff;border-radius:999px;padding:9px 18px;font:700 14.5px/1 var(--sans);color:var(--sp-plant-ink);cursor:pointer}
+.imore:hover{background:var(--sp-plant-soft)}
+
+/* source and method */
+.ihow summary{cursor:pointer;font:800 18px/1.2 var(--display);color:var(--sp-text)}
+.ihow-b{margin-top:12px;font-size:14.5px;line-height:1.6;color:var(--sp-text);max-width:900px}
+
+@media (max-width:1000px){
+  .ih{grid-template-columns:1fr;padding:28px 22px}
+  .isig-r{grid-template-columns:1fr 120px;gap:6px 12px}
+  .isig-l{grid-column:1 / -1}
+}
+@media (max-width:860px){
+  .ih-kpis{grid-template-columns:1fr 1fr}
+  .isec{padding:22px 16px}
+  .iw-head{display:none}
+  .iw-row,.iw-all .iw-row{grid-template-columns:auto auto;gap:6px 14px;justify-content:start;padding:13px 4px}
+  .iw-row .iw-plant{grid-column:1 / -1}
+  .iw-row .iw-date{grid-column:1 / -1}
+  .iw-row .iw-g{grid-column:1 / -1}
+}

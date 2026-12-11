@@ -115,6 +115,7 @@ On the Morbier, the notice concerns `FR 25.155.001 CE`; Open Food Facts (contrib
 - **Check a recall**: its rings, every sister product sorted into recalled before, recalled later and to check, with an "as of" date and a country filter.
 - **Check a whole range** (quality teams): up to 500 barcodes against one recall, CSV export.
 - **Scan a barcode**: is it recalled, which plant packed it, its sister products, scores, additives with their sources.
+- **Put inspections next to recalls** (food safety authorities): the official French inspection results (Alim'confiance) joined to the plants by approval number, the oval mark's code. 1,182 of 5,271 French plants have a result in the last 12 months; 37% of plants rated very satisfactory have a recall on record, 35% of those that need improvement. Page `#/inspections`, built by `scripts/inspections_build.py` into `static/data/inspections.json`.
 - **Read recalls from 24 European countries**, each saying how it reaches the graph: [docs/EUROPE.md](docs/EUROPE.md).
 - **Brand pages**, a Galaxy of plants, an agent that writes read-only Cypher, 8 languages, and a [desktop app](https://github.com/MisterBD/whopakit/releases/tag/desktop-v1.1.0) for macOS, Windows and Linux that works offline (previous store, no rings).
 
@@ -150,6 +151,7 @@ Rebuild, tests, desktop app and local MCP: [docs/SETUP.md](docs/SETUP.md), [docs
 | [Open Food Facts](https://world.openfoodfacts.org/) | products, health marks, brands, countries, scores, allergens, ingredients and their taxonomy, additives | ODbL 1.0 (database), DbCL (contents), images CC BY-SA |
 | [RappelConso](https://rappel.conso.gouv.fr/) via [data.economie.gouv.fr](https://data.economie.gouv.fr/explore/dataset/rappelconso-v2-gtin-espaces/) | official French recalls: barcodes, health marks, lots | Licence Ouverte 2.0 (Etalab) |
 | Food safety authorities of 23 other European countries and the EU's RASFF Window | official recall notices | each authority's terms, listed per source in [docs/EUROPE.md](docs/EUROPE.md); Austria and Luxembourg left out |
+| [Alim'confiance](https://dgal.opendatasoft.com/explore/dataset/export_alimconfiance/) (French Ministry of Agriculture, DGAL) | official inspection results of the last 12 months, joined by approval number; operators' names never taken from it | Licence Ouverte (Etalab) |
 | National lists of approved plants ([France, DGAL](https://fichiers-publics.agriculture.gouv.fr/dgal/ListesOfficielles/)), EU TRACES | official name, town and operator of plants | public sector information, with attribution; operators who are natural persons shown by town only |
 | [Wikidata](https://www.wikidata.org/) and the French company register ([recherche-entreprises.api.gouv.fr](https://recherche-entreprises.api.gouv.fr/), Sirene data) | who owns a brand, parent companies; companies only, no person is stored | CC0; Licence Ouverte 2.0 |
 | EFSA opinions, EU law, IARC and peer-reviewed studies | additive risk levels (32 sources, each opened and checked) | cited and linked, not copied |
