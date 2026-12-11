@@ -795,7 +795,7 @@ function fillCounters(){
 }
 /* the demo video, below the doors */
 const homeVideo = () => `<section class="homevid"><div class="hv-tx"><div class="eyebrow"><i data-eb="door.video_eb"></i>${T('door.video_eb')}</div><h2>${T('door.video_h')}</h2></div>
-  <div class="hero-art hero-video"><video controls playsinline preload="metadata" poster="/static/media/same-plant-demo-poster.jpg?v=3" aria-label="${T('door.video_h')}"><source src="/static/media/same-plant-demo-web.mp4?v=3" type="video/mp4"></video></div></section>`;
+  <div class="hero-art hero-video"><video controls playsinline preload="metadata" poster="/static/media/same-plant-demo-poster.jpg?v=4" aria-label="${T('door.video_h')}"><source src="/static/media/same-plant-demo-web.mp4?v=4" type="video/mp4"></video></div></section>`;
 /* left door: the rings of the recall, a row per ring that holds products; the recall itself on top */
 async function doorPro(){
   const box = document.querySelector('#door-pro .door-b');

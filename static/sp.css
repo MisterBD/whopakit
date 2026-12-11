@@ -1712,6 +1712,10 @@ a.ovs-pl:hover .ovs-pn{color:var(--sp-plant-ink);text-decoration:underline;text-
 .verdict.ovs .ovs-demo{gap:8px 12px;margin:14px 0 0;padding:0;border:0;border-radius:0;background:none}
 .verdict.ovs .ovs-dl{font:700 14px/1.3 var(--sans);letter-spacing:0;text-transform:none;color:var(--sp-text)}
 .verdict.ovs .ovs-b{min-height:36px;padding:7px 12px;border-radius:8px;background:#fff;font-size:13px}
+/* the chosen oval stays filled in the verdict card too (the white background above outranked it at equal weight) */
+.verdict.ovs .ovs-b.y[aria-pressed="true"]{background:var(--sp-recall-ink);border-color:var(--sp-recall-ink);color:#fff}
+.verdict.ovs .ovs-b.n[aria-pressed="true"]{background:var(--sp-plant-ink);border-color:var(--sp-plant-ink);color:#fff}
+.verdict.ovs .ovs-b.u[aria-pressed="true"]{background:var(--sp-check-ink);border-color:var(--sp-check-ink);color:#fff}
 .ovs-acts{margin-top:14px}
 .ovs-fold{margin-top:14px;padding-top:10px;border-top:1px solid var(--sp-border-2)}
 .ovs-fold > summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:700 14px/1.3 var(--sans);color:var(--sp-text-2);padding:4px 0}
