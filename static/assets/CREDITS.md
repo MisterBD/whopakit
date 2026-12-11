@@ -49,3 +49,6 @@ Credit line shown in the app: "Logos: Wikimedia Commons via Wikidata, and brand 
 - Screen captures of the app running on the real data (Playwright), plus animated scenes rendered with Three.js.
 - Voice-over and instrumental music generated with AI (text to speech and music).
 - The opening card shows the fictional mark `FR 00.000.000 CE`.
+
+## JavaScript libraries served from this site
+- `static/galaxy/vendor/`: graphology 0.26.0 and graphology-library 0.8.0 (Guillaume Plique, MIT licence), sigma 3.0.2 (sigma.js contributors, MIT licence), unmodified minified builds from npm.
