@@ -4,9 +4,9 @@
 
 **Scan a food pack and see the EU plant that really made it, the other products that plant packs under other brands, and the official recalls around it.**
 
-### [▶ Open the live app: whopakit.org](https://whopakit.org) · [Watch the 2-minute video](https://www.youtube.com/watch?v=O4WjD_UK6Cg)
+### [▶ Open the live app: whopakit.org](https://whopakit.org) · [Watch the 2-minute video](https://www.youtube.com/watch?v=ehUmBQlJFU8)
 
-<p align="center"><a href="https://www.youtube.com/watch?v=O4WjD_UK6Cg"><img src="docs/screenshots/video.jpg" alt="The 2-minute video on YouTube" width="640"></a></p>
+<p align="center"><a href="https://www.youtube.com/watch?v=ehUmBQlJFU8"><img src="docs/screenshots/video.jpg" alt="The 2-minute video on YouTube" width="640"></a></p>
 
 | For | What Whopakit gives them | Try it |
 |---|---|---|
