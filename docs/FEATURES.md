@@ -55,7 +55,7 @@ curl -s $API/api/product/3760074963249 | python3 -c "import json,sys; d=json.loa
 - **Ask the agent**: a question in plain language becomes read-only Cypher you watch go by; answers cite recall ids, plant codes and barcodes; each run is written back into the graph as memory. Local mode: Claude Code on Relate's MCP server; public mode: a small model through OpenRouter calling the Relate CLI, behind hard limits ([AGENT-API.md](AGENT-API.md)).
 - **The whole graph in your browser**: Relate's WebAssembly build opens all 249,059 nodes and 1,011,124 relationships in a tab, with no server ([static/play/](../static/play/)); the store image is built ahead of time by the same engine in Node (`scripts/make_wasm_graph.py`, then `scripts/make_wasm_image.mjs`).
 - **A desktop app** for macOS, Windows and Linux: the same app and the graph without the group and ingredient layers (no rings yet), offline ([SETUP.md](SETUP.md#download-the-desktop-app)).
-- **8 languages** (English, French, German, Spanish, Italian, Polish, Dutch, Portuguese), an installable **PWA**, and a pitch deck at `/static/deck/index.html`.
+- **8 languages** (English, French, German, Spanish, Italian, Polish, Dutch, Portuguese), and an installable **PWA**.
 
 <table>
   <tr>

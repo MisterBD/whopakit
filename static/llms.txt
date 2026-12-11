@@ -11,7 +11,6 @@ Important: same plant does not mean affected. Sister products share a plant, not
 - [How it works](https://whopakit.org/how-it-works): the oval mark, from a barcode to sister products, the graph, MCP, limits
 - [For judges](https://whopakit.org/static/judges.html): a five-minute tour with live checks
 - [Relate in your browser](https://whopakit.org/static/play/index.html): the graph engine in WebAssembly, no server
-- [Pitch deck](https://whopakit.org/static/deck/index.html)
 
 ## API and MCP
 

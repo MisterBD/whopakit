@@ -741,6 +741,7 @@ ORDER BY notices DESC, country` },
     if (last.write) bits.push(`<span class="pill write">${esc(t('play.t_write'))}</span>`);
     if (!e.error && !last.write && view !== 'plan') bits.push(`<button type="button" class="planlink" id="planlink">${esc(t('play.plan_show'))}</button>`);
     $('#timing').innerHTML = bits.join('');
+    markGraphTab();
   }
   $('#timing').addEventListener('click', (e) => { if (e.target.closest('#planlink')) setView('plan'); });
 
@@ -860,7 +861,12 @@ ORDER BY notices DESC, country` },
     box.innerHTML = `<div class="plan-h"><h3>${esc(t('play.plan_h'))}</h3><p>${esc(t('play.plan_sub'))} <span class="mono">${esc(t('play.plan_total', { ms: ms(env.elapsed_ms || 0) }))}</span></p></div><ol class="plan">${li}</ol>`;
   }
 
-  /* graph view: cytoscape (the app's own copy on cdnjs), loaded the first time the tab opens */
+  /* graph view: cytoscape (the app's own copy on cdnjs), loaded the first time the tab opens.
+     Most results here are paths and stars (a recall, its plant, the products made there). A result whose graph is
+     a forest is drawn as a tidy tree read from left to right: the centre of each tree in the middle, its branches
+     split to the left and to the right, one leaf per row, a chain on one line with its labels above and below.
+     A result with a cycle gets a force layout, a very large one rings, nodes alone a grid. The drawing is then
+     fitted to the panel, never zoomed past FIT_MAX. */
   let cy = null, cyLoading = null;
   function loadCyto() {
     if (window.cytoscape) return Promise.resolve();
@@ -882,40 +888,175 @@ ORDER BY notices DESC, country` },
   const FILL = { Plant: '#8FB08F', Recall: '#C9654C', Brand: '#8FAAC8', BrandFamily: '#BFD0E3', Product: '#B3AEA4', Country: '#EEF2EA', Additive: '#FFFFFF', Source: '#D8E0D2' };
   const SOFT = { Plant: '#E1EBDD', Recall: '#F4E2DC', Brand: '#E4ECF4', BrandFamily: '#E4ECF4', Product: '#ECEEEA', Country: '#FFFFFF', Additive: '#FFFFFF', Source: '#EEF2EA' };
   const INK = { Plant: '#3F5E45', Recall: '#8E3B28', Brand: '#3E5F84', BrandFamily: '#3E5F84', Product: '#5F5A52', Country: '#5F5A52', Additive: '#2F3A2F', Source: '#5F6B5F' };
+  const FIT_PAD = 28, FIT_MAX = 1.15, GBOX_MIN = 260;
+  function fitGraph() {
+    if (!cy) return;
+    cy.fit(undefined, FIT_PAD);
+    if (cy.zoom() > FIT_MAX) { cy.zoom(FIT_MAX); cy.center(); }
+  }
+  // fitted, then the panel shrinks to the drawing when the drawing is much flatter (a chain, a few nodes)
+  function fitAndShrink() {
+    if (!cy) return;
+    fitGraph();
+    const box = cy.container(), need = Math.ceil(cy.elements().renderedBoundingBox().h + 2 * FIT_PAD);
+    if (need < box.clientHeight - 60) { box.style.height = Math.max(GBOX_MIN, need) + 'px'; cy.resize(); fitGraph(); }
+  }
+  /* the tidy tree: positions and label sides of every node, or null when the result is not a forest that fits.
+     W and H are the panel's size: the columns and rows are spaced to fill it at a zoom close to 1. */
+  function treeLayout(g, W, H) {
+    const narrow = W < 560;                     // a phone: one side only, a chain drawn top to bottom
+    const ids = g.nodes.map((n) => n.id);
+    const order = new Map(ids.map((id, i) => [id, i]));     // the order the result met the nodes
+    const adj = new Map(ids.map((id) => [id, new Set()]));
+    for (const r of g.rels) {
+      if (r.start_node === r.end_node) return null;
+      adj.get(r.start_node).add(r.end_node); adj.get(r.end_node).add(r.start_node);
+    }
+    const bfs = (src) => {
+      const d = new Map([[src, 0]]), q = [src];
+      for (let i = 0; i < q.length; i++) adj.get(q[i]).forEach((b) => { if (!d.has(b)) { d.set(b, d.get(q[i]) + 1); q.push(b); } });
+      return d;
+    };
+    const seen = new Set(), trees = [];
+    for (const id of ids) {
+      if (seen.has(id)) continue;
+      const comp = [...bfs(id).keys()];
+      comp.forEach((a) => seen.add(a));
+      if (comp.reduce((s, a) => s + adj.get(a).size, 0) / 2 !== comp.length - 1) return null;   // a cycle
+      // the root: the centre of the tree (smallest eccentricity), on a tie the node the result met first
+      let root = comp[0], best = Infinity;
+      comp.forEach((a) => { const ecc = Math.max(...bfs(a).values()); if (ecc < best || (ecc === best && order.get(a) < order.get(root))) { best = ecc; root = a; } });
+      const chain = comp.every((a) => adj.get(a).size <= 2);
+      if (narrow && chain) root = comp.filter((a) => adj.get(a).size <= 1).reduce((x, y) => (order.get(x) <= order.get(y) ? x : y));
+      const kids = new Map(), depth = new Map([[root, 0]]), q = [root];
+      for (let i = 0; i < q.length; i++) {
+        const k = [...adj.get(q[i])].filter((b) => !depth.has(b));
+        k.forEach((b) => { depth.set(b, depth.get(q[i]) + 1); q.push(b); });
+        kids.set(q[i], k);
+      }
+      // bottom-up: branches in the order the result met them, leaves counted per branch
+      const first = new Map(), leaves = new Map();
+      for (let i = q.length - 1; i >= 0; i--) {
+        const a = q[i], k = kids.get(a);
+        k.sort((x, y) => first.get(x) - first.get(y));
+        first.set(a, Math.min(order.get(a), ...k.map((b) => first.get(b))));
+        leaves.set(a, k.length ? k.reduce((s, b) => s + leaves.get(b), 0) : 1);
+      }
+      // the first branches go left until they hold half of the leaves, the others right (a lone branch goes right)
+      const rk = kids.get(root), total = rk.reduce((s, b) => s + leaves.get(b), 0), sides = [[], []];
+      let acc = 0;
+      rk.forEach((b) => { if (!narrow && rk.length > 1 && !sides[1].length && acc * 2 < total) { sides[0].push(b); acc += leaves.get(b); } else sides[1].push(b); });
+      trees.push({ root, kids, depth, sides, rows: [acc, total - acc], chain });
+    }
+    const rows = trees.reduce((s, tr) => s + Math.max(1, tr.rows[0], tr.rows[1]), 0) + (trees.length - 1) * 0.6;
+    if (rows > 70) return null;                 // too many rows to read: rings instead
+    let dl = 0, dr = 0;
+    trees.forEach((tr) => tr.sides.forEach((list, si) => {
+      const walk = (a) => { if (si) dr = Math.max(dr, tr.depth.get(a)); else dl = Math.max(dl, tr.depth.get(a)); tr.kids.get(a).forEach(walk); };
+      list.forEach(walk);
+    }));
+    const star = trees.some((tr) => !tr.chain);
+    const room = star ? Math.max(190, Math.min(250, W * 0.16)) : 80;   // beside the outer columns: the leaves of a star carry their labels there
+    const cols = dl + dr;
+    const colGap = cols ? Math.max(110, Math.min(260, (W - 2 * room - 2 * FIT_PAD) / cols)) : 0;
+    const rowGap = Math.max(narrow ? 26 : 15, Math.min(44, (H - 2 * FIT_PAD) / rows));
+    const alt = colGap < 200;                   // narrow columns: the labels of a chain alternate above and below
+    const pos = {}, cls = {}, quiet = {};
+    let top = 0;
+    trees.forEach((tr) => {
+      const h = Math.max(1, tr.rows[0], tr.rows[1]), mid = top + (h - 1) * rowGap / 2;
+      tr.sides.forEach((list, si) => {
+        const s = si ? 1 : -1, y0 = mid - (tr.rows[si] - 1) * rowGap / 2;
+        let slot = 0;
+        const place = (a) => {
+          const k = tr.kids.get(a), x = s * tr.depth.get(a) * colGap;
+          if (!k.length) {
+            pos[a] = { x, y: y0 + rowGap * slot++ };
+            cls[a] = tr.chain ? (alt && tr.depth.get(a) % 2 ? 'lt' : 'lb') : (s < 0 ? 'll' : 'lr');
+            quiet[a] = rowGap < 16 && !tr.chain;
+          } else {
+            k.forEach(place);
+            pos[a] = { x, y: (pos[k[0]].y + pos[k[k.length - 1]].y) / 2 };
+            cls[a] = alt && tr.depth.get(a) % 2 ? 'lt' : 'lb';
+          }
+        };
+        list.forEach(place);
+      });
+      pos[tr.root] = { x: 0, y: mid };
+      cls[tr.root] = 'lb';
+      top += (h + 0.6) * rowGap;
+    });
+    if (narrow && trees.length === 1 && trees[0].chain && cols) {
+      // one chain on a phone: top to bottom, every label on the right
+      Object.keys(pos).forEach((a) => { pos[a] = { x: 0, y: pos[a].x / colGap * 78 }; cls[a] = 'lr'; });
+      return { pos, cls, quiet, inner: 200, outer: Math.max(150, W - 2 * FIT_PAD - 60), height: cols * 78 + 2 * FIT_PAD + 40 };
+    }
+    return { pos, cls, quiet, inner: Math.round(Math.min(230, alt ? 2 * colGap - 18 : colGap - 18)), outer: room - 18,
+      height: narrow ? Math.ceil(rows * rowGap + 2 * FIT_PAD + 20) : 0 };
+  }
   async function renderGraph() {
     const e = last.env, box = $('#gbox'), note = $('#gnote'), props = $('#gprops');
     props.hidden = true;
     if (cy) { cy.destroy(); cy = null; }
-    if (e.error) { box.innerHTML = `<div class="gempty">${esc(e.error)}</div>`; note.textContent = ''; return; }
+    box.style.height = '';
+    const empty = (html) => { box.classList.add('is-empty'); box.innerHTML = `<div class="gempty">${html}</div>`; note.textContent = ''; };
+    box.classList.remove('is-empty');
+    if (e.error) { empty(esc(e.error)); return; }
     const g = collectGraph(e);
-    if (!g.nodes.length) { box.innerHTML = `<div class="gempty">${esc(t('play.no_graph'))}</div>`; note.textContent = ''; return; }
+    if (!g.nodes.length) {
+      // a result of values only (counts, names, lists): say so plainly and offer the table, where the answer is
+      empty(`<div><p>${esc(t('play.no_graph'))}</p><button type="button" class="btn small" data-goview="table">${esc(t('play.no_graph_btn'))}</button></div>`);
+      return;
+    }
     box.innerHTML = '';
     note.textContent = t('play.graph_note', { nodes: num(g.nodes.length), rels: num(g.rels.length) }) + (g.capped ? ' ' + t('play.graph_cap', { n: num(MAX_GRAPH) }) : '');
-    try { await loadCyto(); } catch (err) { box.innerHTML = `<div class="gempty">${esc(t('play.graph_offline'))}</div>`; return; }
+    try { await loadCyto(); } catch (err) { empty(esc(t('play.graph_offline'))); return; }
     if (view !== 'graph' || last.env !== e) return;
-    const crowded = g.nodes.length > 14;
+    const W = box.clientWidth || 800, H = box.clientHeight || 440;
+    drawnW = box.clientWidth;
+    const tree = g.rels.length ? treeLayout(g, W, H) : null;
+    if (tree && tree.height > H) box.style.height = Math.min(tree.height, 900) + 'px';   // a phone: the panel grows to the rows
+    const mode = tree ? 'tree' : !g.rels.length ? 'grid' : g.nodes.length > 60 ? 'rings' : 'force';
+    const crowded = mode === 'grid' ? g.nodes.length > 40 : g.nodes.length > (mode === 'force' ? 24 : 14);
     const els = g.nodes.map((n) => { const l = (n.labels || [])[0] || ''; const name = String(nodeName(n)); const big = (l === 'Plant' || l === 'Recall') ? 1 : 0;
-      return { data: { id: 'n' + n.id, label: name.length > 28 ? name.slice(0, 27) + '…' : name, fill: FILL[l] || '#EEF2EA', ink: INK[l] || '#2F3A2F', big, quiet: crowded && !big ? 1 : 0, raw: n } }; })
-      .concat(g.rels.map((r) => ({ data: { id: 'r' + r.id, source: 'n' + r.start_node, target: 'n' + r.end_node, label: r.type, quiet: g.rels.length > 10 ? 1 : 0, raw: r } })));
+      const quiet = tree ? (tree.quiet[n.id] && !big ? 1 : 0) : (crowded && !big ? 1 : 0);
+      return { data: { id: 'n' + n.id, label: name.length > 32 ? name.slice(0, 31) + '…' : name, fill: FILL[l] || '#EEF2EA', ink: INK[l] || '#2F3A2F', big, quiet, raw: n },
+        classes: tree ? tree.cls[n.id] : '', position: tree ? tree.pos[n.id] : undefined }; })
+      .concat(g.rels.map((r) => ({ data: { id: 'r' + r.id, source: 'n' + r.start_node, target: 'n' + r.end_node, label: r.type, quiet: g.rels.length > (tree ? 16 : 10) ? 1 : 0, raw: r } })));
+    const inner = tree ? tree.inner : 150, outer = tree ? tree.outer : 150;
     cy = window.cytoscape({
       container: box, elements: els, minZoom: 0.2, maxZoom: 1.6,
       style: [
         { selector: 'node', style: { 'background-color': 'data(fill)', 'border-color': 'data(ink)', 'border-width': 2, width: 22, height: 22,
-          label: 'data(label)', color: '#2F3A2F', 'font-family': 'Nunito Sans, system-ui, sans-serif', 'font-size': 10, 'font-weight': 700,
-          'text-valign': 'bottom', 'text-margin-y': 4, 'text-wrap': 'ellipsis', 'text-max-width': 130, 'text-background-color': '#F7F8F4', 'text-background-opacity': 0.85, 'text-background-padding': 2 } },
-        { selector: 'node[big = 1]', style: { width: 34, height: 34, 'border-width': 3, 'font-size': 11.5, 'font-weight': 800 } },
+          label: 'data(label)', color: '#2F3A2F', 'font-family': 'Nunito Sans, system-ui, sans-serif', 'font-size': 11, 'font-weight': 700,
+          'text-valign': 'bottom', 'text-margin-y': 5, 'text-wrap': 'ellipsis', 'text-max-width': inner, 'text-background-color': '#F7F8F4', 'text-background-opacity': 0.85, 'text-background-padding': 2 } },
+        { selector: 'node[big = 1]', style: { width: 34, height: 34, 'border-width': 3, 'font-size': 12.5, 'font-weight': 800 } },
+        { selector: 'node.lt', style: { 'text-valign': 'top', 'text-margin-y': -5 } },
+        { selector: 'node.ll', style: { 'text-valign': 'center', 'text-halign': 'left', 'text-margin-y': 0, 'text-margin-x': -7, 'text-max-width': outer } },
+        { selector: 'node.lr', style: { 'text-valign': 'center', 'text-halign': 'right', 'text-margin-y': 0, 'text-margin-x': 7, 'text-max-width': outer } },
         { selector: 'node[quiet = 1]', style: { 'text-opacity': 0, 'text-background-opacity': 0 } },
         { selector: 'node:selected', style: { 'border-width': 4, 'border-color': '#2F3A2F' } },
         { selector: 'node.hov, node:selected', style: { 'text-opacity': 1, 'text-background-opacity': 0.85, 'z-index': 9 } },
         { selector: 'edge', style: { width: 1.6, 'line-color': '#C5D0BE', 'target-arrow-color': '#C5D0BE', 'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'arrow-scale': 0.8,
-          label: 'data(label)', 'font-size': 8, 'font-family': 'JetBrains Mono, monospace', color: '#5F6B5F', 'text-rotation': 'autorotate', 'text-background-color': '#F7F8F4', 'text-background-opacity': 0.9, 'text-background-padding': 1 } },
+          label: 'data(label)', 'font-size': 8.5, 'font-family': 'JetBrains Mono, monospace', color: '#5F6B5F', 'text-rotation': 'autorotate', 'text-background-color': '#F7F8F4', 'text-background-opacity': 0.9, 'text-background-padding': 1 } },
         { selector: 'edge[quiet = 1]', style: { 'text-opacity': 0, 'text-background-opacity': 0 } },
         { selector: 'edge.hov', style: { 'text-opacity': 1, 'text-background-opacity': 0.9, 'line-color': '#8FB08F', 'target-arrow-color': '#8FB08F' } },
       ],
-      layout: g.nodes.length > 8
-        ? { name: 'concentric', animate: false, padding: 30, minNodeSpacing: 26, concentric: (n) => n.degree(), levelWidth: () => 2 }
-        : { name: 'cose', animate: false, padding: 40, nodeRepulsion: 9000, idealEdgeLength: 90 },
+      layout: { name: 'preset', fit: false },
     });
+    if (mode === 'tree') fitAndShrink();
+    else {
+      const opts = mode === 'grid'
+        ? { name: 'grid', cols: Math.max(1, Math.min(g.nodes.length, Math.floor((W - 2 * FIT_PAD) / 170))), avoidOverlap: true, avoidOverlapPadding: 24 }
+        : mode === 'rings'
+          ? { name: 'concentric', minNodeSpacing: 26, concentric: (n) => n.degree(), levelWidth: () => 2 }
+          // tried on cyclic results of 27 and 36 nodes: no node overlap, fitted at a zoom near 0.9
+          : { name: 'cose', randomize: true, idealEdgeLength: () => 70, edgeElasticity: () => 60,
+            nodeRepulsion: () => 12000, nodeOverlap: 10, gravity: 4, componentSpacing: 40, numIter: 1500 };
+      const lay = cy.layout(Object.assign({ animate: false, fit: false, padding: FIT_PAD }, opts));
+      lay.one('layoutstop', fitAndShrink);
+      lay.run();
+    }
     cy.on('mouseover', 'node, edge', (ev) => ev.target.addClass('hov'));
     cy.on('mouseout', 'node, edge', (ev) => ev.target.removeClass('hov'));
     cy.on('tap', 'node, edge', (ev) => {
@@ -923,6 +1064,17 @@ ORDER BY notices DESC, country` },
       props.hidden = false;
       props.textContent = (raw.kind === 'node' ? `(:${(raw.labels || []).join(':')})` : `[:${raw.type}]`) + '\n' + JSON.stringify(raw.properties || {}, null, 2);
     });
+  }
+  $('#v-graph').addEventListener('click', (e) => { const b = e.target.closest('[data-goview]'); if (b) setView(b.dataset.goview); });
+  // a new panel width: the drawing is laid out again for it (the columns and rows follow the panel size)
+  let refit = 0, drawnW = 0;
+  window.addEventListener('resize', () => { clearTimeout(refit); refit = setTimeout(() => { const w = $('#gbox').clientWidth; if (cy && view === 'graph' && last && w !== drawnW) renderGraph(); }, 200); });
+  // the Graph tab, dimmed with a tooltip when the current result has nothing to draw (counts, names, lists)
+  function markGraphTab() {
+    const b = document.querySelector('.rtabs button[data-view="graph"]');
+    const none = !!(last && last.env && !last.env.error && !collectGraph(last.env).nodes.length);
+    b.classList.toggle('nograph', none);
+    if (none) b.title = t('play.no_graph_tab'); else b.removeAttribute('title');
   }
 
   /* ---------------------------------------------------------------- schema, read from the engine */
@@ -995,7 +1147,7 @@ ORDER BY notices DESC, country` },
     if (scope) renderSizes();
     renderReady();
     if (ready) { $('#schema-ms').textContent = ''; loadSchema(); }
-    if (last) { renderTiming(); if (view === 'table') renderTable(); if (view === 'plan') renderPlan(); }
+    if (last) { renderTiming(); if (view === 'table') renderTable(); if (view === 'plan') renderPlan(); if (view === 'graph') renderGraph(); }
     if (!ready && !boot.classList.contains('failed') && scope) sayLoading(phase !== 'idle' && dl && !dl.dataTotal);
   });
 })();

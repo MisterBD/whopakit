@@ -64,9 +64,15 @@
   const PLANT_IMG = svgUrl(plantSvg(COL.plant, COL.plantInk, "#FFFFFF"));
   const PLANT_IMG_DIM = svgUrl(plantSvg(COL.dim, "#D3DACE", "#F1F4EE"));
   const factoryBadge = (color, cls) => `<i class="fac ${cls || ""}" style="background:${color}">${factorySvg("currentColor")}</i>`;
+  // product photos (Open Food Facts, plant panel): /static/brand/offimg.js, loaded after this file like on the other pages,
+  // sends them to the Open Food Facts mirror on AWS and calls window.spFail once every source has failed. This page has no
+  // sp.js placeholder, so that last step is defined here: a plain picture icon in place of a broken image.
+  const NOPHOTO = `<span class="nophoto" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m20.5 16-4.8-4.8L7 19.5"/></svg></span>`;
+  if (typeof window.spFail !== "function") window.spFail = (el) => { if (el && el.parentNode) el.outerHTML = NOPHOTO; };
 
   let graph, renderer, data;
   const state = { hovered: null, selected: null, mode: "all", focus: null, focusSet: null, countries: true, logos: readPref() };
+  const drag = { node: null, moved: false, any: false };  // node dragging with a mouse (wireDrag)
 
   // ---------------------------------------------------------------- phones (mobile lot, 11/12)
   // Same graph, framed for a narrow portrait screen: the sigma stage fills the screen, the header and the bottom dock
@@ -80,11 +86,44 @@
   // "Legend" is not in the shared dictionaries yet: a galaxy.legend key there wins over this local fallback
   const LEGEND_WORD = { en: "Legend", fr: "Légende", de: "Legende", es: "Leyenda", it: "Legenda", nl: "Legenda", pl: "Legenda", pt: "Legenda" };
   const legendWord = () => (I.has && I.has("galaxy.legend") ? t("galaxy.legend") : LEGEND_WORD[I.lang && I.lang()] || LEGEND_WORD.en);
+  // same for the Reset button (galaxy.reset, galaxy.reset_title): a dictionary cached before the keys existed still gets a label
+  const RESET_WORD = { en: "Reset", fr: "Réinitialiser", de: "Zurücksetzen", es: "Restablecer", it: "Reimposta", nl: "Resetten", pl: "Resetuj", pt: "Repor" };
+  const resetWord = () => (I.has && I.has("galaxy.reset") ? t("galaxy.reset") : RESET_WORD[I.lang && I.lang()] || RESET_WORD.en);
 
   // ---------------------------------------------------------------- logos (Wikidata P154, shown live from Wikimedia Commons)
   const LOGO = () => (window.SPLogos && window.SPLogos.loaded ? window.SPLogos : null);
   const logoUrl = (key, name) => { const L = LOGO(); return L && state.logos ? (L.get(key) || (name ? L.get(name) : null)) : null; };
-  const logoImg = (key, name, cls) => { const u = logoUrl(key, name); return u ? `<img class="${cls || "tl"}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""; };
+  // own labels, big groups and known brands always get a picture: their logo, or a badge with their name (short names) or
+  // initial(s) when they have none (Netto and Coop, on purpose: each name covers several national chains) or when the
+  // logo fails to load (Wikimedia Commons down or rate limited); other brands keep the plain disc of the legend
+  const wantsBadge = (r) => !!r && (r.ft === "retailer" || !!r.big || !!r.known);
+  const initials = (name, max) => {
+    const s = String(name || "").trim();
+    if (s.length <= max) return s;
+    const w = s.split(/[\s\-.'’&/]+/).filter(Boolean);
+    return (w.length > 1 ? w[0][0] + w[1][0] : w.length ? w[0][0] : "").toUpperCase();
+  };
+  // a family's picture in the panel (head: the bubble next to the title); a logo that fails becomes its badge (wirePictures)
+  const logoImg = (key, name, label, badge, head) => {
+    const u = logoUrl(key, name), ini = badge && state.logos ? initials(label || name || key, head ? 6 : 1) : "";
+    if (u) return `<img class="tl" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ini="${esc(ini)}">`;
+    return ini ? `<i class="tl lini">${esc(ini)}</i>` : "";
+  };
+  // the same badge for the WebGL node: white bubble ringed with the role color, the name or initials in the role ink
+  function composeBadge(text, ring, ink) {
+    try {
+      const S = 256, C = S / 2, RING = 22, c = document.createElement("canvas");
+      c.width = c.height = S;
+      const g = c.getContext("2d"), font = (px) => `700 ${px}px 'Nunito Sans', system-ui, sans-serif`;
+      g.fillStyle = ring; g.beginPath(); g.arc(C, C, C, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(C, C, C - RING, 0, Math.PI * 2); g.fill();
+      let px = 104; g.font = font(px);
+      const room = 2 * (C - RING - 16), w = g.measureText(text).width;
+      if (w > room) { px = Math.floor((px * room) / w); g.font = font(px); }
+      g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, C, C + px * 0.05);
+      return c.toDataURL("image/png");
+    } catch (e) { return null; }
+  }
   // the WebGL atlas needs a CORS-clean bitmap: draw ring + white bubble + logo on a canvas; any failure keeps the plain disc
   function composeLogo(src, ring) {
     return new Promise((resolve) => {
@@ -109,15 +148,19 @@
     });
   }
   function loadLogos() {
-    const L = LOGO();
-    if (!L) return;
+    const L = LOGO();  // null when logos.json did not load: then every family that wants a picture gets its badge
+    const fontReady = document.fonts && document.fonts.load ? document.fonts.load("700 64px 'Nunito Sans'").catch(() => null) : Promise.resolve();
     graph.forEachNode((id, a) => {
       if (a.kind !== "family") return;
-      const e = L.entry(id.slice(2));
-      if (!e) return;
-      graph.setNodeAttribute(id, "logoName", e.name);
       const ring = a.raw.ft === "retailer" ? COL.retail : a.raw.big ? COL.group : COL.brand;
-      composeLogo(e.src || e.url, ring).then((url) => { if (url) graph.setNodeAttribute(id, "logoImg", url); });
+      const badge = () => {
+        if (!wantsBadge(a.raw)) return;
+        fontReady.then(() => { const b = composeBadge(initials(a.raw.label, 6), ring, a.raw.ft === "retailer" ? "#8A5A16" : "#3E5F84"); if (b) graph.setNodeAttribute(id, "logoImg", b); });
+      };
+      const e = L && L.entry(id.slice(2));
+      if (!e) { badge(); return; }
+      graph.setNodeAttribute(id, "logoName", e.name);
+      composeLogo(e.src || e.url, ring).then((url) => { if (url) graph.setNodeAttribute(id, "logoImg", url); else badge(); });
     });
     refreshPanel();
   }
@@ -139,7 +182,7 @@
   // language switch: header, legend, toggles, country labels in the graph, open panel
   function relang() {
     if (!graph) return;
-    paintHeader(); buildLegend(); syncLogoToggle(); syncCountryToggle();
+    paintHeader(); buildLegend(); syncLogoToggle(); syncCountryToggle(); syncResetLabel();
     graph.forEachNode((id, a) => { if (a.kind === "country") graph.setNodeAttribute(id, "label", cname(a.raw.cc) || a.raw.label); });
     renderer.refresh({ skipIndexation: true });
     refreshPanel();
@@ -209,14 +252,17 @@
     // a finger has no hover: on touch, the tap selects and nothing stays highlighted once the panel closes
     renderer.on("enterNode", ({ node }) => { if (phone.touch) return; state.hovered = node; renderer.refresh({ skipIndexation: true }); });
     renderer.on("leaveNode", () => { state.hovered = null; renderer.refresh({ skipIndexation: true }); });
-    renderer.on("clickNode", ({ node }) => select(node, false));
+    // the click that ends a node drag (wireDrag) does not open the panel
+    renderer.on("clickNode", ({ node }) => { if (drag.moved) { drag.moved = false; return; } select(node, false); });
     renderer.on("clickStage", () => { closePanel(); closeLegend(); closeFoot(); });
 
     buildLegend();
     buildSearch();
     wireControls();
     wirePhone();
-    if (window.SPLogos) window.SPLogos.ready.then(loadLogos);
+    wirePictures();
+    wireDrag();
+    (window.SPLogos ? window.SPLogos.ready : Promise.resolve()).then(loadLogos);
     loadFlags();
     I.on(relang);
   }
@@ -533,15 +579,16 @@
 
   function famTag(f) {
     const [name, type, w, key] = f;
-    const big = key && graph.hasNode("f:" + key) && graph.getNodeAttribute("f:" + key, "raw").big;
+    const r = key && graph.hasNode("f:" + key) ? graph.getNodeAttribute("f:" + key, "raw") : null;
+    const big = r && r.big;
     const cls = type === "retailer" ? "retailer" : big ? "big" : "";
-    return `<span class="tag ${cls}" ${key ? `data-node="f:${esc(key)}"` : ""}>${logoImg(key, key ? null : name)}${esc(name)}<small>${w}</small></span>`;
+    return `<span class="tag ${cls}" ${key ? `data-node="f:${esc(key)}"` : ""}>${logoImg(key, key ? null : name, name, wantsBadge(r || { ft: type }))}${esc(name)}<small>${w}</small></span>`;
   }
   function showPlant(node) {
     const n = graph.getNodeAttribute(node, "raw");
     const ret = n.fams.filter((f) => f[1] === "retailer");
     const oth = n.fams.filter((f) => f[1] !== "retailer");
-    const thumbs = n.imgs.map((i) => `<figure><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.name)}"><figcaption title="${esc(i.brand)} ${esc(i.name)}">${esc(i.brand || i.name)}</figcaption></figure>`).join("");
+    const thumbs = n.imgs.map((i) => `<figure><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.name)}" onerror="spFail(this)"><figcaption title="${esc(i.brand)} ${esc(i.name)}">${esc(i.brand || i.name)}</figcaption></figure>`).join("");
     openPanel(`<div class="kind">${T("galaxy.p_kind")}</div>
       <div class="phead">${factoryBadge(graph.getNodeAttribute(node, "baseColor"), "lg")}<div>
       <h2>${esc(prettyCode(n.label))} CE</h2>
@@ -565,12 +612,12 @@
     const ccs = new Set(plants.map(([, , r]) => r.cc));
     const kind = T(n.ft === "retailer" ? "galaxy.k_own" : n.big ? "galaxy.k_group" : "galaxy.k_brand");
     const role = n.ft === "retailer" ? "retailer" : n.big ? "big" : "brand";
-    const bubble = logoImg(node.slice(2), null, "");
+    const bubble = logoImg(node.slice(2), null, n.label, wantsBadge(n), true);
     openPanel(`<div class="kind">${kind}</div>
       <div class="fhead">${bubble ? `<span class="lbub ${role}">${bubble}</span>` : ""}<h2>${esc(n.label)}</h2></div>
       <div class="sub">${T("galaxy.made_in", { k: plants.length, n: data.stats.galaxy_plants, countries: I.raw(cnt(ccs.size, "countries")) })}</div>
       <div class="nums"><div><b>${fmt(plants.length)}</b><small>${lbl(plants.length, "plants")}</small></div><div><b>${fmt(n.n)}</b><small>${lbl(n.n, "products")}</small></div><div><b>${fmt(others.size)}</b><small>${esc(t("galaxy.others", { n: others.size }))}</small></div></div>
-      ${topOthers.length ? `<h3>${T("galaxy.also_for")}</h3><div class="tags">${topOthers.map(([f, c]) => { const r = graph.getNodeAttribute(f, "raw"); return `<span class="tag ${r.ft === "retailer" ? "retailer" : r.big ? "big" : ""}" data-node="${esc(f)}">${logoImg(f.slice(2))}${esc(r.label)}<small>${c}</small></span>`; }).join("")}</div>` : ""}
+      ${topOthers.length ? `<h3>${T("galaxy.also_for")}</h3><div class="tags">${topOthers.map(([f, c]) => { const r = graph.getNodeAttribute(f, "raw"); return `<span class="tag ${r.ft === "retailer" ? "retailer" : r.big ? "big" : ""}" data-node="${esc(f)}">${logoImg(f.slice(2), null, r.label, wantsBadge(r))}${esc(r.label)}<small>${c}</small></span>`; }).join("")}</div>` : ""}
       <h3>${T("galaxy.plants_h")}</h3><ul class="plist">${plants.slice(0, 40).map(([p, , r]) => `<li data-node="${esc(p)}"><b class="plc">${flagImg(r.cc)}${esc(prettyCode(r.label))}</b><span>${cnt(r.nf, "fams")} · ${cnt(r.nc, "countries")}</span></li>`).join("")}</ul>
       <a class="open" href="/#/brand/${encodeURIComponent(node.slice(2))}">${T("galaxy.open_brand")}</a>`);
     wireTags();
@@ -692,5 +739,67 @@
     document.querySelectorAll(".showme button").forEach((b) => b.addEventListener("click", () => setFocus(b.dataset.focus)));
     $("close").addEventListener("click", closePanel);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePanel(); clearFocus(); } });
+    const rb = $("resetbtn");
+    if (rb) { rb.addEventListener("click", resetView); syncResetLabel(); }
+  }
+
+  // ---------------------------------------------------------------- reset (11/12)
+  function syncResetLabel() {
+    const b = $("resetbtn"), w = $("resetword");
+    if (!b || !w) return;
+    w.textContent = resetWord();
+    b.title = I.has && I.has("galaxy.reset_title") ? t("galaxy.reset_title") : resetWord();
+  }
+  // back to the starting view: whole graph framed as at load, nothing selected or highlighted, "Everything" with the
+  // countries shown, search emptied, nodes moved by hand back in place. The logos switch is a remembered preference: kept.
+  function resetView() {
+    state.hovered = null; state.selected = null; state.mode = "all"; state.countries = true;
+    clearFocus(false);
+    document.querySelectorAll("#modes button[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === "all"));
+    syncCountryToggle();
+    $("panel").hidden = true; document.body.classList.remove("gl-sheet"); phone.band = null;
+    closeLegend(); closeFoot();
+    $("q").value = "";
+    if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+    if (drag.any) { drag.any = false; drag.node = null; orient(); renderer.setCustomBBox(null); renderer.refresh(); }
+    else renderer.refresh({ skipIndexation: true });
+    const cam = renderer.getCamera();
+    if (cam.getState().angle) cam.setState({ angle: 0 });  // a two-finger turn on a touch screen
+    home(600);
+  }
+
+  // ---------------------------------------------------------------- pictures that fail
+  // a logo that does not load becomes its badge (data-ini) or goes away, never an empty bubble; a flag just goes away
+  function wirePictures() {
+    $("pbody").addEventListener("error", (e) => {
+      const im = e.target;
+      if (!im || im.tagName !== "IMG") return;
+      if (im.classList.contains("cfl")) { im.remove(); return; }
+      if (!im.classList.contains("tl")) return;
+      const ini = im.dataset.ini, bub = im.closest(".lbub");
+      if (ini) { const i = document.createElement("i"); i.className = "tl lini"; i.textContent = ini; im.replaceWith(i); }
+      else if (bub) bub.remove(); else im.remove();
+    }, true);
+  }
+
+  // ---------------------------------------------------------------- node dragging (mouse only)
+  // sigma has no node dragging of its own; this is its documented recipe (downNode, moveBody, up). A finger on a node still
+  // pans the graph (touch screens, phones). The frame is frozen while a node moves, so the rest of the graph stays put;
+  // Reset puts every node back where the layout placed it.
+  function wireDrag() {
+    renderer.on("downNode", ({ node }) => {
+      if (phone.touch) return;
+      drag.node = node; drag.moved = false;
+      if (!renderer.getCustomBBox()) renderer.setCustomBBox(renderer.getBBox());
+    });
+    renderer.on("moveBody", ({ event }) => {
+      if (!drag.node) return;
+      const p = renderer.viewportToGraph(event);
+      graph.mergeNodeAttributes(drag.node, { x: p.x, y: p.y });
+      drag.moved = true; drag.any = true;
+      event.preventSigmaDefault(); event.original.preventDefault(); event.original.stopPropagation();
+    });
+    const up = () => { drag.node = null; };
+    renderer.on("upNode", up); renderer.on("upStage", up);
   }
 })();

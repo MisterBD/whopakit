@@ -187,8 +187,11 @@ h1 em { font-style: normal; font-weight: 800; color: var(--green-dark); }
    hidden, so wide screens render exactly as before. Phones: the graph fills the screen, the header and a bottom dock
    (search, one scrolling row of chips, a legend button) float over it, galaxy.js frames the graph in the free band
    between them; no text under 13 px, touch targets of 38 px and more, the panel becomes a bottom sheet. */
-.srow, .footx { display: contents; }
+.footx { display: contents; }
 .legend-btn, .foot-more { display: none; }
+/* search row: the search, then the Reset button (11/12); on phones the legend button joins them */
+.srow { display: flex; gap: 8px; align-items: stretch; }
+.srow .search { flex: 1 1 auto; min-width: 0; }
 @media (max-width: 760px) {
   .top { padding: 8px 16px 10px; background: linear-gradient(180deg, rgba(247,248,244,0.98) calc(100% - 10px), rgba(247,248,244,0)); }
   .gl-row { min-height: 40px; }
@@ -279,3 +282,33 @@ h1 em { font-style: normal; font-weight: 800; color: var(--green-dark); }
   .top .gl-row .tmenu-list { position: fixed; top: 58px; left: 16px; right: 16px; width: auto; max-width: none; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); }
 }
 @media (max-width: 380px) { h1 { font-size: 16px; } }
+
+/* Reset (11/12): back to the starting view. Next to the search, the same white rounded box as the search and the legend
+   button; the label shows on wide screens, phones keep the arrow (the label stays for screen readers) */
+.reset-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; padding: 0 15px 0 13px;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--green-dark);
+  font: 700 13.5px/1 var(--ui); box-shadow: var(--shadow); white-space: nowrap; }
+.reset-btn svg { width: 17px; height: 17px; flex: none; }
+.reset-btn:hover { border-color: var(--green); background: var(--card); }
+.reset-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* wide screens: a little more room so the search keeps its whole example (FR 56.094.004) beside the button */
+@media (min-width: 1100px) { .controls { width: 600px; max-width: 600px; } }
+@media (max-width: 760px) {
+  .reset-btn { width: 44px; height: 44px; padding: 0; }
+  .reset-btn svg { width: 21px; height: 21px; }
+  .reset-btn .rlabel { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* pictures that fail (11/12): own labels, big groups and known brands without a logo get a badge with their initials
+   (name in the panel header bubble); a product photo that no source serves becomes a plain picture icon */
+.tag i.tl.lini { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  margin: -1px 5px -1px -5px; box-shadow: 0 0 0 1.5px var(--line); font: 800 10px/1 var(--ui); font-style: normal; color: var(--group-ink); }
+.tag.retailer i.tl.lini { box-shadow: 0 0 0 1.5px var(--retail); color: var(--retail-ink); }
+.tag.big i.tl.lini { box-shadow: 0 0 0 1.5px var(--group); }
+.lbub .lini { font: 800 14px/1 var(--ui); font-style: normal; color: var(--group-ink); max-width: 90%; overflow: hidden; text-align: center; }
+.lbub.retailer .lini { color: var(--retail-ink); }
+.thumbs .nophoto { flex: 1; min-height: 0; display: grid; place-items: center; background: var(--card); color: #9AA79A; }
+.thumbs .nophoto svg { width: 38%; height: auto; }
+@media (max-width: 760px) {
+  .tag i.tl.lini { width: 22px; height: 22px; font-size: 12px; }
+}
