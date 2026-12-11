@@ -47,5 +47,5 @@ Credit line shown in the app: "Logos: Wikimedia Commons via Wikidata, and brand 
 
 ## Demo video (`../media/same-plant-demo-web.mp4`)
 - Screen captures of the app running on the real data (Playwright), plus animated scenes rendered with Three.js.
-- Voice-over and instrumental music generated with ElevenLabs (text to speech and music).
+- Voice-over and instrumental music generated with AI (text to speech and music).
 - The opening card shows the fictional mark `FR 00.000.000 CE`.

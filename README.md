@@ -2,7 +2,21 @@
 
 # Whopakit (who packs it?)
 
-**For a retailer's quality team, the day a supplier plant has a recall: what else to check first.**
+**Scan a food pack and see the EU plant that really made it, the other products that plant packs under other brands, and the official recalls around it.**
+
+### [▶ Open the live app: whopakit.org](https://whopakit.org) · [Watch the 2-minute video](https://www.youtube.com/watch?v=O4WjD_UK6Cg)
+
+<p align="center"><a href="https://www.youtube.com/watch?v=O4WjD_UK6Cg"><img src="docs/screenshots/video.jpg" alt="The 2-minute video on YouTube" width="640"></a></p>
+
+| For | What Whopakit gives them | Try it |
+|---|---|---|
+| Shoppers | scan a barcode: recalled or not, and the plant behind the pack, with its official name | [a recalled Morbier](https://whopakit.org/?lang=en#/product/3250392551063) |
+| Quality teams | a recall names one product; Whopakit draws the rings around it (same plant, same ingredient, same group) and checks a whole range against it in seconds | [recall 4157 and its rings](https://whopakit.org/?lang=en#/recall/4157) |
+| Food inspectors | each plant's official hygiene inspections next to its recalls; after a recall, the same plant gets another about 4 times as often | [Inspections](https://whopakit.org/?lang=en#/inspections) |
+| Journalists | replay a recall cascade day by day; see which brands share the plants with the most recalls | [Cascades](https://whopakit.org/?lang=en#/cascades) |
+| AI agents | two MCP servers on the graph: the food tools online, Relate's own on your machine | [Ask the agent](https://whopakit.org/static/agent/index.html) |
+
+One [Relate](https://relatedb.ai) graph of about 250,000 nodes, all open data: Open Food Facts, official recall notices from 24 European countries, the EU lists of approved plants and French inspection results. It also runs [entirely in your browser](https://whopakit.org/static/play/index.html).
 
 **A recall is one point. Whopakit draws rings around it: same plant (2 hops; a new recall there about 4 times as often as at similar plants), same ingredient (up to 6 hops; about 1.7 times), and the plant's group as context (6 hops; measured, no signal). Each ring says where to look first, never which lot is affected.**
 
@@ -176,7 +190,7 @@ Extract dates and rebuild commands: [DATA.md](DATA.md). Brand names appear as da
 
 ## AI usage
 
-Built with AI coding agents (Claude Code) under human direction: a person set the goals, made the product and data decisions and reviewed the results; agents wrote most of the code, tests and documentation. Illustrations: GPT Image 2 and Nano Banana, no real brand or plant number. Models are used, through OpenRouter, for two data steps (English titles of foreign notices; oval marks read on pack photos, right on 44 of 50 in a hand check) and by the in-app agent, only to write read-only Cypher. Every number here is computed by code from the data above.
+Built with AI coding agents under human direction: a person set the goals, made the product and data decisions and reviewed the results; agents wrote most of the code, tests and documentation. Illustrations generated with AI, with no real brand or plant number. Language models are used for two data steps (English titles of foreign notices; oval marks read on pack photos, right on 44 of 50 in a hand check) and by the in-app agent, only to write read-only Cypher. Every number here is computed by code from the data above.
 
 ## History
 
