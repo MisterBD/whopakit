@@ -366,3 +366,8 @@ table.rt{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
 .howto li{margin:3px 0}
 .howto-w{margin:8px 0 0;color:var(--sp-text-2);font-size:14.5px}
 @media (max-width:640px){.howto{padding:12px 14px 10px}.howto ol{font-size:15px}}
+
+/* Wide screens (review 11/12) */
+@media (min-width:1700px){ .wrap{max-width:1560px} }
+@media (min-width:2100px){ .wrap{max-width:1840px;padding:0 40px} }
+@media (min-width:2500px){ .wrap{max-width:2100px} }

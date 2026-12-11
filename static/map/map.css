@@ -171,3 +171,8 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 4.4vw
 
 /* 11/12: SVG flags instead of emoji */
 .flag{display:inline-block;width:18px;height:13px;margin-right:6px;border-radius:2px;object-fit:cover;vertical-align:-2px;box-shadow:0 0 0 1px rgba(47,58,47,.16)}
+
+/* Wide screens (review 11/12) */
+@media (min-width: 1700px) { .hero, .layout, .foot { max-width: 1560px; } .layout { grid-template-columns: minmax(0, 1fr) 360px; } }
+@media (min-width: 2100px) { .hero, .layout, .foot { max-width: 1840px; } }
+@media (min-width: 2500px) { .hero, .layout, .foot { max-width: 2100px; } }

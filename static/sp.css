@@ -2113,3 +2113,8 @@ html.can-install .door-alt .sb-install{display:inline}
 }
 .door-meas{margin:14px 0 0;font-size:14px;line-height:1.5;color:var(--sp-text-2)}
 .door-meas b{color:var(--sp-plant-ink)}
+
+/* Wide screens (review 11/12, a 26-inch 4K screen at 150 %): the page column grows with the window instead of staying at 1320 px */
+@media (min-width:1700px){ .wrap{max-width:1560px} .g4{grid-template-columns:repeat(5,minmax(0,1fr))} }
+@media (min-width:2100px){ .wrap{max-width:1840px;padding:0 40px} .g4{grid-template-columns:repeat(6,minmax(0,1fr))} .g3,.alg-list{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (min-width:2500px){ .wrap{max-width:2100px} .g4{grid-template-columns:repeat(7,minmax(0,1fr))} }

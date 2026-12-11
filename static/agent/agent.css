@@ -235,3 +235,8 @@ a.ent:hover{outline:2px solid currentColor}
 }
 /* 11/12 fix2 (second review): no coloured left rule on the note of the key panel */
 .byok-note{border-left:0;border-radius:10px}
+
+/* Wide screens (review 11/12) */
+@media (min-width:1700px){ .wrap{max-width:1560px} }
+@media (min-width:2100px){ .wrap{max-width:1840px;padding:0 40px} }
+@media (min-width:2500px){ .wrap{max-width:2100px} }

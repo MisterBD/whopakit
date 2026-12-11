@@ -104,3 +104,7 @@ details.q p{color:var(--sp-text-2)}
   .pnav{margin-left:0;width:100%}
 }
 @media (prefers-reduced-motion:no-preference){ html{scroll-behavior:smooth} }
+
+/* Wide screens (review 11/12) */
+@media (min-width:1700px){ .wrap{max-width:1240px} }
+@media (min-width:2100px){ .wrap{max-width:1400px} }
