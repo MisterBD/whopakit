@@ -21,6 +21,36 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const prettyCode = (c) => { const p = c.split("-"); return p.length > 1 ? p[0] + " " + p.slice(1).join(".") : c; };
+  // country flags (nav lot, 11/12): local SVG files (flag-icons, MIT) in /static/brand/flags, the same set as the app
+  const FLAGS = new Set("ad ae al am ar at au az ba be bg bl br by ca ch ci cl cn co cy cz de dk dz ec ee eg es eu fi fo fr gb ge gf gg gi gl gp gr hk hr hu id ie il im in is it je jo jp kr kw lb li lt lu lv ma mc md me mf mk mq mt mx my nc nl no nz pe pf ph pl pm pt qa re ro rs ru sa se sg si sk sm sn th tn tr tw ua us uy va vn wf xk yt za".split(" "));
+  const flagUrl = (cc) => { let c = String(cc || "").toLowerCase(); if (c === "uk") c = "gb"; if (c === "el") c = "gr"; return FLAGS.has(c) ? "/static/brand/flags/" + c + ".svg" : null; };
+  const flagImg = (cc) => { const u = flagUrl(cc); return u ? `<img class="cfl" src="${u}" alt="" width="18" height="14" decoding="async">` : ""; };
+  // the WebGL node: the flag as a small rounded rectangle inside the node circle (transparent around it), never a disc
+  function composeFlag(src) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => {
+        try {
+          const S = 256, c = document.createElement("canvas");
+          c.width = c.height = S;
+          const g = c.getContext("2d"), w = S * 0.8, h = S * 0.6, x = (S - w) / 2, y = (S - h) / 2;
+          g.save(); g.beginPath(); g.roundRect(x, y, w, h, 16); g.clip(); g.drawImage(im, x, y, w, h); g.restore();
+          g.lineWidth = 8; g.strokeStyle = "rgba(47,58,47,0.28)"; g.beginPath(); g.roundRect(x + 4, y + 4, w - 8, h - 8, 13); g.stroke();
+          resolve(c.toDataURL("image/png"));
+        } catch (e) { resolve(null); }
+      };
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+  }
+  function loadFlags() {
+    graph.forEachNode((id, a) => {
+      if (a.kind !== "country") return;
+      const u = flagUrl(a.raw.cc);
+      if (u) composeFlag(u).then((img) => { if (img) { graph.setNodeAttribute(id, "flagImg", img); } });
+    });
+  }
 
   // Factory pictogram (home-made, Tabler-like): sawtooth roof, chimney, three windows cut out (evenodd).
   const FACTORY_D = "M2 21.5V10.2l5.2 3.4v-3.4l5.2 3.4v-3.4l4.1 2.7V3.3c0-.5.4-.8.8-.8h2.9c.5 0 .8.4.8.8v18.2z"
@@ -163,6 +193,7 @@
     buildSearch();
     wireControls();
     if (window.SPLogos) window.SPLogos.ready.then(loadLogos);
+    loadFlags();
     I.on(relang);
   }
 
@@ -207,6 +238,11 @@
       if (state.logos && a.logoImg && !dim) { res.image = a.logoImg; res.size = a.size * 1.12 + 2.2; }
       else res.image = null;
       if (node === state.focusId) res.size = Math.max(res.size, 15);  // the focused family stays readable
+    }
+    // countries: their flag, a touch larger than the plain disc (dimmed: the plain disc again)
+    if (a.kind === "country") {
+      if (a.flagImg && !dim) { res.image = a.flagImg; res.color = "rgba(255,255,255,0)"; res.size = a.size * 1.3 + 3; }
+      else res.image = null;
     }
     if (node === state.hovered || node === state.selected) { res.highlighted = true; res.forceLabel = true; res.zIndex = 6; }
     return res;
@@ -354,12 +390,12 @@
     openPanel(`<div class="kind">${T("galaxy.p_kind")}</div>
       <div class="phead">${factoryBadge(graph.getNodeAttribute(node, "baseColor"), "lg")}<div>
       <h2>${esc(prettyCode(n.label))} CE</h2>
-      <div class="sub">${esc(cname(n.cc))}</div></div></div>
+      <div class="sub">${flagImg(n.cc)}${esc(cname(n.cc))}</div></div></div>
       <div class="nums"><div><b>${fmt(n.n)}</b><small>${lbl(n.n, "products")}</small></div><div><b>${fmt(n.nf)}</b><small>${lbl(n.nf, "families")}</small></div><div><b>${fmt(n.nc)}</b><small>${lbl(n.nc, "countries_sale")}</small></div></div>
       ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
       ${ret.length ? `<h3>${T("galaxy.own_labels_h", { n: ret.length })}</h3><div class="tags">${ret.map(famTag).join("")}</div>` : ""}
       ${oth.length ? `<h3>${T("galaxy.brands_h", { n: n.nf - ret.length })}</h3><div class="tags">${oth.slice(0, 24).map(famTag).join("")}${n.nf - ret.length > 24 ? `<span class="tag">${T("galaxy.more", { n: n.nf - ret.length - 24 })}</span>` : ""}</div>` : ""}
-      <h3>${T("galaxy.sold_in")}</h3><div class="tags">${n.ctry.slice(0, 30).map(([c, w]) => `<span class="tag" data-node="c:${esc(c)}">${esc(cname(c))}<small>${fmt(w)}</small></span>`).join("")}</div>
+      <h3>${T("galaxy.sold_in")}</h3><div class="tags">${n.ctry.slice(0, 30).map(([c, w]) => `<span class="tag ctry" data-node="c:${esc(c)}">${flagImg(c)}${esc(cname(c))}<small>${fmt(w)}</small></span>`).join("")}</div>
       <a class="open" href="/#plant/${encodeURIComponent(n.label)}">${T("galaxy.open_plant")}</a>`);
     wireTags();
   }
@@ -380,14 +416,14 @@
       <div class="sub">${T("galaxy.made_in", { k: plants.length, n: data.stats.galaxy_plants, countries: I.raw(cnt(ccs.size, "countries")) })}</div>
       <div class="nums"><div><b>${fmt(plants.length)}</b><small>${lbl(plants.length, "plants")}</small></div><div><b>${fmt(n.n)}</b><small>${lbl(n.n, "products")}</small></div><div><b>${fmt(others.size)}</b><small>${esc(t("galaxy.others", { n: others.size }))}</small></div></div>
       ${topOthers.length ? `<h3>${T("galaxy.also_for")}</h3><div class="tags">${topOthers.map(([f, c]) => { const r = graph.getNodeAttribute(f, "raw"); return `<span class="tag ${r.ft === "retailer" ? "retailer" : r.big ? "big" : ""}" data-node="${esc(f)}">${logoImg(f.slice(2))}${esc(r.label)}<small>${c}</small></span>`; }).join("")}</div>` : ""}
-      <h3>${T("galaxy.plants_h")}</h3><ul class="plist">${plants.slice(0, 40).map(([p, , r]) => `<li data-node="${esc(p)}">${esc(prettyCode(r.label))}<span>${cnt(r.nf, "fams")} · ${cnt(r.nc, "countries")}</span></li>`).join("")}</ul>
+      <h3>${T("galaxy.plants_h")}</h3><ul class="plist">${plants.slice(0, 40).map(([p, , r]) => `<li data-node="${esc(p)}"><b class="plc">${flagImg(r.cc)}${esc(prettyCode(r.label))}</b><span>${cnt(r.nf, "fams")} · ${cnt(r.nc, "countries")}</span></li>`).join("")}</ul>
       <a class="open" href="/#/brand/${encodeURIComponent(node.slice(2))}">${T("galaxy.open_brand")}</a>`);
     wireTags();
   }
   function showCountry(node) {
     const n = graph.getNodeAttribute(node, "raw");
     const plants = graph.neighbors(node).map((p) => graph.getNodeAttribute(p, "raw")).sort((a, b) => b.nf - a.nf);
-    openPanel(`<div class="kind">${T("galaxy.c_kind")}</div><h2>${esc(cname(n.cc) || n.label)}</h2>
+    openPanel(`<div class="kind">${T("galaxy.c_kind")}</div><h2>${flagImg(n.cc)}${esc(cname(n.cc) || n.label)}</h2>
       <div class="sub">${T("galaxy.c_sub", { n: plants.length })}</div>
       <ul class="plist">${plants.slice(0, 40).map((r) => `<li data-node="${esc(r.id)}">${esc(prettyCode(r.label))}<span>${cnt(r.nf, "fams")}</span></li>`).join("")}</ul>`);
     wireTags();
@@ -400,7 +436,7 @@
   function buildLegend() {
     $("legend").innerHTML = `<h4>${T("galaxy.l_plants")}</h4><div class="lp wide">${factoryBadge(COL.plant)}${T("galaxy.l_plant")}</div>
       <h4>${T("galaxy.l_families")}</h4><div class="big"><i style="background:${COL.retail}"></i>${T("galaxy.l_own")}</div><div class="big"><i style="background:${COL.group}"></i>${T("galaxy.l_group")}</div>
-      <div><i style="background:${COL.brand}"></i>${T("galaxy.l_other")}</div><div><i style="background:${COL.country}"></i>${T("galaxy.l_country")}</div>`;
+      <div><i style="background:${COL.brand}"></i>${T("galaxy.l_other")}</div><div><i class="lflag"></i>${T("galaxy.l_country")}</div>`;
   }
   function buildSearch() {
     const opts = [];

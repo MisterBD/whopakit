@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/assets/favicon.svg?v=5" type="image/svg+xml">
+<title data-i18n="map.page_title">Where do recalls happen? Whopakit map of Europe</title>
+<meta name="description" content="A map of the food plants of Europe read from the oval health mark on packs, and the official recalls linked to them: Open Food Facts, official lists of approved plants and recall notices in one graph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="/static/i18n/i18n.css?v=7">
+<link rel="stylesheet" href="map.css?v=5">
+</head>
+<body>
+
+<nav class="topbar" aria-label="Main">
+  <a class="back" href="/#/recalls"><span aria-hidden="true">&larr;</span> <span class="wm">Whopakit</span></a>
+  <span class="here" data-i18n="map.here">Map of Europe</span>
+  <div class="langhost" data-sp-lang></div>
+</nav>
+
+<header class="hero">
+  <h1 data-i18n="map.h1">Where do recalls happen?</h1>
+  <p class="lede" data-i18n="map.lede">Every dot is a food plant in Europe, read from the oval health mark on its packs. Bigger means more products on the shelves, redder means more official recalls.</p>
+  <p class="redder" data-i18n="map.redder">France is redder because French notices print the health mark. Most other authorities do not, so their recalls cannot be linked to a plant yet.</p>
+  <div class="stats" id="stats" aria-live="polite">
+    <div class="stat"><div class="num" id="s-plants">&nbsp;</div><div class="lab" id="s-plants-lab" data-i18n="map.s_plants">food plants mapped</div><div class="sub" id="s-plants-sub"></div></div>
+    <div class="stat"><div class="num" id="s-recalls">&nbsp;</div><div class="lab" data-i18n="map.s_recalls">recalls linked to a plant</div><div class="sub" id="s-recalls-sub"></div></div>
+    <div class="stat"><div class="num" id="s-town">&nbsp;</div><div class="lab" data-i18n="map.s_town">placed at their town</div><div class="sub" data-i18n="map.s_town_sub">The rest sit at the centre of their region or country, faded.</div></div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="mapcol" aria-label="Map of the food plants of Europe and their recalls" data-i18n-attr="aria-label:map.map_label">
+    <div class="toolbar">
+      <label class="toggle"><input type="checkbox" id="t-pack" checked> <span data-i18n="map.t_pack">French packaging sites (EMB codes)</span></label>
+      <label class="toggle"><input type="checkbox" id="t-approx" checked> <span data-i18n="map.t_approx">Plants with an approximate place</span></label>
+      <span class="hint" data-i18n="map.hint">Click a dot for its plant, a country to zoom in.</span>
+    </div>
+    <div class="mapwrap">
+      <div id="map" role="application" aria-label="Interactive map" data-i18n-attr="aria-label:map.map_app"></div>
+      <div id="loading" class="loading" data-i18n="map.loading">Loading the map</div>
+      <aside id="panel" class="panel" hidden aria-live="polite"></aside>
+    </div>
+    <div class="legend" id="legend">
+      <div class="lg-block">
+        <div class="lg-title" data-i18n="map.lg_color">Dot colour: recalls at the plant</div>
+        <div class="lg-row"><i class="dot" style="background:#8FB08F"></i><span data-i18n="map.lg_none">none</span> <i class="dot" style="background:#C9654C"></i><span data-i18n="map.lg_some">1 to 9</span> <i class="dot" style="background:#8E3B28"></i><span data-i18n="map.lg_many">10 or more</span></div>
+      </div>
+      <div class="lg-block">
+        <div class="lg-title" data-i18n="map.lg_size">Dot size: products</div>
+        <div class="lg-row sizes"><i class="dot s1"></i>5 <i class="dot s2"></i>50 <i class="dot s3"></i>500</div>
+      </div>
+      <div class="lg-block">
+        <div class="lg-title" data-i18n="map.lg_faded">Faded dot: approximate place</div>
+        <div class="lg-row"><i class="dot faded"></i><span data-i18n="map.lg_faded_sub">centre of the region or country</span></div>
+      </div>
+      <div class="lg-block">
+        <div class="lg-title" data-i18n="map.lg_dept">Recalls per French département</div>
+        <div class="ramp"></div>
+        <div class="ramp-lab"><span>0</span><span id="ramp-max"></span></div>
+      </div>
+    </div>
+    <div class="prec">
+    <details>
+      <summary data-i18n="map.prec_h">How precisely each country is placed</summary>
+      <p class="prec-note" data-i18n="map.prec_note">Town: the town of the official list of approved plants (for France, the commune printed in the health mark, or the registered address). Region: the Spanish province, German Land, Irish county or French département known for the plant. Centre: no town known, the plant sits at the centre of its country.</p>
+      <div class="prec-wrap"><table class="prec-tab" id="prec"></table></div>
+    </details>
+    </div>
+  </section>
+
+  <aside class="side" id="side" aria-label="Plant file and rankings" data-i18n-attr="aria-label:map.side_label">
+    <div class="card">
+      <h2 data-i18n="map.countries_h">Countries</h2>
+      <p class="card-sub" data-i18n="map.countries_sub">Plants mapped and, in red, the recalls linked to them</p>
+      <ol class="rank ctry" id="crank"></ol>
+    </div>
+    <div class="card">
+      <h2 data-i18n="map.depts_h">French départements with the most recalls</h2>
+      <p class="card-sub" data-i18n="map.depts_sub">Distinct recalls linked to a plant of the département</p>
+      <ol class="rank" id="rank"></ol>
+    </div>
+  </aside>
+</main>
+
+
+<footer class="foot">
+  <p data-i18n="map.sources_html"><strong>Sources.</strong> Products, brands and health marks: <a href="https://world.openfoodfacts.org" rel="noopener">Open Food Facts</a> (ODbL). Recalls: <a href="https://rappel.conso.gouv.fr" rel="noopener">RappelConso</a> (Licence Ouverte) and the recall notices of other European food authorities. Plant names and towns: the official lists of approved establishments (French Ministry of Agriculture, European Commission TRACES, AESAN, DGAV, Statistik Austria, FSA). Towns and postcodes: <a href="https://www.geonames.org" rel="noopener">GeoNames</a> (CC BY 4.0). Countries: <a href="https://www.naturalearthdata.com" rel="noopener">Natural Earth</a> (public domain). French communes: <a href="https://geo.api.gouv.fr" rel="noopener">geo.api.gouv.fr</a>; registered addresses: <a href="https://dgal.opendatasoft.com/explore/dataset/export_alimconfiance/" rel="noopener">Alim'confiance</a> (DGAL, Licence Ouverte); département outlines: <a href="https://github.com/gregoiredavid/france-geojson" rel="noopener">france-geojson</a>. Close-up base map: &copy; OpenStreetMap contributors.</p>
+  <p class="fine" data-i18n="map.fine">A recall can involve several plants: a country or a département counts each recall once. A dot links a plant to the recalls that name it or one of its products, not to a cause.</p>
+</footer>
+
+<noscript><p class="noscript">This map needs JavaScript.</p></noscript>
+<script src="/static/i18n/i18n.js?v=24"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="map.js?v=6"></script>
+</body>
+</html>

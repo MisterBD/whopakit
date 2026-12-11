@@ -35,6 +35,15 @@ Stores are relative to the repository: `store/sameplant.rl` (built by `python bu
 
 and that instance must list the static copy in `ALLOWED_ORIGINS`. Without a reachable API, the page still replays the recorded runs.
 
+## Bring your own key (in the browser)
+
+The agent page (`static/agent/index.html`, script `static/agent/byok.js`) also runs the agent with no server key: the visitor pastes an OpenRouter key and the tool loop runs in the tab.
+
+- Model calls: `POST https://openrouter.ai/api/v1/chat/completions` from the browser (OpenRouter allows cross-origin calls), `Authorization: Bearer <visitor key>`. Default model `deepseek/deepseek-v4.1-flash`; menu: `anthropic/claude-haiku-5.5`, `openai/gpt-5.6-luna`, `google/gemini-3.8-flash`, or any model id.
+- Tools: the 10 food tools of `/tools/mcp`, same names, descriptions and input schemas (`static/agent/mcp-tools.json`, generated from `mcp_tools.py`) and the same outputs, built from the same `/api` routes the MCP server reads (same origin, CDN-cached). Checked on 14 calls: identical to `tools/call` on the MCP server.
+- Same limits and rules as the server loop (`agent_core.py`): 6 tool turns, 1,400 output tokens per call, 90,000 tokens and 120 s per run, read-only, cite recall ids, plant codes and barcodes, "to check", never "affected". A link in the answer is kept only if a tool returned that exact URL.
+- The key is kept in memory, in `sessionStorage` only if the visitor asks, never in `localStorage`, a URL or a log; nothing is written to the graph.
+
 ## Guards (public)
 - Read-only: queries containing CREATE, MERGE, SET, DELETE, DETACH, REMOVE, DROP, LOAD, FOREACH, or any CALL except `db.index.fulltext.queryNodes`, are refused before they run; the CLI also runs `--read-only`.
 - `LIMIT 50` appended when missing; results cut to 50 rows and 8,000 characters; 10 s per query (killed after).

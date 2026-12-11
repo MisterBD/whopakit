@@ -1,5 +1,6 @@
 /* Ask the recall agent. Live mode: POST /api/agent/ask then poll GET /api/agent/run/{id}?since=n.
    Static copy (no backend): falls back to recorded runs in /static/agent/replay-*.json, same animations.
+   Own-key mode (byok.js): with the visitor's OpenRouter key, the agent loop runs in this tab, same animations.
    Interface texts: static/i18n (SPI18n); recorded runs and agent answers keep their own language. */
 // The live agent API is on the same origin (/api/agent/, rewritten to the API host by the showcase); the showcase
 // snapshot script rewrites this line to '' as well.
@@ -10,6 +11,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I = window.SPI18n;
+const B = window.WpkByok || null;   // own-key mode (byok.js), absent = recorded runs only
 const t = (k, v) => I.t(k, v);   // plain text
 const T = (k, v) => I.h(k, v);   // HTML-safe
 const fmt = n => I.num(Number(n));
@@ -34,6 +36,7 @@ const stepsById = {};
 let busy = false;
 let shown = [];             // events of the current run, to redraw it in another language
 let curRecorded = false, curSugg = null, runState = null, lastNotice = null, lastMem = null;
+let ledeKey = 'agent.lede_html';   // lede of the server mode (lede_or_html when the server agent runs on OpenRouter)
 
 /* ---------- Cypher highlighting (tokenized, every token escaped) ---------- */
 const KW = new Set('MATCH OPTIONAL WHERE RETURN WITH ORDER BY LIMIT SKIP AS AND OR NOT IN DISTINCT UNION ALL EXISTS DESC ASC CASE WHEN THEN ELSE END UNWIND CONTAINS STARTS ENDS IS NULL CALL YIELD XOR TRUE FALSE'.split(' '));
@@ -66,10 +69,15 @@ function linkify(html, ents){
   const re = new RegExp('(?<![\\w-])(' + keys.join('|') + ')(?![\\w-])', 'g');
   return html.replace(re, v => { const [k, href] = map[v]; return `<a class="ent ${k}" href="${href}" title="${T('agent.open_' + k, {v})}">${v}</a>`; });
 }
+// [text](url): a link only when a tool result returned that exact URL (ents.urls, own-key runs); otherwise plain text.
+// Links are set aside before linkify, so an id inside a URL is never turned into a chip.
 function inline(s, ents){
-  let h = esc(s);
+  const links = [], ok = new Set(((ents && ents.urls) || []).map(esc));
+  let h = esc(s).replace(/\[([^\]\n]{1,80})\]\((https?:\/\/[^\s)]+)\)/g, (_, txt, url) => { links.push([txt, url]); return `@@L${links.length - 1}@@`; });
   h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
-  return linkify(h, ents);
+  h = linkify(h, ents);
+  return h.replace(/@@L(\d+)@@/g, (_, i) => { const [txt, url] = links[+i];
+    return ok.has(url) ? `<a class="src" href="${url}" target="_blank" rel="noopener noreferrer nofollow">${txt}</a>` : txt; });
 }
 function md(src, ents){
   const blocks = [];
@@ -100,7 +108,15 @@ function renderSuggestions(){
     box.appendChild(b);
   });
 }
-function updateCount(){ $('#count').textContent = `${fmt($('#question').value.length)} / ${fmt(300)}`; }
+function updateCount(){ $('#count').textContent = `${fmt($('#question').value.length)} / ${fmt(300)}`; paintBtn(); }
+// the main button: "Play this question" only when it will replay a recorded run (no key, no server agent, a suggested question)
+function paintBtn(){
+  const l = $('#askbtnl');
+  if(!l) return;
+  const replays = !live && !(B && B.active()) && (!B || !!findSugg($('#question').value));
+  const k = replays ? 'agent.play_btn' : 'agent.ask_btn';
+  if(l.getAttribute('data-i18n') !== k){ l.setAttribute('data-i18n', k); l.textContent = t(k); }
+}
 // notices are kept as a key, so a language switch redraws them
 function notice(key, info, vars){
   const n = $('#notice');
@@ -164,9 +180,18 @@ function render(e, quiet){
       break;
     case 'init':
       addStep('', `<div class="sh"><span class="sname">${T('agent.s_connected')}</span>${ts}</div>
-        <p class="sd">${T('agent.s_tools_html', {model: e.model || 'model', tools: (e.tools||[]).map(x => String(x).replace('mcp__sameplant__','')).join(', ')})}</p>`, quiet);
+        <p class="sd">${e.byok ? T('agent.s_byok_html', {model: e.model || 'model', n: Number(e.n_tools) || 0})
+          : T('agent.s_tools_html', {model: e.model || 'model', tools: (e.tools||[]).map(x => String(x).replace('mcp__sameplant__','')).join(', ')})}</p>`, quiet);
       break;
     case 'tool': {
+      if(e.mcp){   // own-key mode: a food tool of the MCP catalogue, its arguments, then the Cypher it ran
+        nQuery++;
+        const li = addStep('pending', `<div class="sh"><span class="sname">${T('agent.s_tool', {n: nQuery})} <span class="mono">${esc(e.name)}</span></span>${ts}</div>
+          <p class="sargs mono"></p><span class="rows wait">${T('agent.s_running')}</span>`, quiet);
+        li.querySelector('.sargs').textContent = JSON.stringify(e.args || {});
+        stepsById[e.id] = li;
+        break;
+      }
       const isSchema = e.name === 'get_schema';
       if(!isSchema) nQuery++;
       const li = addStep('pending', `<div class="sh"><span class="sname">${isSchema ? T('agent.s_schema') + ' <span class="mono">get_schema</span>' : T('agent.s_query', {n: nQuery}) + ' <span class="mono">read_cypher</span>'}</span>${ts}</div>
@@ -180,6 +205,17 @@ function render(e, quiet){
       if(!li) break;
       li.classList.remove('pending');
       const badge = li.querySelector('.rows');
+      if(e.mcp){
+        if(e.error){ li.classList.add('err'); badge.className = 'rows err'; badge.textContent = t('agent.s_failed', {msg: String(e.preview||'error').slice(0, 140)}); break; }
+        badge.className = 'rows';
+        badge.textContent = t('agent.s_tool_done', {n: Number(e.queries) || 0}) + (e.ms != null ? ` · ${fmt(e.ms)} ms` : '');
+        if((e.cypher||[]).length){
+          const pre = document.createElement('pre'); pre.className = 'term';
+          pre.innerHTML = hl(e.cypher.join('\n\n'));
+          li.appendChild(pre);
+        }
+        break;
+      }
       if(e.error){ li.classList.add('err'); badge.className = 'rows err'; badge.textContent = t('agent.s_failed', {msg: String(e.preview||'error').slice(0, 140)}); }
       else if(e.name === 'get_schema'){ badge.className = 'rows'; badge.textContent = t('agent.s_labels', {n: Number(e.rows) || 0, list: e.preview || ''}); }
       else { badge.className = 'rows'; badge.textContent = (e.rows == null ? t('agent.s_done') : t('agent.s_rows', {n: Number(e.rows)})) + (e.ms != null ? ` · ${dec1(e.ms)} ms` : ''); }
@@ -197,13 +233,15 @@ function render(e, quiet){
       const en = e.entities || {recalls:[], plants:[], products:[]};
       const nE = (en.recalls||[]).length + (en.plants||[]).length + (en.products||[]).length;
       const nq = Number(e.n_queries) || 0;
-      addStep('mem', `<div class="sh"><span class="sname">${T(e.remembered ? 'agent.s_writeback' : 'agent.s_ready')}</span>${ts}</div>
+      if(e.byok) addStep('mem', `<div class="sh"><span class="sname">${T('agent.s_ready')}</span>${ts}</div>
+        <p class="sd">${T('agent.s_byok_done', {n: Number(e.n_tools) || 0})}</p>`, quiet);
+      else addStep('mem', `<div class="sh"><span class="sname">${T(e.remembered ? 'agent.s_writeback' : 'agent.s_ready')}</span>${ts}</div>
         <p class="sd">${e.remembered ? T('agent.s_wb_d_html', {q: nq, e: nE}) : T('agent.n_queries', {n: nq}) + '.'}</p>`, quiet);
       showAnswer(e);
       break;
     }
     case 'error':
-      addStep('err', `<div class="sh"><span class="sname">${T('agent.st_stopped')}</span>${ts}</div><p class="sd"></p>`, quiet).querySelector('.sd').textContent = e.message || t('agent.err_stopped');
+      addStep('err', `<div class="sh"><span class="sname">${T('agent.st_stopped')}</span>${ts}</div><p class="sd"></p>`, quiet).querySelector('.sd').textContent = e.key ? t(e.key, e.vars) : (e.message || t('agent.err_stopped'));
       break;
   }
 }
@@ -213,7 +251,8 @@ function showAnswer(e){
   $('#abody').innerHTML = md(e.answer, en);
   // a recorded run is played as recorded (English): say so when the interface is in another language
   const badge = curRecorded && I.lang() !== 'en' ? ` <span class="sp-src" title="${T('lang.src_en')}">EN</span>` : '';
-  $('#ameta').innerHTML = esc(`${dec1(e.seconds)} s · ${t('agent.n_queries', {n: Number(e.n_queries) || 0})}`) + badge;
+  const cost = e.byok && Number(e.cost) > 0 ? ' · ' + t('agent.byok_cost', {c: I.num(Number(e.cost), {style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', maximumSignificantDigits: 2})}) : '';
+  $('#ameta').innerHTML = esc(`${dec1(e.seconds)} s · ${e.byok ? t('agent.n_tools', {n: Number(e.n_tools) || 0}) : t('agent.n_queries', {n: Number(e.n_queries) || 0})}${cost}`) + badge;
   const chips = [];
   (en.recalls||[]).forEach(v => chips.push(`<a class="ent recall" href="/#/recall/${encodeURIComponent(v)}">${T('agent.recall_chip', {v})}</a>`));
   (en.plants||[]).forEach(v => chips.push(`<a class="ent plant" href="/#/plant/${encodeURIComponent(v)}">${esc(v)}</a>`));
@@ -233,10 +272,12 @@ function finish(status, seconds){
 
 /* ---------- live run ---------- */
 async function start(question, replayFile){
+  if(busy) return;   // Enter in the question box while a run is going on
   question = (question||'').trim();
   if(question.length < 8){ notice('agent.too_short'); return; }
   notice(null);
-  if(!live) return replay(replayFile || DEFAULT_REPLAY, true, question);
+  if(B && B.active()) return runOwnKey(question);
+  if(!live) return replayFile || !B ? replay(replayFile || DEFAULT_REPLAY, true, question) : askForKey();
   const my = ++token;
   setBusy(true);
   let r;
@@ -246,7 +287,7 @@ async function start(question, replayFile){
   if(!r || r.status === 404 || r.status === 405 || r.status === 503 || r.status >= 500 || !(r.headers.get('content-type')||'').includes('json')){
     goStatic();
     setBusy(false);
-    return replay(replayFile || DEFAULT_REPLAY, true, question);
+    return replayFile || !B ? replay(replayFile || DEFAULT_REPLAY, true, question) : askForKey();
   }
   const j = await r.json().catch(() => ({}));
   if(r.status !== 200){ setBusy(false); notice('agent.busy_more', false, {detail: j.detail || t('agent.busy')}); return; }
@@ -269,6 +310,32 @@ async function start(question, replayFile){
   if(my !== token) return;
   finish(status, seconds);
   loadMemory(true);
+}
+
+// no key and no server agent: a question of one's own needs the visitor's key (the recorded runs only answer theirs)
+function askForKey(){
+  notice('agent.need_key', true);
+  B.open();
+}
+
+/* ---------- own-key run: the loop runs in this tab (byok.js) ---------- */
+async function runOwnKey(question){
+  const my = ++token;
+  setBusy(true);
+  curSugg = findSugg(question) || null;
+  resetRun(question, false);
+  setState('agent.st_byok');
+  startClock(1);
+  let res;
+  try{
+    res = await B.run(question, e => {
+      if(my !== token) return;
+      if(e.kind === 'final') curFinal = e.answer;
+      render(e);
+    }, () => my !== token);
+  }catch(err){ res = {status: 'error', seconds: null}; }
+  if(my !== token) return;
+  finish(res.status === 'done' ? 'done' : res.status, res.seconds);
 }
 
 /* ---------- replay ---------- */
@@ -301,9 +368,21 @@ async function replay(file, auto, typed){
 function goStatic(){
   if(!live) return;
   live = false;
-  $('#ribbon').hidden = false;
-  const l = $('#askbtnl');
-  if(l){ l.setAttribute('data-i18n', 'agent.play_btn'); l.textContent = t('agent.play_btn'); }
+  paintMode();
+}
+// what the page runs: own key (byok.js) > live server agent > recorded runs
+function paintMode(){
+  const own = !!(B && B.active());
+  if(own && lastNotice && lastNotice.key === 'agent.need_key') notice(null);
+  $('#ribbon').hidden = live || own;
+  paintBtn();
+  document.querySelector('.wiring').classList.toggle('byok', own);
+  // the lede follows the mode (own key, or what the server runs)
+  const lede = document.querySelector('.lede');
+  const lk = own ? 'agent.lede_byok_html' : ledeKey;
+  if(lede && lede.getAttribute('data-i18n') !== lk){ lede.setAttribute('data-i18n', lk); lede.innerHTML = T(lk); }
+  const ml = document.getElementById('w-byok-model');
+  if(ml && own) ml.textContent = B.label();
 }
 
 /* ---------- memory ---------- */
@@ -361,10 +440,21 @@ function relang(){
 }
 
 /* ---------- boot ---------- */
+// the wiring diagram: open on a wide screen, folded under its title on a phone (the question box comes first)
+function foldWiring(){
+  const wf = document.getElementById('wirefold');
+  if(!wf || !window.matchMedia) return;
+  const mq = window.matchMedia('(max-width:640px)');
+  const fit = () => { wf.open = !mq.matches; };
+  fit();
+  if(mq.addEventListener) mq.addEventListener('change', fit); else if(mq.addListener) mq.addListener(fit);
+}
 async function boot(){
+  foldWiring();
   await I.ready.catch(e => console.warn(e));
   renderSuggestions(); updateCount();
   I.on(relang);
+  if(B){ B.mount(); B.onChange(paintMode); paintMode(); }
   $('#question').addEventListener('input', updateCount);
   $('#question').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('#askform').requestSubmit(); } });
   $('#askform').addEventListener('submit', e => { e.preventDefault(); const q = $('#question').value; const s = findSugg(q); start(q, s ? s.file : null); });
@@ -380,9 +470,10 @@ async function boot(){
       swap('.w-claude .w-s', 'agent.w_or_s');
       document.querySelector('.w-relate b').textContent = 'Relate CLI';
       swap('.w-relate .w-s', 'agent.w_relate_cli_s');
-      swap('.lede', 'agent.lede_or_html');
+      ledeKey = 'agent.lede_or_html';
     }
   }catch(e){ goStatic(); }
+  paintMode();
   loadMemory(false);
   const auto = new URLSearchParams(location.search).get('replay');
   if(auto != null){ const s = SUGG[+auto] || SUGG[0]; $('#question').value = sq(s); updateCount(); replay(s.file); }

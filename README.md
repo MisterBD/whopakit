@@ -135,7 +135,13 @@ python scripts/verify.py            # on the committed example, examples/morbier
 ./run.sh                            # http://127.0.0.1:8000
 ```
 
-Only the in-app agent needs a key: your own OpenRouter key in `OPENROUTER_API_KEY`, model in `OPENROUTER_MODEL` (default DeepSeek V4.1 Flash), see [docs/AGENT-API.md](docs/AGENT-API.md). Rebuild, tests, desktop app and local MCP: [docs/SETUP.md](docs/SETUP.md), [docs/MCP.md](docs/MCP.md).
+Only the in-app agent uses a paid service, and it runs on **your own OpenRouter key**; nothing in this repository holds a real key. Provider: [OpenRouter](https://openrouter.ai) (OpenAI-compatible API). Default model: **DeepSeek V4.1 Flash** (`deepseek/deepseek-v4.1-flash`); the page also offers Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`), GPT-5.6 Luna (`openai/gpt-5.6-luna`), Gemini 3.8 Flash (`google/gemini-3.8-flash`) or any OpenRouter model id that supports tool calling.
+
+- **On the live site, nothing to install:** open [whopakit.org/static/agent/index.html](https://whopakit.org/static/agent/index.html), click **Run it live with your own OpenRouter key**, paste your key in **Your OpenRouter API key**, pick a model, ask. The agent loop runs in your browser tab: model calls go from the tab straight to OpenRouter; our server only runs the read-only food tools (the same as our MCP server, `/tools/mcp`). The key stays in the tab's memory (in `sessionStorage` only if you tick the box) and is sent nowhere else. Each answer shows its tool calls, the Cypher they ran and what the run cost on your key (one short question with the default model: under one cent).
+- **Locally:** the same page at `http://127.0.0.1:8000/static/agent/index.html` after `./run.sh` takes the key the same way; or set `OPENROUTER_API_KEY` (and optionally `OPENROUTER_MODEL`) before `./run.sh` to run the server-side agent, see [docs/AGENT-API.md](docs/AGENT-API.md).
+- **Without a key**, the page replays recorded runs; everything else (app, API, MCP tools, backtests) needs no key.
+
+Rebuild, tests, desktop app and local MCP: [docs/SETUP.md](docs/SETUP.md), [docs/MCP.md](docs/MCP.md).
 
 ## Data and licences
 
@@ -148,6 +154,10 @@ Only the in-app agent needs a key: your own OpenRouter key in `OPENROUTER_API_KE
 | [Wikidata](https://www.wikidata.org/) and the French company register ([recherche-entreprises.api.gouv.fr](https://recherche-entreprises.api.gouv.fr/), Sirene data) | who owns a brand, parent companies; companies only, no person is stored | CC0; Licence Ouverte 2.0 |
 | EFSA opinions, EU law, IARC and peer-reviewed studies | additive risk levels (32 sources, each opened and checked) | cited and linked, not copied |
 | Brand logos | product cards, plant pages, graphs | Wikimedia Commons and the brands' own sites; trademarks belong to their owners ([CREDITS.md](static/assets/CREDITS.md)) |
+| [GeoNames](https://www.geonames.org/) | place of the plants outside France on the map (town, postcode) | CC BY 4.0 |
+| [Natural Earth](https://www.naturalearthdata.com/) | country outlines of the map | public domain |
+| [flag-icons](https://github.com/lipis/flag-icons) | country flags | MIT ([static/brand/flags/LICENSE.txt](static/brand/flags/LICENSE.txt)) |
+| [Syne](https://gitlab.com/bonjour-monde/fonderie/syne-typeface) | title face: Wapiti Display is derived from it (softened corners, lining figures, rebalanced spacing) | SIL OFL 1.1 ([static/brand/fonts/OFL.txt](static/brand/fonts/OFL.txt)) |
 
 Extract dates and rebuild commands: [DATA.md](DATA.md). Brand names appear as data only: no brand is involved in this project or endorses it.
 

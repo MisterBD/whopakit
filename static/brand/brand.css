@@ -1,0 +1,24 @@
+/* Whopakit brand layer (11/12/2026): title face Wapiti Display (derived from Syne, SIL OFL 1.1, see fonts/OFL.txt),
+   drawn icons in the site palette (icons.svg), pure white background, and the home title accent.
+   Loaded after theme.css, sp.css, pages.css and i18n.css. */
+@font-face{font-family:'Wapiti Display';src:url(/static/brand/fonts/WapitiDisplayMoyen-SemiBold.woff2?v=1) format('woff2');font-weight:100 749;font-display:swap}
+@font-face{font-family:'Wapiti Display';src:url(/static/brand/fonts/WapitiDisplayMoyen-Bold.woff2?v=1) format('woff2');font-weight:750 1000;font-display:swap}
+:root{--sp-display:'Wapiti Display','Nunito Sans',system-ui,sans-serif;--sp-display-axes:normal;--sp-bg:#FFFFFF}
+.bar{background:rgba(255,255,255,.92)}
+.pbar{background:rgba(255,255,255,.94)}
+
+/* Wapiti is wider than Fraunces: the biggest titles step down a little and tighten */
+.hero h1{font-size:clamp(38px,4.7vw,68px);letter-spacing:-.025em;line-height:1.02}
+.shead h2,.pv-head h2{letter-spacing:-.02em}
+
+/* home title: the key words in the plant green, no highlighter */
+.hero h1 em{background:none;color:var(--sp-plant-ink)}
+
+/* icons (sprite /static/brand/icons.svg, 48 x 48, colours built in) */
+.b1i{display:inline-block;width:24px;height:24px;flex:none;vertical-align:middle;overflow:visible}
+.eyebrow .b1-eb{width:24px;height:24px;margin:-6px 0 -6px -2px}
+.counter .b1-ct{display:block;width:40px;height:40px;margin:0 0 10px}
+.rg-h .b1-rg{width:34px;height:34px;margin-left:-4px}
+.picon.b1p{background:none;box-shadow:none;color:inherit}
+.picon.b1p svg{width:100%;height:100%}
+.picon.b1p.lg{box-shadow:none}

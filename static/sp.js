@@ -18,8 +18,14 @@ const lbl = (n, k) => esc(t('lbl.' + k, {n: Number(n) || 0}));
 /* RappelConso texts stay in French: a small source badge when the interface is in another language */
 const srcFr = () => I.lang() === 'fr' ? '' : `<span class="sp-src" title="${T('lang.src_fr')}">FR</span>`;
 /* ---------- notices from every European authority: flag, authority, language of the text, how it reaches the graph ---------- */
-const flag = cc => { cc = String(cc || '').toUpperCase(); if(cc === 'UK') cc = 'GB'; if(cc === 'EL') cc = 'GR';
-  return /^[A-Z]{2}$/.test(cc) ? `<span class="cflag" title="${esc(country(cc))}" aria-hidden="true">${String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0)))}</span>` : ''; };
+/* flags (nav lot, 11/12): local SVG files (flag-icons, MIT) in static/brand/flags, never emoji (Windows shows two letters).
+   A code or an English name ("FR", "UK", "EU", "France"); no file for it = no flag, the name alone */
+const FLAG_SET = new Set('ad ae al am ar at au az ba be bg bl br by ca ch ci cl cn co cy cz de dk dz ec ee eg es eu fi fo fr gb ge gf gg gi gl gp gr hk hr hu id ie il im in is it je jo jp kr kw lb li lt lu lv ma mc md me mf mk mq mt mx my nc nl no nz pe pf ph pl pm pt qa re ro rs ru sa se sg si sk sm sn th tn tr tw ua us uy va vn wf xk yt za'.split(' '));
+const ccOf = x => { try{ return String(I.countryCode ? I.countryCode(x) : (/^[A-Za-z]{2}$/.test(String(x || '').trim()) ? String(x).trim() : '')).toLowerCase(); }catch(e){ return ''; } };
+const flagUrl = x => { let c = ccOf(x); if(c === 'uk') c = 'gb'; if(c === 'el') c = 'gr'; return FLAG_SET.has(c) ? `/static/brand/flags/${c}.svg` : ''; };
+const flag = cc => { const u = flagUrl(cc); return u ? `<img class="cflag" src="${u}" alt="" width="20" height="15" decoding="async" title="${esc(country(cc))}">` : ''; };
+/* a country as a label: a square tag with its flag, so that it never reads as a brand, a retailer or a plant */
+const ctag = (cc, extra) => { const n = country(cc); return n ? `<span class="ctag">${flag(cc)}<span>${esc(n)}</span>${extra || ''}</span>` : ''; };
 const langName = l => { try{ return new Intl.DisplayNames([I.locale()], {type: 'language'}).of(l) || l; }catch(e){ return l; } };
 const noticeLang = r => String((r && r.lang) || (!r || !r.country || r.country === 'FR' ? 'fr' : '')).slice(0, 2).toLowerCase();
 const noticeSrc = r => !r || !r.authority || /rappelconso/i.test(r.authority) ? 'RappelConso' : String(r.authority);
@@ -49,7 +55,9 @@ function linkBadges(link){
 const graphLink = r => !/^(brand_name|likely_product)$/.test(String((r && r.link) || ''));
 /* "🇩🇪 BVL / Lebensmittelwarnung.de · 4 Dec 2026" */
 const noticeLine = r => `<span class="nline">${flag(r.country || 'FR')}<span class="nsrc">${esc(noticeSrc(r))}</span>${r.date ? `<span class="nsep" aria-hidden="true">·</span><span class="ndate">${fdate(r.date)}</span>` : ''}</span>`;
-const country = cc => I.country(cc);
+/* names shown in the active language; CC_BY_NAME remembers the code behind each name (graph nodes are keyed by name) */
+const CC_BY_NAME = {};
+const country = cc => { const n = I.country(cc); if(n && cc && !CC_BY_NAME[n]) CC_BY_NAME[n] = cc; return n; };
 const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
 
 /* ---------- brand family types (same reference lists as the Galaxy view) ---------- */
@@ -82,6 +90,16 @@ const NOBRAND = /^(sans marque|no brand|ohne marke|sin marca|senza marchio|unbra
 const flogo = name => { if(NOBRAND.test(String(name || '').trim())) return '<span class="flogo ini none" aria-hidden="true"></span>';
   const u = logoUrl(name); const ini = esc((String(name || '?').trim()[0] || '?').toUpperCase());
   return u ? `<img class="flogo" src="${esc(u)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;flogo ini&quot;>${ini}</span>'">` : `<span class="flogo ini" aria-hidden="true">${ini}</span>`; };
+
+/* wide wordmarks (nav lot, 11/12): a logo much wider than tall reads as tiny text in a round bubble ("mamie nova", "Auchan").
+   Once loaded it gets the class "wide" and a plate of its own shape (sp.css); the brand name stays written next to it.
+   The graph does the same for its logo nodes (buildGraph) */
+const WIDE = 2.1;
+document.addEventListener('load', e => {
+  const im = e.target;
+  if(!im || im.tagName !== 'IMG' || !im.matches('.clogo, .flogo, .bbub img')) return;
+  if(im.naturalWidth && im.naturalHeight && im.naturalWidth / im.naturalHeight >= WIDE){ im.classList.add('wide'); if(im.parentElement && im.parentElement.classList.contains('bbub')) im.parentElement.classList.add('wide'); }
+}, true);
 
 /* ---------- the oval health mark ---------- */
 const SUFFIX = {FR:'CE',IT:'CE',ES:'CE',PT:'CE',BE:'CE',LU:'CE',RO:'CE',GR:'EK',DE:'EG',AT:'EG',NL:'EG',DK:'EF',SE:'EG',PL:'WE',CZ:'ES',SK:'ES',GB:'EC',IE:'EC',CH:'EC'};
@@ -128,7 +146,7 @@ function plantName(code, name, town, o){
 const PLANT_PATHS = '<path d="M2 21h20"/><path d="M3 21V11l5 3.2V11l5 3.2V11l5 3.2V4.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V21"/><path d="M7 17.5h1.5M11 17.5h1.5M15 17.5h1.5"/>';
 const RECALL_PATHS = '<path d="M10.3 3.9L2.4 17.6a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><path d="M12 17h.01"/>';
 const svgIcon = (paths, sw) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||1.75}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
-const picon = cls => `<span class="picon ${cls||''}" title="${T('plant.word')}">${svgIcon(PLANT_PATHS, 1.9)}</span>`;
+const picon = cls => `<span class="picon b1p ${cls||''}" title="${T('plant.word')}"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="/static/brand/icons.svg?v=1#b1-usine"/></svg></span>`;
 const dataSvg = (paths, color, sw) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`);
 const PLANT_IMG = dataSvg(PLANT_PATHS, '#2F4A35', 1.9);
 const RECALL_IMG = dataSvg(RECALL_PATHS, '#FFFFFF', 2);
@@ -292,9 +310,9 @@ function cascWindowsChart(d){
   const max = Math.max(0.05, ...ws.map(w => Math.max(w.size_matched.rate_ci[1], w.size_matched.base_ci[1]))) * 1.12;
   const y = v => Tp + ph - ph * v / max, gw = (W - L - R) / ws.length, bw = Math.min(24, gw / 4);
   const ticks = [0, 0.1, 0.2, 0.3, 0.4, 0.5].filter(v => v <= max);
-  const bar = (x, v, ci, c, tip) => `<g><title>${esc(tip)}</title><path d="M${x} ${y(0)}V${y(v) + 4}q0 -4 4 -4h${bw - 8}q4 0 4 4V${y(0)}z" fill="${c}"/>
+  const bar = (x, v, ci, c, tip) => `<g><title>${esc(tip)}</title><path data-grow="y" d="M${x} ${y(0)}V${y(v) + 4}q0 -4 4 -4h${bw - 8}q4 0 4 4V${y(0)}z" fill="${c}"/>
     <path d="M${x + bw / 2} ${y(ci[1])}V${y(ci[0])}M${x + bw / 2 - 5} ${y(ci[1])}h10M${x + bw / 2 - 5} ${y(ci[0])}h10" stroke="#2F3A2F" stroke-width="1.5" fill="none"/>
-    <text x="${x + bw / 2}" y="${y(ci[1]) - 6}" text-anchor="middle" class="cv">${esc(pct0(v))}</text></g>`;
+    <text x="${x + bw / 2}" y="${y(ci[1]) - 6}" text-anchor="middle" class="cv" data-countin>${esc(pct0(v))}</text></g>`;
   return `<svg class="cchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('casc.ch1_aria')}">
     ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="ax">${esc(pct0(v))}</text>`).join('')}
     ${ws.map((w, i) => { const x0 = L + i * gw + gw / 2 - bw - 1, m = w.size_matched;
@@ -325,7 +343,7 @@ function cascHazardChart(d){
         ${svgLines(t('hz.' + h.k), small ? 15 : 22, L - 10, cy, 'hzl')}
         <line x1="${x(h.lift_ci[0])}" x2="${x(h.lift_ci[1])}" y1="${cy}" y2="${cy}" stroke="#2F3A2F" stroke-width="2" stroke-linecap="round"/>
         <circle cx="${x(h.lift)}" cy="${cy}" r="5" fill="${CASC_C.plant}" stroke="#fff" stroke-width="2"/>
-        <text x="${W - R + 8}" y="${cy + 4}" class="cv">×${esc(num1(h.lift))}</text></g>`; }).join('')}</svg>
+        <text x="${W - R + 8}" y="${cy + 4}" class="cv" data-countin>×${esc(num1(h.lift))}</text></g>`; }).join('')}</svg>
     <div class="cleg"><span><i class="dash"></i>${T('casc.one')}</span><span class="wh">${T('casc.leg_ci')}</span></div>`;
 }
 function cascSection(j){
@@ -335,7 +353,7 @@ function cascSection(j){
     <div class="t">${T('casc.ex', {n: Number(e.later_total) || 0, d: h.window_days})}${e.other_brand ? ` · ${T('casc.ex_other')}` : ''}</div></a>`;
   return `<section class="pv-sec casc" id="casc">${pvHead(T('casc.eyebrow'), T('casc.h'), T('casc.sub'), true)}
     <div class="card casc-card">
-      <p class="casc-lead">${T('casc.lead', {a: cw.a, w: cw.w, b: cw.b})}</p>
+      <p class="casc-lead" data-countin>${T('casc.lead', {a: cw.a, w: cw.w, b: cw.b})}</p>
       <p class="casc-cons">${T('casc.cons', {k: cw.k})}</p>
       <div class="casc-charts">
         <figure><figcaption>${T('casc.ch1_h')}</figcaption>${cascWindowsChart(d)}</figure>
@@ -359,10 +377,11 @@ function nextCard(cj, d){
   const open = last && dayDiff(rd, last) < w;
   const here = later.length ? T('casc.here_n', {n: later.length, d: w}) : open ? T('casc.here_open', {d: w}) : T('casc.here_none', {d: w});
   const cw = cj ? cascWords(cj.data) : null;
+  /* one ratio only, the most prudent one (against plants of the same size and country that had recalls before too) */
   return `<section class="card nextc">
     <div class="eyebrow"><i class="rec"></i>${T('casc.next_eyebrow')}</div>
     <p class="nx-here">${picon('xs')}<span>${here}</span></p>
-    ${cw ? `<p class="nx-gen">${T('casc.lead', {a: cw.a, w: cw.w, b: cw.b})} <span class="nx-cons">${T('casc.cons', {k: cw.k})}</span></p>
+    ${cw ? `<p class="nx-gen">${TR('casc.next_one', {w: cw.w, k: cw.k})}</p>
       <a class="lnkbtn" href="#/allergens?casc">${T('casc.open')} →</a>` : ''}
   </section>`;
 }
@@ -371,12 +390,12 @@ function btSection(j, page){
   const share = hits / tested, base = d.baseline != null ? Number(d.baseline) : null;   /* from the counts, so the bar says 79% like 58 of 73 */
   const size = d.baseline_same_size != null && isFinite(Number(d.baseline_same_size)) ? Number(d.baseline_same_size) : null;   /* plants with as many products: the honest baseline */
   const pct = x => I.num(x, {style: 'percent', maximumFractionDigits: 0});
-  const bar = (cls, label, v) => `<div class="bt-bar ${cls}"><span class="l">${label}</span><span class="tr"><i style="width:${Math.max(1, Math.min(100, 100 * v)).toFixed(1)}%"></i></span><b>${esc(pct(v))}</b></div>`;
+  const bar = (cls, label, v) => `<div class="bt-bar ${cls}"><span class="l">${label}</span><span class="tr"><i data-grow="w" style="width:${Math.max(1, Math.min(100, 100 * v)).toFixed(1)}%"></i></span><b data-countin>${esc(pct(v))}</b></div>`;
   const ex = algList(d.examples).filter(e => e.id).slice(0, 3);
-  return `<div class="shead"><div><div class="eyebrow"><i></i>${T('bt.eyebrow')}</div><h2>${T('bt.title')}</h2><p>${T('bt.intro')}</p></div></div>
+  return `<div class="shead"><div><div class="eyebrow"><i data-eb="bt.eyebrow"></i>${T('bt.eyebrow')}</div><h2>${T('bt.title')}</h2><p>${T('bt.intro')}</p></div></div>
     <section class="card btcard">
       <div class="bt-main">
-        <p class="bt-lead">${size != null ? T('bt.lead_size_html', {k: hits, n: tested, share: pct(share), size: pct(size)}) : T('bt.lead_html', {k: hits, n: tested, base: base != null ? pct(base) : '?'})}</p>
+        <p class="bt-lead" data-countin>${size != null ? T('bt.lead_size_html', {k: hits, n: tested, share: pct(share), size: pct(size)}) : T('bt.lead_html', {k: hits, n: tested, base: base != null ? pct(base) : '?'})}</p>
         <div class="bt-bars">${bar('same', T('bt.same'), share)}${size != null ? bar('size', T('bt.same_size'), size) : ''}${base != null ? bar('rnd', T('bt.random'), base) : ''}</div>
         <p class="fnote">${T('bt.caveat')}</p>
       </div>
@@ -394,7 +413,7 @@ function mcpSection(){
   if(!MCP_URL) return '';
   const u = esc(MCP_URL);
   const snip = (label, code) => `<div class="mcp-snip"><div class="mcp-l">${label}</div><pre><code>${code}</code></pre></div>`;
-  return `<div class="shead"><div><div class="eyebrow"><i></i>${T('mcp.eyebrow')}</div><h2>${T('mcp.title')}</h2><p>${T('mcp.intro')}</p></div></div>
+  return `<div class="shead"><div><div class="eyebrow"><i data-eb="mcp.eyebrow"></i>${T('mcp.eyebrow')}</div><h2>${T('mcp.title')}</h2><p>${T('mcp.intro')}</p></div></div>
     <section class="card mcpcard">
       <div class="mcp-main">
         <div class="mcp-l">${T('mcp.url_label')}</div>
@@ -439,6 +458,44 @@ function countUp(root){
   });
 }
 
+/* figures that count up when they come into view (nav lot, 11/12). [data-countin]: the first number of the element's text
+   runs from 0 to its value (same decimals, same locale) and the original text is put back at the end, so the final figure
+   is exactly the one written. [data-grow="w"]: a bar widens from 0; [data-grow="y"]: an SVG bar rises from its base.
+   prefers-reduced-motion, or no IntersectionObserver: nothing moves, the figures are simply there. */
+function countIn(root){
+  if(REDUCED || !root || !('IntersectionObserver' in window)) return;
+  const els = [...root.querySelectorAll('[data-countin]:not([data-cin]), [data-grow]:not([data-cin])')];
+  if(!els.length) return;
+  const loc = I.locale(), dec = (1.5).toLocaleString(loc).replace(/\d/g, '') || '.', grp = (12345).toLocaleString(loc).replace(/\d/g, '');
+  const rx = (c) => c.replace(/[\\\]\-^]/g, '\\$&');
+  const NUM = new RegExp('\\d(?:[\\d' + rx(grp) + rx(dec) + ']*\\d)?');
+  const DUR = 1100, ease = k => 1 - Math.pow(1 - k, 4);
+  const jobs = new Map();
+  els.forEach(el => {
+    el.setAttribute('data-cin', '1');
+    if(el.hasAttribute('data-grow')){
+      if(el.getAttribute('data-grow') === 'y') el.classList.add('cg0');
+      else { const w = el.style.width; if(!w) return; el.style.width = '0'; jobs.set(el, () => { el.style.transition = 'width ' + DUR + 'ms cubic-bezier(.2,.7,.2,1)'; el.style.width = w; }); return; }
+      jobs.set(el, () => el.classList.remove('cg0')); return;
+    }
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node = null, n;
+    while((n = tw.nextNode())) if(NUM.test(n.data)){ node = n; break; }
+    if(!node) return;
+    const orig = node.data, m = orig.match(NUM), tok = m[0];
+    const parts = tok.split(dec), decs = parts.length > 1 ? parts[parts.length - 1].length : 0;
+    const to = parseFloat(tok.split(grp).join('').split(dec).join('.'));
+    if(!isFinite(to) || to <= 0) return;
+    const pre = orig.slice(0, m.index), post = orig.slice(m.index + tok.length);
+    const show = v => { node.data = pre + I.num(v, {minimumFractionDigits: decs, maximumFractionDigits: decs}) + post; };
+    show(0);
+    jobs.set(el, () => { const t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / DUR); if(k < 1){ show(decs ? to * ease(k) : Math.round(to * ease(k))); requestAnimationFrame(step); } else node.data = orig; };
+      requestAnimationFrame(step); });
+  });
+  const io = new IntersectionObserver((ents, obs) => ents.forEach(en => { if(!en.isIntersecting) return; obs.unobserve(en.target); const f = jobs.get(en.target); if(f) f(); }), {threshold: 0.3});
+  jobs.forEach((f, el) => io.observe(el));
+}
+
 /* ---------- cypher terminal ---------- */
 function terminal(queries){
   if(!queries || !queries.length) return '';
@@ -476,7 +533,7 @@ const LEG = {   /* getters: the legend follows the active language */
   get retail(){ return `<span><i class="dot" style="background:var(--sp-orange)"></i>${T('leg.retail')}</span>`; },
   get big(){ return `<span><i class="dot" style="background:var(--sp-blue)"></i>${T('leg.big')}</span>`; },
   get other(){ return `<span><i class="dot" style="background:var(--sp-slate)"></i>${T('leg.other')}</span>`; },
-  get country(){ return `<span><i class="dot" style="background:#fff;border:2px solid var(--sp-slate)"></i>${T('leg.country')}</span>`; },
+  get country(){ return `<span><i class="dot lflag" aria-hidden="true"></i>${T('leg.country')}</span>`; },
   get recall(){ return `<span><i class="dot" style="background:var(--red);border-radius:3px"></i>${T('leg.recall')}</span>`; },
   get red(){ return `<span><i class="dot" style="background:var(--red);box-shadow:0 0 0 3px var(--red-a)"></i>${T('leg.red')}</span>`; },
   get before(){ return `<span><i class="dot" style="background:var(--red);box-shadow:0 0 0 3px var(--red-a)"></i>${T('leg.before')}</span>`; },
@@ -493,6 +550,8 @@ const CY_STYLE = [
   {selector:'node[kind="family"][ft="retail"]', style:{'background-color':'#E3AE62'}},
   {selector:'node[kind="family"][ft="big"]', style:{'background-color':'#8FAAC8'}},
   {selector:'node[kind="country"]', style:{'background-color':'#FFFFFF','border-width':2,'border-color':'#B3AEA4','width':12,'height':12,'font-size':11,'font-weight':600,'color':'#5F5A52','text-margin-y':4}},
+  /* countries with a flag (nav lot, 11/12): a small square-cornered flag, never a disc like the brands */
+  {selector:'node[kind="country"][cflag]', style:{'shape':'round-rectangle','width':26,'height':19.5,'background-image':'data(cflag)','background-fit':'cover','background-clip':'node','background-image-crossorigin':'null','background-color':'#FFFFFF','border-width':1,'border-color':'#B3AEA4','font-size':11.5,'font-weight':700,'text-margin-y':5}},
   {selector:'edge', style:{'width':.9,'line-color':'#D8E0D2','curve-style':'haystack','opacity':.75}},
   {selector:'edge[kind="pf"]', style:{'width':1.6,'line-color':'#8FB08F','opacity':.55}},
   {selector:'edge[kind="rp"]', style:{'width':4,'line-color':'#C9654C','curve-style':'bezier','target-arrow-shape':'triangle','target-arrow-color':'#C9654C','opacity':1}},
@@ -530,6 +589,9 @@ const CY_STYLE = [
   {selector:'node.tag.me', style:{'width':'data(tagw)','height':38,'font-size':15,'background-color':'#FFFFFF','border-width':3,'border-color':'#3F5E45','color':'#2F3A2F'}},
   {selector:'node.tag[logo].me', style:{'width':66,'height':66,'padding':11,'border-width':5}},
   {selector:'edge[kind="bp"]', style:{'width':3,'line-color':'#3F5E45','opacity':.45,'curve-style':'straight'}},
+  /* wide wordmarks (nav lot, 11/12): a plate of their shape, so the word stays readable */
+  {selector:'node.tag[logo].wide', style:{'shape':'round-rectangle','width':80,'height':36,'padding':5}},
+  {selector:'node.tag[logo].wide.me', style:{'width':124,'height':54,'padding':8}},
   {selector:'.ghost', style:{'display':'none'}},
   {selector:'.faded', style:{'opacity':.12}}
 ];
@@ -612,7 +674,7 @@ function buildGraph(el, centers, famCounts, links, extraEdges, opts){
     if(opts.status){ const s = opts.status(name); if(s) cls.push(s); }
     els.push({data:d, classes: cls.join(' ')});
   });
-  countries.forEach(([name]) => els.push({data:{id:'c:'+name, label:name, level:1, kind:'country'}}));
+  countries.forEach(([name]) => { const fu = flagUrl(CC_BY_NAME[name] || name); els.push({data:{id:'c:'+name, label:name, level:1, kind:'country', ...(fu ? {cflag: fu} : {})}}); });
   const plantIds = centers.filter(c => c.kind === 'plant').map(c => c.id);
   fams.forEach(([name]) => {
     const owners = (links.ownerOf && links.ownerOf[name]) || plantIds;
@@ -628,6 +690,9 @@ function buildGraph(el, centers, famCounts, links, extraEdges, opts){
   cy = cytoscape({container: el, elements: els, minZoom: .3, maxZoom: 3, style: CY_STYLE, layout: {name:'preset'}});
   cy.userZoomingEnabled(false);
   el.addEventListener('click', () => cy && cy.userZoomingEnabled(true), {once:true});
+  /* wide wordmarks: a plate instead of a disc (WIDE) */
+  const cyNow = cy;
+  cy.nodes('[logo]').forEach(n => { const im = new Image(); im.onload = () => { if(cy === cyNow && !cyNow.destroyed() && im.naturalWidth / (im.naturalHeight || 1) >= WIDE) n.addClass('wide'); }; im.src = n.data('logo'); });
   cy.nodes().positions(() => ({x:0, y:0}));
   applyMode(true);
   cy.on('mouseover', 'node', e => { const nb = e.target.closedNeighborhood(); cy.batch(() => { cy.elements().addClass('faded'); nb.removeClass('faded'); nb.connectedNodes().removeClass('faded'); }); });
@@ -674,7 +739,7 @@ function pcard(p, mode, showPlant){
     <div class="body"><div class="nm">${esc(cap(p.name) || t('product.unnamed'))}</div>
       <div class="chips">${brands.length ? brands.map(b => chip(b)).join('') : `<span class="chip">${T('brand.none')}</span>`}</div>
       ${scoreBadges(p)}
-      <div class="where">${where.slice(0,3).map(c => esc(country(c))).join(', ')}${where.length > 3 ? ` +${where.length-3}` : ''}${showPlant && p.plant ? ` · <span class="wpl">${esc(plantShort(p.plant, p.plant_name))}</span>` : ''}</div>
+      <div class="where">${where.slice(0,3).map(c => flag(c) + esc(country(c))).join(', ')}${where.length > 3 ? ` +${where.length-3}` : ''}${showPlant && p.plant ? ` · <span class="wpl">${esc(plantShort(p.plant, p.plant_name))}</span>` : ''}</div>
       ${read || why ? `<div class="acts">${read}${why}</div>` : ''}
     </div></article>`;
 }
@@ -694,10 +759,11 @@ const heroFit = () => { const n = t('hero.title_html').replace(/<[^>]*>|&shy;/g,
 function hero(){
   return `<section class="hero"><div class="hero-grid">
     <div>
-      <div class="eyebrow"><i></i>${T('hero.eyebrow')}</div>
+      <div class="eyebrow"><i data-eb="hero.eyebrow"></i>${T('hero.eyebrow')}</div>
       <h1 class="${heroFit()}">${T('hero.title_html')}</h1>
       <p class="lead">${T('hero.lead_html')}</p>
-      <div class="ctas"><a class="btn primary" href="#/recall/17265">${T('hero.cta_recall')} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="btn" href="#/plants">${T('hero.cta_plants')}</a></div>
+      <div class="ctas"><a class="btn primary" href="#/recall/17265">${T('hero.cta_recall')} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="btn" href="#/plants">${T('hero.cta_plants')}</a><a class="btn" href="#/explore/plant/FR-25-155-001">${T('hero.cta_walk')}</a></div>
+      <p class="hero-judges"><a href="/static/judges.html">${T('hero.judges')} →</a></p>
     </div>
     <div class="hero-art hero-video">
       <video controls playsinline preload="metadata" poster="/static/media/same-plant-demo-poster.jpg" aria-label="${T('hero.video')}"><source src="/static/media/same-plant-demo-web.mp4" type="video/mp4"></video>
@@ -750,7 +816,7 @@ async function euLoad(append){
   st.allCountries = nCountries;
   const chip = (code, label, n, on) => `<button type="button" class="cchip${on ? ' on' : ''}" data-cc="${esc(code)}" aria-pressed="${on}">${code ? flag(code) : ''}<span>${esc(label)}</span><b>${fmt(n)}</b></button>`;
   const lchip = ([k, key]) => { const n = linkCount(algList(d.by_link), k); return `<button type="button" class="fchip lchip${st.link === k ? ' on' : ''}" data-lk="${esc(k)}" aria-pressed="${st.link === k}"${n || st.link === k ? '' : ' disabled'}>${T(key)} <b>${fmt(n)}</b></button>`; };
-  box.innerHTML = `<div class="shead"><div><div class="eyebrow"><i></i>${T('eu.eyebrow')}</div><h2>${T('eu.title', {n: nCountries})}</h2><p>${T('eu.intro')}</p></div></div>
+  box.innerHTML = `<div class="shead"><div><div class="eyebrow"><i data-eb="eu.eyebrow"></i>${T('eu.eyebrow')}</div><h2>${T('eu.title', {n: nCountries})}</h2><p>${T('eu.intro')}</p></div></div>
     <div class="cchips" role="group" aria-label="${T('eu.by_country')}">${chip('', t('eu.all_countries'), all, !st.country)}${cc.map(c => chip(c.code, country(c.code), c.n, st.country === c.code)).join('')}</div>
     <div class="fchips lchips" role="group" aria-label="${T('eu.by_link')}">${LINK_CHIPS.map(lchip).join('')}</div>
     <p class="eu-n" role="status">${T('eu.count', {n: Number(d.total) || 0})}</p>
@@ -765,7 +831,10 @@ async function viewRecalls(qs){
   setTab('recalls');
   loading(t('recalls.loading'));
   const j = await api('/api/recalls/top?limit=40');
-  const all = j.data.recalls, feat = all.find(r => r.featured), rest = all.filter(r => r !== feat);
+  const all = j.data.recalls, feat = all.find(r => r.featured);
+  /* one card per plant: the top list repeats the big plants, keep the first (largest) recall of each plant */
+  const seenPl = new Set((feat && feat.plants) || []);
+  const rest = all.filter(r => { if(r === feat) return false; const pl = r.plants || []; if(pl.some(c => seenPl.has(c))) return false; pl.forEach(c => seenPl.add(c)); return true; });
   const featured = feat ? `<a class="card featured" href="#/recall/${encodeURIComponent(feat.id)}">
       <div class="ph-wrap">${pimg(feat.image)}${imgCredit(feat.image, feat.authority)}<span class="tag">${T('recalls.demo')}</span></div>
       <div class="body"><div class="eyebrow"><i style="background:var(--red);box-shadow:0 0 0 4px var(--red-a)"></i>${noticeLine(feat)}</div>
@@ -773,21 +842,21 @@ async function viewRecalls(qs){
         <div class="ovrow">${(feat.plants||[]).length ? picon('sm') : ''}${(feat.plants||[]).map(p => plantName(p)).join(' ')}</div>
         <div class="stats3"><div class="mini pink"><b>${fmt(feat.siblings)}</b><span>${lbl(feat.siblings,'sisters')}</span></div><div class="mini"><b>${fmt(feat.families)}</b><span>${lbl(feat.families,'families')}</span></div><div class="mini"><b>${fmt(feat.countries)}</b><span>${lbl(feat.countries,'countries')}</span></div></div>
       </div></a>` : '';
-  const SHOW = 9;
+  const SHOW = 3;
   view.innerHTML = wrap(`${scanBand()}${hero()}
-    <div class="shead"><div><div class="eyebrow"><i></i>${T('recalls.eyebrow')}</div><h2>${T('recalls.title')}</h2>
+    <div class="shead"><div><div class="eyebrow"><i data-eb="recalls.eyebrow"></i>${T('recalls.eyebrow')}</div><h2>${T('recalls.title')}</h2>
       <p>${T('recalls.intro')}</p></div></div>
     ${caution(T('caution.list_strong'), T('caution.list_rest'))}
     <div style="height:16px"></div>${featured}
     <div class="grid g3" id="rgrid">${rest.slice(0, SHOW).map(rcard).join('')}</div>
-    ${rest.length > SHOW ? `<div class="more"><button class="btn" type="button" id="rmore">${T('list.all_recalls', {n: all.length})}</button></div>` : ''}
+    ${rest.length > SHOW ? `<div class="more"><button class="btn" type="button" id="rmore">${T('list.all_recalls', {n: rest.length + (feat ? 1 : 0)})}</button></div>` : ''}
     ${terminal(j.queries)}
     <section class="eu-sec" id="eu" aria-busy="true"></section>
     <div id="bthome"></div>
     ${mcpSection()}`);
   fillCounters();
   wireMcp();
-  backtest().then(bj => { const el = document.getElementById('bthome'); if(el && bj){ try{ el.innerHTML = btSection(bj); }catch(e){ console.warn(e); } } });
+  backtest().then(bj => { const el = document.getElementById('bthome'); if(el && bj){ try{ el.innerHTML = btSection(bj); countIn(el); }catch(e){ console.warn(e); } } });
   const b = $('#rmore'); if(b) b.addEventListener('click', () => { $('#rgrid').innerHTML = rest.map(rcard).join(''); b.parentNode.remove(); });
   const p = new URLSearchParams(qs || ''), c0 = (p.get('country') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2), l0 = p.get('link') || '';
   Object.assign(euState, {country: c0, link: LINK_CHIPS.some(x => x[0] === l0) ? l0 : '', offset: 0, rows: [], allCountries: 0});
@@ -849,6 +918,21 @@ function recallBigs(d, c, f, prev){
     ${box('grey', 'check', c.check, T('recall.big_check'), f.asof ? T('recall.big_check_sub_asof', {date: I.raw(fdate(f.asof))}) : T('recall.big_check_sub'))}</div>`;
 }
 const ICON_LIST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1"/><path d="m8.5 11 1.6 1.6L13 9.7M8.5 16.5h7"/></svg>';
+/* a method text, closed under an asterisk */
+const astNote = html => `<details class="astn"><summary><span class="rg-ast" aria-hidden="true">*</span>${TR('go.how')}</summary><p>${html}</p></details>`;
+/* "Go further": the filters and the what-if, closed by default (open when the URL carries a filter) */
+const goFurther = (r, f) => `<details class="gofar" id="gofar"${filtOn(f) ? ' open' : ''}><summary><span class="gf-t">${TR('go.title')}</span><span class="gf-s">${TR('go.sub')}</span><span class="rg-chev" aria-hidden="true"></span></summary>
+    <div class="gf-b">${filterBar(r)}<div class="rg-wib"></div></div></details>`;
+/* per recall: the sister-product figures of the list (for the big figure of the rings) and the "what happened next" card */
+const recallSis = {}, nextHtml = {}, ringsLast = {};
+function sisOf(d, c, f){
+  if(!c.v2) return null;
+  const days = d.siblings.filter(s => s._st === 'later' && s._days != null).map(s => s._days);
+  const w90 = days.filter(x => x <= 90), rest = days.filter(x => x > 90);
+  return {total: c.total, check: c.check, later: c.later, within: w90.length, wmax: w90.length ? Math.max(...w90) : null,
+    rest: Math.max(0, c.later - w90.length), rknown: rest.length, rmin: rest.length ? Math.min(...rest) : null, rmax: rest.length ? Math.max(...rest) : null,
+    asof: f.asof, country: f.country, plants: d.plants.map(p => p.code)};
+}
 function filterBar(r){
   const rd = String(r.date || '').slice(0, 10), today = isoDay(new Date());
   const presets = [[rd, 'filt.recall_day'], [addDays(rd, 7), 'filt.week'], [addMonth(rd), 'filt.month'], ['', 'filt.today']];
@@ -857,10 +941,14 @@ function filterBar(r){
       <input type="date" id="f-asof" min="${esc(rd)}" max="${today}" title="${T('filt.asof_title')}">
       <div class="fchips" role="group" aria-label="${T('filt.asof')}">${presets.map(([v, k]) => `<button type="button" class="fchip" data-asof="${esc(v)}" aria-pressed="false"${v && v >= today ? ' disabled' : ''}>${T(k)}</button>`).join('')}</div></div>
     <div class="fg fg-country"><label class="fl" for="f-country">${T('filt.country')}</label><select id="f-country"></select></div>
-    <p class="fhint">${T('filt.hint_html')}</p>
+    ${astNote(T('filt.hint_html'))}
     <p class="fnote" id="f-note" role="status" hidden>${T('filt.note')}</p>
   </section>`;
 }
+/* fix2 (11/12): the brand families of the sister products, counted one way for the plant line and the graph:
+   "Sans marque" (and its translations) and the products with no brand are one family, not two */
+const sibFams = s => { const b = algList(s && s.brands).map(x => NOBRAND.test(String(x).trim()) ? t('brand.none') : x); return b.length ? [...new Set(b)] : [t('brand.none')]; };
+const sibFamCount = sibs => new Set(algList(sibs).flatMap(sibFams)).size;
 /* everything the filters change: figures, story line, graph, list and Cypher. Returns the figures, for the next animation */
 function renderRecallDyn(box, j, f, id, prev, actx){
   const d = j.data;
@@ -869,7 +957,7 @@ function renderRecallDyn(box, j, f, id, prev, actx){
   const famCounts = {}, ownerOf = {}, links = [], imgs = {}, famRank = {};
   const RK = {before: 2, own: 2, later: 1, check: 0};
   d.siblings.forEach(s => {
-    const fams = s.brands.length ? s.brands : [t('brand.none')];
+    const fams = sibFams(s);
     fams.forEach(fm => {
       famCounts[fm] = (famCounts[fm]||0) + 1;
       (ownerOf[fm] = ownerOf[fm] || new Set()).add('p:'+s.plant);
@@ -893,20 +981,28 @@ function renderRecallDyn(box, j, f, id, prev, actx){
     : capped ? `<span class="n cap">${T('recall.list_count', {sisters: I.raw(cnt(c.total,'sisters')), n: c.shown})}</span>` : `<span class="n">${fmt(c.total)}</span>`;
   const legend = LEG.recall + LEG.plant + (c.v2 ? LEG.before + LEG.later : LEG.red) + LEG.check + LEG.retail + LEG.big + LEG.country;
   const others = d.other_notices || [];
-  const termOpen = !!box.querySelector('details.term[open]');
-  box.innerHTML = `${recallBigs(d, c, f, prev)}
-    ${c.v2 && c.later > 0 ? `<div class="story">${ICON_LIST}<p>${T('recall.story_html', {n: c.later})}</p></div>` : ''}
-    ${allergenCard(actx !== undefined ? actx : d.allergen_context, id)}
-    ${caution(T('caution.recall_strong'), T('caution.recall_rest'))}
-    ${netCard(T('recall.net_title'), netSub, legend)}
-    <div class="shead" style="padding-top:34px"><div><div class="eyebrow"><i></i>${T('recall.sisters_eyebrow')}</div><h2>${T('recall.sisters_title')}</h2></div></div>
+  /* fix-rappel (11/12): the answer first. No big cards nor story line (the rings lede says it, with the list's figures),
+     the warning once at the top (shown here only when the rings are not), the list before the graph; the other notices
+     and the Cypher go below "Go further" (#rdtail) */
+  const tail = document.getElementById('rdtail') || box;
+  const termOpen = !!tail.querySelector('details.term[open]');
+  recallSis[id] = sisOf(d, c, f);
+  const tailHtml = `${others.length ? `<div style="height:40px"></div><div class="h3">${T('recall.others_h')}${listSrc(others)} <span class="n">${others.length}</span></div>
+      <div class="card" style="padding:4px 22px"><div class="grid g2" style="gap:0 40px">${others.map(o => `<a class="list-item" href="#/recall/${encodeURIComponent(o.id)}"><div class="d">${flag(o.country || 'FR')}${fdate(o.date)}</div><div class="t">${ntitle(o, {badge: !listLangs(others)})}</div></a>`).join('')}</div></div>` : ''}
+    ${terminal(j.queries)}`;
+  box.innerHTML = `${allergenCard(actx !== undefined ? actx : d.allergen_context, id)}
+    <div class="rcaut">${caution(T('caution.recall_strong'), T('caution.recall_rest'))}</div>
+    <div class="shead rd-sis"><div><div class="eyebrow"><i data-eb="recall.sisters_eyebrow"></i>${T('recall.sisters_eyebrow')}</div><h2>${T('recall.sisters_title')}</h2></div></div>
     ${d.recalled.length ? `<div class="h3">${T('recall.found_h')}</div><div class="grid g4 prods" style="margin-bottom:28px">${d.recalled.map(p => pcard(p, 'self')).join('')}</div>` : ''}
     <div class="h3">${T('recall.same_plant_h')} ${listN}</div>
     ${sibs.length ? prodGrid(sibs, 'sib', d.plants.length > 1, 16, c.total) : `<div class="empty">${T('filt.none')}</div>`}
-    ${others.length ? `<div style="height:40px"></div><div class="h3">${T('recall.others_h')}${listSrc(others)} <span class="n">${others.length}</span></div>
-      <div class="card" style="padding:4px 22px"><div class="grid g2" style="gap:0 40px">${others.map(o => `<a class="list-item" href="#/recall/${encodeURIComponent(o.id)}"><div class="d">${flag(o.country || 'FR')}${fdate(o.date)}</div><div class="t">${ntitle(o, {badge: !listLangs(others)})}</div></a>`).join('')}</div></div>` : ''}
-    ${terminal(j.queries)}`;
-  if(termOpen){ const tm = box.querySelector('details.term'); if(tm) tm.open = true; }
+    <div style="height:34px"></div>
+    ${netCard(T('recall.net_title'), netSub, legend)}
+    <div id="nextc">${nextHtml[id] || ''}</div>
+    ${tail === box ? tailHtml : ''}`;
+  if(tail !== box) tail.innerHTML = tailHtml;
+  if(termOpen){ const tm = tail.querySelector('details.term'); if(tm) tm.open = true; }
+  ringsLedeSync(id);
   countUp(box);
   buildGraph(box.querySelector('#graph'), centers, famCounts, links, extra, {imgs, keep, max: 26, status: famStatus});
   cy.edges('[kind="pf"]').forEach(e => { const tg = e.target(); if(tg.hasClass('hit')) e.addClass('hit'); else if(tg.hasClass('later')) e.addClass('later'); });
@@ -986,6 +1082,27 @@ const RG_EN = {
   'rg.note_3e': 'The group behind the plant or the brand adds no product beyond the inner rings: no other plant or brand of it in the graph.',
   'rg.caution_strong': 'A ring is a list to check, never a list of affected products.',
   'rg.caution_rest': 'Same plant, same ingredient or same group does not mean same line or same batch. Each strength is measured once over all French notices, not for this recall.',
+  'rg.v1': 'Strong lead', 'rg.v2': 'Moderate lead', 'rg.v3': 'Context only', 'rg.how': 'How we measure', 'rg.about': 'about {n}',
+  'rg.lede_none': 'No other product of the graph around this notice: only the products it lists.',
+  'rg.big.one': 'product to check first', 'rg.big.other': 'products to check first',
+  'rg.big_ctx.one': 'product in the same group', 'rg.big_ctx.other': 'products in the same group',
+  'rg.why_1': 'Made at the same plant as the recalled product.', 'rg.why_2': 'They list the contaminated ingredient the notice names.',
+  'rg.why_3': 'Made by the other plants and brands of the same group.',
+  'rg.later.one': '{n} of them was recalled later by its own notice.', 'rg.later.other': '{n} of them were recalled later by their own notice.',
+  'rg.then': 'Then {list}.', 'rg.then_2': '{n} through the same ingredient (moderate lead)', 'rg.then_3': '{n} in the same group (context only)',
+  'go.title': "Go further", 'go.sub': "Filter by date or country, or simulate a recall of this plant.", 'go.how': "How it works", 'casc.next_one': "After a first recall, a plant gets another notice within {w} days about {k} times as often as plants of the same size and country that had recalls before too. A lead, not a prediction.", 'rg.big_sis.one': "sister product", 'rg.big_sis.other': "sister products", 'rg.not_yet.one': "{n} not recalled yet", 'rg.not_yet.other': "{n} not recalled yet", 'rg.not_by.one': "{n} not recalled by {date}", 'rg.not_by.other': "{n} not recalled by {date}", 'rg.none_yet': "None recalled on its own yet", 'rg.gap': "Ring 1 counts {r}: {n} under the oval mark, {m} more under the packer code of the same site.", 'rg.gap_other': "Ring 1 counts {r}: {n} at the plant the notice names, {m} more at plants reached through the recalled product.", 'rg.later90.one': "{n} of them was recalled by its own notice within {d}.", 'rg.later90.other': "{n} of them were recalled by their own notice within {d}.", 'rg.dayone.one': "Whopakit would have put it on the check list on day one.", 'rg.dayone.other': "Whopakit would have put them on the check list on day one.", 'rg.since.one': "{n} of them was also recalled since{later}.", 'rg.since.other': "{n} of them were also recalled since{later}.", 'rg.since_more.one': "{n} more was recalled since{later}.", 'rg.since_more.other': "{n} more were recalled since{later}.", 'rg.later_by': ", {d} later", 'rg.range': "{a} to {b}",
+  'sev.label': 'Severity', 'sev.severe': 'Severe', 'sev.serious': 'Serious', 'sev.moderate': 'Moderate', 'sev.low': 'Low', 'sev.none': 'Not graded',
+  'sev.why_pathogen': 'Pathogen: {name}', 'sev.why_micro': 'Microbiological risk, no pathogen named', 'sev.why_mould': 'Mould',
+  'sev.why_allergen': 'Undeclared allergen', 'sev.why_allergen_n': 'Undeclared allergen: {name}', 'sev.why_foreign_body': 'Foreign body',
+  'sev.why_physical': 'Physical risk (injury, faulty pack)', 'sev.why_chemical': 'Chemical or pesticide limit exceeded',
+  'sev.why_labelling': 'Labelling error', 'sev.why_other': 'Other hazard',
+  'sev.note': 'Indicative, from the hazard type of the official notice.',
+  'sev.scale_severe': 'A pathogen named in the notice: Listeria, Salmonella, E. coli STEC, botulism and others.',
+  'sev.scale_serious': 'Undeclared allergen, foreign body, physical risk, or a microbiological risk with no dangerous strain named.',
+  'sev.scale_moderate': 'A chemical limit exceeded (pesticides, ethylene oxide, mycotoxins) or mould.',
+  'sev.scale_low': 'Labelling: a wrong date or a missing mention.',
+  'sev.scale_src': 'Whopakit reads the grade from the type of hazard alone. It is not an official grade: the authority weighs each case (dose, lot, who eats the product).',
+  'rv.open': 'Enlarge the notice photo', 'rv.photo': 'Notice photo', 'rv.close': 'Close',
   'rg.wi_eyebrow': 'What if?', 'rg.wi_title': 'And if this plant were recalled tomorrow?',
   'rg.wi_sub': 'Whopakit writes a fictitious recall of the plant in a Relate transaction, reads its rings inside it, then rolls the transaction back. The counts before and after show the graph is left as it was.',
   'rg.wi_run': 'Simulate a recall of {plant}', 'rg.wi_ing': 'With the same contaminated ingredient: {name}',
@@ -1004,6 +1121,8 @@ const RG_EN = {
 const TR = (k, v) => I.has(k) ? T(k, v) : esc(RG_EN[k] || k).replace(/\{(\w+)\}/g, (m, x) => !v || !(x in v) ? m
   : (v[x] && typeof v[x] === 'object' && '__html' in v[x]) ? v[x].__html : esc(typeof v[x] === 'number' ? fmt(v[x]) : v[x]));
 const tx = k => I.has(k) ? t(k) : (RG_EN[k] || k);   /* plain text (attributes set as text) */
+/* a plural key (k.one / k.other): the dictionary when it has it, else the English forms of RG_EN */
+const TP = (k, v) => I.has(k + '.other') ? T(k, v) : TR(k + (v && v.n === 1 ? '.one' : '.other'), v);
 const num2 = x => I.num(Number(x) || 0, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const ringsOn = () => stats().then(c => !!(c && Number(c.Ingredient) > 0)).catch(() => false);
 const ringsP = {};
@@ -1022,29 +1141,32 @@ function ringsTarget(rings){
     let d = '';
     for(let i = 0; i < dots; i++){ const a = rnd() * 2 * Math.PI, rr = R[k] + (rnd() - .5) * (W - 10); d += `<circle class="rg-dot" cx="${(C + rr * Math.cos(a)).toFixed(1)}" cy="${(C + rr * Math.sin(a)).toFixed(1)}" r="2.6"/>`; }
     const lab = fmt(n);
+    if(!n) return '';   /* fix-rappel: an empty ring is not drawn */
     return `<g class="rg-b rg-k${k}${n ? '' : ' rg-empty'}" data-ring="${k}" tabindex="0" role="button" aria-label="${TR('rg.band_aria', {k, name: tx('rg.name_' + k), n: I.raw(cnt(n, 'products'))})}">
       <circle class="rg-band" cx="${C}" cy="${C}" r="${R[k]}" stroke-width="${W}"/>${d}
       <text class="rg-lab" x="${C}" y="${C - R[k] + 5}" text-anchor="middle">${esc(lab)}</text>
       <text class="rg-idx" x="${C - R[k]}" y="${C + 4.5}" text-anchor="middle">${k}</text></g>`;
   };
   const r0 = (rings[0] && rings[0].counts.products) || 0;
-  return `<svg class="rg-svg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">${band(3)}${band(2)}${band(1)}
+  const outer = [3, 2, 1].find(k => rings[k] && rings[k].counts.products) || 0, ext = outer ? Math.min(160, R[outer] + W / 2 + 16) : 46;
+  return `<svg class="rg-svg" viewBox="${C - ext} ${C - ext} ${2 * ext} ${2 * ext}" xmlns="http://www.w3.org/2000/svg">${band(3)}${band(2)}${band(1)}
     <g class="rg-b rg-k0${r0 ? '' : ' rg-empty'}" data-ring="0" tabindex="0" role="button" aria-label="${TR('rg.band_aria', {k: 0, name: tx('rg.name_0'), n: I.raw(cnt(r0, 'products'))})}">
       <circle class="rg-core" cx="${C}" cy="${C}" r="30"/><g transform="translate(${C - 13} ${C - 14}) scale(1.08)" class="rg-ico">${RECALL_PATHS}</g></g></svg>`;
 }
-/* the legend under the target: number, name, products, force (it reads as the whole picture on a phone) */
-const ringsLegend = rings => `<ol class="rg-leg">${rings.map(r => { const k = r.ring, f = RING_FORCE[k];
-  return `<li class="rg-k${k}${r.counts.products ? '' : ' rg-empty'}"><button type="button" data-ring="${k}"><i>${k}</i><span class="nm">${TR('rg.name_' + k)}</span><b>${fmt(r.counts.products)}</b>${f ? `<span class="fw">${TR('rg.fs' + k)}</span>` : '<span class="fw"></span>'}</button></li>`; }).join('')}</ol>`;
-/* the force of a ring: three bars (strong 3, moderate 2, context 0), the words, the measured figure in the card */
+/* the drawn width of the target: smaller when the outer rings are empty (they are not drawn) */
+const ringsFigW = rings => { const R = [0, 64, 104, 144], outer = [3, 2, 1].find(k => rings[k] && rings[k].counts.products) || 0;
+  return Math.round(240 * Math.sqrt((outer ? Math.min(160, R[outer] + 31) : 46) / 160)); };
+/* the strength of a ring, as a verdict: three bars (strong 3, moderate 2, context 0) and a word; the measured figure
+   is in the ring's detail, the method behind "How we measure" */
 function ringForce(k){
   if(!k) return `<span class="rg-f f0">${TR('rg.f0')}</span>`;
   const f = RING_FORCE[k], bars = [0, 1, 2].map(i => `<i class="${i < f.level ? 'on' : ''}"></i>`).join('');
-  const words = k === 1 ? TR('rg.f1', {x: Math.round(f.x)}) : k === 2 ? TR('rg.f2', {x: num1(f.ep)}) : TR('rg.f' + k);
-  return `<span class="rg-f f${k}"><span class="rg-bars" aria-hidden="true">${bars}</span>${words}</span>`;
+  return `<span class="rg-f f${k}"><span class="rg-bars" aria-hidden="true">${bars}</span>${TR('rg.v' + k)}</span>`;
 }
-const ringForceSub = k => { const f = RING_FORCE[k]; if(!f) return '';
-  const v = {}; ['x', 'lo', 'hi', 'raw', 'ep', 'eplo', 'ephi', 'oh'].forEach(n => { if(f[n] != null) v[n] = num2(f[n]); });
-  return `<p class="rg-fs">${TR('rg.f' + k + '_sub', v)}</p>`; };
+/* the measured figure of a ring, one line, its asterisk opens "How we measure" */
+const ringMeasure = k => { const f = RING_FORCE[k]; if(!f) return '';
+  const words = k === 1 ? TR('rg.f1', {x: Math.round(f.x)}) : k === 2 ? TR('rg.f2', {x: num1(f.ep)}) : TR('rg.f' + k);
+  return `<p class="rg-meas">${words}<button type="button" class="rg-ast" data-how aria-label="${esc(tx('rg.how'))}">*</button></p>`; };
 /* the example path, hop by hop, with the direction of each relationship (PART_OF goes up to the group, then down) */
 const RP_DIR = {AT_PLANT: 'Recall', RECALLS: 'Recall', MADE_AT: 'Product', HAS_BRAND: 'Product', IN_FAMILY: 'Brand', OPERATED_BY: 'Plant',
   OWNED_BY: 'BrandFamily', CONCERNS_INGREDIENT: 'Recall', HAS_INGREDIENT: 'Product'};
@@ -1091,33 +1213,39 @@ const RG_NOTE = r => { const s = String(r.note || '');
   if(r.ring === 2) return /allergen/i.test(s) ? TR('rg.note_2a') : TR('rg.note_2');
   if(r.ring === 3) return algList(r.groups).length ? TR('rg.note_3e') : TR('rg.note_3');
   return esc(s); };
+/* one ring = one line: its number, its name, its key figure and its verdict; the detail opens on a click */
 function ringCard(r, qs, ctx){
   const k = r.ring, c = r.counts, own = r.own_recalls || {};
-  const counts = ['products', 'plants', 'brands'].map(x => `<span><b>${fmt(c[x])}</b> ${lbl(c[x], x)}</span>`).join('');
+  if(!c.products) return '';   /* fix-rappel: an empty ring is not shown */
+  const counts = ['plants', 'brands'].map(x => `<span><b>${fmt(c[x])}</b> ${lbl(c[x], x)}</span>`).join('');
   const ownTxt = !c.products || !k ? '' : (own.before || own.later)
     ? TR(ctx.asof ? 'rg.own_asof' : 'rg.own', {before: own.before || 0, later: own.later || 0, date: I.date(ctx.asof)}) : TR('rg.own_none');
   let via = '';
   if(k === 1 && algList(r.plants_named).length){
     const seen = new Set(), pl = r.plants_named.filter(cd => { const s = ovSite(cd); if(seen.has(s)) return false; seen.add(s); return true; });
-    via = pl.map(cd => `<a class="chip rg-chip" href="#/plant/${encodeURIComponent(cd)}">${picon('xs')}${esc(plantShort(cd))} <span class="mono">${esc(codeTxt(cd))}</span></a>`).join(' ');
+    via = pl.map(cd => `<a class="rg-chip" href="#/plant/${encodeURIComponent(cd)}">${picon('xs')}${esc(plantShort(cd))} <span class="mono">${esc(codeTxt(cd))}</span></a>`).join(' ');
   }
-  if(k === 2) via = algList(r.ingredients_named).filter(x => x.agent !== 'undeclared_allergen').map(x => `<span class="chip rg-chip">${esc(cap(ctx.ing[x.id] || x.name || x.id))}</span>`).join(' ');
-  if(k === 3) via = algList(r.groups).map(g => `<span class="chip rg-chip">${esc(niceName(g.name))} <small>${g.via === 'owner of the recalled brand' ? TR('rg.via_owner') : TR('rg.via_operator')}</small></span>`).join(' ');
-  const ex = algList(r.examples), ST = {'recalled before': 'before', 'recalled later': 'later'};
-  const exl = ex.length ? `<details class="rg-ex"><summary>${TR('rg.ex', {n: ex.length, total: c.products})}</summary><div class="rg-exl">${ex.map(e => {
+  if(k === 2) via = algList(r.ingredients_named).filter(x => x.agent !== 'undeclared_allergen').map(x => `<span class="rg-chip">${esc(cap(ctx.ing[x.id] || x.name || x.id))}</span>`).join(' ');
+  if(k === 3) via = algList(r.groups).map(g => `<span class="rg-chip">${esc(niceName(g.name))} <small>${g.via === 'owner of the recalled brand' ? TR('rg.via_owner') : TR('rg.via_operator')}</small></span>`).join(' ');
+  const ex = algList(r.examples).slice(0, 8), ST = {'recalled before': 'before', 'recalled later': 'later'};
+  const exl = ex.length ? `<div class="rg-ex"><div class="h3">${TR('rg.ex', {n: ex.length, total: c.products})}</div><div class="rg-exl">${ex.map(e => {
     const st = ST[e.status] || 'check';
-    return `<a class="rg-exi" href="#/product/${encodeURIComponent(e.code)}">${pimg(e.image)}<span class="t">${esc(cap(e.name || e.code))}<small>${esc(algList(e.brands).slice(0, 2).join(', '))}</small></span><span class="rg-st ${st}">${TR('rg.st_' + st)}</span></a>`; }).join('')}</div></details>` : '';
+    return `<a class="rg-exi" href="#/product/${encodeURIComponent(e.code)}">${pimg(e.image)}<span class="t">${esc(cap(e.name || e.code))}<small>${esc(algList(e.brands).slice(0, 2).join(', '))}</small></span><span class="rg-st ${st}">${TR('rg.st_' + st)}</span></a>`; }).join('')}</div></div>` : '';
   const note = RG_NOTE(r);
-  return `<li class="card rg-card rg-k${k}${c.products ? '' : ' rg-empty'}" id="rg-card-${k}" data-q="${qs && qs.matched ? 1 : 0}">
-    <div class="rg-h"><span class="rg-n">${k}</span><div class="rg-tt"><b>${TR('rg.name_' + k)}</b><small>${TR('rg.rule_' + k)}</small></div>${ringForce(k)}</div>
-    <div class="rg-c">${counts}</div>
-    ${ownTxt ? `<p class="rg-own">${ownTxt}</p>` : ''}
-    ${note ? `<p class="rg-note">${note}</p>` : ''}
-    ${via ? `<div class="rg-via"><span class="rg-vl">${TR('rg.through')}</span>${via}</div>` : ''}
-    ${ringForceSub(k)}
-    ${ringPath(r, ctx.ing)}
-    ${exl}
-    ${terminal(qs)}
+  return `<li class="rg-row rg-k${k}${c.products ? '' : ' rg-empty'}" id="rg-card-${k}" data-q="${qs && qs.matched ? 1 : 0}">
+    <details class="rg-card"><summary class="rg-h"><span class="rg-n">${k}</span><span class="rg-tt"><b>${TR('rg.name_' + k)}</b></span>
+      <span class="rg-key"><b>${fmt(c.products)}</b> ${lbl(c.products, 'products')}</span>${c.products || !k ? ringForce(k) : '<span class="rg-f rg-f-no"></span>'}<span class="rg-chev" aria-hidden="true"></span></summary>
+    <div class="rg-body">
+      <p class="rg-rule">${TR('rg.rule_' + k)}</p>
+      ${c.products ? `<div class="rg-c">${counts}</div>` : ''}
+      ${ownTxt ? `<p class="rg-own">${ownTxt}</p>` : ''}
+      ${note ? `<p class="rg-note">${note}</p>` : ''}
+      ${via ? `<div class="rg-via"><span class="rg-vl">${TR('rg.through')}</span>${via}</div>` : ''}
+      ${ringMeasure(k)}
+      ${ringPath(r, ctx.ing)}
+      ${exl}
+      ${terminal(qs)}
+    </div></details>
   </li>`;
 }
 /* a notice limited to one plant (API field scope): the rings start from the plant it concerns, the plants of the same
@@ -1136,23 +1264,87 @@ function scopeNote(s){
     : TR('rg.scope_marks', {marks: I.raw(markList(marks))});
   return `${head} ${TR(marks.length > 1 ? 'rg.scope_start_n' : 'rg.scope_start')} ${TR(left.length > 1 ? 'rg.scope_left_n' : 'rg.scope_left', {plants: I.raw(list)})}`;
 }
+/* the answer first, in one look: the products to check first (the nearest ring that holds products), how strong that
+   lead is, then the other rings in one line, and the warning. Round figures from a thousand up, exact in the rings */
+const rgRound = n => n < 1000 ? fmt(n) : TR('rg.about', {n: Math.round(n / (n < 10000 ? 100 : 1000)) * (n < 10000 ? 100 : 1000)});
+/* fix-rappel (11/12): when the nearest ring is the plant and the recall answer is there, the big figure is the list's
+   own count of sister products (sibling_totals), so the big figure, the plant line, the list and the graph say the same
+   number; a short line says why ring 1 counts more (the packer code of the same site). "Recalled later" is split at
+   90 days, the window of the backtest: only a sister recalled within 90 days earns "on the check list on day one" */
+const daysTxt = (a, b) => a === b ? cnt(b, 'days') : TR('rg.range', {a, b: I.raw(cnt(b, 'days'))});
+function ringsLede(rings, sis){
+  const byK = k => rings.find(r => r.ring === k), n = k => ((byK(k) || {}).counts || {}).products || 0;
+  const first = [1, 2, 3].find(k => n(k) > 0);
+  const warn = `<p class="rg-na"><b>${T('caution.recall_strong')}</b> ${TR('rg.caution_strong')}</p>`;
+  if(!first) return `<div class="rg-lede"><p class="rg-why">${TR('rg.lede_none')}</p>${warn}</div>`;
+  const then = [1, 2, 3].filter(k => k > first && n(k) > 0).map(k => TR('rg.then_' + k, {n: I.raw(`<b>${rgRound(n(k))}</b>`)}));
+  const list = then.length > 1 ? then.slice(0, -1).join(', ') + TR('rg.and') + then[then.length - 1] : then[0];
+  const S = first === 1 && sis && sis.total != null ? sis : null;
+  const big = S ? S.total : n(first);
+  let sub = '', gap = '', lat = '';
+  if(S){
+    sub = S.check >= S.total ? TR('rg.none_yet') : TP(S.asof ? 'rg.not_by' : 'rg.not_yet', {n: S.check, date: I.date(S.asof)});
+    /* ring 1 also follows the packer code of the same site (or the plant of a recalled product): say where the gap comes from */
+    if(!S.country && n(1) > S.total){
+      const extra = algList((byK(1) || {}).plants_named).filter(cd => !S.plants.includes(cd));
+      const site = extra.length && extra.every(cd => S.plants.some(p => ovSite(p) === ovSite(cd)));
+      gap = TR(site ? 'rg.gap' : 'rg.gap_other', {r: n(1), n: S.total, m: n(1) - S.total});
+    }
+    const later = x => x != null ? TR('rg.later_by', {d: I.raw(x)}) : '';
+    if(S.within) lat += `<p class="rg-later">${TP('rg.later90', {n: S.within, d: I.raw(cnt(S.wmax, 'days'))})} <span>${TP('rg.dayone', {n: S.within})}</span></p>`;
+    if(S.rest) lat += `<p class="rg-since">${TP(S.within ? 'rg.since_more' : 'rg.since', {n: S.rest, later: I.raw(later(S.rknown === S.rest ? daysTxt(S.rmin, S.rmax) : null))})}</p>`;
+  } else {
+    /* no list to read the days from: a neutral line, never "day one" */
+    const l = ((byK(first) || {}).own_recalls || {}).later || 0;
+    if(l) lat = `<p class="rg-since">${TP('rg.since', {n: l, later: ''})}</p>`;
+  }
+  return `<div class="rg-lede rg-k${first}">
+    <p class="rg-big"><b data-count="${big}">${fmt(big)}</b><span>${S ? TP('rg.big_sis', {n: big}) : TP(first === 3 ? 'rg.big_ctx' : 'rg.big', {n: big})}</span></p>
+    ${sub ? `<p class="rg-sub">${sub}</p>` : ''}
+    <p class="rg-why">${TR('rg.why_' + first)} ${ringForce(first)}</p>
+    ${gap ? `<p class="rg-gap">${gap}</p>` : ''}
+    ${lat}
+    ${then.length ? `<p class="rg-then">${TR('rg.then', {list: I.raw(list)})}</p>` : ''}
+    ${warn}
+  </div>`;
+}
+/* the recall answer arrived (or changed with a filter) after the rings: redraw the lede with the list's figures */
+function ringsLedeSync(id){
+  const L = ringsLast[id], el = document.querySelector('#rings .rg-lede');
+  if(!L || !el) return;
+  const k = JSON.stringify(recallSis[id] || null);
+  if(el.dataset.sis === k) return;
+  el.outerHTML = ringsLede(L.rings, recallSis[id]);
+  const nl = document.querySelector('#rings .rg-lede');
+  if(nl){ nl.dataset.sis = k; countUp(nl); }
+}
+/* every method sentence in one place, behind the asterisks */
+function ringsHow(){
+  const sub = k => { const f = RING_FORCE[k], v = {}; ['x', 'lo', 'hi', 'raw', 'ep', 'eplo', 'ephi', 'oh'].forEach(n => { if(f[n] != null) v[n] = num2(f[n]); }); return TR('rg.f' + k + '_sub', v); };
+  return `<details class="rg-how" id="rg-how"><summary><span class="rg-ast" aria-hidden="true">*</span>${TR('rg.how')}</summary>
+    <div class="rg-how-b"><p>${TR('rg.lead')}</p><p>${TR('rg.fig_cap')}</p>
+      ${[1, 2, 3].map(k => `<p class="rg-k${k}"><b>${TR('rg.name_' + k)}.</b> ${sub(k)}</p>`).join('')}
+      <p>${TR('rg.caution_rest')}</p></div></details>`;
+}
 function ringsMain(j, ctx){
   const d = j.data, rings = algList(d.rings).slice().sort((a, b) => a.ring - b.ring), qs = ringQueries({data: {rings}, queries: j.queries});
   const sn = d.scope ? scopeNote(d.scope) : '';
-  return `<div class="shead rg-head"><div><div class="eyebrow"><i></i>${TR('rg.eyebrow')}</div><h2>${TR('rg.title')}</h2><p>${TR('rg.lead')}</p></div></div>
+  if(ctx.id != null) ringsLast[ctx.id] = {rings};
+  return `<div class="shead rg-head"><div><div class="eyebrow"><i data-eb="rg.eyebrow"></i>${TR('rg.eyebrow')}</div><h2>${TR('rg.title')}</h2></div></div>
+    ${ringsLede(rings, recallSis[ctx.id])}
     <div class="rg-ovs" id="rg-ovs"${sn ? ` data-src="api">${ICON_INFO}<p>${sn}</p>` : ' hidden>'}</div>
     <div class="rg-grid">
-      <figure class="rg-fig">${ringsTarget(rings)}<figcaption>${ringsLegend(rings)}<p>${TR('rg.fig_cap')}</p></figcaption></figure>
+      <figure class="rg-fig" style="--rgw:${ringsFigW(rings)}px">${ringsTarget(rings)}</figure>
       <ol class="rg-list">${rings.map((r, i) => ringCard(r, qs[i], ctx)).join('')}</ol>
     </div>
-    ${caution(TR('rg.caution_strong'), TR('rg.caution_rest'))}`;
+    ${ringsHow()}`;
 }
 /* "what if": one button per plant the notice names; the same contaminated ingredient as an option */
 function whatifCard(plants, ing){
   return `<section class="card rg-wi" id="rg-wi">
-    <div class="eyebrow"><i></i>${TR('rg.wi_eyebrow')}</div>
+    <div class="eyebrow"><i data-eb="rg.wi_eyebrow"></i>${TR('rg.wi_eyebrow')}</div>
     <h3 class="rg-wi-t">${TR('rg.wi_title')}</h3>
-    <p class="rg-wi-s">${TR('rg.wi_sub')}</p>
+    ${astNote(TR('rg.wi_sub'))}
     ${ing ? `<label class="rg-wi-ing"><input type="checkbox" id="rg-wi-ing" value="${esc(ing.id)}" data-name="${esc(ing.name)}"> <span>${TR('rg.wi_ing', {name: ing.name})}</span></label>` : ''}
     <div class="rg-wi-btns">${plants.map(p => `<button type="button" class="btn sm" data-wi="${esc(p.code)}">${picon('xs')}<span>${TR('rg.wi_run', {plant: plantShort(p.code, p.name)})}</span></button>`).join('')}</div>
     <div class="rg-wi-out" aria-live="polite"></div>
@@ -1192,17 +1384,25 @@ async function ringsShow(id, d, f){
   const ing = {};
   algList(d.ingredients).forEach(x => { if(x.id) ing[x.id] = (I.lang() === 'fr' && x.name_fr) || x.name; });
   let m = main;
-  if(!m){ box.innerHTML = '<div class="rg-main"></div><div class="rg-wib"></div>'; m = box.querySelector('.rg-main'); }
-  const keep = [...m.querySelectorAll('details[open]')].map(x => [(x.closest('.rg-card') || {}).id, x.classList.contains('term') ? 'term' : 'rg-ex']);
+  if(!m){ box.innerHTML = '<div class="rg-main"></div>'; m = box.querySelector('.rg-main'); }
+  /* the open rings, their open Cypher and "How we measure" stay open when the "as of" filter redraws the section */
+  const keep = [...m.querySelectorAll('details[open]')].map(x => x.id || [(x.closest('.rg-row') || {}).id, x.classList.contains('term') ? 'term' : 'rg-card']);
   box.hidden = false;
-  m.innerHTML = ringsMain(j, {asof: f.asof, ing});
+  m.innerHTML = ringsMain(j, {asof: f.asof, ing, id});
   m.classList.remove('busy'); box.classList.remove('rg-wait');
-  keep.forEach(([cid, cls]) => { const el = cid && document.getElementById(cid), dt = el && el.querySelector('details.' + cls); if(dt) dt.open = true; });
-  box.querySelectorAll('.rg-b, .rg-leg button').forEach(g => {
-    const go = () => { const c = document.getElementById('rg-card-' + g.dataset.ring); if(!c) return; c.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); };
+  const lede = m.querySelector('.rg-lede');
+  if(lede) lede.dataset.sis = JSON.stringify(recallSis[id] || null);
+  countUp(lede);
+  keep.forEach(k => { const dt = typeof k === 'string' ? document.getElementById(k) : (k[0] && document.getElementById(k[0]) || {querySelector(){ return null; }}).querySelector('details.' + k[1]); if(dt) dt.open = true; });
+  /* a band of the target opens its ring */
+  box.querySelectorAll('.rg-b').forEach(g => {
+    const go = () => { const c = document.getElementById('rg-card-' + g.dataset.ring); if(!c) return; const dt = c.querySelector('details.rg-card'); if(dt) dt.open = true;
+      c.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); };
     g.addEventListener('click', go);
-    if(g.tagName.toLowerCase() === 'g') g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
   });
+  /* the asterisks open "How we measure" */
+  box.querySelectorAll('[data-how]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const h = document.getElementById('rg-how'); if(!h) return; h.open = true; h.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'nearest'}); }));
   /* an API without the field scope (v10 before the scope fix): its rings follow the barcode to every plant, the static
      file says which plant the notice leaves out */
   if(!('scope' in j.data)) ovsLoad().then(o => {
@@ -1214,8 +1414,8 @@ async function ringsShow(id, d, f){
     el.innerHTML = `${ICON_INFO}<p>${TR('rg.ovs_note', {marks: I.raw(markList(n.concerned_marks)), plants: I.raw(out.map(cd => `<b>${esc(plantShort(cd))}</b> <span class="mono">${esc(markTxt(cd))}</span>`).join(TO('ovs.or')))})}</p>`;
     el.hidden = false;
   });
-  /* "what if": once per page, it does not follow the filters */
-  const wib = box.querySelector('.rg-wib');
+  /* "what if": once per page, it does not follow the filters; it sits in "Go further" */
+  const wib = document.querySelector('#gofar .rg-wib');
   if(wib && !wib.firstElementChild){
     const out = new Set(scopeLeft(j.data.scope).map(x => x.code));
     const plants = algList(d.plants).filter(p => p.code && !out.has(p.code)).slice(0, 3);
@@ -1226,7 +1426,7 @@ async function ringsShow(id, d, f){
     const i0 = named.find(x => x.id === pk) || named[0];
     wib.innerHTML = whatifCard(plants, i0 ? {id: i0.id, name: cap(ing[i0.id] || i0.name || i0.id)} : null);
   }
-  wireWhatif(box);
+  if(wib) wireWhatif(wib);
 }
 function wireWhatif(box){
   const card = box.querySelector('#rg-wi');
@@ -1254,6 +1454,77 @@ function wireWhatif(box){
   }));
 }
 
+/* ---------- the top of a recall page (rappel lot, 11/12): how serious, which brand, which plant, how it was linked ----------
+   How serious, at a glance: an indicative grade read from the hazard type the official notice gives (r.hazard, with
+   r.pathogen and r.allergen). Severe: a pathogen named (Listeria, Salmonella, E. coli STEC, botulism...). Serious:
+   undeclared allergen, foreign body, physical risk, or a microbiological risk with no dangerous strain named. Moderate:
+   chemical (pesticides, ethylene oxide, mycotoxins...) or mould. Low: labelling. Other: not graded. Whopakit's reading,
+   never an official grade. On a sample of 600 notices: about 44% severe, 24% serious, 26% moderate, 4% low. */
+const SEV = ['low', 'moderate', 'serious', 'severe'];
+const STEC_RE = /stec|vtec|ehec|shiga|o157|o26\b|o103|o111|o145|ent[ée]ro.?h[ée]morragi|\bshu\b|\bhus\b/i;
+const PATHO = {listeria: 'Listeria', salmonella: 'Salmonella', e_coli: 'E. coli', clostridium: 'Clostridium (botulism)', norovirus: 'Norovirus',
+  bacillus_cereus: 'Bacillus cereus', staphylococcus: 'Staphylococcus', vibrio: 'Vibrio', campylobacter: 'Campylobacter', cronobacter: 'Cronobacter',
+  yersinia: 'Yersinia', brucella: 'Brucella', shigella: 'Shigella', anisakis: 'Anisakis', toxoplasma: 'Toxoplasma'};
+const pathoName = p => I.has('sev.p_' + p) ? t('sev.p_' + p) : I.has('hz.' + p) ? t('hz.' + p) : (PATHO[p] || cap(String(p).replace(/_/g, ' ')));
+function sevOf(r){
+  const h = String(r.hazard || ''), p = String(r.pathogen || '');
+  if(h === 'microbiological'){
+    if(p === 'mould') return {lv: 'moderate', why: 'mould'};
+    if(p === 'e_coli') return STEC_RE.test([r.risk, r.reason, r.title].join(' ')) ? {lv: 'severe', why: 'pathogen', name: 'E. coli STEC'} : {lv: 'serious', why: 'pathogen', name: 'E. coli'};
+    return p ? {lv: 'severe', why: 'pathogen', name: pathoName(p)} : {lv: 'serious', why: 'micro'};
+  }
+  if(h === 'allergen'){ const a = String(r.allergen || '').split(',').filter(Boolean).map(x => I.has('alg.' + x) ? t('alg.' + x) : x);
+    return {lv: 'serious', why: a.length ? 'allergen_n' : 'allergen', name: a.join(', ')}; }
+  const M = {foreign_body: 'serious', physical: 'serious', chemical: 'moderate', labelling: 'low'};
+  return M[h] ? {lv: M[h], why: h} : {lv: 'none', why: 'other'};
+}
+/* the grade: four steps, the word, what the notice names; the asterisk (the whole line) opens the scale */
+function sevBlock(r){
+  const s = sevOf(r), n = SEV.indexOf(s.lv) + 1;
+  const meter = on => `<span class="sev-m" aria-hidden="true">${SEV.map((x, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span>`;
+  return `<details class="sev sev-${s.lv}"><summary><span class="sev-k">${TR('sev.label')}</span>${meter(n)}<b class="sev-l">${TR('sev.' + s.lv)}<sup class="sev-a">*</sup></b><span class="sev-w">${TR('sev.why_' + s.why, {name: s.name || ''})}</span></summary>
+    <div class="sev-note"><p class="sev-src"><b>*</b> ${TR('sev.note')}</p>
+      <ul>${SEV.slice().reverse().map((x, i) => `<li class="sev-${x}${x === s.lv ? ' on' : ''}">${meter(4 - i)}<span><b>${TR('sev.' + x)}.</b> ${TR('sev.scale_' + x)}</span></li>`).join('')}</ul>
+      <p>${TR('sev.scale_src')}</p></div></details>`;
+}
+/* the brand the notice names: its logo when Whopakit has one (assets/logos), the name always */
+const rhBrand = f => { const u = logoUrl(f.name);
+  return `<a class="rh-brand${u ? ' has-logo' : ''}" href="${brandHref(f.key)}" title="${T('bp.open', {name: f.name})}">${u ? `<span class="rh-blogo"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.rh-brand').classList.remove('has-logo');this.parentNode.remove()"></span>` : ''}<span class="rh-bname">${esc(f.name)}</span></a>`; };
+/* how the notice reaches the graph: flat labels, the barcode with its bars, the health mark in its oval */
+function rhLinks(link){
+  const s = String(link || ''), out = [];
+  const one = (c, k, pre) => `<span class="rl rl-${c}" title="${T(k + '_t')}">${pre || ''}<span>${T(k)}</span></span>`;
+  if(/barcode/.test(s)) out.push(one('bc', 'link.barcode', '<i class="rl-bars" aria-hidden="true"></i>'));
+  if(/health_mark/.test(s)) out.push(one('hm', 'link.health_mark'));
+  if(s === 'brand_name') out.push(one('bn', 'link.brand_name'));
+  if(s === 'likely_product') out.push(one('lp', 'link.likely_product'));
+  if(/photo/.test(s)) out.push(one('ph', 'link.photo'));
+  return out.join('');
+}
+/* the notice photo, whole, on a dark screen: a click or Escape closes it */
+function photoViewer(src){
+  const back = document.activeElement, box = document.createElement('div');
+  box.className = 'rv-lb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', tx('rv.photo'));
+  box.innerHTML = `<img src="${esc(src)}" alt=""><button type="button" class="rv-x" aria-label="${esc(tx('rv.close'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  const close = () => { box.remove(); document.removeEventListener('keydown', key, true); window.removeEventListener('hashchange', close); document.documentElement.classList.remove('rv-lock'); if(back && back.focus && document.body.contains(back)) back.focus({preventScroll: true}); };
+  const key = e => { if(e.key === 'Escape'){ e.preventDefault(); close(); } else if(e.key === 'Tab'){ e.preventDefault(); box.querySelector('.rv-x').focus(); } };
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', key, true);
+  window.addEventListener('hashchange', close);
+  document.documentElement.classList.add('rv-lock');
+  document.body.appendChild(box);
+  box.querySelector('.rv-x').focus({preventScroll: true});
+}
+function wireHeroPhoto(){
+  const ph = view.querySelector('.rhero .ph-wrap[data-zoom]');
+  if(!ph) return;
+  const go = () => { const img = ph.querySelector('img'); if(img && img.naturalWidth) photoViewer(img.currentSrc || img.src); };
+  ph.addEventListener('click', e => { if(e.target.closest('a')) return; go(); });
+  ph.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+}
+/* reason and risk: the risk line only when it says more than the reason */
+const sameTxt = (a, b) => { const x = norm(a), y = norm(b); return !y || x === y || x.includes(y); };
+
 async function viewRecall(id, qs){
   setTab('recalls');
   loading(t('recall.loading'));
@@ -1272,33 +1543,37 @@ async function viewRecall(id, qs){
   recallQs[id] = filtQs(f);
   const rOn = await ringsP0;
   const nl = esc(noticeLang(r)), linked = graphLink(r), fams = algList(d.names_brands).filter(x => x.key);
+  const zoom = !!imgShown(r.image);
+  /* one plant: its line counts the sister products, the same number as the rings, the list and the graph */
+  const sisOne = d.plants.length === 1 && d.sibling_totals && typeof d.sibling_totals.total === 'number';
   view.innerHTML = wrap(`<a class="back" href="#/recalls">← ${T('recall.back')}</a>
     <article class="card rhero">
-      <div class="ph-wrap">${pimg(r.image)}${imgCredit(r.image, r.authority, r.url)}<span class="tag">${T('recall.tag')}</span></div>
+      <div class="ph-wrap"${zoom ? ` data-zoom role="button" tabindex="0" aria-label="${esc(tx('rv.open'))}"` : ''}>${pimg(r.image)}${imgCredit(r.image, r.authority, r.url)}<span class="tag">${T('recall.tag')}</span>${zoom ? '<span class="rv-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>' : ''}</div>
       <div class="body">
-        <div class="eyebrow"><i></i>${noticeLine(r)}</div>
+        <div class="eyebrow rh-eb" title="${esc(r.authority || '')}">${noticeLine(r)}</div>
         <h1>${ntitle(r)}</h1>
-        <dl class="facts">
+        ${sevBlock(r)}
+        <dl class="facts rh-facts">
           <dt>${T('recall.reason')}</dt><dd lang="${nl}">${esc(cap(r.reason))}</dd>
-          ${r.risk && r.risk !== r.reason ? `<dt>${T('recall.risk')}</dt><dd lang="${nl}">${esc(cap(r.risk))}</dd>` : ''}
+          ${r.risk && !sameTxt(r.reason, r.risk) ? `<dt>${T('recall.risk')}</dt><dd lang="${nl}">${esc(cap(r.risk))}</dd>` : ''}
+          ${fams.length ? `<dt>${T('recall.names_brand')}</dt><dd class="rh-brands">${fams.map(rhBrand).join('')}</dd>` : ''}
+          <dt>${T('recall.plant')}</dt><dd class="rh-plants">${d.plants.length ? d.plants.map(p => `<div class="rh-plant">${picon('sm')}<div class="pmeta">${plantName(p.code, p.name, p.town, {href: '#/plant/'+encodeURIComponent(p.code), cls: 'lg'})}<span class="pcnt">${sisOne ? cnt(d.sibling_totals.total, 'sisters') : cnt(p.products,'products')} · ${cnt(sisOne ? sibFamCount(d.siblings) : p.families,'families')} · ${cnt(p.countries,'countries')}</span></div></div>`).join('') : r.health_mark ? `<span class="mono">${esc(r.health_mark)}</span>` : `<span class="nohm">${T('recall.no_plant_named')}</span>`}</dd>
           ${r.distributors ? `<dt>${T('recall.sold_by')}</dt><dd>${esc(cap(r.distributors))}</dd>` : ''}
-          ${r.authority ? `<dt>${T('recall.published_by')}</dt><dd>${flag(r.country || 'FR')}${esc(r.authority)}${r.country ? ` · ${esc(country(r.country))}` : ''}</dd>` : ''}
-          ${r.link ? `<dt>${T('recall.link')}</dt><dd><span class="lks">${linkBadges(r.link)}</span></dd>` : ''}
-          ${fams.length ? `<dt>${T('recall.names_brand')}</dt><dd>${famChips(fams)}</dd>` : ''}
-          <dt>${T('recall.plant')}</dt><dd>${d.plants.length ? d.plants.map(p => `<span class="ovrow">${picon('sm')}<span class="pmeta">${plantName(p.code, p.name, p.town, {href: '#/plant/'+encodeURIComponent(p.code), cls: 'lg'})}<span class="pcnt">${cnt(p.products,'products')} · ${cnt(p.families,'families')} · ${cnt(p.countries,'countries')}</span></span></span>`).join(' ') : r.health_mark ? `<span class="mono">${esc(r.health_mark)}</span>` : `<span class="nohm">${T('recall.no_plant_named')}</span>`}</dd>
+          ${r.link ? `<dt>${T('recall.link')}</dt><dd><span class="rls">${rhLinks(r.link)}</span></dd>` : ''}
         </dl>
         <div class="row-end">
           ${r.url ? `<a class="btn red sm" href="${esc(r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}
-          ${d.cascade ? `<a class="btn sm" href="#/cascade/${encodeURIComponent(d.cascade.plant)}/${d.cascade.start}">${T('recall.replay', {n: d.cascade.notices})} ▸</a>` : ''}
+          ${d.cascade ? `<a class="btn sm" href="#/cascade/${encodeURIComponent(d.cascade.plant)}/${d.cascade.start}">${T('recall.replay_btn')} ▸</a>` : ''}
           ${linked ? `<a class="btn sm" href="#/assortment?recall=${encodeURIComponent(r.id || id)}">${T('as.from_recall')} →</a>` : ''}
         </div>
       </div>
     </article>
     ${rOn ? '<section class="rings rg-wait" id="rings" aria-label="' + esc(tx('rg.eyebrow')) + '"></section>' : ''}
-    ${linked ? `${filterBar(r)}${likelySection(d)}<div id="nextc"></div><div class="rdyn" id="rdyn"></div>` : `${brandOnlyCard(d)}${terminal(base.queries)}`}`);
+    ${linked ? `${likelySection(d)}<div class="rdyn" id="rdyn"></div>${goFurther(r, f)}<div class="rdyn" id="rdtail"></div>` : `${brandOnlyCard(d)}${terminal(base.queries)}`}`);
+  wireHeroPhoto();
   if(rOn) ringsShow(id, d, f);
   if(!linked) return;
-  if(d.plants.length) cascade().then(cj => { const el = document.getElementById('nextc'); if(el && cj) el.innerHTML = nextCard(cj, d); });
+  if(d.plants.length) cascade().then(cj => { if(!cj) return; nextHtml[id] = nextCard(cj, d); const el = document.getElementById('nextc'); if(el) el.innerHTML = nextHtml[id]; });
   const dyn = $('#rdyn');
   const actx = d.allergen_context || null;   /* from the unfiltered answer: the notice and the plant do not change with the filters */
   let prev = renderRecallDyn(dyn, j, f, id, null, actx);
@@ -1396,7 +1671,7 @@ function chainStrip(c){
   if(hops.length < 2 || rels.length !== hops.length - 1) return '';
   const node = h => `<span class="ch-n k-${esc(String(h.kind || '').toLowerCase())}"><small>${T('chain.k_' + h.kind)}</small><b>${esc(h.kind === 'Plant' ? codeTxt(h.key) : cap(h.name || h.key))}</b>${h.kind === 'Plant' && h.name ? `<i>${esc(h.name)}</i>` : ''}</span>`;
   const edge = (rt, a) => { const dir = REL_DIR[rt] || [], fwd = dir[0] === a.kind; return `<span class="ch-e"><span class="mono">${fwd ? '' : '←'}${esc(rt)}${fwd ? '→' : ''}</span><small>${T('chain.' + rt)}</small></span>`; };
-  return `<section class="card chain"><div class="eyebrow"><i></i>${T('chain.eyebrow', {n: rels.length})}</div>
+  return `<section class="card chain"><div class="eyebrow"><i data-eb="chain.eyebrow"></i>${T('chain.eyebrow', {n: rels.length})}</div>
     <div class="ch-row">${hops.map((h, i) => (i ? edge(rels[i - 1], hops[i - 1]) : '') + node(h)).join('')}</div>
     <p class="fnote">${T('chain.note')}</p></section>`;
 }
@@ -1422,7 +1697,7 @@ async function viewWhy(rid, code){
     : own.length ? `<span class="st red">${T('status.red')}</span>` : `<span class="st grey">${T('status.check')}</span>`;
   const sold = (p.sold_in || []).map(x => esc(country(x))).join(', ');
   view.innerHTML = wrap(`${back}
-    <header class="whead"><div class="eyebrow"><i></i>${T('why.eyebrow')}</div>
+    <header class="whead"><div class="eyebrow"><i data-eb="why.eyebrow"></i>${T('why.eyebrow')}</div>
       <h1>${esc(cap(p.name) || t('product.unnamed'))}</h1>
       <p class="lead">${T('why.lead')}</p></header>
     ${chainStrip(d.chain)}
@@ -1471,12 +1746,12 @@ async function viewPlants(){
   const cards = j.data.plants.map((p,i) => `
     <a class="card plcard" href="#/plant/${encodeURIComponent(p.plant)}">
       <div class="rank">${i+1}</div>
-      <div class="plid">${picon()}<div class="plid-t">${plantName(p.plant, p.plant_name, p.plant_town)}<div class="ctry">${esc(country(p.country))}</div></div></div>
+      <div class="plid">${picon()}<div class="plid-t">${plantName(p.plant, p.plant_name, p.plant_town)}<div class="ctry">${flag(p.country)}${esc(country(p.country))}</div></div></div>
       <div class="info">
         <div class="nums"><div class="mini pink"><b>${fmt(p.families)}</b><span>${lbl(p.families,'families')}</span></div><div class="mini"><b>${fmt(p.countries)}</b><span>${lbl(p.countries,'countries')}</span></div><div class="mini"><b>${fmt(p.products)}</b><span>${lbl(p.products,'products')}</span></div>${p.recalls ? `<div class="mini" style="color:var(--red)"><b>${fmt(p.recalls)}</b><span>${lbl(p.recalls,'recalls')}</span></div>` : ''}</div>
         <div class="chips">${(p.sample_families||[]).slice(0,7).map(f => chip(f)).join('')}</div>
       </div></a>`).join('');
-  view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i></i>${T('plants.eyebrow')}</div><h2>${T('plants.title')}</h2>
+  view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i data-eb="plants.eyebrow"></i>${T('plants.eyebrow')}</div><h2>${T('plants.title')}</h2>
       <p>${T('plants.intro')}</p><p class="plinks"><a class="lnkbtn" href="#/brands">${T('brands.link')} →</a></p></div>
       <div class="legend" style="border:0;padding:0">${LEG.retail}${LEG.big}${LEG.other}</div></div>
     <div class="grid g2">${cards}</div>${terminal(j.queries)}`);
@@ -1512,7 +1787,7 @@ async function viewPlant(code){
   const kind = T(p.kind === 'packager' ? 'plant.kind_packager' : 'plant.kind_approved');
   const site = plantSite(p.name, p.town);
   view.innerHTML = wrap(`<a class="back" href="#/plants">← ${T('plant.back')}</a>
-    <div class="phead plhead"><div class="ovrow">${picon('lg')}</div><div class="k"><div class="eyebrow"><i></i>${kind} · ${esc(country(p.country))} · <a href="/static/map/index.html#${encodeURIComponent(p.code)}">${T('plant.see_map')}</a></div>
+    <div class="phead plhead"><div class="ovrow">${picon('lg')}</div><div class="k"><div class="eyebrow"><i></i>${kind} · ${flag(p.country)}${esc(country(p.country))} · <a href="/static/map/index.html#${encodeURIComponent(p.code)}">${T('plant.see_map')}</a></div>
       <h1 class="pl-name">${plantName(p.code, p.name, p.town, {nocode: true})}</h1>
       <div class="pl-sub">${oval(p.code, 'mini')}<span>${T('plant.title', {families: I.raw(cnt(p.families,'families')), countries: I.raw(cnt(p.countries,'countries'))})}</span></div></div></div>
     <div class="card kpis">
@@ -1525,13 +1800,13 @@ async function viewPlant(code){
     <div class="split">
       ${netCard(T('plant.net_title'), T('plant.net_sub'), LEG.plant + LEG.retail + LEG.big + LEG.other + LEG.country)}
       <aside class="card side"><div class="h3">${T('plant.families_h')}</div>${fbars}
-        <div class="h3" style="margin-top:26px">${T('plant.recalls_h')}${d.recalls.length ? listSrc(d.recalls) : ''} ${d.recalls.length ? `<span class="n">${d.recalls.length}</span>` : ''}</div>${recalls}</aside>
+        <div class="h3" style="margin-top:26px">${T('plant.recalls_h')}${d.recalls.length ? listSrc(d.recalls) : ''} ${d.recalls.length ? `<span class="n">${fmt(Math.max(Number(p.recalls) || 0, d.recalls.length))}</span>` : ''}</div>${recalls}${Number(p.recalls) > d.recalls.length ? `<p class="pl-capped">${T('plant.recalls_shown', {n: d.recalls.length, total: Number(p.recalls)})}</p>` : ''}</aside>
     </div>
     ${networkSection(d)}
     ${plantScores(d.scores)}
     ${plantAdditives(d.additives, true) ? `<section class="card psc pv-add pl-add"><h3 class="psc-h">${T('add.here_h')}</h3>${plantAdditives(d.additives, true)}</section>` : ''}
-    <div class="shead" style="padding-top:40px"><div><div class="eyebrow"><i></i>${T('plant.products_eyebrow')}</div><h2>${T('plant.products_title', {products: I.raw(cnt(p.products,'products'))})}</h2></div></div>
-    ${prodGrid(d.products, '', false)}
+    <div class="shead" style="padding-top:40px"><div><div class="eyebrow"><i data-eb="plant.products_eyebrow"></i>${T('plant.products_eyebrow')}</div><h2>${T('plant.products_title', {products: I.raw(cnt(p.products,'products'))})}</h2></div></div>
+    ${prodGrid(d.products, '', false, 16, Number(p.products) || 0)}
     ${terminal(j.queries)}`);
   countUp(view);
   buildGraph($('#graph'), [{id:'p:'+p.code, label:plantLabel(p.code, p.name), kind:'plant', level:4}], famCounts, links, [], {imgs, keys: fkeys});
@@ -1684,7 +1959,7 @@ const pvTwo = (a, b) => a && b ? `<div class="pv-two">${a}${b}</div>` : (a || b)
 function scanBand(){
   return `<section class="scanband" aria-labelledby="sb-t">
     <div class="sb-ic sb-mas" aria-hidden="true"><img class="sb-mascot" src="/static/assets/whopakit-symbol.svg" alt="" width="132" height="163" decoding="async"></div>
-    <div class="sb-tx"><div class="eyebrow"><i></i>${T('scan.home_eyebrow')}</div><h2 id="sb-t">${T('scan.home_title')}</h2><p>${T('scan.home_sub')}</p></div>
+    <div class="sb-tx"><div class="eyebrow"><i data-eb="scan.home_eyebrow"></i>${T('scan.home_eyebrow')}</div><h2 id="sb-t">${T('scan.home_title')}</h2><p>${T('scan.home_sub')}</p></div>
     <div class="sb-acts">
       <button type="button" class="btn primary sb-cta" data-scan="camera">${ICON_SCAN}<span>${T('scan.cta')}</span></button>
       <div class="sb-alt"><button type="button" class="lnkbtn" data-scan="type">${T('scan.type')}</button><button type="button" class="lnkbtn" data-scan="photo">${T('scan.photo_short')}</button></div>
@@ -1734,7 +2009,10 @@ const OVS_EN = {
   'ovs.why': 'One barcode, several plants: own-label products are often made by several producers. The oval on the pack tells them apart.',
   'ovs.note_h': 'Limited to one plant', 'ovs.note': 'Only packs marked {what} are concerned by this notice.',
   'ovs.or': ' or ',
-  'ovs.implied': 'Same barcode, same oval: this notice gives {marks} as the health mark of the recalled product.'
+  'ovs.implied': 'Same barcode, same oval: this notice gives {marks} as the health mark of the recalled product.',
+  'ovs.line': 'Recalled on {date}: only packs with the oval {marks}', 'ovs.line_code': 'Recalled on {date}: only packs with the code {codes} after the barcode',
+  'ovs.ask': 'Which oval is on your pack?', 'ovs.ask_code': 'Which code is after the barcode?',
+  'ovs.more': 'The official notice, the plants and the lots'
 };
 const TO = (k, v) => I.has(k) ? T(k, v) : esc(OVS_EN[k] || k).replace(/\{(\w+)\}/g, (m, x) => !v || !(x in v) ? m
   : (v[x] && typeof v[x] === 'object' && '__html' in v[x]) ? v[x].__html : esc(typeof v[x] === 'number' ? fmt(v[x]) : v[x]));
@@ -1761,19 +2039,20 @@ function ovsScope(d, code, ov){
   const others = kind === 'oval' && msites.size ? algList(d.plants).filter(p => p.code && !msites.has(ovSite(p.code))) : [];
   const names = {};
   scoped.forEach(s => algList(s.n.concerned_plants).forEach(p => { if(p && p.code) names[p.code] = p; }));
-  return {scoped, plain, kind, marks, codes, others, names};
+  /* the notice that limits the recall (the one with the official sentence), not a later notice that only repeats the oval */
+  const main = (scoped.find(s => s.n.scope_kind !== 'same_mark') || scoped[0]).r;
+  return {scoped, plain, kind, marks, codes, others, names, main};
 }
 /* what the notice limits the recall to, as HTML: the marks (oval notices) or the codes after the barcode */
 const ovsWhat = sc => sc.kind === 'code' ? codeList(sc.codes) : markList(sc.marks);
 function ovsHead(sc, st){
-  const code = sc.kind === 'code', r = sc.scoped[0].r, what = I.raw(ovsWhat(sc));
+  const code = sc.kind === 'code', r = sc.main || sc.scoped[0].r, what = I.raw(ovsWhat(sc));
   const lead = code ? TO('ovs.only_code', {codes: what}) : TO('ovs.only', {marks: what});
   const [title, sub] = st === 'match' ? [r.date ? T('verdict.recalled', {date: I.date(r.date)}) : T('recall.tag'), TO('ovs.match_sub', {what})]
     : st === 'other' ? [TO(sc.scoped.length > 1 ? 'ovs.other_n' : 'ovs.other'), code ? TO('ovs.other_code_sub', {what}) : TO(sc.scoped.length > 1 ? 'ovs.other_sub_n' : 'ovs.other_sub', {what})]
     : st === 'none' ? [code ? TO('ovs.undetermined_code') : TO('ovs.undetermined'), code ? TO('ovs.undetermined_code_sub', {codes: what}) : TO('ovs.undetermined_sub', {marks: what})]
-    : [code ? TO('ovs.check_code') : TO('ovs.check'), lead];
-  return `<span class="vd-tag ovs-tag">${code ? TO('ovs.tag_code') : TO('ovs.tag')}</span>
-      <h1 class="vd-t">${title}</h1><p class="vd-s">${sub}</p>`;
+    : [r.date ? TO(code ? 'ovs.line_code' : 'ovs.line', {date: I.date(r.date), marks: what, codes: what}) : lead, ''];
+  return `<h2 class="vd-t">${title}</h2>${sub ? `<p class="vd-s">${sub}</p>` : ''}`;
 }
 const OVS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="7"/><path d="M9.6 10.2a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.3"/><path d="M12 16.6h.01"/></svg>';
 function ovsDemo(sc){
@@ -1781,8 +2060,8 @@ function ovsDemo(sc){
   const yes = code ? sc.codes.slice(0, 2).map(c => [c, TO('ovs.btn_code', {code: c})])
     : sc.marks.length <= 2 ? sc.marks.map(m => [m, esc(markTxt(m))]) : [['*', TO('ovs.btn_listed')]];
   const b = (st, label, cls) => `<button type="button" class="ovs-b${cls ? ' ' + cls : ''}" data-ovs="${esc(st)}" aria-pressed="false">${label}</button>`;
-  return `<div class="ovs-demo" role="group" aria-label="${code ? TO('ovs.demo_code') : TO('ovs.demo')}">
-      <span class="ovs-dl">${code ? TO('ovs.demo_code') : TO('ovs.demo')}</span>
+  return `<div class="ovs-demo" role="group" aria-label="${code ? TO('ovs.ask_code') : TO('ovs.ask')}">
+      <span class="ovs-dl">${code ? TO('ovs.ask_code') : TO('ovs.ask')}</span>
       <div class="ovs-bs">${yes.map(([v, l]) => b('match:' + v, l, 'y')).join('')}${b('other', code ? TO('ovs.btn_other_code') : TO('ovs.btn_other'), 'n')}${b('none', code ? TO('ovs.btn_none_code') : TO('ovs.btn_none'), 'u')}</div>
     </div>`;
 }
@@ -1797,13 +2076,20 @@ function ovsQuotes(sc){   /* the official sentences first, then the notices that
 }
 function ovsVerdict(d, code, sc, plantLine){
   ovsCtx = sc;
-  const r = sc.scoped[0].r, lots = algList(r.lots), code_ = sc.kind === 'code';
+  const r = sc.main || sc.scoped[0].r, lots = algList(r.lots), code_ = sc.kind === 'code';
   const shown = sc.marks.slice(0, 4), more = sc.marks.length - shown.length;
   const yes = shown.map(m => ovsPlant(m, sc.names[m], 'yes')).join('') + (more > 0 ? `<span class="ovs-more">+${fmt(more)}</span>` : '');
   const no = sc.others.map(p => ovsPlant(p.code, p, 'no', '#/plant/' + encodeURIComponent(p.code), sc.scoped.length > 1)).join('');
+  /* fix2 (11/12): the plant shown under "Made at" can be one the notice leaves out: say it right under the recall line */
+  const nSites = sc.kind === 'oval' && sc.others.length ? new Set([...algList(d.plants).map(p => ovSite(p.code)), ...sc.marks.map(ovSite)]).size : 0;
+  const kSites = new Set(sc.marks.map(ovSite)).size;
+  const multi = nSites > kSites && kSites > 0 ? `<p class="ovs-multi">${picon('xs')}<span>${kSites === 1 ? TO('ovs.plants_one', {n: nSites}) : TO('ovs.plants_k', {n: nSites, k: kSites})}</span></p>` : '';
   return `<section class="card verdict ovs" data-ovs-card>
     <div class="vd-top"><span class="vd-ic">${OVS_ICON}</span><div class="vd-hd ovs-head">${ovsHead(sc, '')}</div></div>
+    ${multi}
     ${ovsDemo(sc)}
+    <div class="vd-acts ovs-acts">${r.url ? `<a class="btn red sm" href="${esc(r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}<a class="btn sm" href="#/recall/${encodeURIComponent(r.id)}">${T('verdict.open_recall')} →</a></div>
+    <details class="ovs-fold"><summary>${TO('ovs.more')}</summary>
     <div class="ovs-body">
       ${sc.marks.length || no ? `<div class="ovs-plants${no ? '' : ' one'}">
         ${sc.marks.length ? `<div class="ovs-col"><div class="vd-lh">${code_ ? TO('ovs.notice_mark') : TO('ovs.concerned_h')}</div><div class="ovs-list">${yes}</div></div>` : ''}
@@ -1811,9 +2097,8 @@ function ovsVerdict(d, code, sc, plantLine){
       </div>` : ''}
       <div class="ovs-quotes"><div class="vd-lh">${TO('ovs.quote_h')}${srcFr()}</div>${ovsQuotes(sc)}</div>
       ${lots.length ? `<div class="ovs-lots"><div class="vd-lh">${T('verdict.lots_h')}</div>${lotsTable(lots)}</div>` : ''}
-      <div class="vd-acts">${r.url ? `<a class="btn red sm" href="${esc(r.url)}" target="_blank" rel="noopener">${T('recall.notice')} ↗</a>` : ''}<a class="btn sm" href="#/recall/${encodeURIComponent(r.id)}">${T('verdict.open_recall')} →</a></div>
       <p class="ovs-why">${picon('xs')}<span>${TO('ovs.why')}</span></p>
-    </div>
+    </div></details>
     ${plantLine}
   </section>`;
 }
@@ -1824,7 +2109,7 @@ function ovsNotes(sc){
     return `<p class="ovs-nl">${noticeLine(s.r)}<span>${one.kind === 'code' ? TO('ovs.only_code', {codes: I.raw(ovsWhat(one))}) : TO('ovs.note', {what: I.raw(ovsWhat(one))})}</span></p>`; }).join('')}
     ${ovsQuotes(sc)}</div>`;
 }
-function verdictCard(d, code, ov){
+function verdictCard(d, code, ov, under){   /* under: the product card is the page title, the verdict an h2 */
   const sc = ovsScope(d, code, ov);
   const other = plantOtherRecalls(d);
   const plantLine0 = other > 0 ? `<p class="vd-plant">${picon('xs')}<span>${T('verdict.plant_other', {n: other})}</span>${algList(d.plant_recalls).length ? `<button type="button" class="lnkbtn" data-jump="pv-precalls">${T('verdict.plant_other_btn')}</button>` : ''}</p>` : '';
@@ -1843,7 +2128,7 @@ function verdictCard(d, code, ov){
   return `<section class="card verdict rec${recent ? ' now' : ''}">
     <div class="vd-top"><span class="vd-ic">${svgIcon(RECALL_PATHS, 2.1)}</span><div class="vd-hd">
       ${own.length > 1 ? `<span class="vd-tag">${T('verdict.times', {n: own.length})}</span>` : ''}
-      <h1 class="vd-t">${r.date ? T('verdict.recalled', {date: I.date(r.date)}) : T('recall.tag')}</h1>
+      <${under ? 'h2' : 'h1'} class="vd-t">${r.date ? T('verdict.recalled', {date: I.date(r.date)}) : T('recall.tag')}</${under ? 'h2' : 'h1'}>
       <p class="vd-s">${T('verdict.recalled_lead')}</p>
       ${!recent && lastLot ? `<p class="vd-old">${T('verdict.old', {date: I.date(lastLot)})}</p>` : ''}</div></div>
     <div class="vd-body${r.image ? '' : ' noimg'}">
@@ -1865,7 +2150,9 @@ function verdictCard(d, code, ov){
     ${plantLine}
   </section>`;
 }
-function productCard(d, code){
+/* fix2 (11/12): an Open Food Facts category without its language prefix ("fr:Autre fromage" -> "Autre fromage") */
+const offCat = s => cap(String(s ?? '').replace(/^[a-z]{2}:\s*/, ''));
+function productCard(d, code, top){
   const p = d.product, r0 = algList(d.own_recalls)[0];
   const fromNotice = !p && !!r0;
   const name = p ? (cap(p.name) || t('product.unnamed')) : fromNotice ? cap(r0.title) : t('product.unnamed');
@@ -1875,12 +2162,12 @@ function productCard(d, code){
     <div class="pv-img">${pimg((p && p.image) || (r0 && r0.image) || '')}${p && p.image ? '' : imgCredit(r0 && r0.image, r0 && r0.authority, r0 && r0.url)}</div>
     <div class="pv-info">
       ${fromNotice ? `<div class="pv-k">${T('product.from_notice')}${srcFr()}</div>` : ''}
-      <h2 class="pv-name"${fromNotice ? ' lang="fr"' : ''}>${esc(name)}</h2>
+      <${top ? 'h1' : 'h2'} class="pv-name"${fromNotice ? ' lang="fr"' : ''}>${esc(name)}</${top ? 'h1' : 'h2'}>
       ${brands.length ? `<div class="chips">${brands.slice(0, 3).map(b => chip(b)).join('')}</div>` : ''}
       ${badges || (p ? `<p class="pv-nosc">${T('score.no_score')}</p>` : '')}
       <dl class="wfacts">
-        ${p && p.category ? `<dt>${T('product.category')}</dt><dd>${esc(cap(p.category))}</dd>` : ''}
-        ${sold.length ? `<dt>${T('why.sold_in')}</dt><dd>${sold.slice(0, 6).map(x => esc(country(x))).join(', ')}${sold.length > 6 ? ` +${sold.length - 6}` : ''}</dd>` : ''}
+        ${p && p.category ? `<dt>${T('product.category')}</dt><dd>${esc(offCat(p.category))}</dd>` : ''}
+        ${sold.length ? `<dt>${T('why.sold_in')}</dt><dd class="ctags">${sold.slice(0, 6).map(x => ctag(x)).join('')}${sold.length > 6 ? `<span class="ctag more">+${sold.length - 6}</span>` : ''}</dd>` : ''}
         <dt>${T('why.barcode')}</dt><dd class="mono">${esc(code)}</dd>
       </dl>
       ${p ? `<a class="plink" href="${OFF_URL(code)}" target="_blank" rel="noopener">${T('why.off_link')} ↗</a>` : ''}
@@ -1888,7 +2175,7 @@ function productCard(d, code){
 }
 function madeAt(d, code){
   const plants = algList(d.plants).filter(pl => pl.code);
-  const eb = `<div class="eyebrow"><i></i>${T('product.made_eyebrow')}</div>`;
+  const eb = `<div class="eyebrow"><i data-eb="product.made_eyebrow"></i>${T('product.made_eyebrow')}</div>`;
   if(!d.in_graph || !plants.length) return `<section class="card pv-made unknown">${eb}
       <div class="pv-mrow"><span class="oval qm" aria-hidden="true"><span class="o-n">?</span></span>
       <div class="pv-mt"><h3 class="pv-h3">${T('product.plant_unknown_h')}</h3><p>${T('product.plant_unknown')}</p>
@@ -1896,7 +2183,7 @@ function madeAt(d, code){
   return plants.map(pl => { const href = '#/plant/' + encodeURIComponent(pl.code);
     return `<section class="card pv-made">${eb}
       <div class="ovrow">${picon('sm')}${plantName(pl.code, pl.name, pl.town, {href, cls: 'lg'})}</div>
-      <div class="pv-kind">${T(pl.kind === 'packager' ? 'plant.kind_packager' : 'plant.kind_approved')}${pl.country ? ` · ${esc(country(pl.country))}` : ''}</div>
+      <div class="pv-kind">${T(pl.kind === 'packager' ? 'plant.kind_packager' : 'plant.kind_approved')}${pl.country ? ` · ${flag(pl.country)}${esc(country(pl.country))}` : ''}</div>
       <div class="pv-nums"><div class="mini"><b>${fmt(pl.products)}</b><span>${lbl(pl.products, 'products')}</span></div><div class="mini"><b>${fmt(pl.families)}</b><span>${lbl(pl.families, 'families')}</span></div><div class="mini"><b>${fmt(pl.countries)}</b><span>${lbl(pl.countries, 'countries')}</span></div><div class="mini${pl.recalls ? ' red' : ''}"><b>${fmt(pl.recalls)}</b><span>${lbl(pl.recalls, 'recalls')}</span></div></div>
       <p class="wnote">${T('why.plant_note')}</p>
       <a class="btn sm pv-go" href="${href}">${T('why.open_plant')} →</a>
@@ -2029,7 +2316,7 @@ async function viewAdditive(code, seq){
   const plants = algList(a.top_plants).filter(x => x.plant), ctry = algList(a.by_country).filter(x => x.country);
   document.title = `${a.code} ${a.name || ''} · ${brandName()}`;
   view.innerHTML = wrap(`<div class="pv av">${back}
-    <header class="whead av-head"><div class="eyebrow"><i></i>${T('add.eyebrow')}</div>
+    <header class="whead av-head"><div class="eyebrow"><i data-eb="add.eyebrow"></i>${T('add.eyebrow')}</div>
       <h1><span class="av-code">${esc(a.code)}</span> ${esc(cap(a.name || ''))}</h1>
       <div class="av-tags">${riskPill(risk)}${algList(a.classes).map(k => `<span class="chip plain">${esc(addClass(k))}</span>`).join('')}</div>
       ${Number(a.products) > 0 ? `<p class="lead">${T('add.found_in', {products: I.raw(cnt(a.products, 'products')), plants: I.raw(cnt(a.plants, 'plants'))})}</p>` : ''}
@@ -2038,8 +2325,8 @@ async function viewAdditive(code, seq){
     ${srcs.length ? `<section class="pv-sec">${pvHead(T('add.sources'), T('add.n_sources', {n: srcs.length}), T('add.sources_sub'))}<div class="av-srcs">${srcs.map(sourceCard).join('')}</div></section>` : ''}
     ${plants.length ? `<section class="pv-sec">${pvHead(T('add.plants_eyebrow'), T('add.plants_h'), '')}
       <div class="card pv-rlist">${plants.map(pl => { const site = plantSite(pl.plant_name, pl.plant_town);
-        return `<a class="list-item av-pl" href="#/plant/${encodeURIComponent(pl.plant)}">${oval(pl.plant)}<span class="av-pt"><span class="t">${site || esc(country(pl.country))}</span><span class="r">${cnt(pl.products, 'products')}${site && pl.country ? ` · ${esc(country(pl.country))}` : ''}</span></span></a>`; }).join('')}</div></section>` : ''}
-    ${ctry.length ? `<section class="pv-sec">${pvHead(T('add.plants_eyebrow'), T('add.countries_h'), '')}<div class="chips av-ctry">${ctry.map(x => `<span class="chip plain">${esc(country(x.country))} <b>${fmt(x.products)}</b></span>`).join('')}</div></section>` : ''}
+        return `<a class="list-item av-pl" href="#/plant/${encodeURIComponent(pl.plant)}">${oval(pl.plant)}<span class="av-pt"><span class="t">${site || esc(country(pl.country))}</span><span class="r">${cnt(pl.products, 'products')}${site && pl.country ? ` · ${flag(pl.country)}${esc(country(pl.country))}` : ''}</span></span></a>`; }).join('')}</div></section>` : ''}
+    ${ctry.length ? `<section class="pv-sec">${pvHead(T('add.plants_eyebrow'), T('add.countries_h'), '')}<div class="ctags av-ctry">${ctry.map(x => ctag(x.country, ` <b>${fmt(x.products)}</b>`)).join('')}</div></section>` : ''}
     <p class="fnote av-note">${T('add.disclaimer')}</p>
     ${terminal(j.queries)}
   </div>`);
@@ -2078,7 +2365,7 @@ async function viewAssortment(qs){
   setTab('');
   const q = new URLSearchParams(qs || ''), rid0 = (q.get('recall') || '').replace(/\D/g, '');
   view.innerHTML = wrap(`<div class="pv as">
-    <header class="whead"><div class="eyebrow"><i></i>${T('as.eyebrow')}</div><h1>${T('as.title')}</h1><p class="lead">${T('as.lead')}</p></header>
+    <header class="whead"><div class="eyebrow"><i data-eb="as.eyebrow"></i>${T('as.eyebrow')}</div><h1>${T('as.title')}</h1><p class="lead">${T('as.lead')}</p></header>
     <form class="card as-form" id="asform" novalidate autocomplete="off">
       <label class="vd-lh" for="as-codes">${T('as.codes_label')}</label>
       <textarea id="as-codes" rows="6" spellcheck="false" inputmode="numeric" placeholder="3760074963249&#10;3017620422003"></textarea>
@@ -2157,7 +2444,7 @@ function viewProductSoft(kind, c){
   /* kind: bad (not a barcode), off (no product route on this API), unknown (nobody knows this barcode: notFoundCard) */
   if(kind === 'bad') return `<section class="card pv-off"><h1 class="pv-offh">${T('product.bad_h')}</h1><p>${T('product.bad_code')}</p>
       <div class="pv-offacts">${scanAgain('primary sm')}<button type="button" class="btn sm" data-scan="type">${T('scan.type')}</button></div></section>`;
-  if(kind === 'off') return `<section class="card pv-off"><div class="eyebrow"><i></i>${T('product.eyebrow', {code: c})}</div><h1 class="pv-offh">${T('product.api_off_h')}</h1><p>${T('product.api_off')}</p>
+  if(kind === 'off') return `<section class="card pv-off"><div class="eyebrow"><i data-eb="product.eyebrow"></i>${T('product.eyebrow', {code: c})}</div><h1 class="pv-offh">${T('product.api_off_h')}</h1><p>${T('product.api_off')}</p>
       ${pvSearch()}
       <div class="pv-offacts"><a class="btn sm" href="${OFF_URL(c)}" target="_blank" rel="noopener">${T('why.off_link')} ↗</a>${scanAgain('sm')}</div></section>`;
   return notFoundCard(c);
@@ -2166,7 +2453,7 @@ function viewProductSoft(kind, c){
 function notFoundCard(c){
   const g = c.length === 12 ? '0' + c : c;   /* GS1 prefixes that never name a retail product: shop-internal codes, books and press */
   const kind = g.length === 13 && /^(2|02|04)/.test(g) ? 'product.nf_internal' : g.length === 13 && /^97[789]/.test(g) ? 'product.nf_book' : 'product.nf_hint';
-  return `<section class="card pv-off pv-nf"><div class="eyebrow"><i></i>${T('product.eyebrow', {code: c})}</div>
+  return `<section class="card pv-off pv-nf"><div class="eyebrow"><i data-eb="product.eyebrow"></i>${T('product.eyebrow', {code: c})}</div>
       <h1 class="pv-offh">${T('product.nf_h')}</h1>
       <p class="nf-lead">${T('product.nf_lead')}</p>
       <ul class="nf-checks">
@@ -2204,10 +2491,12 @@ async function viewProduct(code, seq){
   document.title = `${name} · ${brandName()}`;
   const api = `<p class="pv-api">${T('product.api_line')} <a class="mono" href="/api/product/${c}" target="_blank" rel="noopener">/api/product/${c}</a></p>`;
   if(unknown){ view.innerHTML = wrap(`<div class="pv">${notFoundCard(c)}${api}${terminal(j.queries)}</div>`); return; }
+  const idFirst = !!own.length;   /* a recalled barcode: the product first (photo, name, brand, scores), the recall right under it */
   view.innerHTML = wrap(`<div class="pv">
-    ${verdictCard(d, c, ov)}
+    ${idFirst ? `<div class="pv-two pv-top pv-idtop"><div class="pv-col">${productCard(d, c, true)}${verdictCard(d, c, ov, true)}</div><div class="pv-col">${madeAt(d, c)}</div></div>
+    ${likelyNotices(d)}` : `${verdictCard(d, c, ov)}
     ${likelyNotices(d)}
-    <div class="pv-two pv-top">${productCard(d, c)}${madeAt(d, c)}</div>
+    <div class="pv-two pv-top">${productCard(d, c)}${madeAt(d, c)}</div>`}
     ${sisterSection(d)}
     ${pvTwo(allergenSection(d), scoreSection(d))}
     ${additiveSection(d)}
@@ -2257,8 +2546,28 @@ const roleOf = name => famType(name) === 'retail' ? 'retail' : 'brand';
 const GRADES = ['more', 'fewer', 'typical', 'small', 'variant'];
 const recGrade = r => GRADES.includes(r && r.grade) ? r.grade : 'small';
 const gradePill = g => g === 'small' || g === 'variant' ? '' : `<span class="gpill g-${g}">${T('rec.s_' + g)}</span>`;
+/* incidents: the notices of a brand counted once per incident (same plant or same cause, at most 7 days apart), precomputed
+   in static/data/brand-episodes.json: key -> [notices, incidents, products listed, notices of the biggest, its first day, its cause] */
+let brandEpP = null;
+const brandEpisodes = () => brandEpP || (brandEpP = fetch('/static/data/brand-episodes.json?v=1').then(r => r.ok ? r.json() : null).then(j => (j && j.brands) || {}).catch(() => ({})));
+const epOf = (eps, key) => { const e = eps && eps[key]; return Array.isArray(e) && Number(e[1]) > 0 && Number(e[1]) < Number(e[0]) ? e : null; };
+/* the record counted by incident, against the same 40 brand families closest in size, precomputed in
+   static/data/brand-incidents.json (scripts/brand_incidents.py): key -> [name, products sold in France, notices, incidents,
+   incidents per 1,000, grade, percentile, peer median, p25, p75, peers, peer size min, max, name variant, peers strictly lower].
+   Used only when it agrees with the live record (same size, same notices); otherwise the page keeps the notices. */
+let brandIncP = null, brandIncD = null;
+const brandIncidents = () => brandIncP || (brandIncP = fetch('/static/data/brand-incidents.json?v=1').then(r => r.ok ? r.json() : null).then(j => (brandIncD = (j && j.brands) || {})).catch(() => (brandIncD = {})));
+const incOf = (inc, key, products, notices) => { const v = inc && inc[key]; return Array.isArray(v) && Number(v[1]) === Number(products) && Number(v[2]) === Number(notices) && GRADES.includes(v[5]) ? v : null; };
+const incGrade = g => { const v = brandIncD && brandIncD[g.key]; return Array.isArray(v) && GRADES.includes(v[5]) ? v[5] : g.grade; };
+const EP_HZ = {'chemical:eto': 'eto', 'micro:listeria': 'listeria', 'micro:salmonella': 'salmonella', 'micro:e_coli': 'e_coli', foreign_body: 'foreign_body', chemical: 'chemical'};
+const epHz = c => EP_HZ[c] || (String(c || '').startsWith('allergen') ? 'allergen' : '');
+function epBig(e){
+  if(!e || !(Number(e[3]) >= 3)) return '';   /* only an incident that really grouped notices */
+  const hz = epHz(e[5]);
+  return `<p class="rec-l rec-ep">${T(hz ? 'rec.ep_big_hz' : 'rec.ep_big', {notices: I.raw(cnt(e[3], 'notices')), date: fdate(e[4]), hz: hz ? t('hz.' + hz) : ''})}</p>`;
+}
 /* the record's method, as a list: shared by the brand page and the ranking */
-function recMethod(m, rec){
+function recMethod(m, rec, inc){
   if(!m || typeof m !== 'object') return '';
   const per = m.period || {};
   const items = [
@@ -2266,17 +2575,22 @@ function recMethod(m, rec){
     rec ? T('rec.m_link', {b: rec.by_barcode || 0, n: rec.by_name || 0, t: rec.recalls || 0}) : T('rec.m_link_short'),
     T('rec.m_size'),
     T('rec.m_peers', {n: m.peers || 40, min: m.min_size || 50}),
-    T('rec.m_grade'),
+    T(inc ? 'rec.m_grade_inc' : 'rec.m_grade'),
+    T('rec.m_ep'),
     T('rec.m_limits')].filter(Boolean);
   return `<ul class="rec-m">${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
 }
-function recordCard(rec, fam){
+function recordCard(rec, fam, ep, ir){
   if(!rec || typeof rec !== 'object') return '';
-  const g = recGrade(rec), m = rec.method || {}, name = fam.name;
+  /* ir: the same record counted by incident (brand-incidents.json), when it agrees with the live one: grade and comparison follow it */
+  if(ir && (ir[5] === 'variant' || rec.grade === 'variant' || recGrade(rec) === 'small')) ir = null;
+  const g = ir ? ir[5] : recGrade(rec), m = rec.method || {}, name = fam.name;
   const per = m.period || {};
   const head = `<div class="eyebrow"><i class="${g === 'more' ? 'rec' : ''}"></i>${T('rec.eyebrow')}</div>`;
-  const how = `<p class="rec-cav">${T('rec.caveat')}${m && m.period ? ' ' + T('rec.period', {from: fdate(m.period.from), to: fdate(m.period.to)}) : ''}</p><details class="rec-how"><summary>${T('rec.how')}</summary>${recMethod(m, rec)}</details>`;
-  const counts = Number(rec.recalls) > 0 ? T('rec.counts', {recalls: I.raw(cnt(rec.recalls, 'notices')), products: I.raw(cnt(rec.products_fr, 'products'))})
+  const how = `<p class="rec-cav">${T('rec.caveat')}${m && m.period ? ' ' + T('rec.period', {from: fdate(m.period.from), to: fdate(m.period.to)}) : ''}</p><details class="rec-how"><summary>${T('rec.how')}</summary>${recMethod(m, rec, !!ir)}</details>`;
+  /* the incidents behind the notices, when the precomputed file has this brand with the same number of notices */
+  const e = ep && Number(ep[0]) === Number(rec.recalls) ? ep : null;
+  const counts = Number(rec.recalls) > 0 ? T(e ? 'rec.counts_ep' : 'rec.counts', {recalls: I.raw(cnt(rec.recalls, 'notices')), incidents: e ? I.raw(cnt(e[1], 'incidents')) : '', products: I.raw(cnt(rec.products_fr, 'products'))})
     : T('rec.none', {date: per.from ? I.date(per.from) : '2021', products: I.raw(cnt(rec.products_fr, 'products'))});
   if(g === 'variant' && rec.variant_of) return `<section class="card rcd g-variant">${head}
       <h2 class="rec-g">${T('rec.g_variant', {name: rec.variant_of.name})}</h2>
@@ -2284,17 +2598,41 @@ function recordCard(rec, fam){
       <div class="rec-acts"><a class="btn sm" href="${brandHref(rec.variant_of.key)}">${T('bp.open', {name: rec.variant_of.name})} →</a></div>${how}</section>`;
   if(g === 'small') return `<section class="card rcd g-small">${head}
       <h2 class="rec-g">${T('rec.g_small')}</h2>
-      <p class="rec-c">${T('rec.small', {products: I.raw(cnt(rec.products_fr, 'products')), min: m.min_size || 50})} ${Number(rec.recalls) > 0 ? T('rec.small_n', {recalls: I.raw(cnt(rec.recalls, 'notices'))}) : ''}</p>${how}</section>`;
+      <p class="rec-c">${T('rec.small', {products: I.raw(cnt(rec.products_fr, 'products')), min: m.min_size || 50})} ${Number(rec.recalls) > 0 ? T('rec.small_n', {recalls: I.raw(cnt(rec.recalls, 'notices'))}) : ''}</p>${epBig(e)}${how}</section>`;
+  if(ir){
+    /* the number in big is the incidents; the notices (one per product) and their rate come second */
+    const ni = Number(ir[3]) || 0, nn = Number(rec.recalls) || 0, iv = Number(ir[4]) || 0, imed = Number(ir[7]) || 0, np = Number(ir[10]) || 40, low = Number(ir[14]) || 0;
+    const isc = Math.max(iv, imed, Number(ir[9]) || 0, 1) * 1.08;
+    const ibar = (cls, label, x) => `<div class="bt-bar ${cls}"><span class="l">${label}</span><span class="tr"><i style="width:${Math.max(x > 0 ? 1.5 : 0, Math.min(100, 100 * x / isc)).toFixed(1)}%"></i></span><b>${esc(rate1(x))}</b></div>`;
+    const line = nn > ni ? T('rec.inc_notices', {recalls: I.raw(cnt(nn, 'notices')), rate: rate1(rec.rate), products: I.raw(cnt(rec.products_fr, 'products'))})
+      : nn ? T('rec.counts', {recalls: I.raw(cnt(nn, 'notices')), products: I.raw(cnt(rec.products_fr, 'products'))}) : T('rec.none', {date: per.from ? I.date(per.from) : '2021', products: I.raw(cnt(rec.products_fr, 'products'))});
+    /* "higher than k of the n": only above the median, counted strictly (ties are not "higher") */
+    const cmpl = iv > imed && low > 0 ? T(low >= np ? 'rec.inc_top' : 'rec.inc_pct', {k: low, n: np, min: fmt(ir[11]), max: fmt(ir[12])}) : '';
+    return `<section class="card rcd g-${g}">
+    <div class="rec-top">
+      <div class="rec-main">${head}
+        <h2 class="rec-g">${T('rec.g_' + g)}</h2>
+        <p class="rec-n"><b>${fmt(ni)}</b><span>${esc(t('lbl.incidents', {n: ni}))}</span></p>
+        <p class="rec-c">${line}</p>${epBig(e)}
+      </div>
+      <div class="rec-cmp"><p class="rec-l rec-bh">${T('rec.inc_bars')}</p>
+        <div class="bt-bars">${ibar('rme', esc(name), iv)}${ibar('rmed', T('rec.bar_median', {n: np}), imed)}</div>
+        <p class="rec-l">${T('rec.range', {lo: rate1(ir[8]), hi: rate1(ir[9])})}</p>
+        ${cmpl ? `<p class="rec-l">${cmpl}</p>` : ''}
+      </div>
+    </div>${how}</section>`;
+  }
   const v = Number(rec.rate) || 0, med = Number(rec.peer_median) || 0, p75 = Number(rec.peer_p75) || 0;
   const scale = Math.max(v, med, p75, 1) * 1.08;
   const bar = (cls, label, x) => `<div class="bt-bar ${cls}"><span class="l">${label}</span><span class="tr"><i style="width:${Math.max(x > 0 ? 1.5 : 0, Math.min(100, 100 * x / scale)).toFixed(1)}%"></i></span><b>${esc(rate1(x))}</b></div>`;
-  const pct = rec.percentile != null ? I.num(Number(rec.percentile), {style: 'percent', maximumFractionDigits: 0}) : '';
+  /* fallback (notices): no "higher than 100%" (mid-rank percentile, it reads as a superlative the notices do not carry) */
+  const pct = rec.percentile != null && Number(rec.percentile) < 0.995 ? I.num(Number(rec.percentile), {style: 'percent', maximumFractionDigits: 0}) : '';
   return `<section class="card rcd g-${g}">
     <div class="rec-top">
       <div class="rec-main">${head}
         <h2 class="rec-g">${T('rec.g_' + g)}</h2>
         <p class="rec-n"><b>${esc(rate1(v))}</b><span>${T('rec.rate_l')}</span></p>
-        <p class="rec-c">${counts}</p>
+        <p class="rec-c">${counts}</p>${epBig(e)}
       </div>
       <div class="rec-cmp">
         <div class="bt-bars">${bar('rme', esc(name), v)}${bar('rmed', T('rec.bar_median', {n: rec.peers || 40}), med)}</div>
@@ -2306,9 +2644,9 @@ function recordCard(rec, fam){
 }
 /* one plant in the brand's list: name first, its products of this brand and the notices tied to it */
 const bplRow = p => `<a class="bpl" href="#/plant/${encodeURIComponent(p.code)}">${plantName(p.code, p.name, p.town, {cls: 'sm'})}
-  <span class="bpl-n">${cnt(p.products, 'products')}${p.recalls_here ? ` · <span class="rc">${cnt(p.recalls_here, 'recalls')}</span>` : ''}${p.country ? ` · ${esc(country(p.country))}` : ''}</span></a>`;
+  <span class="bpl-n">${cnt(p.products, 'products')}${p.recalls_here ? ` · <span class="rc">${cnt(p.recalls_here, 'recalls')}</span>` : ''}${p.country ? ` · ${flag(p.country)}${esc(country(p.country))}` : ''}</span></a>`;
 const partnerCard = g => `<a class="card bpc ${famType(g.name)}" href="${brandHref(g.key)}">${flogo(g.name)}<span class="bpc-t"><b>${esc(g.name)}</b>
-  <small>${T('bp.shared', {n: Number(g.shared) || 0})} · ${cnt(g.products, 'products')}</small></span>${gradePill(g.grade)}</a>`;
+  <small>${T('bp.shared', {n: Number(g.shared) || 0})} · ${cnt(g.products, 'products')}</small></span>${gradePill(incGrade(g))}</a>`;
 const bRecallRow = r => `<a class="list-item brec" href="#/recall/${encodeURIComponent(r.id)}"><div class="d">${fdate(r.date)} · <span class="via">${T('bp.via_' + (['barcode', 'name', 'both'].includes(r.via) ? r.via : 'name'))}</span>${srcFr()}</div>
   <div class="t" lang="fr">${esc(r.title || t('plant.recall_fallback'))}</div>${r.reason ? `<div class="r" lang="fr">${esc(cap(r.reason))}</div>` : ''}
   ${algList(r.plants).length ? `<div class="brec-pl">${picon('xs')}<span>${algList(r.plants).slice(0, 2).map(c => esc(plantShort(c))).join(', ')}</span></div>` : ''}</a>`;
@@ -2357,6 +2695,8 @@ async function viewBrand(key, seq){
   }
   const back = `<button type="button" class="back" data-back>← ${T('bp.back')}</button>`;
   if(!j || !j.data || !j.data.family){ view.innerHTML = wrap(`${back}<div class="empty">${T(st === 404 ? 'bp.not_found' : 'bp.off')}</div><p><a class="lnkbtn" href="#/brands">${T('brands.link')} →</a></p>`); return; }
+  const [eps, inc] = await Promise.all([brandEpisodes(), brandIncidents()]);
+  if(seq !== routeSeq) return;
   const d = j.data, f = d.family, ft = famType(f.name), role = roleOf(f.name);
   const plants = algList(d.plants).filter(p => p.code), recs = algList(d.recalls).filter(r => r.id), partners = algList(d.partners).filter(g => g.key);
   document.title = `${f.name} · ${brandName()}`;
@@ -2371,7 +2711,7 @@ async function viewBrand(key, seq){
         ${subs.length ? `<p class="bh-also"><span>${T('bp.also_as')}</span> ${subs.map(b => `<span class="chip plain">${esc(b.name)}</span>`).join(' ')}</p>` : ''}
       </div>
     </header>
-    ${recordCard(d.record, f)}
+    ${recordCard(d.record, f, epOf(eps, f.key), d.record ? incOf(inc, f.key, d.record.products_fr, d.record.recalls) : null)}
     <div class="split bsplit">
       ${netCard(T('bp.net_title'), T('bp.net_sub'), LEG.plant + LEG.retail + LEG.big + LEG.other)}
       <aside class="card side bside"><div class="h3">${T('bp.plants_h')} <span class="n">${fmt(d.plants_total)}</span></div>
@@ -2383,7 +2723,7 @@ async function viewBrand(key, seq){
     ${partners.length ? `<section class="pv-sec">${pvHead(T('bp.partners_eyebrow'), T('bp.partners_h', {name: f.name}), own.length && role !== 'retail' ? T('bp.partners_sub_own', {name: f.name, own: own.join(', ')}) : T('bp.partners_sub'))}
       ${moreList(partners, 12, 'grid g3 bparts', 'bp.partners_more', partnerCard)}</section>` : ''}
     ${profileCard(d.profile)}
-    <div class="shead" style="padding-top:40px"><div><div class="eyebrow"><i></i>${T('bp.products_eyebrow')}</div><h2>${T('bp.products_h', {products: I.raw(cnt(f.products, 'products'))})}</h2></div></div>
+    <div class="shead" style="padding-top:40px"><div><div class="eyebrow"><i data-eb="bp.products_eyebrow"></i>${T('bp.products_eyebrow')}</div><h2>${T('bp.products_h', {products: I.raw(cnt(f.products, 'products'))})}</h2></div></div>
     ${algList(d.products).length ? prodGrid(algList(d.products), '', true, 12) : `<div class="empty">${T('bp.no_product')}</div>`}
     <div class="shead" style="padding-top:40px"><div><div class="eyebrow"><i class="rec"></i>${T('bp.recalls_eyebrow')}</div><h2>${T('bp.recalls_h')}${recs.length ? ` <span class="n">${fmt(d.recalls_total || recs.length)}</span>` : ''}</h2><p>${T('bp.recalls_sub')}</p></div></div>
     ${recs.length ? `<div class="card pv-rlist">${moreList(recs, 10, 'brecs', 'list.all_recalls', bRecallRow)}</div>${d.recalls_total > recs.length ? `<p class="psc-note">${T('bp.recalls_cap', {n: recs.length, total: d.recalls_total})}</p>` : ''}`
@@ -2413,26 +2753,41 @@ async function viewBrands(qs){
   let j = null;
   try{ j = await api('/api/brands/top?min=' + mn + '&limit=20'); }catch(e){ j = null; }
   if(!j || !j.data || !Array.isArray(j.data.most)){ view.innerHTML = wrap(`<div class="empty">${T('brands.off')}</div>`); return; }
-  const d = j.data;
+  const d = j.data, [eps, inc] = await Promise.all([brandEpisodes(), brandIncidents()]);
+  /* incidents next to the notices, when fewer (same plant or same cause within 7 days counts once) */
+  const incid = r => { const e = epOf(eps, r.key); return e && Number(e[0]) === Number(r.recalls) ? e : null; };
+  const incN = r => { const e = eps && eps[r.key]; return !Number(r.recalls) ? fmt(0) : Array.isArray(e) && Number(e[0]) === Number(r.recalls) ? fmt(e[1]) : ''; };
+  /* ranked by incidents per 1,000 when the precomputed file has exactly the families of this ranking, with the same size
+     and notices as the live API for every brand it returns; otherwise the notices ranking of the API, as before */
+  const pool = Object.entries(inc || {}).filter(([, v]) => Array.isArray(v) && Number(v[1]) >= Number(d.min) && !v[13]);
+  const apiRows = [...algList(d.most), ...algList(d.fewest), ...algList(d.biggest)];
+  const byInc = pool.length > 0 && pool.length === Number(d.families) && apiRows.every(r => incOf(inc, r.key, r.products_fr, r.recalls));
+  const irow = (k, v) => ({key: k, name: v[0], products_fr: v[1], recalls: v[2], incidents: v[3], rate: v[4], grade: v[5], peer_median: v[7]});
+  const rows = byInc ? pool.map(([k, v]) => irow(k, v)) : [];
+  const most = byInc ? rows.slice().sort((a, b) => b.rate - a.rate || b.products_fr - a.products_fr).slice(0, 20) : algList(d.most);
+  const fewest = byInc ? rows.slice().sort((a, b) => a.rate - b.rate || b.products_fr - a.products_fr).slice(0, 20) : algList(d.fewest);
+  const big = byInc ? algList(d.biggest).map(r => irow(r.key, inc[r.key])) : algList(d.biggest);
+  const medOf = xs => { const a = xs.slice().sort((x, y) => x - y), h = a.length >> 1; return a.length ? (a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2) : 0; };
+  const sub = r => byInc ? `${cnt(r.incidents, 'incidents')}${Number(r.recalls) > Number(r.incidents) ? ` · ${cnt(r.recalls, 'notices')}` : ''} · ${cnt(r.products_fr, 'products')}`
+    : `${cnt(r.recalls, 'notices')}${incid(r) ? ` · ${cnt(incid(r)[1], 'incidents')}` : ''} · ${cnt(r.products_fr, 'products')}`;
   const row = (r, i) => `<a class="brow ${famType(r.name)}" href="${brandHref(r.key)}"><span class="br-rank">${i + 1}</span>${flogo(r.name)}
-    <span class="br-t"><b>${esc(r.name)}</b><small>${cnt(r.recalls, 'notices')} · ${cnt(r.products_fr, 'products')}</small></span>
+    <span class="br-t"><b>${esc(r.name)}</b><small>${sub(r)}</small></span>
     <span class="br-v"><b>${esc(rate1(r.rate))}</b><small>${T('brands.median', {m: rate1(r.peer_median)})}</small></span></a>`;
-  const list = (cls, eyebrowCls, h, sub, rows) => `<section class="card blist ${cls}"><div class="bl-h"><div class="eyebrow"><i class="${eyebrowCls}"></i>${T('brands.per1000')}</div><h3>${h}</h3><p>${sub}</p></div>
-    <div class="bl-rows">${rows.map(row).join('')}</div></section>`;
-  const big = algList(d.biggest);
+  const list = (cls, eyebrowCls, h, sub_, rows_) => `<section class="card blist ${cls}"><div class="bl-h"><div class="eyebrow"><i class="${eyebrowCls}"></i>${T(byInc ? 'brands.inc_per1000' : 'brands.per1000')}</div><h3>${h}</h3><p>${sub_}</p></div>
+    <div class="bl-rows">${rows_.map(row).join('')}</div></section>`;
   view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i class="rec"></i>${T('brands.eyebrow')}</div><h2>${T('brands.title')}</h2>
-      <p>${T('brands.intro')}</p></div>
+      <p>${T(byInc ? 'brands.intro_inc' : 'brands.intro')}</p></div>
       <div class="bmin" role="group" aria-label="${T('brands.min_l')}"><span class="vd-lh">${T('brands.min_l')}</span><div class="seg">${mins.map(x => `<a href="#/brands?min=${x}" class="${x === mn ? 'on' : ''}" aria-current="${x === mn}">${T('brands.min_opt', {n: x})}</a>`).join('')}</div></div></div>
     ${caution(T('brands.caution_strong'), T('brands.caution_rest'))}
-    <p class="bsum">${T('brands.n_families', {n: d.families, min: d.min, m: rate1(d.median_rate)})}</p>
+    <p class="bsum">${byInc ? T('brands.n_families_inc', {n: rows.length, min: d.min, m: rate1(medOf(rows.map(r => r.rate)))}) : T('brands.n_families', {n: d.families, min: d.min, m: rate1(d.median_rate)})}</p>
     <div class="grid g2 blists">
-      ${list('most', 'rec', T('brands.most_h'), T('brands.most_sub'), algList(d.most))}
-      ${list('fewest', '', T('brands.fewest_h'), T('brands.fewest_sub'), algList(d.fewest))}
+      ${list('most', 'rec', T('brands.most_h'), T('brands.most_sub'), most)}
+      ${list('fewest', '', T('brands.fewest_h'), T('brands.fewest_sub'), fewest)}
     </div>
     ${big.length ? `<section class="pv-sec">${pvHead(T('brands.biggest_eyebrow'), T('brands.biggest_h'), T('brands.biggest_sub'))}
-      <div class="as-wrap"><table class="as-tab btab"><thead><tr><th>${T('brands.th_brand')}</th><th>${T('brands.th_products')}</th><th>${T('brands.th_notices')}</th><th>${T('brands.th_rate')}</th><th>${T('brands.th_grade')}</th></tr></thead>
-      <tbody>${big.map(r => `<tr><td><a class="btab-n ${famType(r.name)}" href="${brandHref(r.key)}">${flogo(r.name)}<span>${esc(r.name)}</span></a></td><td class="num">${fmt(r.products_fr)}</td><td class="num">${fmt(r.recalls)}</td><td class="num"><b>${esc(rate1(r.rate))}</b> <small>/ ${esc(rate1(r.peer_median))}</small></td><td>${gradePill(r.grade)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
-    <section class="card psc bmethod"><h3 class="psc-h">${T('rec.how')}</h3><p class="rec-cav">${T('rec.caveat')}${d.method && d.method.period ? ' ' + T('rec.period', {from: fdate(d.method.period.from), to: fdate(d.method.period.to)}) : ''}</p>${recMethod(d.method, null)}</section>
+      <div class="as-wrap"><table class="as-tab btab"><thead><tr><th>${T('brands.th_brand')}</th><th>${T('brands.th_products')}</th><th>${T('brands.th_notices')}</th><th>${T('brands.th_incidents')}</th><th>${T(byInc ? 'brands.th_inc_rate' : 'brands.th_rate')}</th><th>${T('brands.th_grade')}</th></tr></thead>
+      <tbody>${big.map(r => `<tr><td><a class="btab-n ${famType(r.name)}" href="${brandHref(r.key)}">${flogo(r.name)}<span>${esc(r.name)}</span></a></td><td class="num">${fmt(r.products_fr)}</td><td class="num">${fmt(r.recalls)}</td><td class="num">${byInc ? fmt(r.incidents) : incN(r)}</td><td class="num"><b>${esc(rate1(r.rate))}</b> <small>/ ${esc(rate1(r.peer_median))}</small></td><td>${gradePill(r.grade)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+    <details class="card psc bmethod rec-how"><summary>${T('rec.how')}</summary><p class="rec-cav">${T('rec.caveat')}${d.method && d.method.period ? ' ' + T('rec.period', {from: fdate(d.method.period.from), to: fdate(d.method.period.to)}) : ''}</p>${recMethod(d.method, null, byInc)}</details>
     ${terminal(j.queries)}`);
 }
 
@@ -2463,7 +2818,7 @@ async function viewAllergens(seq){
       ${pl.length ? `<div class="brec-pl">${picon('xs')}<span>${pl.slice(0, 2).map(c => esc(plantShort(c))).join(', ')}</span></div>` : ''}</a>`; };
   const st = d.statuses || {};
   view.innerHTML = wrap(`<div class="pv algp">
-    <header class="whead"><div class="eyebrow"><i></i>${T('algp.eyebrow')}</div><h1>${T('algp.title')}</h1><p class="lead">${T('algp.lead')}</p></header>
+    <header class="whead"><div class="eyebrow"><i data-eb="algp.eyebrow"></i>${T('algp.eyebrow')}</div><h1>${T('algp.title')}</h1><p class="lead">${T('algp.lead')}</p></header>
     <section class="card algread"><h3 class="psc-h">${T('algp.read_h')}</h3><ul><li>${T('algp.read1')}</li><li>${T('algp.read2')}</li><li>${T('algp.read3')}</li></ul></section>
     <div id="algbt">${bj ? btSection(bj, true) : ''}</div>
     <div id="cascbt"></div>
@@ -2474,6 +2829,7 @@ async function viewAllergens(seq){
       <div class="fchips afilt" role="group" aria-label="${T('algp.filter')}"><button type="button" class="fchip on" data-algf="" aria-pressed="true">${T('algp.filter_all')} <b>${fmt(notices.length)}</b></button>${algs.filter(a => a.notices).sort((a, b) => b.notices - a.notices).map(a => `<button type="button" class="fchip" data-algf="${esc(a.k)}" aria-pressed="false">${esc(algName(a.k))} <b>${fmt(a.notices)}</b></button>`).join('')}</div>
       <div class="card pv-rlist">${moreList(notices, 20, 'anlist', 'algp.all_notices', nrow)}</div></section>
     ${terminal(j.queries)}</div>`);
+  countIn(view);
   /* filter by allergen: the full list is rendered first, then rows are hidden */
   const box = view.querySelector('#alglist');
   const setF = k => {
@@ -2481,7 +2837,7 @@ async function viewAllergens(seq){
     box.querySelectorAll('.fchip').forEach(b => { const on = (b.dataset.algf || '') === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     box.querySelectorAll('.anrow').forEach(a => { a.hidden = !!k && !String(a.dataset.algs || '').split(' ').includes(k); });
   };
-  cascade().then(cj => { const el = document.getElementById('cascbt'); if(el && cj && seq === routeSeq){ el.innerHTML = cascSection(cj); if(/casc/.test(location.hash)) el.scrollIntoView({block: 'start'}); } });
+  cascade().then(cj => { const el = document.getElementById('cascbt'); if(el && cj && seq === routeSeq){ el.innerHTML = cascSection(cj); countIn(el); if(/casc/.test(location.hash)) el.scrollIntoView({block: 'start'}); } });
   view.querySelector('.algp').addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-algf]'); if(!b) return; e.preventDefault(); setF(b.dataset.algf || ''); if(!box.contains(b)) box.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'}); });
 }
 
@@ -2496,12 +2852,12 @@ async function viewSearch(q){
   let j = null;
   try{ j = await api('/api/search?q='+encodeURIComponent(q)); }catch(e){ if(!isCode) throw e; }
   const d = j ? j.data : {plants: [], brands: [], products: []};
-  const plants = d.plants.map(p => `<a class="card srow" href="#/plant/${encodeURIComponent(p.plant)}"><div class="ovrow">${picon('sm')}${plantName(p.plant, p.plant_name, p.plant_town)}</div><div><div class="nm">${T(p.kind === 'approved' ? 'search.kind_approved' : p.kind === 'packager' ? 'search.kind_packager' : 'search.kind_other')} · ${esc(country(p.country))}</div><div class="sub">${cnt(p.families,'families')} · ${cnt(p.countries,'countries')} · ${cnt(p.products,'products')}</div></div><div></div></a>`).join('');
-  const brands = d.brands.map(b => `<a class="card srow" href="#/plant/${encodeURIComponent(b.plant)}"><div class="ovrow">${picon('sm')}${plantName(b.plant, b.plant_name, b.plant_town)}</div><div><div class="nm">${chip(b.family)} ${T('search.made_here', {n: b.products})}</div><div class="sub">${esc(country(b.country))} · ${T('search.in_plant', {families: I.raw(cnt(b.plant_families,'families'))})}</div></div><div></div></a>`).join('');
+  const plants = d.plants.map(p => `<a class="card srow" href="#/plant/${encodeURIComponent(p.plant)}"><div class="ovrow">${picon('sm')}${plantName(p.plant, p.plant_name, p.plant_town)}</div><div><div class="nm">${T(p.kind === 'approved' ? 'search.kind_approved' : p.kind === 'packager' ? 'search.kind_packager' : 'search.kind_other')} · ${flag(p.country)}${esc(country(p.country))}</div><div class="sub">${cnt(p.families,'families')} · ${cnt(p.countries,'countries')} · ${cnt(p.products,'products')}</div></div><div></div></a>`).join('');
+  const brands = d.brands.map(b => `<a class="card srow" href="#/plant/${encodeURIComponent(b.plant)}"><div class="ovrow">${picon('sm')}${plantName(b.plant, b.plant_name, b.plant_town)}</div><div><div class="nm">${chip(b.family)} ${T('search.made_here', {n: b.products})}</div><div class="sub">${flag(b.country)}${esc(country(b.country))} · ${T('search.in_plant', {families: I.raw(cnt(b.plant_families,'families'))})}</div></div><div></div></a>`).join('');
   const prods = d.products.map(p => `<a class="card srow" href="#/plant/${encodeURIComponent(p.plant)}"><div class="thumb">${pimg(p.image)}</div><div><div class="nm">${esc(cap(p.name))}</div><div class="sub">${(p.brands||[]).map(esc).join(', ')}</div>${scoreBadges(p)}</div><div class="spl">${esc(plantShort(p.plant, p.plant_name))}</div></a>`).join('');
   const seenF = new Set(), fams = d.brands.filter(b => b.family && !seenF.has(b.key || b.family) && seenF.add(b.key || b.family));
   const none = !plants && !brands && !prods && !isCode;
-  view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i></i>${T('search.eyebrow')}</div><h2>${T('search.title', {q})}</h2><p>${T('search.intro')}</p></div></div>
+  view.innerHTML = wrap(`<div class="shead"><div><div class="eyebrow"><i data-eb="search.eyebrow"></i>${T('search.eyebrow')}</div><h2>${T('search.title', {q})}</h2><p>${T('search.intro')}</p></div></div>
     ${open ? `<div class="sgroup">${open}</div>` : ''}
     ${fams.length ? `<div class="sgroup"><div class="h3">${T('search.brand_pages_h')}</div><div class="chips sfams">${fams.map(b => chip(b.family)).join('')}</div></div>` : ''}
     ${plants ? `<div class="sgroup"><div class="h3">${T('search.plants_h')}</div><div class="grid" style="gap:10px">${plants}</div></div>` : ''}
@@ -2509,6 +2865,27 @@ async function viewSearch(q){
     ${prods ? `<div class="sgroup"><div class="h3">${T('search.products_h')}</div><div class="grid g2" style="gap:10px">${prods}</div></div>` : ''}
     ${none ? `<div class="empty">${T('search.none')}</div>` : ''}
     ${j ? terminal(j.queries) : ''}`);
+}
+
+/* ---------- graph explorer: static/explore.js + explore.css, loaded on first use. #/explore/<plant|brand|product|recall>/<id> ---------- */
+let exP = null;
+const exLoad = (tag, at) => new Promise((ok, ko) => { const el = Object.assign(document.createElement(tag), at); el.onload = ok; el.onerror = () => ko(new Error(at.src || at.href)); document.head.appendChild(el); });
+const exploreLib = () => exP || (exP = Promise.all([exLoad('link', {rel: 'stylesheet', href: '/static/explore.css?v=3'}), exLoad('script', {src: '/static/explore.js?v=3'})]).then(() => window.SPExplore).catch(e => { exP = null; throw e; }));
+async function viewExplore(rest, seq){
+  setTab('');
+  const X = await exploreLib();
+  if(seq !== routeSeq) return;
+  return X.show(view, rest, {api, recallBase, esc, cap, fmt, flag, country, oval, ntitle, noticeLine, noticeLang, pimg, imgCredit, imgShown, imgNd, logoUrl, logoSrc, famType, brandKey, plantOf, codeTxt, algList, REDUCED, alive: () => seq === routeSeq});
+}
+/* the way in: "Explore in graph" at the top of the plant, brand, product and recall pages, once the page is drawn */
+function exploreBtn(seq){
+  const m = /^#\/?(plant|brand|product|recall)\/([^?]+)/.exec(location.hash), w = view.firstElementChild;
+  if(seq !== routeSeq || !m || !w || w.querySelector(':scope > .empty, .pv-off, .exrow')) return;
+  let k = m[2]; try{ k = encodeURIComponent(decodeURIComponent(k)); }catch(e){ /* keep it as it is */ }
+  const back = w.querySelector(':scope > .back'), row = document.createElement('div');
+  row.className = 'exrow'; row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';
+  row.innerHTML = `<a class="btn sm exbtn" href="#/explore/${m[1]}/${k}" style="margin:${back ? '0 0 0 auto' : '24px 0 0 auto'}"><svg class="b1i" aria-hidden="true" style="width:22px;height:22px;margin:-4px 0"><use href="/static/brand/icons.svg?v=1#b1-graphe"/></svg>${T('ex.btn')}</a>`;
+  if(back){ back.replaceWith(row); row.prepend(back); } else w.prepend(row);
 }
 
 /* ---------- router ---------- */
@@ -2525,11 +2902,13 @@ async function route(){
     if(h.startsWith('product/')) return await viewProduct(h.slice(8), seq);
     if(h.startsWith('additive/')) return await viewAdditive(h.slice(9), seq);
     if(h === 'assortment') return await viewAssortment(qs);
+    if(h === 'products' && window.SPProducts) return await window.SPProducts.view(view, () => seq === routeSeq);   /* products.js */
     if(h === 'scan'){ await viewRecalls(); if(seq === routeSeq && window.SPScan && !window.SPScan.isOpen()) window.SPScan.open('camera'); return; }
     if(h.startsWith('brand/')) return await viewBrand(h.slice(6), seq);
     if(h === 'brands') return await viewBrands(qs);
     if(h === 'allergens') return await viewAllergens(seq);
     if(h.startsWith('plant/')) return await viewPlant(h.slice(6));
+    if(h.startsWith('explore/')) return await viewExplore(h.slice(8), seq);
     if(h.startsWith('recall/')) return await viewRecall(h.slice(7), qs);
     if(h.startsWith('why/')){ const [rid, code] = h.slice(4).split('/'); return await viewWhy(rid, code || ''); }
     if(h.startsWith('search/')) return await viewSearch(h.slice(7));
@@ -2540,7 +2919,7 @@ async function route(){
   }catch(e){
     console.error(e);
     view.innerHTML = wrap(`<div class="empty">${T('app.error', {msg: e.message})}</div>`);
-  }
+  }finally{ exploreBtn(seq); }
 }
 $('#searchform').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value.trim(); if(q.length > 1) location.hash = '#/search/'+encodeURIComponent(q); });
 window.addEventListener('hashchange', () => { stopPlay(); window.scrollTo(0,0); route(); });

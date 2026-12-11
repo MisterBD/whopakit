@@ -7,7 +7,7 @@
 <meta name="description" content="How Whopakit reads the oval EU health mark on a food pack, matches it to an approved plant, links official recalls and finds sister products in one graph.">
 <link rel="canonical" href="https://whopakit.org/how-it-works">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#F7F8F4">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="/static/assets/favicon.ico?v=6" sizes="48x48">
 <link rel="icon" href="/static/assets/favicon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/assets/apple-touch-icon.png">
@@ -27,6 +27,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/theme.css?v=4">
 <link rel="stylesheet" href="/static/pages.css?v=1">
+<link rel="stylesheet" href="/static/brand/brand.css?v=2">
+<link rel="stylesheet" href="/static/navmenu.css?v=3">
+<script src="/static/brand/brand.js?v=1" defer></script>
+<script src="/static/brand/offimg.js?v=2" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"TechArticle","@id":"https://whopakit.org/how-it-works#article","url":"https://whopakit.org/how-it-works","headline":"How Whopakit works: the oval mark, the data, the graph","inLanguage":"en","isPartOf":{"@id":"https://whopakit.org/#website"},"about":{"@id":"https://whopakit.org/#organization"},"publisher":{"@id":"https://whopakit.org/#organization"},"image":"https://whopakit.org/static/assets/og-image.png","datePublished":"2026-12-09","dateModified":"2026-12-09","breadcrumb":{"@id":"https://whopakit.org/how-it-works#breadcrumb"}},
@@ -38,14 +42,30 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="pbar">
+<header class="pbar bar">
   <div class="wrap">
     <a class="logo" href="/" aria-label="Whopakit home"><img src="/static/assets/whopakit-header.svg" alt="Whopakit" width="155" height="44"></a>
-    <nav class="pnav" aria-label="Pages">
-      <a href="/about">What is it?</a>
-      <a href="/how-it-works" aria-current="page">How it works</a>
-      <a href="/static/deck/index.html">Pitch deck</a>
-      <a class="cta" href="/">Open the app</a>
+    <nav class="tabs" id="tabs" data-navfit aria-label="Main menu" data-i18n-attr="aria-label:nav.main">
+      <a href="/#/recalls" data-tab="recalls" data-fold="9" data-i18n="nav.recalls">Recall check</a>
+      <a href="/#/scan" data-tab="scan" data-fold="8"><svg class="nm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg><span data-i18n="nav.scan">Scan</span></a>
+      <a href="/#/products" data-tab="products" data-fold="6.5" data-i18n="nav.products">Products</a>
+      <a href="/#/plants" data-tab="plants" data-fold="7" data-i18n="nav.plants">Who really makes it?</a>
+      <a href="/#/brands" data-tab="brands" data-fold="6" data-i18n="nav.brands">Brands</a>
+      <a href="/#/allergens" data-tab="allergens" data-fold="4" data-i18n="nav.allergens">Allergens</a>
+      <a href="/static/map/index.html" data-tab="map" data-fold="3" data-i18n="nav.map">Map</a>
+      <a href="/static/galaxy/index.html" data-tab="galaxy" data-fold="2" data-i18n="nav.galaxy">Galaxy</a>
+      <a href="/static/play/index.html" data-tab="play" data-fold="1" data-i18n="nav.play">In your browser</a>
+      <a href="/static/agent/index.html" data-tab="agent" data-fold="5" data-i18n="nav.agent">Ask the agent</a>
+      <div class="tmenu nav-more" data-tmenu>
+        <button type="button" class="tmenu-btn" aria-expanded="false" aria-controls="tmenu-list" aria-label="More pages" data-i18n-attr="aria-label:nav.more_aria"><span class="nm-txt" data-i18n="nav.more">More</span><svg class="nm-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><svg class="nm-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="tmenu-list" id="tmenu-list" hidden>
+          <a href="/#/cascades" data-tab="cascades" data-nav-extra data-i18n="nav.cascades">Cascades</a>
+          <a href="/static/deck/index.html" data-tab="deck" data-nav-extra data-i18n="nav.deck">Pitch deck</a>
+          <a href="/about" data-tab="about" data-nav-extra data-i18n="nav.about">What is Whopakit?</a>
+          <a href="/how-it-works" data-tab="how" data-nav-extra class="on" aria-current="page" data-i18n="nav.how">How it works</a>
+          <a href="/static/judges.html" data-tab="judges" data-nav-extra data-i18n="nav.judges">For judges</a>
+        </div>
+      </div>
     </nav>
   </div>
 </header>
@@ -101,7 +121,7 @@
 
   <section class="sec" aria-labelledby="graph">
     <h2 id="graph">3. One graph, one file</h2>
-    <p>Products, plants, brands, brand families, countries, recalls and additives are nodes; "made at", "has brand", "sold in" and "recalls" are relationships. About 226,000 nodes and 707,000 relationships fit in a single file of <b>Relate</b>, an embedded graph database by Neo4j.</p>
+    <p>Products, plants, brands, brand families, countries, recalls and additives are nodes; "made at", "has brand", "sold in" and "recalls" are relationships. About 249,000 nodes and a million relationships fit in a single file of <b>Relate</b>, an embedded graph database by Neo4j.</p>
     <p>Every screen of the app is answered by Cypher queries on that file, and you can read them: open the terminal under each view. The same engine, compiled to WebAssembly, also runs <a href="/static/play/index.html">inside your browser, with no server</a>.</p>
   </section>
 
@@ -147,5 +167,6 @@ claude mcp add whopakit-graph -- relate serve --database :memory: --load https:/
     </div>
   </div>
 </footer>
+<script src="/static/navmenu.js?v=3"></script>
 </body>
 </html>

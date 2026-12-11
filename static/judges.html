@@ -4,56 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whopakit · For judges</title>
-<meta name="description" content="Whopakit in 5 minutes: what to open, what to run, what you should see. Live checks against the API in this page.">
-<link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Whopakit in 5 minutes: what to open, what to run, what you should see, and how to run the agent with your own OpenRouter key. Live checks against the API in this page.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="/static/assets/favicon.ico?v=6" sizes="48x48">
+<link rel="icon" href="/static/assets/favicon.svg?v=6" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/theme.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/theme.css?v=4">
+<link rel="stylesheet" href="/static/pages.css?v=1">
+<link rel="stylesheet" href="/static/brand/brand.css?v=2">
+<link rel="stylesheet" href="/static/navmenu.css?v=3">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--sp-bg);color:var(--sp-text);font:16px/1.55 var(--sp-sans)}
-  a{color:var(--sp-plant-ink)}
-  .wrap{max-width:980px;margin:0 auto;padding:28px 16px 64px}
-  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
-  header img{height:44px}
-  h1,h2{font-family:var(--sp-display);font-variation-settings:var(--sp-display-axes);line-height:1.15;margin:0}
-  h1{font-size:clamp(28px,5vw,42px)}
-  h2{font-size:24px;margin:36px 0 12px;display:flex;align-items:baseline;gap:10px}
-  h2 .t{font:600 13px var(--sp-mono);color:var(--sp-text-2);background:var(--sp-surface);border:1px solid var(--sp-border);border-radius:99px;padding:2px 10px}
-  .lead{font-size:18px;color:var(--sp-text-2);max-width:760px}
-  .card{background:#fff;border:1px solid var(--sp-border);border-radius:var(--sp-radius);box-shadow:var(--sp-shadow);padding:18px 20px;margin:12px 0}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+  main.wrap{padding-bottom:64px}
+  .phero{padding:40px 0 6px;grid-template-columns:1.5fr .5fr}
+  .phero .mascot{max-width:190px}
+  .phero .lead{margin:0}
+  h2{font-size:clamp(23px,3vw,28px);margin:40px 0 12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h2 .t{font:800 12px/1 var(--sp-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--sp-text-2)}
+  .card{margin:12px 0}
+  .grid{gap:12px;margin-top:0}
   .grid .card{margin:0}
-  .card h3{margin:0 0 6px;font-size:17px}
-  .card p{margin:0;color:var(--sp-text-2)}
-  .card a.go{display:inline-block;margin-top:10px;font-weight:700;text-decoration:none}
+  .card h3{font-size:18px}
   .num{font-weight:800;color:var(--sp-text)}
   .rec{color:var(--sp-recall-ink);font-weight:800}
-  pre{background:var(--sp-code-bg);color:var(--sp-code-text);font:13px/1.5 var(--sp-mono);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:8px 0 0;white-space:pre}
+  pre{font-size:13px;line-height:1.5;white-space:pre;margin:8px 0 0}
   pre.out{background:var(--sp-surface);color:var(--sp-text);border:1px solid var(--sp-border)}
-  code{font-family:var(--sp-mono);font-size:.92em}
   .checks{width:100%;border-collapse:collapse;font-size:15px}
   .checks td,.checks th{padding:9px 8px;border-bottom:1px solid var(--sp-border);text-align:left;vertical-align:top}
-  .checks th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--sp-text-2)}
-  .st{font:700 12px var(--sp-mono);border-radius:99px;padding:3px 9px;white-space:nowrap}
-  .st.wait{background:var(--sp-check-soft);color:var(--sp-check-ink)}
-  .st.pass{background:var(--sp-plant-soft);color:var(--sp-plant-ink)}
-  .st.fail{background:var(--sp-recall-soft);color:var(--sp-recall-ink)}
+  .checks th{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--sp-text-2)}
+  .st{font:800 12.5px var(--sp-mono);white-space:nowrap}
+  .st.wait{color:var(--sp-check-ink)}
+  .st.pass{color:var(--sp-plant-ink)}
+  .st.fail{color:var(--sp-recall-ink)}
   button{font:700 15px var(--sp-sans);background:var(--sp-plant-ink);color:#fff;border:0;border-radius:99px;padding:10px 20px;cursor:pointer}
-  button:focus-visible,a:focus-visible{outline:3px solid var(--sp-plant);outline-offset:2px}
+  button:focus-visible{outline:3px solid var(--sp-plant);outline-offset:2px}
   .tbl{overflow-x:auto}
-  footer{margin-top:40px;font-size:14px;color:var(--sp-text-2)}
-  @media (max-width:560px){.checks td:nth-child(3),.checks th:nth-child(3){display:none}}
+  .keyfacts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 20px;margin:16px 0 0}
+  .keyfacts dt{font:800 12px/1.75 var(--sp-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--sp-text-2)}
+  .keyfacts dd{margin:0}
+  .card .keynote{margin-top:14px;color:var(--sp-text)}
+  .jfoot{margin-top:40px;font-size:14px;color:var(--sp-text-2)}
+  @media (max-width:820px){.phero{grid-template-columns:1fr;gap:14px;padding-top:26px}.phero .mascot{max-width:110px}}
+  @media (max-width:560px){
+    .checks td:nth-child(3),.checks th:nth-child(3){display:none}
+    .st{white-space:normal}
+    .keyfacts{grid-template-columns:minmax(0,1fr);gap:2px}
+    .keyfacts dd{margin-bottom:10px}
+  }
 </style>
+<script src="/static/brand/brand.js?v=1" defer></script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a href="/"><img src="/static/assets/logo.svg" alt="Whopakit home"></a>
-  </header>
-  <h1>Whopakit in 5 minutes</h1>
-  <p class="lead">For judges: what to open, what to run, and what you should see. Every number here is checked live against the API below, and again in the repository's CI.</p>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="pbar bar">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Whopakit home"><img src="/static/assets/whopakit-header.svg" alt="Whopakit" width="155" height="44"></a>
+    <nav class="tabs" id="tabs" data-navfit aria-label="Main menu" data-i18n-attr="aria-label:nav.main">
+      <a href="/#/recalls" data-tab="recalls" data-fold="9" data-i18n="nav.recalls">Recall check</a>
+      <a href="/#/scan" data-tab="scan" data-fold="8"><svg class="nm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg><span data-i18n="nav.scan">Scan</span></a>
+      <a href="/#/products" data-tab="products" data-fold="6.5" data-i18n="nav.products">Products</a>
+      <a href="/#/plants" data-tab="plants" data-fold="7" data-i18n="nav.plants">Who really makes it?</a>
+      <a href="/#/brands" data-tab="brands" data-fold="6" data-i18n="nav.brands">Brands</a>
+      <a href="/#/allergens" data-tab="allergens" data-fold="4" data-i18n="nav.allergens">Allergens</a>
+      <a href="/static/map/index.html" data-tab="map" data-fold="3" data-i18n="nav.map">Map</a>
+      <a href="/static/galaxy/index.html" data-tab="galaxy" data-fold="2" data-i18n="nav.galaxy">Galaxy</a>
+      <a href="/static/play/index.html" data-tab="play" data-fold="1" data-i18n="nav.play">In your browser</a>
+      <a href="/static/agent/index.html" data-tab="agent" data-fold="5" data-i18n="nav.agent">Ask the agent</a>
+      <div class="tmenu nav-more" data-tmenu>
+        <button type="button" class="tmenu-btn" aria-expanded="false" aria-controls="tmenu-list" aria-label="More pages" data-i18n-attr="aria-label:nav.more_aria"><span class="nm-txt" data-i18n="nav.more">More</span><svg class="nm-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><svg class="nm-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="tmenu-list" id="tmenu-list" hidden>
+          <a href="/#/cascades" data-tab="cascades" data-nav-extra data-i18n="nav.cascades">Cascades</a>
+          <a href="/static/deck/index.html" data-tab="deck" data-nav-extra data-i18n="nav.deck">Pitch deck</a>
+          <a href="/about" data-tab="about" data-nav-extra data-i18n="nav.about">What is Whopakit?</a>
+          <a href="/how-it-works" data-tab="how" data-nav-extra data-i18n="nav.how">How it works</a>
+          <a href="/static/judges.html" data-tab="judges" data-nav-extra class="on" aria-current="page" data-i18n="nav.judges">For judges</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="phero">
+    <div>
+      <h1>Whopakit in 5 minutes</h1>
+      <p class="lead">For judges: what to open, what to run, and what you should see. Every number here is checked live against the API below, and again in the repository's CI. The agent page runs on <a href="#agent-key">your own OpenRouter key</a>.</p>
+    </div>
+    <img class="mascot" src="/static/assets/whopakit-stacked.svg" width="491" height="498" alt="The Whopakit mascot: a deer with graph-node antlers peeking out of a cardboard box, above the words Whopakit, who packs it?">
+  </section>
 
   <h2>Live checks <span class="t">this page, now</span></h2>
   <div class="card">
@@ -70,6 +109,23 @@
     <div class="card"><h3>A recall</h3><p>Morbier, 29 January 2025: <span class="num">142</span> sister products, <span class="rec">7</span> before, <span class="rec">8</span> later, <span class="num">127</span> to check. Set "as of" to 29 January 2025: 135 to check.</p><a class="go" href="/#/recall/17265">Open recall 17265</a></div>
     <div class="card"><h3>Why this product?</h3><p>The path from the notice to the product, link by link, then its own notices, 21 and 22 days later, with their lots.</p><a class="go" href="/#/why/17265/3760074963249">Open the path</a></div>
     <div class="card"><h3>A range, for quality teams</h3><p>"Load the demo", then "Check my range": 3 recalled, 1 with no notice, 1 not in the graph. CSV export.</p><a class="go" href="/#/assortment?recall=17265">Open the assortment check</a></div>
+  </div>
+
+  <h2 id="agent-key">The agent, with your own key <span class="t">OpenRouter</span></h2>
+  <div class="card">
+    <p>One page uses a paid service: <a href="/static/agent/index.html">Ask the agent</a>. It runs on your own OpenRouter key; no key is stored on this site or in the repository. Everything else (app, API, MCP tools, backtests) needs no key, and without a key the agent page replays recorded runs.</p>
+    <dl class="keyfacts">
+      <dt>Provider</dt><dd><a href="https://openrouter.ai/keys" rel="noopener noreferrer">OpenRouter</a> (OpenAI-compatible API). Create a key at openrouter.ai/keys.</dd>
+      <dt>Default model</dt><dd>DeepSeek V4.1 Flash, <code>deepseek/deepseek-v4.1-flash</code></dd>
+      <dt>Also offered</dt><dd>Claude Haiku 5.5, GPT-5.6 Luna, Gemini 3.8 Flash, or any OpenRouter model id with tool calling</dd>
+      <dt>On this site</dt><dd>Open <a href="/static/agent/index.html">Ask the agent</a>, click <b>Run it live with your own OpenRouter key</b>, paste the key in <b>Your OpenRouter API key</b>, pick a model, then ask a question or click a suggested one.</dd>
+      <dt>On your machine</dt><dd>Paste the key in the same page after <code>./run.sh</code>, or set it in the environment for the server-side agent (it also needs the Relate CLI, see <a href="https://github.com/MisterBD/whopakit/blob/main/docs/AGENT-API.md">docs/AGENT-API.md</a>):</dd>
+    </dl>
+<pre>export OPENROUTER_API_KEY=sk-or-...                    # your key, never committed
+export OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash   # optional, this is the default
+./run.sh                                               # http://127.0.0.1:8000/static/agent/index.html</pre>
+    <p class="keynote">Your key stays in this tab: calls go from your browser to OpenRouter; our server only runs read-only graph tools. Each run shows its tool calls, the Cypher they ran and what it cost on your key (a short question with the default model: under one cent).</p>
+    <a class="go" href="/static/agent/index.html">Open the agent page</a>
   </div>
 
   <h2>Minute 2 and 3: API and MCP <span class="t">terminal</span></h2>
@@ -101,11 +157,11 @@ OK: store/sameplant.rl (112M, sha256 e968902c...e595)</pre>
     <p style="margin-top:10px">On the full store, <code>crosscheck.py store/sameplant.rl</code> gives 4,613 of 4,613 French recalls in agreement (289,412 sister products compared). Full commands and outputs: <a href="https://github.com/MisterBD/whopakit/blob/main/docs/JUDGES.md">docs/JUDGES.md</a>.</p>
   </div>
 
-  <footer>
+  <footer class="jfoot">
     Data: <a href="https://world.openfoodfacts.org/">Open Food Facts</a> (ODbL), <a href="https://rappel.conso.gouv.fr/">RappelConso</a> (Licence Ouverte 2.0), national lists of approved establishments. Same plant does not mean affected: always check lots and dates on the official notice.
     <br><a href="/">Back to the app</a> · <a href="https://github.com/MisterBD/whopakit">Repository</a>
   </footer>
-</div>
+</main>
 <script>
 (function(){
   'use strict';
@@ -140,5 +196,6 @@ OK: store/sameplant.rl (112M, sha256 e968902c...e595)</pre>
   run();
 })();
 </script>
+<script src="/static/navmenu.js?v=3"></script>
 </body>
 </html>

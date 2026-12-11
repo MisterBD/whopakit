@@ -1,0 +1,5 @@
+Country flags: flag-icons 7.2.3 by Panayiotis Lipiridis (https://github.com/lipis/flag-icons), MIT licence (LICENSE.txt).
+Files from flags/4x3/ of the npm package flag-icons@7.2.3, a subset of 106 countries and territories plus the EU flag.
+One change: width="640" height="480" added to the root <svg> (same as its viewBox), so that canvas and WebGL views
+(the plant graph, the Galaxy) get the true 4:3 size when they draw a flag.
+Shown as small flags next to country names (an emoji flag does not render as a flag on Windows).

@@ -69,6 +69,7 @@
   let enNames = null;
   const ALIAS = { uk: 'GB', 'great britain': 'GB', england: 'GB', scotland: 'GB', wales: 'GB', 'czech republic': 'CZ', uae: 'AE', usa: 'US', 'united states of america': 'US',
     'the netherlands': 'NL', holland: 'NL', turkey: 'TR', macedonia: 'MK', 'republic of macedonia': 'MK', russia: 'RU', 'south korea': 'KR', 'ivory coast': 'CI', 'french guiana': 'GF', swaziland: 'SZ', el: 'GR' };
+  const RETIRED = new Set(['AN', 'BU', 'CS', 'DD', 'DY', 'FX', 'HV', 'NH', 'RH', 'SU', 'TP', 'UK', 'VD', 'YD', 'YU', 'ZR']);
   function nameToCode(name) {
     const k = String(name || '').trim().toLowerCase();
     if (!k) return null;
@@ -81,11 +82,21 @@
           const c = String.fromCharCode(a, b);
           let nm = null;
           try { nm = dn.of(c); } catch (e) { nm = null; }
-          if (nm && nm !== c) enNames[nm.toLowerCase()] = c;
+          // retired codes share a name with the current one ("France": FR and FX, "Serbia": RS and YU): keep the current code
+          if (nm && nm !== c && !RETIRED.has(c)) enNames[nm.toLowerCase()] = c;
         }
       } catch (e) { /* no DisplayNames: names stay as given */ }
     }
     return enNames[k] || null;
+  }
+  // ISO code of a country given as a code or an English name ("France", "UK" -> GB), '' when unknown (flags, nav lot 11/12)
+  function countryCode(x) {
+    const s = String(x == null ? '' : x).trim();
+    if (!s) return '';
+    let code = /^[A-Za-z]{2}$/.test(s) ? s.toUpperCase() : nameToCode(s);
+    if (code === 'UK') code = 'GB';
+    if (code === 'EL') code = 'GR';
+    return code || '';
   }
   function country(x) {
     const s = String(x == null ? '' : x).trim();
@@ -243,7 +254,7 @@
   });
 
   window.SPI18n = {
-    ready, t, h, raw, has, num, date, dateTime, country, esc, apply, mount, set,
+    ready, t, h, raw, has, num, date, dateTime, country, countryCode, esc, apply, mount, set,
     lang: () => lang, locale: loc, langs: LANGS,
     on: (f) => { listeners.push(f); },
   };

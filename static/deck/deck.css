@@ -478,3 +478,8 @@ body.idle .chrome{opacity:0;transition:opacity .6s}
 .card-shot.pad{padding:16px 16px 0;background:var(--bg)}
 .card-shot.pad img{border-radius:10px 10px 0 0}
 @media screen and (max-width:820px){ .collage .card-shot{height:auto!important} .collage .card-shot img{height:auto} }
+
+/* 11/12: titles in the site's face, Wapiti Display (derived from Syne, SIL OFL 1.1, /static/brand/fonts/OFL.txt) */
+@font-face{font-family:'Wapiti Display';src:url(/static/brand/fonts/WapitiDisplayMoyen-SemiBold.woff2?v=1) format('woff2');font-weight:100 749;font-display:swap}
+@font-face{font-family:'Wapiti Display';src:url(/static/brand/fonts/WapitiDisplayMoyen-Bold.woff2?v=1) format('woff2');font-weight:750 1000;font-display:swap}
+:root{--display:'Wapiti Display','Nunito Sans',system-ui,sans-serif;--soft:normal}

@@ -165,3 +165,19 @@ h1 em { font-style: normal; font-weight: 800; color: var(--green-dark); }
   .gl-row .brand { display: none; }   /* the back button names the app; the language switcher needs the room */
   #sigma { top: 172px; }
 }
+
+/* main menu in the top row (nav lot, 11/12): the links take clicks, the rest of the header still lets them through to the graph */
+.gl-row { padding-right: 100px; }
+.gl-row .tabs[data-navfit] { pointer-events: none; }
+.gl-row .tabs[data-navfit] > a, .gl-row .tmenu { pointer-events: auto; }
+.top.bar .tabs[data-navfit] > a::after, .top.bar .tmenu-btn.on::after { bottom: -3px; height: 2.5px; border-radius: 2px; }
+@media (max-width: 760px) { .gl-row { padding-right: 76px; } }
+@media (max-width: 640px) { .top .gl-row .tabs[data-navfit] { margin-left: auto; } }
+
+/* country flags (nav lot, 11/12): local SVG flags; a country tag is square-cornered, apart from the round brand tags */
+.cfl { display: inline-block; width: 18px; height: 13.5px; border-radius: 2px; object-fit: cover; margin-right: 6px; flex: none; box-shadow: 0 0 0 1px rgba(47,58,47,.18); vertical-align: -2px; }
+.tag.ctry { border-radius: 5px; background: #fff; }
+.panel h2 .cfl { width: 30px; height: 22.5px; margin-right: 10px; vertical-align: -1px; }
+.plist .plc { display: inline-flex; align-items: center; font-weight: 600; }
+.plist .cfl { width: 16px; height: 12px; }
+.legend i.lflag { width: 14px; height: 10.5px; border-radius: 2px; background: linear-gradient(90deg, #8FAAC8 0 33.3%, #fff 33.3% 66.6%, #C9654C 66.6% 100%); box-shadow: 0 0 0 1px rgba(47,58,47,.3); }
