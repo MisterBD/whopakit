@@ -1306,7 +1306,7 @@
   "map.here": "Mapa Europy",
   "map.h1": "Gdzie dochodzi do wycofań?",
   "map.lede": "Każdy punkt to zakład spożywczy w Europie, odczytany z owalnego znaku weterynaryjnego na opakowaniach. Im większy, tym więcej produktów na półkach; im bardziej czerwony, tym więcej oficjalnych wycofań.",
-  "map.redder": "Francja jest bardziej czerwona, bo francuskie komunikaty podają znak weterynaryjny i kod kreskowy. Whopakit odczytał 66 677 urzędowych komunikatów z 25 krajów i z europejskiego systemu ostrzegania, a model AI przeczytał zdjęcia opakowań z 7 796 z nich, by znaleźć znaki i kody, których komunikaty nie podają. Większość innych organów nie wskazuje zakładu, więc większości ich wycofań nie da się jeszcze powiązać z zakładem.",
+  "map.redder": "Francja jest bardziej czerwona, bo francuskie komunikaty podają znak weterynaryjny i kod kreskowy. Whopakit odczytał 66 677 urzędowych komunikatów z 26 krajów i z europejskiego systemu ostrzegania, a model AI przeczytał zdjęcia opakowań z 7 796 z nich, by znaleźć znaki i kody, których komunikaty nie podają. Większość innych organów nie wskazuje zakładu, więc większości ich wycofań nie da się jeszcze powiązać z zakładem.",
   "map.s_plants": "zakładów spożywczych na mapie",
   "map.s_plants_n": "zakładów spożywczych w {n} krajach",
   "map.s_plants_sub": "Zakłady: {n}, w tym zatwierdzone: {a} i francuskie pakownie: {p}.",

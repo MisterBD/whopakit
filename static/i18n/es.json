@@ -1159,7 +1159,7 @@
   "map.here": "Mapa de Europa",
   "map.h1": "¿Dónde se producen las retiradas?",
   "map.lede": "Cada punto es una fábrica de alimentos de Europa, leída en la marca sanitaria ovalada de sus envases. Cuanto más grande, más productos en los lineales; cuanto más rojo, más retiradas oficiales.",
-  "map.redder": "Francia sale más roja porque los avisos franceses imprimen la marca sanitaria y el código de barras. Whopakit leyó 66.677 avisos oficiales de 25 países y del sistema de alerta europeo, e hizo que un modelo de IA leyera las fotos de envase de 7.796 de ellos para encontrar marcas y códigos que los avisos no dan. La mayoría de las demás autoridades no nombran ninguna planta, así que la mayoría de sus retiradas aún no se pueden enlazar con una.",
+  "map.redder": "Francia sale más roja porque los avisos franceses imprimen la marca sanitaria y el código de barras. Whopakit leyó 66.677 avisos oficiales de 26 países y del sistema de alerta europeo, e hizo que un modelo de IA leyera las fotos de envase de 7.796 de ellos para encontrar marcas y códigos que los avisos no dan. La mayoría de las demás autoridades no nombran ninguna planta, así que la mayoría de sus retiradas aún no se pueden enlazar con una.",
   "map.s_plants": "fábricas de alimentos en el mapa",
   "map.s_plants_n": "fábricas de alimentos en {n} países",
   "map.s_plants_sub": "{n} fábricas: {a} establecimientos autorizados y {p} envasadores franceses.",

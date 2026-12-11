@@ -1159,7 +1159,7 @@
   "map.here": "Carte de l'Europe",
   "map.h1": "Où ont lieu les rappels ?",
   "map.lede": "Chaque point est une usine alimentaire d'Europe, lue dans la marque ovale imprimée sur ses emballages. Plus il est gros, plus elle a de produits en rayon ; plus il est rouge, plus elle a de rappels officiels.",
-  "map.redder": "La France est plus rouge parce que les fiches françaises impriment la marque sanitaire et le code-barres. Whopakit a lu 66 677 fiches officielles de 25 pays et du système d'alerte européen, et a fait lire par une IA les photos d'emballage de 7 796 d'entre elles pour retrouver les marques et codes-barres que les fiches ne donnent pas. La plupart des autres autorités ne nomment aucune usine : la plupart de leurs rappels ne peuvent pas encore être reliés à une usine.",
+  "map.redder": "La France est plus rouge parce que les fiches françaises impriment la marque sanitaire et le code-barres. Whopakit a lu 66 677 fiches officielles de 26 pays et du système d'alerte européen, et a fait lire par une IA les photos d'emballage de 7 796 d'entre elles pour retrouver les marques et codes-barres que les fiches ne donnent pas. La plupart des autres autorités ne nomment aucune usine : la plupart de leurs rappels ne peuvent pas encore être reliés à une usine.",
   "map.s_plants": "usines alimentaires sur la carte",
   "map.s_plants_n": "usines alimentaires dans {n} pays",
   "map.s_plants_sub": "{n} usines : {a} établissements agréés et {p} emballeurs français.",

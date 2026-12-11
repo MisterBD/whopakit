@@ -1159,7 +1159,7 @@
   "map.here": "Mappa d'Europa",
   "map.h1": "Dove avvengono i richiami?",
   "map.lede": "Ogni punto è uno stabilimento alimentare europeo, letto nel bollo sanitario ovale delle sue confezioni. Più è grande, più prodotti sugli scaffali; più è rosso, più richiami ufficiali.",
-  "map.redder": "La Francia è più rossa perché gli avvisi francesi riportano il bollo sanitario e il codice a barre. Whopakit ha letto 66.677 avvisi ufficiali di 25 paesi e del sistema di allerta europeo, e ha fatto leggere a un modello di IA le foto delle confezioni di 7.796 di essi per trovare bolli e codici che gli avvisi non riportano. La maggior parte delle altre autorità non nomina alcuno stabilimento, quindi la maggior parte dei loro richiami non può ancora essere collegata a uno stabilimento.",
+  "map.redder": "La Francia è più rossa perché gli avvisi francesi riportano il bollo sanitario e il codice a barre. Whopakit ha letto 66.677 avvisi ufficiali di 26 paesi e del sistema di allerta europeo, e ha fatto leggere a un modello di IA le foto delle confezioni di 7.796 di essi per trovare bolli e codici che gli avvisi non riportano. La maggior parte delle altre autorità non nomina alcuno stabilimento, quindi la maggior parte dei loro richiami non può ancora essere collegata a uno stabilimento.",
   "map.s_plants": "stabilimenti alimentari sulla mappa",
   "map.s_plants_n": "stabilimenti alimentari in {n} paesi",
   "map.s_plants_sub": "{n} stabilimenti: {a} stabilimenti riconosciuti e {p} confezionatori francesi.",

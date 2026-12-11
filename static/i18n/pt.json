@@ -1159,7 +1159,7 @@
   "map.here": "Mapa da Europa",
   "map.h1": "Onde acontecem as recolhas?",
   "map.lede": "Cada ponto é uma fábrica alimentar da Europa, lida na marca de salubridade oval das embalagens. Quanto maior, mais produtos nas prateleiras; quanto mais vermelho, mais recolhas oficiais.",
-  "map.redder": "A França está mais vermelha porque os avisos franceses imprimem a marca sanitária e o código de barras. A Whopakit leu 66 677 avisos oficiais de 25 países e do sistema de alerta europeu, e pôs um modelo de IA a ler as fotos de embalagem de 7 796 deles para encontrar marcas e códigos que os avisos omitem. A maioria das outras autoridades não nomeia nenhuma fábrica, por isso a maioria das suas recolhas ainda não pode ser ligada a uma.",
+  "map.redder": "A França está mais vermelha porque os avisos franceses imprimem a marca sanitária e o código de barras. A Whopakit leu 66 677 avisos oficiais de 26 países e do sistema de alerta europeu, e pôs um modelo de IA a ler as fotos de embalagem de 7 796 deles para encontrar marcas e códigos que os avisos omitem. A maioria das outras autoridades não nomeia nenhuma fábrica, por isso a maioria das suas recolhas ainda não pode ser ligada a uma.",
   "map.s_plants": "fábricas alimentares no mapa",
   "map.s_plants_n": "fábricas alimentares em {n} países",
   "map.s_plants_sub": "{n} fábricas: {a} estabelecimentos aprovados e {p} embaladores franceses.",

@@ -1159,7 +1159,7 @@
   "map.here": "Kaart van Europa",
   "map.h1": "Waar vinden terugroepacties plaats?",
   "map.lede": "Elke stip is een voedingsfabriek in Europa, gelezen uit het ovale identificatiemerk op de verpakkingen. Hoe groter, hoe meer producten in de schappen; hoe roder, hoe meer officiële terugroepacties.",
-  "map.redder": "Frankrijk is roder omdat Franse meldingen het identificatiemerk en de barcode vermelden. Whopakit las 66.677 officiële meldingen uit 25 landen en het Europese alarmsysteem, en liet een AI-model de verpakkingsfoto's van 7.796 ervan lezen om merken en barcodes te vinden die de meldingen weglaten. De meeste andere autoriteiten noemen geen bedrijf, dus de meeste van hun terugroepingen kunnen nog niet aan een bedrijf worden gekoppeld.",
+  "map.redder": "Frankrijk is roder omdat Franse meldingen het identificatiemerk en de barcode vermelden. Whopakit las 66.677 officiële meldingen uit 26 landen en het Europese alarmsysteem, en liet een AI-model de verpakkingsfoto's van 7.796 ervan lezen om merken en barcodes te vinden die de meldingen weglaten. De meeste andere autoriteiten noemen geen bedrijf, dus de meeste van hun terugroepingen kunnen nog niet aan een bedrijf worden gekoppeld.",
   "map.s_plants": "voedingsfabrieken op de kaart",
   "map.s_plants_n": "voedingsfabrieken in {n} landen",
   "map.s_plants_sub": "{n} fabrieken: {a} erkende bedrijven en {p} Franse verpakkers.",

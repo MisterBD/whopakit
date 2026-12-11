@@ -1159,7 +1159,7 @@
   "map.here": "Map of Europe",
   "map.h1": "Where do recalls happen?",
   "map.lede": "Every dot is a food plant in Europe, read from the oval health mark on its packs. Bigger means more products on the shelves, redder means more official recalls.",
-  "map.redder": "France is redder because French notices print the health mark and the barcode. Whopakit read 66,677 official notices from 25 countries and the EU alert system, and had an AI model read the pack photos of 7,796 of them to find marks and barcodes the notices leave out. Most other authorities name no plant, so most of their recalls cannot be linked to one yet.",
+  "map.redder": "France is redder because French notices print the health mark and the barcode. Whopakit read 66,677 official notices from 26 countries and the EU alert system, and had an AI model read the pack photos of 7,796 of them to find marks and barcodes the notices leave out. Most other authorities name no plant, so most of their recalls cannot be linked to one yet.",
   "map.s_plants": "food plants mapped",
   "map.s_plants_n": "food plants in {n} countries",
   "map.s_plants_sub": "{n} plants: {a} approved plants and {p} French packaging sites.",

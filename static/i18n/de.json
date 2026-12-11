@@ -1159,7 +1159,7 @@
   "map.here": "Europakarte",
   "map.h1": "Wo kommt es zu Rückrufen?",
   "map.lede": "Jeder Punkt ist ein Lebensmittelbetrieb in Europa, gelesen aus dem ovalen Identitätskennzeichen auf seinen Packungen. Je größer, desto mehr Produkte im Regal; je röter, desto mehr amtliche Rückrufe.",
-  "map.redder": "Frankreich ist röter, weil französische Meldungen das Identitätskennzeichen und den Barcode angeben. Whopakit hat 66.677 amtliche Meldungen aus 25 Ländern und dem EU-Schnellwarnsystem gelesen und die Packungsfotos von 7.796 davon von einem KI-Modell lesen lassen, um Kennzeichen und Barcodes zu finden, die die Meldungen nicht nennen. Die meisten anderen Behörden nennen keinen Betrieb, daher lassen sich die meisten ihrer Rückrufe noch keinem Betrieb zuordnen.",
+  "map.redder": "Frankreich ist röter, weil französische Meldungen das Identitätskennzeichen und den Barcode angeben. Whopakit hat 66.677 amtliche Meldungen aus 26 Ländern und dem EU-Schnellwarnsystem gelesen und die Packungsfotos von 7.796 davon von einem KI-Modell lesen lassen, um Kennzeichen und Barcodes zu finden, die die Meldungen nicht nennen. Die meisten anderen Behörden nennen keinen Betrieb, daher lassen sich die meisten ihrer Rückrufe noch keinem Betrieb zuordnen.",
   "map.s_plants": "Lebensmittelbetriebe auf der Karte",
   "map.s_plants_n": "Lebensmittelbetriebe in {n} Ländern",
   "map.s_plants_sub": "{n} Betriebe: {a} zugelassene Betriebe und {p} französische Verpacker.",
