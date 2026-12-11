@@ -18,7 +18,7 @@ claude mcp add --transport http whopakit https://mcp.whopakit.org/tools/mcp
 claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio
 ```
 
-The second line serves the 0.5 MB Morbier cut of the graph ([TRY-WITHOUT-CLONE.md](TRY-WITHOUT-CLONE.md)); install the Relate CLI first (`curl -sSfL https://relatedb.ai/install.sh | bash`).
+The second line serves the 0.5 MB Morbier cut of the graph ([TRY-WITHOUT-CLONE.md](TRY-WITHOUT-CLONE.md)); for the whole graph, still with no clone, put `--load https://whopakit.org/static/data/whopakit.rl` instead (128 MB, the release store, loaded into memory in about 10 s; the URL redirects to the [release asset](https://github.com/MisterBD/whopakit/releases/tag/v1.2.0-hackathon)). Install the Relate CLI first (`curl -sSfL https://relatedb.ai/install.sh | bash`).
 
 **Claude app (web or desktop):** Settings, Connectors, Add custom connector, give it a name (Whopakit), paste the `/tools/mcp` URL, Add. In a new chat, enable it from the tools menu and ask: "Is barcode 3760074963249 recalled? Which plant packed it, and what else comes out of that plant?"
 
@@ -29,6 +29,7 @@ The second line serves the 0.5 MB Morbier cut of the graph ([TRY-WITHOUT-CLONE.m
 ```bash
 relate serve --database examples/morbier.rl --read-only --mcp stdio          # Relate's MCP on the small example
 relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio   # the same, without cloning
+relate serve --database :memory: --load https://whopakit.org/static/data/whopakit.rl --read-only --mcp stdio   # the whole graph, without cloning
 claude mcp add whopakit-local -- relate serve --database "$PWD/store/sameplant.rl" --read-only --mcp stdio   # full graph, after scripts/fetch_store.sh
 # with ./run.sh running, the food tools are at http://127.0.0.1:8000/tools/mcp
 ```

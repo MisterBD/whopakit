@@ -129,7 +129,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol
 3 Only MATCH queries are allowed for read-query
 ```
 
-To use them from Claude Code: `claude mcp add --transport http whopakit $API/tools/mcp`, and `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio`. In the Claude app: Settings, Connectors, Add custom connector, paste the `/tools/mcp` URL.
+To use them from Claude Code: `claude mcp add --transport http whopakit $API/tools/mcp`, and `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio` (the whole graph: `--load https://whopakit.org/static/data/whopakit.rl`, 128 MB). In the Claude app: Settings, Connectors, Add custom connector, paste the `/tools/mcp` URL.
 
 ## Minute 4: one Cypher query, without cloning
 
