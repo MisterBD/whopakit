@@ -6,9 +6,9 @@
  "data_built": "2026-12-09T16:56:40+00:00",
  "image_built": "2026-12-09T16:56:47Z",
  "source": "v9-copy.rl",
- "full_store_nodes": 232430,
- "full_store_rels": 729029,
- "full_store_mb": 117,
+ "full_store_nodes": 249059,
+ "full_store_rels": 1011124,
+ "full_store_mb": 128,
  "left_out": "image URLs; Product.additive_codes, has_allergen_info, has_ingredients, our_score_parts, our_score_nutrition, our_score_additives, our_score_processing; empty strings and empty lists",
  "credits": [
   "Open Food Facts (ODbL): products, plant codes, scores, allergens, additives",

@@ -585,6 +585,7 @@
   "product.category": "Categorie",
   "product.from_notice": "Zoals genoemd in de terugroepmelding",
   "product.made_eyebrow": "Gemaakt in de fabriek",
+  "product.made_other": "Een van de fabrieken die deze barcode maken. De terugroeping noemt een andere: {marks}.",
   "product.plant_unknown_h": "Fabriek nog onbekend",
   "product.plant_unknown": "We kennen de fabriek van dit product nog niet (geen identificatiemerk in Open Food Facts).",
   "product.plant_unknown_add": "Voeg het ovale merk van de verpakking toe op Open Food Facts",

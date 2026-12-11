@@ -585,6 +585,7 @@
   "product.category": "Kategorie",
   "product.from_notice": "So benannt in der Rückrufmeldung",
   "product.made_eyebrow": "Hergestellt im Betrieb",
+  "product.made_other": "Eines der Werke, die diesen Barcode herstellen. Der Rückruf nennt ein anderes: {marks}.",
   "product.plant_unknown_h": "Betrieb noch unbekannt",
   "product.plant_unknown": "Wir kennen den Betrieb dieses Produkts noch nicht (kein Identitätskennzeichen in Open Food Facts).",
   "product.plant_unknown_add": "Ovales Kennzeichen der Packung auf Open Food Facts ergänzen",

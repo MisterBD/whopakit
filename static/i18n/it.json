@@ -585,6 +585,7 @@
   "product.category": "Categoria",
   "product.from_notice": "Come indicato nell'avviso di richiamo",
   "product.made_eyebrow": "Prodotto nello stabilimento",
+  "product.made_other": "Uno degli stabilimenti che producono questo codice a barre. Il richiamo ne indica un altro: {marks}.",
   "product.plant_unknown_h": "Stabilimento ancora sconosciuto",
   "product.plant_unknown": "Non conosciamo ancora lo stabilimento di questo prodotto (nessun marchio di identificazione in Open Food Facts).",
   "product.plant_unknown_add": "Aggiungi il marchio ovale della confezione su Open Food Facts",

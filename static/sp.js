@@ -2212,6 +2212,7 @@ let ovsP = null;
 const ovsLoad = () => ovsP || (ovsP = fetch('/static/data/recall_oval_scope.json?v=' + OVS_V).then(r => r.ok ? r.json() : null).then(j => j && j.notices ? j : null).catch(() => null));
 /* English text when a cached dictionary does not have the keys yet (static/i18n/*.json carry them) */
 const OVS_EN = {
+  'product.made_other': 'One of the plants that make this barcode. The recall names another one: {marks}.',
   'ovs.tag': 'Recall limited to one plant', 'ovs.tag_code': 'Recall limited by a code on the pack',
   'ovs.check': 'Check the oval on your pack', 'ovs.check_code': 'Check the code after the barcode',
   'ovs.only': 'Only packs marked {marks} are concerned by this recall.',
@@ -2398,8 +2399,10 @@ function productCard(d, code, top){
       ${p ? `<a class="plink" href="${OFF_URL(code)}" target="_blank" rel="noopener">${T('why.off_link')} ↗</a>` : ''}
     </div></section>`;
 }
-function madeAt(d, code){
+function madeAt(d, code, ov){
   const plants = algList(d.plants).filter(pl => pl.code);
+  /* review 11/12 (GPT-6.3 Astra): a recall limited to another oval of this barcode: say so in this card too */
+  const sc = ov ? ovsScope(d, code, ov) : null, notNamed = c => !!(sc && sc.kind === 'oval' && sc.marks.length && sc.others.some(o => o.code === c));
   const eb = `<div class="eyebrow"><i data-eb="product.made_eyebrow"></i>${T('product.made_eyebrow')}</div>`;
   if(!d.in_graph || !plants.length) return `<section class="card pv-made unknown">${eb}
       <div class="pv-mrow"><span class="oval qm" aria-hidden="true"><span class="o-n">?</span></span>
@@ -2408,6 +2411,7 @@ function madeAt(d, code){
   return plants.map(pl => { const href = '#/plant/' + encodeURIComponent(pl.code);
     return `<section class="card pv-made">${eb}
       <div class="ovrow">${picon('sm')}${plantName(pl.code, pl.name, pl.town, {href, cls: 'lg'})}</div>
+      ${notNamed(pl.code) ? `<p class="pv-ovnote">${TO('product.made_other', {marks: I.raw(markList(sc.marks))})}</p>` : ''}
       <div class="pv-kind">${T(pl.kind === 'packager' ? 'plant.kind_packager' : 'plant.kind_approved')}${pl.country ? ` · ${flag(pl.country)}${esc(country(pl.country))}` : ''}</div>
       <div class="pv-nums"><div class="mini"><b>${fmt(pl.products)}</b><span>${lbl(pl.products, 'products')}</span></div><div class="mini"><b>${fmt(pl.families)}</b><span>${lbl(pl.families, 'families')}</span></div><div class="mini"><b>${fmt(pl.countries)}</b><span>${lbl(pl.countries, 'countries')}</span></div><div class="mini${pl.recalls ? ' red' : ''}"><b>${fmt(pl.recalls)}</b><span>${lbl(pl.recalls, 'recalls')}</span></div></div>
       <p class="wnote">${T('why.plant_note')}</p>
@@ -2718,10 +2722,10 @@ async function viewProduct(code, seq){
   if(unknown){ view.innerHTML = wrap(`<div class="pv">${notFoundCard(c)}${api}${terminal(j.queries)}</div>`); return; }
   const idFirst = !!own.length;   /* a recalled barcode: the product first (photo, name, brand, scores), the recall right under it */
   view.innerHTML = wrap(`<div class="pv">
-    ${idFirst ? `<div class="pv-two pv-top pv-idtop"><div class="pv-col">${productCard(d, c, true)}${verdictCard(d, c, ov, true)}</div><div class="pv-col">${madeAt(d, c)}</div></div>
+    ${idFirst ? `<div class="pv-two pv-top pv-idtop"><div class="pv-col">${productCard(d, c, true)}${verdictCard(d, c, ov, true)}</div><div class="pv-col">${madeAt(d, c, ov)}</div></div>
     ${likelyNotices(d)}` : `${verdictCard(d, c, ov)}
     ${likelyNotices(d)}
-    <div class="pv-two pv-top">${productCard(d, c)}${madeAt(d, c)}</div>`}
+    <div class="pv-two pv-top">${productCard(d, c)}${madeAt(d, c, ov)}</div>`}
     ${sisterSection(d)}
     ${pvTwo(allergenSection(d), scoreSection(d))}
     ${additiveSection(d)}

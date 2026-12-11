@@ -585,6 +585,7 @@
   "product.category": "Categoria",
   "product.from_notice": "Tal como surge no aviso de recolha",
   "product.made_eyebrow": "Feito na fábrica",
+  "product.made_other": "Uma das fábricas que produzem este código de barras. A recolha indica outra: {marks}.",
   "product.plant_unknown_h": "Fábrica ainda desconhecida",
   "product.plant_unknown": "Ainda não conhecemos a fábrica deste produto (sem marca de identificação no Open Food Facts).",
   "product.plant_unknown_add": "Adicione a marca oval da embalagem no Open Food Facts",

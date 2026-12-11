@@ -2118,3 +2118,11 @@ html.can-install .door-alt .sb-install{display:inline}
 @media (min-width:1700px){ .wrap{max-width:1560px} .g4{grid-template-columns:repeat(5,minmax(0,1fr))} }
 @media (min-width:2100px){ .wrap{max-width:1840px;padding:0 40px} .g4{grid-template-columns:repeat(6,minmax(0,1fr))} .g3,.alg-list{grid-template-columns:repeat(4,minmax(0,1fr))} }
 @media (min-width:2500px){ .wrap{max-width:2100px} .g4{grid-template-columns:repeat(7,minmax(0,1fr))} }
+
+/* review 11/12: under "Made at", when the recall names another plant of the same barcode */
+.pv-made .pv-ovnote{margin:8px 0 2px;font-size:13.5px;line-height:1.5;color:var(--sp-recall-ink)}
+.pv-made .pv-ovnote .oval{vertical-align:middle}
+/* review 11/12 (GPT-6.3 Astra): the judges' tour is the fastest proof, make it a clear button */
+.hero-judges a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;background:var(--sp-plant-ink);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 10px 24px -14px rgba(47,58,47,.55)}
+.hero-judges a:hover{filter:brightness(1.08);text-decoration:none;color:#fff}
+.hero-judges a:focus-visible{outline:3px solid var(--sp-plant);outline-offset:3px}

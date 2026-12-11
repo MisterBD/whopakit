@@ -585,6 +585,7 @@
   "product.category": "Catégorie",
   "product.from_notice": "Tel que nommé dans la fiche de rappel",
   "product.made_eyebrow": "Fabriqué à l'usine",
+  "product.made_other": "Une des usines qui fabriquent ce code-barres. Le rappel en nomme une autre : {marks}.",
   "product.plant_unknown_h": "Usine encore inconnue",
   "product.plant_unknown": "Nous ne connaissons pas encore l'usine de ce produit (pas de marque d'identification dans Open Food Facts).",
   "product.plant_unknown_add": "Ajoutez la marque ovale de l'emballage sur Open Food Facts",

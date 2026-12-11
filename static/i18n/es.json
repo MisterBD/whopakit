@@ -585,6 +585,7 @@
   "product.category": "Categoría",
   "product.from_notice": "Tal como aparece en el aviso de retirada",
   "product.made_eyebrow": "Hecho en la fábrica",
+  "product.made_other": "Una de las plantas que fabrican este código de barras. La retirada nombra otra: {marks}.",
   "product.plant_unknown_h": "Fábrica aún desconocida",
   "product.plant_unknown": "Aún no conocemos la fábrica de este producto (no tiene marca de identificación en Open Food Facts).",
   "product.plant_unknown_add": "Añade la marca ovalada del envase en Open Food Facts",

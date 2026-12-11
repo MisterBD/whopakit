@@ -691,6 +691,7 @@
   "product.category": "Kategoria",
   "product.from_notice": "Nazwa z komunikatu o wycofaniu",
   "product.made_eyebrow": "Wyprodukowano w zakładzie",
+  "product.made_other": "Jeden z zakładów produkujących ten kod kreskowy. Wycofanie wskazuje inny: {marks}.",
   "product.plant_unknown_h": "Zakład jeszcze nieznany",
   "product.plant_unknown": "Nie znamy jeszcze zakładu tego produktu (brak znaku identyfikacyjnego w Open Food Facts).",
   "product.plant_unknown_add": "Dodaj owalny znak z opakowania w Open Food Facts",

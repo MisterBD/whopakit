@@ -585,6 +585,7 @@
   "product.category": "Category",
   "product.from_notice": "As named in the recall notice",
   "product.made_eyebrow": "Made at",
+  "product.made_other": "One of the plants that make this barcode. The recall names another one: {marks}.",
   "product.plant_unknown_h": "Plant not known yet",
   "product.plant_unknown": "We don't know the plant of this product yet (no health mark in Open Food Facts).",
   "product.plant_unknown_add": "Add the oval mark from the pack on Open Food Facts",
