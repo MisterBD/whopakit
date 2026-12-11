@@ -45,7 +45,7 @@ On 29 January 2025, a Morbier was recalled in France. The notice printed the pac
 
 ## How Relate is used
 
-**Mode: file.** One Relate store file, `store/sameplant.rl`, opened in-process; the same graph runs in the browser from an image the engine writes (details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+**Mode: single file.** One Relate store file, `store/sameplant.rl`, opened in-process (not committed, 128 MB: `./scripts/fetch_store.sh` downloads it from release v1.2.0-hackathon and checks its sha256; a 0.5 MB cut, `examples/morbier.rl`, is committed); the same graph runs in the browser from an image the engine writes (details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 European countries, 7,000 companies and 1,300 ingredients, in one [Relate](https://relatedb.ai) file (Neo4j's embedded graph database), `store/sameplant.rl`, opened in-process: no database server. Every API answer returns its Cypher. More: [docs/RELATE.md](docs/RELATE.md).
 
@@ -66,7 +66,7 @@ About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 Euro
 
 Each line: a measure and the command that reruns it (outputs in [docs/JUDGES.md](docs/JUDGES.md)).
 
-- **Graph versus web search, key sealed first: 38 of 39 against 26 of 39.** 39 food questions on this store, answers committed and hashed before any agent saw a question (commit `e9c08a0`, [SEAL.md](bench/v10/SEAL.md)); Claude with our graph API got 38 in each of three passes, Claude with web search alone 26 in its full pass; with a list or a count, 18 of 19 against 8 of 19. Every reply and its grade: [bench/v10/RESULTS.md](bench/v10/RESULTS.md)
+- **Graph versus web search, key sealed first: 38 of 39 against 26 of 39.** 39 food questions on this store, answers committed and hashed before any agent saw a question (commit `e9c08a0`, [SEAL.md](bench/v10/SEAL.md)); Claude with our graph API got 38 in each of three passes, Claude with web search alone 26 in its full pass; with a list or a count, 18 of 19 against 8 of 19. An earlier, unsealed run with GPT-6.2 Sol (the figure quoted in the video) gave 24 of 25 against 13 of 25 ([bench/RESULTS.md](bench/RESULTS.md)). Every reply and its grade: [bench/v10/RESULTS.md](bench/v10/RESULTS.md)
 - **Ring 1, same plant: about 4 times.** After a first recall at a plant, a new episode (not the same hazard within 7 days, lot or product) followed within 90 days in 14% of cases (175 of 1,222), against 3.5% of similar plants: x4.08 (95% interval 3.47 to 4.72); x8.3 counting every notice. With barcode links kept only for products already in Open Food Facts before the notice: still x4.08 (3.45 to 4.71; key `as_of_off` of [the output](docs/rings/rings-backtest.json)).
 - **Ring 2, moderate, about 1.7 times; ring 3, context, not a signal.** Same ingredient: x2.88 (1.38 to 5.12) counting every notice, mostly the 2021 ethylene oxide wave; that wave set aside for every product, x1.72 (1.23 to 2.33) per episode, partly the products themselves (x1.41 for other hazards). Same group: x1.05 (0.81 to 1.49) per episode. Rings 1 to 3: `python scripts/rings_backtest.py store/sameplant.rl`, recounted apart ([details](docs/BACKTESTS.md#rerun))
 - **An independent recount: 4,613 of 4,613.** Plain Python, without Relate, recomputes the sister products of every French recall naming a plant (289,412 compared). `python scripts/crosscheck.py store/sameplant.rl`

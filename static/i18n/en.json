@@ -352,7 +352,7 @@
   "agent.eyebrow": "Graph-powered agent",
   "agent.title": "Ask the recall agent",
   "agent.lede_html": "Claude Code, connected to this Relate file through Relate's MCP server (read-only: <code>get_schema</code>, <code>read_cypher</code>). Every answer is grounded in Cypher on the graph, and each run is written back to the graph as agent memory. The recorded runs were made this way. Live, with your own key, the agent runs DeepSeek V4.1 Flash through OpenRouter by default.",
-  "agent.lede_or_html": "A tool-calling agent (DeepSeek V4.1 Flash via OpenRouter) on this Relate file, read-only: <code>get_schema</code>, <code>read_cypher</code>. Every answer is grounded in Cypher on the graph, and each run is written back to the graph as agent memory. Locally, the same page runs Claude Code through Relate's MCP server.",
+  "agent.lede_or_html": "A tool-calling agent (DeepSeek V4.1 Flash via OpenRouter) on this Relate file, read-only: <code>get_schema</code>, <code>read_cypher</code>. Every answer is grounded in Cypher on the graph, and each run is written back to the graph as agent memory.",
   "agent.wiring": "How the agent is wired",
   "agent.investigation": "Investigation",
   "agent.w_agent": "Agent",

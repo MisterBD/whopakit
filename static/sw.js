@@ -5,7 +5,7 @@
    - everything else (no version string, other sites, POST, streams): untouched, the browser's own rules.
    Scope "/" needs the response header "Service-Worker-Allowed: /" on /static/sw.js (scan.js checks it before registering).
    Bump VERSION when this file changes: the old static cache is then dropped. */
-const VERSION = '2026-12-11i';
+const VERSION = '2026-12-11j';
 const STATIC = 'sp-static-' + VERSION;
 const PAGES = 'sp-pages-v1';
 const API = 'sp-api-v1';

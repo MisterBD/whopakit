@@ -352,7 +352,7 @@
   "agent.eyebrow": "Um agente que trabalha sobre o grafo",
   "agent.title": "Pergunte ao agente de recolhas",
   "agent.lede_html": "Claude Code, ligado a este ficheiro Relate através do servidor MCP do Relate (só de leitura: <code>get_schema</code>, <code>read_cypher</code>). Cada resposta assenta em consultas Cypher sobre o grafo, e cada execução fica registada no grafo como memória do agente. As execuções gravadas foram feitas assim. Em direto, com a sua própria chave, o agente usa por predefinição o DeepSeek V4.1 Flash através do OpenRouter.",
-  "agent.lede_or_html": "Um agente com ferramentas (DeepSeek V4.1 Flash via OpenRouter) sobre este ficheiro Relate, só de leitura: <code>get_schema</code>, <code>read_cypher</code>. Cada resposta assenta em consultas Cypher sobre o grafo, e cada execução fica registada no grafo como memória do agente. Localmente, a mesma página usa o Claude Code através do servidor MCP do Relate.",
+  "agent.lede_or_html": "Um agente com ferramentas (DeepSeek V4.1 Flash via OpenRouter) sobre este ficheiro Relate, só de leitura: <code>get_schema</code>, <code>read_cypher</code>. Cada resposta assenta em consultas Cypher sobre o grafo, e cada execução fica registada no grafo como memória do agente.",
   "agent.wiring": "Como o agente está ligado",
   "agent.investigation": "Investigação",
   "agent.w_agent": "Agente",

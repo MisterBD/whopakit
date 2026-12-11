@@ -1,8 +1,7 @@
-# Same Plant: asset credits
+# Whopakit: asset credits
 
 ## AI-generated images
-Model: `google/gemini-nano-banana-2.1` via OpenRouter, generated on 2026-12-08.
-Total cost for both series: 0.2920 USD (8 generations, no retake).
+Generated with an AI image model on 2026-12-08 (8 generations, no retake).
 
 ### v4 terroir, daylight (current: hero, plant, shelf, cascade)
 Cost: 0.1468 USD (4 generations).

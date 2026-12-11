@@ -168,12 +168,12 @@ pip install -r requirements.txt -r requirements-dev.txt
 python scripts/verify.py           # 3 Cypher checks on the committed example store
 python -m pytest                   # API tests on a copy of the example store
 python scripts/crosscheck.py       # plain-Python recount, no Relate, vs the app's Cypher
-./scripts/fetch_store.sh           # the full graph, 117 MB, sha256 checked
+./scripts/fetch_store.sh           # the full graph, 128 MB (45 MB download), sha256 checked
 ./run.sh                           # http://127.0.0.1:8000</pre>
 <pre class="out">All checks passed.
-130 passed
+136 passed
 examples/morbier.rl: 29 of 29 French recalls that name a plant agree with the plain-Python recount
-OK: store/sameplant.rl (112M, sha256 e968902c...e595)</pre>
+OK: store/sameplant.rl (122M, sha256 14b23fed...d009)</pre>
     <p style="margin-top:10px">On the full store, <code>crosscheck.py store/sameplant.rl</code> gives 4,613 of 4,613 French recalls in agreement (289,412 sister products compared). Full commands and outputs: <a href="https://github.com/MisterBD/whopakit/blob/main/docs/JUDGES.md">docs/JUDGES.md</a>.</p>
   </div>
 

@@ -352,7 +352,7 @@
   "agent.eyebrow": "Een agent die op de graaf werkt",
   "agent.title": "Vraag het de AI-agent",
   "agent.lede_html": "Claude Code, via de MCP-server van Relate verbonden met dit Relate-bestand (alleen lezen: <code>get_schema</code>, <code>read_cypher</code>). Elk antwoord steunt op Cypher-query's in de graaf, en elke run wordt als geheugen van de agent teruggeschreven in de graaf. De opgenomen runs zijn zo gemaakt. Live, met je eigen sleutel, draait de agent standaard DeepSeek V4.1 Flash via OpenRouter.",
-  "agent.lede_or_html": "Een agent met tools (DeepSeek V4.1 Flash via OpenRouter) op dit Relate-bestand, alleen lezen: <code>get_schema</code>, <code>read_cypher</code>. Elk antwoord steunt op Cypher-query's in de graaf, en elke run wordt als geheugen van de agent teruggeschreven in de graaf. Lokaal draait dezelfde pagina Claude Code via de MCP-server van Relate.",
+  "agent.lede_or_html": "Een agent met tools (DeepSeek V4.1 Flash via OpenRouter) op dit Relate-bestand, alleen lezen: <code>get_schema</code>, <code>read_cypher</code>. Elk antwoord steunt op Cypher-query's in de graaf, en elke run wordt als geheugen van de agent teruggeschreven in de graaf.",
   "agent.wiring": "Hoe de agent is aangesloten",
   "agent.investigation": "Onderzoek",
   "agent.w_agent": "Agent",
