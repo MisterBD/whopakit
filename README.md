@@ -29,6 +29,8 @@ On 29 January 2025, a Morbier was recalled in France. The notice printed the pac
 
 ## How Relate is used
 
+**Mode: file.** One Relate store file, `store/sameplant.rl`, opened in-process; the same graph runs in the browser from an image the engine writes (details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+
 About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 European countries, 7,000 companies and 1,300 ingredients, in one [Relate](https://relatedb.ai) file (Neo4j's embedded graph database), `store/sameplant.rl`, opened in-process: no database server. Every API answer returns its Cypher. More: [docs/RELATE.md](docs/RELATE.md).
 
 | Relate feature | Where it works in Whopakit | See it |
