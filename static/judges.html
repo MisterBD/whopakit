@@ -28,6 +28,16 @@
   .card h3{font-size:18px}
   .num{font-weight:800;color:var(--sp-text)}
   .rec{color:var(--sp-recall-ink);font-weight:800}
+  .one{margin:8px 0 6px;padding:20px 22px;border-radius:18px;background:#F3F7F1;border:1px solid #E1EBDD}
+  .one h2{margin:0 0 12px}
+  .one ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .one li{background:#fff;border:1px solid var(--sp-border);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+  .one li b.n{font:800 13px/1 var(--sp-sans);color:#fff;background:var(--sp-plant-ink);border-radius:999px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center}
+  .one li a.go{font-weight:800;font-size:16.5px}
+  .one li span{color:var(--sp-text-2);font-size:14.5px;line-height:1.45}
+  .one .then{margin:12px 2px 0;font-size:14.5px;color:var(--sp-text-2)}
+  .one .then code{font-size:13px}
+  @media (max-width:860px){ .one ol{grid-template-columns:1fr} }
   pre{font-size:13px;line-height:1.5;white-space:pre;margin:8px 0 0}
   pre.out{background:var(--sp-surface);color:var(--sp-text);border:1px solid var(--sp-border)}
   .checks{width:100%;border-collapse:collapse;font-size:15px}
@@ -92,6 +102,16 @@
       <p class="lead">For judges: what to open, what to run, and what you should see. Every number here is checked live against the API below, and again in the repository's CI. The agent page runs on <a href="#agent-key">your own OpenRouter key</a>.</p>
     </div>
     <img class="mascot" src="/static/assets/whopakit-stacked.svg" width="491" height="498" alt="The Whopakit mascot: a deer with graph-node antlers peeking out of a cardboard box, above the words Whopakit, who packs it?">
+  </section>
+
+  <section class="one" aria-labelledby="one-h">
+    <h2 id="one-h">In one minute <span class="t">three links</span></h2>
+    <ol>
+      <li><b class="n">1</b><a class="go" href="/?lang=en#/recall/4157">A recall and its rings</a><span>One 2021 recall, then what to check first: 247 products from the same plant, 3,552 with the same ingredient, 536 in the same group, each ring with its measured strength.</span></li>
+      <li><b class="n">2</b><a class="go" href="/?lang=en#/product/3250392551063">The oval decides</a><span>A Morbier whose barcode is made in two plants. The recall names one: pick the oval printed on your pack and the answer changes.</span></li>
+      <li><b class="n">3</b><a class="go" href="/static/play/index.html">The whole graph in your tab</a><span>Relate in WebAssembly opens the graph in the browser. Click a question, read the Cypher, see the rows and the graph. No server.</span></li>
+    </ol>
+    <p class="then">To rerun everything: <code>git clone https://github.com/MisterBD/whopakit</code>, then <code>./scripts/fetch_store.sh</code> and <code>./run.sh</code> (details below).</p>
   </section>
 
   <h2>Live checks <span class="t">this page, now</span></h2>

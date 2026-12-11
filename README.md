@@ -32,6 +32,8 @@ One [Relate](https://relatedb.ai) graph of about 250,000 nodes, all open data: O
 
 **With no server of ours:** from a clone, `pip install -r requirements.txt && python scripts/verify.py` runs on the committed 0.5 MB example ([full app](#run-it-yourself)); with no clone, Relate's own MCP server on that same cut: `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio`, or on the whole graph with `--load https://whopakit.org/static/data/whopakit.rl` (128 MB, loaded in about 10 s) ([docs/MCP.md](docs/MCP.md)).
 
+**Found on the way, filed upstream:** four Relate issues with minimal repros, [#1812](https://github.com/relatedb/relate/issues/1812) (the CLI on Amazon Linux 2023), [#1813](https://github.com/relatedb/relate/issues/1813) and [#1814](https://github.com/relatedb/relate/issues/1814) (safe mode), [#1815](https://github.com/relatedb/relate/issues/1815) (a traversal about 1,000x slower depending on its direction), plus a docs note on [#1137](https://github.com/relatedb/relate/issues/1137).
+
 On 29 January 2025, a Morbier was recalled in France. The notice printed the pack's oval mark, `FR 25.155.001 CE`: the plant that made it. That plant packs about 140 other products under two dozen brands, and 8 of them were recalled within three weeks.
 
 <p align="center"><img src="docs/screenshots/walkthrough.gif" alt="The app in 15 seconds: a Morbier barcode, its recalls, its plant, its sister products, the graph and the Cypher."></p>
