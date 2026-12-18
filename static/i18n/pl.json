@@ -639,7 +639,7 @@
   "mcp.copied": "Skopiowano",
   "mcp.rule_tools_html": "Tylko odczyt. Dziesięć narzędzi, w tym <code>check_barcode</code>, <code>recall_sister_products</code> i <code>recall_rings</code>.",
   "mcp.rule_limits": "Jedna wiadomość na żądanie (bez paczek), do 30 na minutę na odwiedzającego.",
-  "mcp.rule_until": "Dostępne w czasie konkursu, do 18 grudnia 2026.",
+  "mcp.rule_until": "Bezpłatna usługa demonstracyjna, bez gwarancji dostępności.",
   "mcp.try": "Zapytaj na przykład:",
   "mcp.q1": "„Wycofanie 17265 dotyczy jednego zakładu. Które produkty siostrzane wycofano później i pod jakimi markami?”",
   "mcp.claude_code": "Claude Code",

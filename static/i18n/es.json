@@ -533,7 +533,7 @@
   "mcp.copied": "Copiado",
   "mcp.rule_tools_html": "Solo lectura. Diez herramientas, entre ellas <code>check_barcode</code>, <code>recall_sister_products</code> y <code>recall_rings</code>.",
   "mcp.rule_limits": "Un mensaje por petición (sin lotes), hasta 30 por minuto y por visitante.",
-  "mcp.rule_until": "En línea durante el concurso, hasta el 18 de diciembre de 2026.",
+  "mcp.rule_until": "Servicio de demostración gratuito, sin garantía de disponibilidad.",
   "mcp.try": "Prueba a preguntar:",
   "mcp.q1": "«La retirada 17265 afecta a una planta. ¿Qué productos hermanos se retiraron después, y con qué marcas?»",
   "mcp.claude_code": "Claude Code",

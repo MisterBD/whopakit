@@ -533,7 +533,7 @@
   "mcp.copied": "Copiado",
   "mcp.rule_tools_html": "Só leitura. Dez ferramentas, entre elas <code>check_barcode</code>, <code>recall_sister_products</code> e <code>recall_rings</code>.",
   "mcp.rule_limits": "Uma mensagem por pedido (sem lotes), até 30 por minuto e por visitante.",
-  "mcp.rule_until": "Online durante o concurso, até 18 de dezembro de 2026.",
+  "mcp.rule_until": "Serviço de demonstração gratuito, sem garantia de disponibilidade.",
   "mcp.try": "Experimente perguntar:",
   "mcp.q1": "«A recolha 17265 atinge uma fábrica. Que produtos irmãos foram recolhidos depois, e com que marcas?»",
   "mcp.claude_code": "Claude Code",

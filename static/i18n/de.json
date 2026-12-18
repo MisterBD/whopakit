@@ -533,7 +533,7 @@
   "mcp.copied": "Kopiert",
   "mcp.rule_tools_html": "Nur lesend. Zehn Tools, darunter <code>check_barcode</code>, <code>recall_sister_products</code> und <code>recall_rings</code>.",
   "mcp.rule_limits": "Eine Nachricht pro Anfrage (keine Batches), bis zu 30 pro Minute und Besucher.",
-  "mcp.rule_until": "Online während des Wettbewerbs, bis zum 18. Dezember 2026.",
+  "mcp.rule_until": "Kostenloser Demo-Dienst, ohne Verfügbarkeitsgarantie.",
   "mcp.try": "Fragen Sie zum Beispiel:",
   "mcp.q1": "„Rückruf 17265 betrifft einen Betrieb. Welche Schwesterprodukte wurden später zurückgerufen, und unter welchen Marken?“",
   "mcp.claude_code": "Claude Code",

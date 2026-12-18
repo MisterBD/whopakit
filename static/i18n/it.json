@@ -533,7 +533,7 @@
   "mcp.copied": "Copiato",
   "mcp.rule_tools_html": "Sola lettura. Dieci strumenti, tra cui <code>check_barcode</code>, <code>recall_sister_products</code> e <code>recall_rings</code>.",
   "mcp.rule_limits": "Un messaggio per richiesta (niente lotti), fino a 30 al minuto per visitatore.",
-  "mcp.rule_until": "Online per il concorso, fino al 18 dicembre 2026.",
+  "mcp.rule_until": "Servizio dimostrativo gratuito, senza garanzia di disponibilità.",
   "mcp.try": "Prova a chiedere:",
   "mcp.q1": "«Il richiamo 17265 riguarda uno stabilimento. Quali prodotti fratelli sono stati richiamati dopo, e con quali marchi?»",
   "mcp.claude_code": "Claude Code",

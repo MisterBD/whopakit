@@ -533,7 +533,7 @@
   "mcp.copied": "Gekopieerd",
   "mcp.rule_tools_html": "Alleen lezen. Tien tools, waaronder <code>check_barcode</code>, <code>recall_sister_products</code> en <code>recall_rings</code>.",
   "mcp.rule_limits": "Eén bericht per verzoek (geen batches), tot 30 per minuut per bezoeker.",
-  "mcp.rule_until": "Online tijdens de wedstrijd, tot 18 december 2026.",
+  "mcp.rule_until": "Gratis demodienst, zonder garantie op beschikbaarheid.",
   "mcp.try": "Vraag bijvoorbeeld:",
   "mcp.q1": "„Terugroeping 17265 raakt een bedrijf. Welke zusterproducten werden later teruggeroepen, en onder welke merken?”",
   "mcp.claude_code": "Claude Code",

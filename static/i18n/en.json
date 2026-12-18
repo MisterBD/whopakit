@@ -533,7 +533,7 @@
   "mcp.copied": "Copied",
   "mcp.rule_tools_html": "Read only. Ten tools, among them <code>check_barcode</code>, <code>recall_sister_products</code> and <code>recall_rings</code>.",
   "mcp.rule_limits": "One message per request (no batches), up to 30 a minute per visitor.",
-  "mcp.rule_until": "Online for the contest, until 18 December 2026.",
+  "mcp.rule_until": "A free demo service, with no guarantee of uptime.",
   "mcp.try": "Try asking:",
   "mcp.q1": "“Recall 17265 hit a plant. Which sister products were recalled later, and under which brands?”",
   "mcp.claude_code": "Claude Code",

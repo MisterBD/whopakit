@@ -533,7 +533,7 @@
   "mcp.copied": "Copié",
   "mcp.rule_tools_html": "Lecture seule. Dix outils, dont <code>check_barcode</code>, <code>recall_sister_products</code> et <code>recall_rings</code>.",
   "mcp.rule_limits": "Un message par requête (pas de lots), jusqu'à 30 par minute et par visiteur.",
-  "mcp.rule_until": "En ligne pendant le concours, jusqu'au 18 décembre 2026.",
+  "mcp.rule_until": "Service de démonstration gratuit, sans garantie de disponibilité.",
   "mcp.try": "Essayez :",
   "mcp.q1": "« Le rappel 17265 vise une usine. Quels produits frères ont été rappelés ensuite, et sous quelles marques ? »",
   "mcp.claude_code": "Claude Code",
