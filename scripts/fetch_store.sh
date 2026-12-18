@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Download the full Whopakit graph (one Relate file, store v10: 128 MB, 45 MB gzipped) from the GitHub release, check
+# Download the full Whopakit graph (one Relate file, store v11: 128 MB, 44 MB gzipped) from the GitHub release, check
 # it, unpack it.
 #
 # Usage: ./scripts/fetch_store.sh [out.rl]        default: store/sameplant.rl (where app.py looks for it)
-# Release v1.2.0 holds store v10 (group and ingredient layers, rings). While that release is not published,
-# the script falls back to v1.1.0 (store v9, 117 MB, no rings) and says so. WHOPAKIT_RELEASE=<tag> asks for
-# one of the two tags only, without fallback.
+# Release v1.3.0 holds store v11 (notices up to 18 December 2026, group and ingredient layers, rings). While that
+# release is not published, the script falls back to v1.2.0 (store v10, notices up to 8 December 2026) and says so.
+# WHOPAKIT_RELEASE=<tag> asks for one tag only (v1.3.0, v1.2.0 or v1.1.0, store v9 without rings), without fallback.
 # Its French part can be rebuilt from the committed extracts instead: python build.py (about 2 minutes); the
 # notices of the other European authorities and the two layers come with the release only (docs/EUROPE.md).
 # Needs curl (or the GitHub CLI, gh, while the repository is private) and gunzip; sha256sum or shasum.
@@ -15,10 +15,14 @@ cd "$(dirname "$0")/.."
 REPO="${WHOPAKIT_REPO:-MisterBD/whopakit}"
 ASSET="whopakit.rl.gz"
 OUT="${1:-store/sameplant.rl}"
-V10_TAG="v1.2.0"   # store v10
-V9_TAG="v1.1.0"    # store v9, the fallback
-release() {  # release v10|v9: the tag, the sha256 of the gzipped asset and of the unpacked store
+V11_TAG="v1.3.0"   # store v11
+V10_TAG="v1.2.0"   # store v10, the fallback
+V9_TAG="v1.1.0"    # store v9 (no layers, no rings), on request only
+release() {  # release v11|v10|v9: the tag, the sha256 of the gzipped asset and of the unpacked store
   case "$1" in
+    v11) TAG="$V11_TAG"
+         GZ_SHA256="9f3c9d55d464e40047f69b2431c2748937aa29558525734995466de2a85237b9"
+         RL_SHA256="301ee919a0c6e212a61c79ce4bd0a8ce4eb5ee355e08f6219ebd4db6c821053d" ;;
     v10) TAG="$V10_TAG"
          GZ_SHA256="25589cc0f8fdc004bac5e06c376df9098e00170fa4752c9f5b24d5ff3e91db6c"
          RL_SHA256="14b23fed2d2c081be6ce3483836b52eff2d6a0be5938fa52993ca7de531bd009" ;;
@@ -56,18 +60,19 @@ fetch() {  # fetch the release chosen by release(); returns 2 when its asset can
 }
 
 case "${WHOPAKIT_RELEASE:-}" in
-  "") TRY="v10 v9" ;;
+  "") TRY="v11 v10" ;;
+  "$V11_TAG") TRY="v11" ;;
   "$V10_TAG") TRY="v10" ;;
   "$V9_TAG") TRY="v9" ;;
-  *) echo "WHOPAKIT_RELEASE: unknown tag $WHOPAKIT_RELEASE (use $V10_TAG or $V9_TAG)" >&2; exit 1 ;;
+  *) echo "WHOPAKIT_RELEASE: unknown tag $WHOPAKIT_RELEASE (use $V11_TAG, $V10_TAG or $V9_TAG)" >&2; exit 1 ;;
 esac
 done=""
 for v in $TRY; do
   release "$v"
   rc=0; fetch || rc=$?
   if [ "$rc" -eq 0 ]; then done="$TAG"; break; fi
-  if [ "$v" = v10 ] && [ "$TRY" != v10 ]; then
-    echo "Release $V10_TAG (store v10) is not available yet: falling back to $V9_TAG (store v9, without the group and ingredient layers, so no rings)." >&2
+  if [ "$v" = v11 ] && [ "$TRY" != v11 ]; then
+    echo "Release $V11_TAG (store v11) is not available yet: falling back to $V10_TAG (store v10, notices up to 8 December 2026)." >&2
   fi
 done
 if [ -z "$done" ]; then
