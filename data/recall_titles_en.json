@@ -54340,6 +54340,366 @@
 "ro-ansvsa-5000": {
 "src": "Coriandru măcinat 15g - Mega Image",
 "en": "Ground coriander 15g - Mega Image"
+},
+"ch-blv-1220": {
+"src": "Getrocknete Aprikosen",
+"en": "Dried apricots"
+},
+"cz-szpi-202454": {
+"src": "Šumavské kroupy LÁMANKA ječná",
+"en": "Sumava barley groats LÁMANKA"
+},
+"dk-fvst-b6938de83a85": {
+"src": "Tilbagekald - Risiko for Salmonella i andebryst og lår",
+"en": "Recall - Risk of Salmonella in duck breast and legs"
+},
+"si-uvhvvr-10827971ac29": {
+"src": "Kakav v prahu",
+"en": "Cocoa powder"
+},
+"si-uvhvvr-c7c71b955940": {
+"src": "Tatarski biftek",
+"en": "Beef tartare"
+},
+"ch-blv-1213": {
+"src": "Snacks Soufflés Goût Fromage, 100g",
+"en": "Cheese flavour puffed snacks, 100g"
+},
+"ch-blv-1215": {
+"src": "Express Bulgur & Quinoa",
+"en": "Express Bulgur & Quinoa"
+},
+"ch-blv-1219": {
+"src": "Rajdhani Makki ka Atta (Maismehl)",
+"en": "Rajdhani Makki ka Atta (maize flour)"
+},
+"cz-svs-9baceba54086": {
+"src": "Dva výrobky od polských výrobců obsahovaly listerie",
+"en": "Two products from Polish producers contained Listeria"
+},
+"cz-szpi-202358": {
+"src": "AAA LOTUS BRAND THAI JASMINE RICE (1 kg)",
+"en": "AAA LOTUS BRAND THAI JASMINE RICE (1 kg)"
+},
+"cz-szpi-202359": {
+"src": "AAA LOTUS BRAND THAI JASMINE RICE (4,55 kg)",
+"en": "AAA LOTUS BRAND THAI JASMINE RICE (4.55 kg)"
+},
+"cz-szpi-202360": {
+"src": "AAA LOTUS BRAND THAI JASMINE RICE (9,09 kg)",
+"en": "AAA LOTUS BRAND THAI JASMINE RICE (9.09 kg)"
+},
+"cz-szpi-202361": {
+"src": "AAA LOTUS BRAND THAI JASMINE RICE (9,09 kg)",
+"en": "AAA LOTUS BRAND THAI JASMINE RICE (9.09 kg)"
+},
+"cz-szpi-202362": {
+"src": "Royal Thai RED CARGO RICE (1 kg)",
+"en": "Royal Thai RED CARGO RICE (1 kg)"
+},
+"cz-szpi-202363": {
+"src": "Royal Thai RED CARGO RICE (1 kg)",
+"en": "Royal Thai RED CARGO RICE (1 kg)"
+},
+"cz-szpi-202452": {
+"src": "Šumavské kroupy Zabijačkové ječné",
+"en": "Šumavské pearl barley, Zabijačkové"
+},
+"cz-szpi-202453": {
+"src": "Penam JEČNÉ KROUPY č. 7",
+"en": "Penam pearl barley no. 7"
+},
+"cz-szpi-202455": {
+"src": "CURTIRISO Basmati RISO BASMATI Dlouhozrnná rýže Basmati",
+"en": "CURTIRISO Basmati rice, long grain basmati rice"
+},
+"cz-szpi-202456": {
+"src": "JEMČA JAHODA se smetanou, ovocný čaj aromatizovaný",
+"en": "JEMČA strawberry with cream, flavoured fruit tea"
+},
+"cz-szpi-202476": {
+"src": "Jihočeský Eidam 30 %",
+"en": "South Bohemian Edam 30 %"
+},
+"cz-szpi-202477": {
+"src": "CBD COOKIES",
+"en": "CBD COOKIES"
+},
+"cz-szpi-202478": {
+"src": "Ranko Sýrové nitě neuzené, pařený sýr á 55 g",
+"en": "Ranko unsmoked string cheese, pasta filata cheese 55 g"
+},
+"cz-szpi-202479": {
+"src": "Ranko Sýrové nitě neuzené, pařený sýr á 55 g",
+"en": "Ranko unsmoked string cheese, pasta filata cheese 55 g"
+},
+"de-lmw-n261209-04": {
+"src": "Feine Schoko Lebkuchen/Feine Schokolebkuchen Bruch",
+"en": "Fine chocolate gingerbread / fine chocolate gingerbread broken pieces"
+},
+"de-lmw-n261209-05": {
+"src": "Verschiedene Braten und Pfannenprodukte",
+"en": "Various roasts and pan-fried products"
+},
+"de-lmw-n261210-06": {
+"src": "Zwiebelringe Maissnack",
+"en": "Onion ring corn snack"
+},
+"de-lmw-n261214-07": {
+"src": "SCHANI Chilli Powder - Extra Hot",
+"en": "SCHANI Chilli Powder - Extra Hot"
+},
+"de-lmw-n261216-08": {
+"src": "Knackwurst ohne Kümmel",
+"en": "Knackwurst without caraway"
+},
+"de-lmw-n261218-09": {
+"src": "Bier der Marke Karlsberg Urpils Stubbi",
+"en": "Karlsberg Urpils Stubbi beer"
+},
+"de-lmw-n261218-10": {
+"src": "Mochi mit Kokos-Pandan-Geschmack, 180 Gramm",
+"en": "Coconut pandan flavoured mochi, 180 grams"
+},
+"de-lmw-n261218-11": {
+"src": "Fenchelsalami 150 Gramm",
+"en": "Fennel salami 150 grams"
+},
+"de-lmw-n261218-12": {
+"src": "Haselnuss Creme 220 Gramm",
+"en": "Hazelnut spread 220 grams"
+},
+"de-lmw-n261218-13": {
+"src": "Mini-Schweinesalami",
+"en": "Mini pork salami"
+},
+"dk-fvst-18c30e721a2d": {
+"src": "Tilbagekald - risiko for plastfragmenter i oksekødsprodukter",
+"en": "Recall - Risk of plastic fragments in beef products"
+},
+"dk-fvst-3fb67fdefb9a": {
+"src": "Tilbagekald - Risiko for rester af rengøringsmiddel i rugbrød",
+"en": "Recall - Risk of cleaning agent residues in rye bread"
+},
+"dk-fvst-749123237c97": {
+"src": "Tilbagekald - For højt indhold af pyrrolizidin alkaloider i kamille the",
+"en": "Recall - Too high content of pyrrolizidine alkaloids in chamomile tea"
+},
+"dk-fvst-dd33c5bad51a": {
+"src": "Tilbagekald - Risiko for forekomst af giftige frø",
+"en": "Recall - Risk of presence of toxic seeds"
+},
+"es-aesan-2026_90": {
+"src": "Alerta por presencia de semillas de Abrus precatorius, altamente tóxicas, en paté procedente de España (Ref. ES2026/747)",
+"en": "Alert for presence of highly toxic Abrus precatorius seeds in pâté from Spain (Ref. ES2026/747)"
+},
+"es-aesan-2026_91": {
+"src": "Alerta por sospecha de semillas de Abrus precatorius, altamente tóxicas, en pollo 5 pimientas procedente de España (Ref. ES2026/747).",
+"en": "Alert for suspected highly toxic Abrus precatorius seeds in five-pepper chicken from Spain (Ref. ES2026/747)"
+},
+"es-aesan-2026_94": {
+"src": "Alerta por presencia de semillas de Abrus precatorius, altamente tóxicas, en pimienta rosa y mezcla de pimientas procedentes de Brasil (Ref. ES2026/747)",
+"en": "Alert for presence of highly toxic Abrus precatorius seeds in pink pepper and pepper mixes from Brazil (Ref. ES2026/747)"
+},
+"es-aesan-2026_94_amp": {
+"src": "Ampliación de información sobre la alerta por presencia de semillas de Abrus precatorius, altamente tóxicas, en pimienta rosa y mezcla de pimientas procedentes de Brasil (Ref. ES2026/747)",
+"en": "Updated information on the alert for presence of highly toxic Abrus precatorius seeds in pink pepper and pepper mixes from Brazil (Ref. ES2026/747)"
+},
+"fi-ruokavirasto-b9e993c20893": {
+"src": "Valkosipulikastikkeessa allergeenien merkintävirhe (puuttuu maito / maitoproteiini ja kananmuna)",
+"en": "Allergen labelling error in garlic sauce (milk / milk protein and egg missing)"
+},
+"hr-dirh-1dd6796c78f9": {
+"src": "Staphylococcus aureus u proizvodu Domaća slanina, Eurospin Hrvatska d.o.o.",
+"en": "Staphylococcus aureus in the product Homemade bacon, Eurospin Hrvatska d.o.o."
+},
+"hr-dirh-62656a5cd845": {
+"src": "Klorati u pimentu mljevenom - Bioovega d.o.o.",
+"en": "Chlorates in ground allspice - Bioovega d.o.o."
+},
+"hr-dirh-f430a48c1623": {
+"src": "Neoznačen alergen gluten u krvavici -Mesnica Prelec d.o.o.",
+"en": "Undeclared allergen gluten in blood sausage - Mesnica Prelec d.o.o."
+},
+"is-mast-3488": {
+"src": "Aðskotahlutur í gosblöndu",
+"en": "Foreign object in soft drink mix"
+},
+"is-mast-3489": {
+"src": "Gerjun í hrásalati",
+"en": "Fermentation in coleslaw"
+},
+"it-salute-0780a1c1-d2af-5280-8ce9-d52204124b33": {
+"src": "TE FITNE GREEN TEA 6X39.75G VERDE",
+"en": "FITNE GREEN TEA 6X39.75G"
+},
+"it-salute-0792542a-0113-5f10-b75a-75fb2de457c8": {
+"src": "Sarde alla veneziana 250g",
+"en": "Venetian-style sardines 250g"
+},
+"it-salute-09013a8b-45bc-58a4-b647-d18b5819f319": {
+"src": "Gelatina 218g*20 Gusto litchy",
+"en": "Jelly 218g*20 lychee flavour"
+},
+"it-salute-26b62eeb-a20f-5b26-8e9d-175d233f4e6c": {
+"src": "Gelatina di Konjac gusto mango 120g*24",
+"en": "Konjac jelly mango flavour 120g*24"
+},
+"it-salute-270abc97-8a08-54dd-961f-f2781e1d83f4": {
+"src": "Farina di Mais",
+"en": "Maize flour"
+},
+"it-salute-27432d5e-f49c-596c-a5ad-987e415ca38f": {
+"src": "Gelatina di Konjac gusto pesca 120g*24",
+"en": "Konjac jelly peach flavour 120g*24"
+},
+"it-salute-3cfced63-e950-5b00-b97e-0d8d3ebee523": {
+"src": "Sarde alla veneziana 250g",
+"en": "Venetian-style sardines 250g"
+},
+"it-salute-4b5fad3f-cd12-5bc2-ab45-2c5c21d5f1eb": {
+"src": "Intaegratori alimentari vari",
+"en": "Various food supplements"
+},
+"it-salute-50534b34-d028-5f32-abcc-fa9883c1f2d6": {
+"src": "Gelatina 218g*20 Gusto arancia",
+"en": "Jelly 218g*20 orange flavour"
+},
+"it-salute-5d89e5d5-84d2-524c-a4cc-964f7b1acdfe": {
+"src": "Gelatine di frutta al gusto di yogurt con zucchero 360g*16",
+"en": "Yogurt flavoured fruit jellies with sugar 360g*16"
+},
+"it-salute-6344dc62-d667-5772-b157-000e2eeb93aa": {
+"src": "Bulgur_e quinoa con verdure 220g",
+"en": "Bulgur and quinoa with vegetables 220g"
+},
+"it-salute-6a4a86f2-6ba3-51bd-82fa-a325ec8b0134": {
+"src": "Gelatina di Konjac gusto pesca 200g*24",
+"en": "Konjac jelly peach flavour 200g*24"
+},
+"it-salute-6b0a78f9-f0be-55ed-9db4-792925a4b1f5": {
+"src": "Gelatina uva rossa 120g*24",
+"en": "Red grape jelly 120g*24"
+},
+"it-salute-6e893988-81f4-5b34-a9b9-132ab622685c": {
+"src": "Sarde alla Veneziana 250g",
+"en": "Venetian-style sardines 250g"
+},
+"it-salute-7918614e-abaf-58ef-8251-d9fc44dc1f1d": {
+"src": "Gelatina di Konjac gusto fragola 120g*24",
+"en": "Konjac jelly strawberry flavour 120g*24"
+},
+"it-salute-793678e9-883f-53a9-843c-883da6953696": {
+"src": "BEVANDA - APERITIVO ANALCOLICO",
+"en": "DRINK - NON-ALCOHOLIC APERITIF"
+},
+"it-salute-94a0548a-1987-5e0f-a2b3-23f5239ab4df": {
+"src": "Gelatina 218g*20 Gusto pesca",
+"en": "Jelly 218g*20 peach flavour"
+},
+"it-salute-94dff8c1-ce02-53aa-854d-55596cb0b2be": {
+"src": "Gelatina di frutta mista con zucchero 200g*24",
+"en": "Mixed fruit jelly with sugar 200g*24"
+},
+"it-salute-976d2996-dbfd-532c-862e-953db1a8eefa": {
+"src": "Farina di Mais",
+"en": "Maize flour"
+},
+"it-salute-9a39a1dc-c9e4-5c84-8fc0-ad6fcb3021ec": {
+"src": "Sarde alla veneziana 250g",
+"en": "Venetian-style sardines 250g"
+},
+"it-salute-9a3ac902-a692-55a7-9b81-f48d68efa9be": {
+"src": "Gelatine alla frutta assortite gusti arancia mela e fragola 360g*16",
+"en": "Assorted fruit jellies, orange, apple and strawberry flavours 360g*16"
+},
+"it-salute-a9c25e6b-6aee-5d3b-9bd9-f20854b0d65c": {
+"src": "Gelatina 218g*20 Gusto Ananas",
+"en": "Jelly 218g*20 pineapple flavour"
+},
+"it-salute-ab9b0b57-168c-573e-b453-066cc99b0f1b": {
+"src": "Sarde alla veneziana 250g",
+"en": "Venetian-style sardines 250g"
+},
+"it-salute-adf427c4-ad2e-5201-8aac-fb5cc252470d": {
+"src": "Gelatina uva e mela con zucchero 200*24",
+"en": "Grape and apple jelly with sugar 200*24"
+},
+"it-salute-c255d0d6-beab-5993-9ec7-1f9881317c1c": {
+"src": "Sarde alla veneziana 2kg",
+"en": "Venetian-style sardines 2kg"
+},
+"it-salute-d1d9ce71-9b52-52f5-94ca-460124e5dfb9": {
+"src": "Sarde alla Veneziana 1kg",
+"en": "Venetian-style sardines 1kg"
+},
+"it-salute-f42efd0c-07b5-543e-a0a1-f9ad39267d71": {
+"src": "CAPPUN MAGRO 600 g",
+"en": "CAPPON MAGRO 600 g"
+},
+"mk-ahv-edb65d83e68c": {
+"src": "АХВ нема нотификација од RASSF за повлекување на краставички од хрватскиот пазар",
+"en": "AHV has no RASFF notification on the withdrawal of gherkins from the Croatian market"
+},
+"nl-nvwa-20261212-diverse-proteinerepen-allergenen": {
+"src": "diverse proteïnerepen (allergenen)",
+"en": "Various protein bars (allergens)"
+},
+"nl-nvwa-20261214-diverse-proteinerepen-allergenen": {
+"src": "diverse proteïnerepen (allergenen)",
+"en": "Various protein bars (allergens)"
+},
+"nl-nvwa-20261215-clean-nutrition-proteinereep-salty-peanut": {
+"src": "Clean Nutrition proteïnereep ⁠(Golden Bar⁠) Salty Peanut 50 gram (allergenen)",
+"en": "Clean Nutrition protein bar (Golden Bar) Salty Peanut 50 gram (allergens)"
+},
+"nl-nvwa-20261215-cosmic-dealer-koffee": {
+"src": "Cosmic Dealer instantdranken (allergenen)",
+"en": "Cosmic Dealer instant drinks (allergens)"
+},
+"nl-nvwa-20261215-lassie-haverrijst-275-gram-allergenen": {
+"src": "Lassie Haverrijst 275 gram (allergenen)",
+"en": "Lassie oat rice 275 gram (allergens)"
+},
+"no-mattilsynet-2e917662421a": {
+"src": "Tilbakekalling av Monster med innhold av stoffet L-karnitin-L-tartrat",
+"en": "Recall of Monster containing the substance L-carnitine L-tartrate"
+},
+"no-mattilsynet-305247dcae2c": {
+"src": "Orkla kaller tilbake Nidar smørbukk sjokoladeplate grunnet fare for hardplast",
+"en": "Orkla recalls Nidar smørbukk chocolate bar due to risk of hard plastic"
+},
+"no-mattilsynet-aafa0789edc4": {
+"src": "Thorbjørnrud Brilliant brie, 250 gr, tilbakekalles på grunn av E. coli",
+"en": "Thorbjørnrud Brilliant brie, 250 g, recalled due to E. coli"
+},
+"pl-gis-5776306ecfb8": {
+"src": "Aktualizacja ostrzeżenia publicznego z dnia 26.11.2026 dotyczącego żywności: wykrycie obecności bakterii Listeria monocytogenes w filetach śledziowych w oleju",
+"en": "Update to public food warning of 26.11.2026: detection of Listeria monocytogenes bacteria in herring fillets in oil"
+},
+"pl-gis-d7a842e20d9c": {
+"src": "stwierdzenie tetrahydrokannabinolu (THC) i kanabidiolu (CBD) w suplementach diety",
+"en": "Detection of tetrahydrocannabinol (THC) and cannabidiol (CBD) in dietary supplements"
+},
+"ro-ansvsa-46055": {
+"src": "Rechemare produs - Tortilla de cartofi cu chorizo 500g - Auchan",
+"en": "Product recall - Potato tortilla with chorizo 500g - Auchan"
+},
+"si-uvhvvr-025fb18642a9": {
+"src": "Pečena mesna slanina",
+"en": "Roasted streaky bacon"
+},
+"si-uvhvvr-370f86e42dff": {
+"src": "Proteinske energijske ploščice",
+"en": "Protein energy bars"
+},
+"si-uvhvvr-61f950a4a463": {
+"src": "KAKI VANILIJA",
+"en": "KAKI VANILLA"
+},
+"si-uvhvvr-8a2fc2a793aa": {
+"src": "Žitne čoko kroglice",
+"en": "Chocolate cereal balls"
 }
 }
 }
