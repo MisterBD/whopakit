@@ -795,7 +795,7 @@ function fillCounters(){
 }
 /* the demo video, below the doors */
 const homeVideo = () => `<section class="homevid"><div class="hv-tx"><div class="eyebrow"><i data-eb="door.video_eb"></i>${T('door.video_eb')}</div><h2>${T('door.video_h')}</h2></div>
-  <div class="hero-art hero-video"><video controls playsinline preload="metadata" poster="/static/media/same-plant-demo-poster.jpg?v=5" aria-label="${T('door.video_h')}"><source src="/static/media/same-plant-demo-web.mp4?v=7" type="video/mp4"></video></div></section>`;
+  <div class="hero-art hero-video"><video controls playsinline preload="none" poster="/static/media/same-plant-demo-poster.jpg?v=5" aria-label="${T('door.video_h')}"><source src="/static/media/same-plant-demo-web.mp4?v=7" type="video/mp4"></video></div></section>`;
 /* left door: the rings of the recall, a row per ring that holds products; the recall itself on top */
 async function doorPro(){
   const box = document.querySelector('#door-pro .door-b');
@@ -831,7 +831,7 @@ async function doorShop(){
   algList(d.sisters).forEach(s => algList(s.brands).forEach(x => { const k = brandKey(x), lx = String(x).toLowerCase();
     if(!k || own.has(k) || seen.has(k) || NOBRAND.test(String(x).trim()) || plw.some(w => lx.includes(w)) || /^groupe\s/i.test(x)) return; seen.add(k); brands.push(x); }));
   const shown = brands.slice(0, 6), more = Math.max(0, (Number(pl.families) || 0) - shown.length - own.size);
-  box.innerHTML = `<a class="door-pack" href="#/product/${DOOR_PACK}"><span class="dp-img">${pimg(p.image)}</span>
+  box.innerHTML = `<a class="door-pack" href="#/product/${DOOR_PACK}"><span class="dp-img">${pimg(p.image).replace(' loading="lazy"', ' fetchpriority="high"')}</span>
       <span class="dp-tx"><small>${T('door.shop_ex')}</small><b>${esc(cap(p.name))}</b><span class="chips">${algList(p.brands).slice(0, 1).map(x => chip(x)).join('')}</span></span></a>
     <div class="dp-plant">${picon('sm')}<span><small>${T('product.made_eyebrow')}</small>${plantName(pl.code, pl.name, pl.town, {href: '#/plant/' + encodeURIComponent(pl.code)})}</span></div>
     <div class="dp-sis"><small>${T('door.shop_packs')}</small><div class="chips">${shown.map(x => chip(x)).join('')}${more ? `<span class="chip dp-more">${T('door.more_fam', {n: more})}</span>` : ''}</div></div>

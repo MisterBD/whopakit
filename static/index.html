@@ -32,10 +32,7 @@
 <meta name="twitter:image" content="https://whopakit.org/static/assets/og-image.png">
 <meta name="twitter:image:alt" content="Whopakit, who packs it? A deer peeking out of a cardboard box. Scan a food product, see who really made it.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
-{"@type":"WebSite","@id":"https://whopakit.org/#website","url":"https://whopakit.org/","name":"Whopakit","alternateName":["Who packs it?","who packs it","whopakit.org"],"description":"Scan a food pack and see the plant that made it, the other brands it packs for, and their recalls.","inLanguage":["en","fr","de","es","it","pl","nl","pt"],"publisher":{"@id":"https://whopakit.org/#organization"}},
-{"@type":"Organization","@id":"https://whopakit.org/#organization","name":"Whopakit","alternateName":"Who packs it?","url":"https://whopakit.org/","description":"Whopakit reads the EU health mark (the oval code on packs of meat, fish, dairy and eggs) to link food products to the plants that made them and to official recall notices. Open data from Open Food Facts and food safety authorities, in one Relate graph.","logo":{"@type":"ImageObject","url":"https://whopakit.org/static/assets/app-icon-512.png","width":512,"height":512},"image":"https://whopakit.org/static/assets/og-image.png","sameAs":["https://github.com/MisterBD/whopakit"]}
-]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://whopakit.org/#website","url":"https://whopakit.org/","name":"Whopakit","alternateName":["Who packs it?","whopakit.org"],"description":"Scan a food pack and see the plant that made it, the other brands it packs for, and their recalls.","inLanguage":"en","publisher":{"@id":"https://integralite.co/#organization"}},{"@type":"WebApplication","@id":"https://whopakit.org/#app","name":"Whopakit","alternateName":"Who packs it?","url":"https://whopakit.org/","description":"Free web app that reads the EU health mark (the oval code on packs of meat, fish, dairy and eggs) to show the plant that made a food product, the other brands that plant packs for, and the official recalls linked to them.","applicationCategory":"ReferenceApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"inLanguage":["en","fr","de","es","it","nl","pl","pt"],"image":"https://whopakit.org/static/assets/og-image.png","logo":{"@type":"ImageObject","url":"https://whopakit.org/static/assets/app-icon-512.png","width":512,"height":512},"license":"https://opensource.org/licenses/MIT","creator":{"@id":"https://integralite.co/#organization"},"publisher":{"@id":"https://integralite.co/#organization"},"sameAs":["https://github.com/MisterBD/whopakit"]},{"@type":"Organization","@id":"https://integralite.co/#organization","name":"Intégralité Consulting","alternateName":"Intégralité","url":"https://integralite.co"},{"@type":"Dataset","@id":"https://whopakit.org/#dataset","name":"Whopakit graph: EU food plants, products and official recalls","description":"Open graph linking over 160,000 Open Food Facts products to about 19,000 EU approved food plants through the oval health mark, and to about 11,500 official recall notices from 24 European countries (8,200 from RappelConso in France, the rest from other food safety authorities).","url":"https://whopakit.org/how-it-works","isAccessibleForFree":true,"license":"https://opendatacommons.org/licenses/odbl/1-0/","creator":{"@id":"https://integralite.co/#organization"},"isBasedOn":["https://world.openfoodfacts.org/","https://rappel.conso.gouv.fr/","https://fichiers-publics.agriculture.gouv.fr/dgal/ListesOfficielles/"],"spatialCoverage":"Europe","dateModified":"2026-12-11","distribution":[{"@type":"DataDownload","encodingFormat":"application/octet-stream","contentUrl":"https://whopakit.org/static/data/whopakit.rl"}]}]}
 </script>
 <style>/* SEO lot (9/12): the footer used to sit in the first screen while the view loads, then jump away (CLS 0.93 on desktop). Reserve the screen for the view; flow-root keeps the first child's top margin inside main. Same look once loaded. */
 #view{min-height:100vh;display:flow-root}</style>
@@ -47,12 +44,11 @@
 <link rel="stylesheet" href="/static/sp.css?v=41">
 <link rel="stylesheet" href="/static/i18n/i18n.css?v=7">
 <link rel="stylesheet" href="/static/brand/brand.css?v=2">
-<link rel="stylesheet" href="/static/navmenu.css?v=3">
+<link rel="stylesheet" href="/static/navmenu.css?v=4">
 <link rel="stylesheet" href="/static/products.css?v=5">
 <link rel="stylesheet" href="/static/inspections.css?v=2">
 <script src="/static/brand/brand.js?v=3" defer></script>
 <script src="/static/brand/offimg.js?v=2" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
 </head>
 <body>
 <header class="bar">
@@ -118,14 +114,15 @@
       <h4 data-i18n="footer.read_h">Read this first</h4>
       <p data-i18n="footer.read_html"><b>Same plant does not mean affected.</b> Sister products share a plant, not necessarily the line, the recipe or the batch. A plant code can also be a repacking site.</p>
     </div>
+    <p class="made-by" data-i18n="footer.made_by_html">A project by <a href="https://integralite.co" rel="noopener">Intégralité</a>, AI integration for businesses, Paris.</p>
   </div>
-  <p class="made-by" data-i18n="footer.made_by_html">A project by <a href="https://integralite.co" rel="noopener">Intégralité</a>, AI integration for businesses, Paris. Same team: <a href="https://boulot.ai" rel="noopener">Au boulot</a>, the AI agent for small businesses and freelancers.</p>
 </footer>
-<script src="/static/i18n/i18n.js?v=32"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js" integrity="sha512-EY3U1MWdgKx0P1dqTE4inlKz2cpXtWpsR1YUyD855Hs6RL/A0cyvrKh60EpE8wDZ814cTe1KgRK+sG0Rn792vQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="/static/i18n/i18n.js?v=33"></script>
 <script src="/static/scan.js?v=3"></script>
 <script src="/static/assets/logos/logos.js"></script>
-<script src="/static/navmenu.js?v=3"></script>
+<script src="/static/navmenu.js?v=4"></script>
 <script src="/static/products.js?v=6"></script>
-<script src="/static/sp.js?v=54"></script>
+<script src="/static/sp.js?v=55"></script>
 </body>
 </html>

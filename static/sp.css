@@ -2128,5 +2128,5 @@ html.can-install .door-alt .sb-install{display:inline}
 .hero-verify a:focus-visible{outline:3px solid var(--sp-plant);outline-offset:3px}
 
 /* autopromo discrète (18/12/2026) : une ligne sous le pied de page */
-footer .made-by{margin:14px auto 0;max-width:1100px;padding:0 16px;font-size:12px;opacity:.75}
+footer .made-by{grid-column:1/-1;margin:6px 0 0;font-size:12.5px;color:var(--sp-text-2,#5F6B5F)}
 footer .made-by a{color:inherit}

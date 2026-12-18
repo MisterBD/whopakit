@@ -28,15 +28,16 @@
 <link rel="stylesheet" href="/static/theme.css?v=4">
 <link rel="stylesheet" href="/static/pages.css?v=3">
 <link rel="stylesheet" href="/static/brand/brand.css?v=2">
-<link rel="stylesheet" href="/static/navmenu.css?v=3">
+<link rel="stylesheet" href="/static/navmenu.css?v=4">
 <script src="/static/brand/brand.js?v=3" defer></script>
 <script src="/static/brand/offimg.js?v=2" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"TechArticle","@id":"https://whopakit.org/how-it-works#article","url":"https://whopakit.org/how-it-works","headline":"How Whopakit works: the oval mark, the data, the graph","inLanguage":"en","isPartOf":{"@id":"https://whopakit.org/#website"},"about":{"@id":"https://whopakit.org/#organization"},"publisher":{"@id":"https://whopakit.org/#organization"},"image":"https://whopakit.org/static/assets/og-image.png","datePublished":"2026-12-09","dateModified":"2026-12-09","breadcrumb":{"@id":"https://whopakit.org/how-it-works#breadcrumb"}},
+{"@type":"TechArticle","@id":"https://whopakit.org/how-it-works#article","url":"https://whopakit.org/how-it-works","headline":"How Whopakit works: the oval mark, the data, the graph","inLanguage":"en","isPartOf":{"@id":"https://whopakit.org/#website"},"about":{"@id":"https://whopakit.org/#app"},"publisher":{"@id":"https://integralite.co/#organization"},"image":"https://whopakit.org/static/assets/og-image.png","datePublished":"2026-12-09","dateModified":"2026-12-18","breadcrumb":{"@id":"https://whopakit.org/how-it-works#breadcrumb"}},
 {"@type":"BreadcrumbList","@id":"https://whopakit.org/how-it-works#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Whopakit","item":"https://whopakit.org/"},{"@type":"ListItem","position":2,"name":"How it works","item":"https://whopakit.org/how-it-works"}]},
-{"@type":"WebSite","@id":"https://whopakit.org/#website","url":"https://whopakit.org/","name":"Whopakit","alternateName":["Who packs it?","who packs it","whopakit.org"]},
-{"@type":"Organization","@id":"https://whopakit.org/#organization","name":"Whopakit","alternateName":["Who packs it?","Same Plant"],"url":"https://whopakit.org/","logo":{"@type":"ImageObject","url":"https://whopakit.org/static/assets/app-icon-512.png","width":512,"height":512},"sameAs":["https://github.com/MisterBD/whopakit"]}
+{"@type":"WebSite","@id":"https://whopakit.org/#website","url":"https://whopakit.org/","name":"Whopakit","alternateName":["Who packs it?","whopakit.org"],"publisher":{"@id":"https://integralite.co/#organization"}},
+{"@type":"WebApplication","@id":"https://whopakit.org/#app","name":"Whopakit","url":"https://whopakit.org/"},
+{"@type":"Organization","@id":"https://integralite.co/#organization","name":"Intégralité Consulting","alternateName":"Intégralité","url":"https://integralite.co"}
 ]}
 </script>
 </head>
@@ -154,7 +155,7 @@ claude mcp add whopakit-graph -- relate serve --database :memory: --load https:/
       <p>Who packs it? Scan a food pack, see the plant behind it.</p>
       <p><a href="/">Open the app</a> · <a href="/about">What is Whopakit?</a> · <a href="/how-it-works">How it works</a></p>
       <p><a href="/static/play/index.html">Run it in your browser</a> · <a href="https://github.com/MisterBD/whopakit" rel="noopener">GitHub</a></p>
-      <p class="made-by">A project by <a href="https://integralite.co" rel="noopener">Intégralité</a>, AI integration for businesses, Paris. Same team: <a href="https://boulot.ai" rel="noopener">Au boulot</a>, the AI agent for small businesses and freelancers.</p>
+      <p class="made-by">A project by <a href="https://integralite.co" rel="noopener">Intégralité</a>, AI integration for businesses, Paris.</p>
     </div>
     <div>
       <h2>Sources and licences</h2>
@@ -168,6 +169,6 @@ claude mcp add whopakit-graph -- relate serve --database :memory: --load https:/
     </div>
   </div>
 </footer>
-<script src="/static/navmenu.js?v=3"></script>
+<script src="/static/navmenu.js?v=4"></script>
 </body>
 </html>

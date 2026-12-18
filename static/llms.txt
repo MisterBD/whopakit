@@ -1,15 +1,17 @@
 # Whopakit
 
-> Whopakit (who packs it?) is a free web app at https://whopakit.org. It reads the oval EU health mark printed on food packs of animal origin to show the plant that made a product, the other brands and products that plant packs (its sister products), and the official recall notices linked to them. Around a recall it draws rings: same barcode, same plant, same ingredient, same corporate group, each a lead with a measured strength, never a verdict; and when a notice concerns only packs from one plant, it asks for the oval on the pack before saying "recalled". About 160,000 Open Food Facts products, 19,000 EU plants, 11,500+ official recall notices from 24 European countries (8,200+ French, RappelConso), 7,000 companies and 1,300 ingredients, in one Relate graph (Neo4j's embedded graph database). Eight languages: en, fr, de, es, it, pl, nl, pt.
+> Whopakit (who packs it?) is a free web app at https://whopakit.org. It reads the oval EU health mark printed on food packs of animal origin to show the plant that made a product, the other brands and products that plant packs (its sister products), and the official recall notices linked to them. Around a recall it draws rings: same barcode, same plant, same ingredient, same corporate group, each a lead with a measured strength, never a verdict; and when a notice concerns only packs from one plant, it asks for the oval on the pack before saying "recalled". Data as of December 2026: over 160,000 Open Food Facts products, about 19,000 EU approved plants, 11,500 official recall notices from 24 European countries (8,200 of them from RappelConso, France), 7,000 companies and 1,300 ingredients, in one graph of about 250,000 nodes and a million relationships, built with Relate (Neo4j's embedded graph database). Eight languages: en, fr, de, es, it, nl, pl, pt. Made by Intégralité (https://integralite.co), an AI integration firm in Paris.
 
-Important: same plant does not mean affected. Sister products share a plant, not necessarily the line, the recipe or the batch; the same goes for an ingredient or a group. A plant code can also be a repacking site. Whopakit is not an official recall service.
+Important: same plant does not mean affected. Sister products share a plant, not necessarily the line, the recipe or the batch; the same goes for an ingredient or a group. A plant code can also be a repacking site. Whopakit is not an official recall service; the official notice is the reference.
 
 ## Pages
 
 - [Whopakit app](https://whopakit.org/): scan or search a product, brand or plant code; recall check and its rings; who really makes it; brands; allergens
-- [What is Whopakit?](https://whopakit.org/about): the idea in plain words, data sources, questions
+- [What is Whopakit?](https://whopakit.org/about): the idea in plain words, data sources, questions, who makes it
 - [How it works](https://whopakit.org/how-it-works): the oval mark, from a barcode to sister products, the graph, MCP, limits
 - [Check the numbers](https://whopakit.org/static/verify.html): a five-minute tour with live checks
+- [Galaxy](https://whopakit.org/static/galaxy/index.html): plants that make products for both a big brand and a supermarket own label
+- [Map](https://whopakit.org/static/map/index.html): the food plants of Europe and the recalls linked to them
 - [Relate in your browser](https://whopakit.org/static/play/index.html): the graph engine in WebAssembly, no server
 
 ## API and MCP
@@ -22,9 +24,9 @@ Important: same plant does not mean affected. Sister products share a plant, not
 ## Code and data
 
 - Source code (MIT): https://github.com/MisterBD/whopakit
-- Data licences: Open Food Facts ODbL (product images CC BY-SA), RappelConso Licence Ouverte 2.0, plant names from the official DGAL lists of the French Ministry of Agriculture, companies from Wikidata (CC0) and the French company register (Licence Ouverte 2.0)
+- Graph licence: ODbL (derived from Open Food Facts). Data licences: Open Food Facts ODbL (product images CC BY-SA), RappelConso Licence Ouverte 2.0, plant names from the official DGAL lists of the French Ministry of Agriculture, companies from Wikidata (CC0) and the French company register (Licence Ouverte 2.0)
 
 ## Who makes it
 
-- Whopakit is a project by [Intégralité](https://integralite.co), an AI integration firm in Paris.
+- Whopakit is designed and maintained by [Intégralité](https://integralite.co), an AI integration firm in Paris (audits, training, custom agents).
 - Same team: [Au boulot](https://boulot.ai), an AI agent for small businesses and freelancers.

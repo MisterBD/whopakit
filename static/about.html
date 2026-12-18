@@ -28,15 +28,16 @@
 <link rel="stylesheet" href="/static/theme.css?v=4">
 <link rel="stylesheet" href="/static/pages.css?v=3">
 <link rel="stylesheet" href="/static/brand/brand.css?v=2">
-<link rel="stylesheet" href="/static/navmenu.css?v=3">
+<link rel="stylesheet" href="/static/navmenu.css?v=4">
 <script src="/static/brand/brand.js?v=3" defer></script>
 <script src="/static/brand/offimg.js?v=2" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"AboutPage","@id":"https://whopakit.org/about#page","url":"https://whopakit.org/about","name":"What is Whopakit?","inLanguage":"en","isPartOf":{"@id":"https://whopakit.org/#website"},"about":{"@id":"https://whopakit.org/#organization"},"primaryImageOfPage":"https://whopakit.org/static/assets/og-image.png","breadcrumb":{"@id":"https://whopakit.org/about#breadcrumb"}},
+{"@type":"AboutPage","@id":"https://whopakit.org/about#page","url":"https://whopakit.org/about","name":"What is Whopakit?","inLanguage":"en","isPartOf":{"@id":"https://whopakit.org/#website"},"about":{"@id":"https://whopakit.org/#app"},"primaryImageOfPage":"https://whopakit.org/static/assets/og-image.png","breadcrumb":{"@id":"https://whopakit.org/about#breadcrumb"}},
 {"@type":"BreadcrumbList","@id":"https://whopakit.org/about#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Whopakit","item":"https://whopakit.org/"},{"@type":"ListItem","position":2,"name":"What is Whopakit?","item":"https://whopakit.org/about"}]},
-{"@type":"WebSite","@id":"https://whopakit.org/#website","url":"https://whopakit.org/","name":"Whopakit","alternateName":["Who packs it?","who packs it","whopakit.org"]},
-{"@type":"Organization","@id":"https://whopakit.org/#organization","name":"Whopakit","alternateName":["Who packs it?","Same Plant"],"url":"https://whopakit.org/","logo":{"@type":"ImageObject","url":"https://whopakit.org/static/assets/app-icon-512.png","width":512,"height":512},"sameAs":["https://github.com/MisterBD/whopakit"]}
+{"@type":"WebSite","@id":"https://whopakit.org/#website","url":"https://whopakit.org/","name":"Whopakit","alternateName":["Who packs it?","whopakit.org"],"publisher":{"@id":"https://integralite.co/#organization"}},
+{"@type":"WebApplication","@id":"https://whopakit.org/#app","name":"Whopakit","url":"https://whopakit.org/"},
+{"@type":"Organization","@id":"https://integralite.co/#organization","name":"Intégralité Consulting","alternateName":"Intégralité","url":"https://integralite.co"}
 ]}
 </script>
 </head>
@@ -108,7 +109,7 @@
     <h2 id="data">Where the data comes from</h2>
     <ul class="clean">
       <li><a href="https://world.openfoodfacts.org" rel="noopener">Open Food Facts</a>: over 160,000 products with the packaging codes their contributors recorded (database ODbL, product images CC BY-SA).</li>
-      <li><a href="https://rappel.conso.gouv.fr" rel="noopener">RappelConso</a>: the official French recall notices, over 5,500 of them (Licence Ouverte 2.0), plus official notices from other European food safety authorities, each linked to its own page.</li>
+      <li><a href="https://rappel.conso.gouv.fr" rel="noopener">RappelConso</a>: the official French recall notices, over 8,200 of them (Licence Ouverte 2.0), plus official notices from other European food safety authorities, each linked to its own page.</li>
       <li><a href="https://fichiers-publics.agriculture.gouv.fr/dgal/ListesOfficielles/" rel="noopener">French Ministry of Agriculture (DGAL) official lists</a>: the names and towns of approved plants.</li>
     </ul>
     <p>Everything sits in one graph of about 19,000 plants, 20,000 brand families and 128 countries, built with <b>Relate</b>, an embedded graph database by Neo4j. Every screen shows the Cypher queries that produced it.</p>
@@ -121,6 +122,11 @@
     <details class="q"><summary>Why do some products have no plant?</summary><p>The plant only appears when the oval mark was recorded for that product in Open Food Facts. Many products, and all products without an animal ingredient, carry no such mark. You can add it yourself on Open Food Facts.</p></details>
     <details class="q"><summary>Is it open source?</summary><p>Yes. The code is on <a href="https://github.com/MisterBD/whopakit" rel="noopener">GitHub</a> under the MIT licence; the data keeps the licences of its sources.</p></details>
   </section>
+
+  <section class="sec" aria-labelledby="who">
+    <h2 id="who">Who makes Whopakit?</h2>
+    <p>Whopakit is designed and maintained by <a href="https://integralite.co" rel="noopener">Intégralité</a>, a Paris firm that helps businesses put AI to work: audits, training and custom agents. The same team makes <a href="https://boulot.ai" rel="noopener">Au boulot</a>, an AI agent for small businesses and freelancers. The data stays public and the code is open.</p>
+  </section>
 </main>
 
 <footer class="pfoot">
@@ -130,7 +136,7 @@
       <p>Who packs it? Scan a food pack, see the plant behind it.</p>
       <p><a href="/">Open the app</a> · <a href="/about">What is Whopakit?</a> · <a href="/how-it-works">How it works</a></p>
       <p><a href="/static/play/index.html">Run it in your browser</a> · <a href="https://github.com/MisterBD/whopakit" rel="noopener">GitHub</a></p>
-      <p class="made-by">A project by <a href="https://integralite.co" rel="noopener">Intégralité</a>, AI integration for businesses, Paris. Same team: <a href="https://boulot.ai" rel="noopener">Au boulot</a>, the AI agent for small businesses and freelancers.</p>
+      <p class="made-by">A project by <a href="https://integralite.co" rel="noopener">Intégralité</a>, AI integration for businesses, Paris.</p>
     </div>
     <div>
       <h2>Sources and licences</h2>
@@ -144,6 +150,6 @@
     </div>
   </div>
 </footer>
-<script src="/static/navmenu.js?v=3"></script>
+<script src="/static/navmenu.js?v=4"></script>
 </body>
 </html>

@@ -59,4 +59,7 @@
   .bar .tmenu-btn[aria-expanded="true"]{border-color:var(--sp-plant,#8FB08F);background:var(--sp-surface,#EEF2EA)}
   .bar .tmenu-list{top:calc(100% + 10px);width:calc(100vw - 32px);max-width:420px;max-height:calc(100vh - 96px);overflow-y:auto;padding:8px;border-radius:16px}
   .bar .tabs[data-navfit] .tmenu-list a{font-size:16px;padding:13px 14px;gap:10px}
+  /* seo-1812: on phones every link folds into the sandwich anyway; hide them before navmenu.js runs,
+     so the header keeps its height and the page does not jump (layout shift) */
+  .bar .tabs[data-navfit]:not(.nav-folded) > a{display:none}
 }
