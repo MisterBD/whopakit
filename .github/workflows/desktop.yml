@@ -10,7 +10,7 @@ on:
         description: "Release (tag) to attach the builds to"
         default: "desktop-v1.1.0"
   push:
-    tags: ["desktop-v*"]   # only desktop tags: the store releases (v*-hackathon) carry the graph, not the apps
+    tags: ["desktop-v*"]   # only desktop tags: the store releases (v1.x.y) carry the graph, not the apps
 
 permissions:
   contents: write

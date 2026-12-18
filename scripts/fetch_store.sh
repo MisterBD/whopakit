@@ -3,8 +3,8 @@
 # it, unpack it.
 #
 # Usage: ./scripts/fetch_store.sh [out.rl]        default: store/sameplant.rl (where app.py looks for it)
-# Release v1.2.0-hackathon holds store v10 (group and ingredient layers, rings). While that release is not published,
-# the script falls back to v1.1.0-hackathon (store v9, 117 MB, no rings) and says so. WHOPAKIT_RELEASE=<tag> asks for
+# Release v1.2.0 holds store v10 (group and ingredient layers, rings). While that release is not published,
+# the script falls back to v1.1.0 (store v9, 117 MB, no rings) and says so. WHOPAKIT_RELEASE=<tag> asks for
 # one of the two tags only, without fallback.
 # Its French part can be rebuilt from the committed extracts instead: python build.py (about 2 minutes); the
 # notices of the other European authorities and the two layers come with the release only (docs/EUROPE.md).
@@ -15,8 +15,8 @@ cd "$(dirname "$0")/.."
 REPO="${WHOPAKIT_REPO:-MisterBD/whopakit}"
 ASSET="whopakit.rl.gz"
 OUT="${1:-store/sameplant.rl}"
-V10_TAG="v1.2.0-hackathon"   # store v10
-V9_TAG="v1.1.0-hackathon"    # store v9, the fallback
+V10_TAG="v1.2.0"   # store v10
+V9_TAG="v1.1.0"    # store v9, the fallback
 release() {  # release v10|v9: the tag, the sha256 of the gzipped asset and of the unpacked store
   case "$1" in
     v10) TAG="$V10_TAG"

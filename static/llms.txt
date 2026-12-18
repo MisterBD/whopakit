@@ -9,7 +9,7 @@ Important: same plant does not mean affected. Sister products share a plant, not
 - [Whopakit app](https://whopakit.org/): scan or search a product, brand or plant code; recall check and its rings; who really makes it; brands; allergens
 - [What is Whopakit?](https://whopakit.org/about): the idea in plain words, data sources, questions
 - [How it works](https://whopakit.org/how-it-works): the oval mark, from a barcode to sister products, the graph, MCP, limits
-- [For judges](https://whopakit.org/static/judges.html): a five-minute tour with live checks
+- [Check the numbers](https://whopakit.org/static/verify.html): a five-minute tour with live checks
 - [Relate in your browser](https://whopakit.org/static/play/index.html): the graph engine in WebAssembly, no server
 
 ## API and MCP
@@ -23,3 +23,8 @@ Important: same plant does not mean affected. Sister products share a plant, not
 
 - Source code (MIT): https://github.com/MisterBD/whopakit
 - Data licences: Open Food Facts ODbL (product images CC BY-SA), RappelConso Licence Ouverte 2.0, plant names from the official DGAL lists of the French Ministry of Agriculture, companies from Wikidata (CC0) and the French company register (Licence Ouverte 2.0)
+
+## Who makes it
+
+- Whopakit is a project by [Intégralité](https://integralite.co), an AI integration firm in Paris.
+- Same team: [Au boulot](https://boulot.ai), an AI agent for small businesses and freelancers.

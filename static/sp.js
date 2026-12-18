@@ -406,7 +406,7 @@ function btSection(j, page){
     </section>${page ? '' : `<div class="more"><a class="btn sm" href="#/allergens">${T('bt.open_page')} →</a></div>`}${terminal(j.queries)}`;
 }
 
-/* home: connect your own AI to the graph: the food tools over MCP (public, read-only, on the contest VM) and Relate's
+/* home: connect your own AI to the graph: the food tools over MCP (public, read-only, on our API server) and Relate's
    own MCP server run locally on a file loaded from its URL (not served by the VM). Empty URL = no section. */
 const MCP_URL = (window.SAME_PLANT_MCP_URL !== undefined) ? window.SAME_PLANT_MCP_URL : 'https://mcp.whopakit.org/tools/mcp';
 function mcpSection(){
@@ -756,9 +756,9 @@ function prodGrid(list, mode, showPlant, first, total){
 /* ---------- hero + Recall check list ---------- */
 /* the hero title is sized for the English line: longer translations step down a little */
 const heroFit = () => { const n = t('hero.title_html').replace(/<[^>]*>|&shy;/g, '').length; return n > 41 ? 'long xlong' : n > 38 ? 'long' : ''; };
-/* jury-1112: the first screen is two doors onto the same graph, both answering at once (no profile to pick, a judge
+/* the first screen is two doors onto the same graph, both answering at once (no profile to pick, a visitor
    sees a computed result without a click). Left, for quality teams: the rings of one real recall, live (4157, the one
-   the Devpost text and gallery use). Right, in the shop: one real pack from the plant of that same recall, what a scan
+   the project texts use). Right, in the shop: one real pack from the plant of that same recall, what a scan
    gives (the plant, the other brands it packs for). The video moves below the doors. */
 const DOOR_RECALL = '4157', DOOR_PACK = '3560070502394';
 function hero(){
@@ -767,7 +767,7 @@ function hero(){
       <div><div class="eyebrow"><i data-eb="hero.eyebrow"></i>${T('hero.eyebrow')}</div>
         <h1 class="${heroFit()}">${T('hero.title_html')}</h1></div>
       <div class="h2-lead"><p class="lead">${T('hero.lead_html')}</p>
-        <p class="hero-judges"><a href="/static/judges.html">${T('hero.judges')} →</a></p></div>
+        <p class="hero-verify"><a href="/static/verify.html">${T('hero.verify')} →</a></p></div>
     </div>
     <div class="doors">
       <article class="door door-pro" id="door-pro" aria-busy="true">
@@ -1337,8 +1337,8 @@ const rgRound = n => n < 1000 ? fmt(n) : TR('rg.about', {n: Math.round(n / (n < 
    number; a short line says why ring 1 counts more (the packer code of the same site). "Recalled later" is split at
    90 days, the window of the backtest: only a sister recalled within 90 days earns "on the check list on day one" */
 const daysTxt = (a, b) => a === b ? cnt(b, 'days') : TR('rg.range', {a, b: I.raw(cnt(b, 'days'))});
-/* jury-1112: ring 1 counts more than the list when it also follows the packer code of the same site (recall 4157:
-   247 = 201 under the oval mark + 46 under EMB 72331A). Every judge read "201" next to "247" as an inconsistency, so
+/* ring 1 counts more than the list when it also follows the packer code of the same site (recall 4157:
+   247 = 201 under the oval mark + 46 under EMB 72331A). Readers took "201" next to "247" for an inconsistency, so
    when the gap is the same site the big figure, the plant line and the list header take ring 1's figure, and the
    201 is named for what it is: the products under the oval mark. site false = plants reached through a recalled product */
 function siteGap(rings, S){
@@ -1386,7 +1386,7 @@ function ringsLede(rings, sis){
   </div>`;
 }
 /* the recall answer arrived (or changed with a filter) after the rings: redraw the lede with the list's figures */
-/* jury-1112: the plant line of the header and the list header follow the big figure when ring 1 is the same site */
+/* the plant line of the header and the list header follow the big figure when ring 1 is the same site */
 function siteGapSync(id){
   const L = ringsLast[id], S = recallSis[id], G = L && S ? siteGap(L.rings, S) : null, on = !!(G && G.site);
   const h = document.querySelector('[data-sisn]'), l = document.querySelector('[data-sisl]');

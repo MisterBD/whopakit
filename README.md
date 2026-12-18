@@ -20,15 +20,15 @@ One [Relate](https://relatedb.ai) graph of about 250,000 nodes, all open data: O
 
 **A recall is one point. Whopakit draws rings around it: same plant (2 hops; a new recall there about 4 times as often as at similar plants), same ingredient (up to 6 hops; about 1.7 times), and the plant's group as context (6 hops; measured, no signal). Each ring says where to look first, never which lot is affected.**
 
-## For judges
+## Check it yourself
 
-| Criterion (weight) | Where it shows | Check it |
+| What | Where it shows | Check it |
 |---|---|---|
-| Relate and connected context (30) | [one file, six surfaces](#how-relate-is-used); [the rings](#the-rings) are variable-length paths; a rolled-back transaction, WebAssembly, MCP | `relate --load`, [no clone](#try-it) |
-| Functionality and completeness (25) | [a recall and its rings](https://whopakit.org/#/recall/4157), [the oval check](https://whopakit.org/?lang=en#/product/3250392551063), [the whole graph in your browser](https://whopakit.org/static/play/index.html) | `python -m pytest` (136 tests) |
-| Usefulness (20) | what to check first, each ring with [its measured strength](#what-was-checked); "check the oval" before "recalled" | `python scripts/rings_backtest.py store/sameplant.rl` |
-| Documentation and reproducibility (15) | every number next to its command; a benchmark sealed before any answer; [a 5-minute path](docs/JUDGES.md) | `python scripts/verify.py` |
-| Creativity (10) | the join key is printed on the pack; a "what if" recall written, read, then rolled back | `GET /api/whatif/plant/FR-72-331-001` |
+| How the graph is used | [one file, six surfaces](#how-relate-is-used); [the rings](#the-rings) are variable-length paths; a rolled-back transaction, WebAssembly, MCP | `relate --load`, [no clone](#try-it) |
+| What works today | [a recall and its rings](https://whopakit.org/#/recall/4157), [the oval check](https://whopakit.org/?lang=en#/product/3250392551063), [the whole graph in your browser](https://whopakit.org/static/play/index.html) | `python -m pytest` (136 tests) |
+| Why it is useful | what to check first, each ring with [its measured strength](#what-was-checked); "check the oval" before "recalled" | `python scripts/rings_backtest.py store/sameplant.rl` |
+| Reproducibility | every number next to its command; a benchmark sealed before any answer; [a 5-minute path](docs/VERIFY.md) | `python scripts/verify.py` |
+| The idea | the join key is printed on the pack; a "what if" recall written, read, then rolled back | `GET /api/whatif/plant/FR-72-331-001` |
 
 **With no server of ours:** from a clone, `pip install -r requirements.txt && python scripts/verify.py` runs on the committed 0.5 MB example ([full app](#run-it-yourself)); with no clone, Relate's own MCP server on that same cut: `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio`, or on the whole graph with `--load https://whopakit.org/static/data/whopakit.rl` (128 MB, loaded in about 10 s) ([docs/MCP.md](docs/MCP.md)).
 
@@ -45,7 +45,7 @@ On 29 January 2025, a Morbier was recalled in France. The notice printed the pac
 
 ## How Relate is used
 
-**Mode: single file.** One Relate store file, `store/sameplant.rl`, opened in-process (not committed, 128 MB: `./scripts/fetch_store.sh` downloads it from release v1.2.0-hackathon and checks its sha256; a 0.5 MB cut, `examples/morbier.rl`, is committed); the same graph runs in the browser from an image the engine writes (details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+**Mode: single file.** One Relate store file, `store/sameplant.rl`, opened in-process (not committed, 128 MB: `./scripts/fetch_store.sh` downloads it from release v1.2.0 and checks its sha256; a 0.5 MB cut, `examples/morbier.rl`, is committed); the same graph runs in the browser from an image the engine writes (details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 European countries, 7,000 companies and 1,300 ingredients, in one [Relate](https://relatedb.ai) file (Neo4j's embedded graph database), `store/sameplant.rl`, opened in-process: no database server. Every API answer returns its Cypher. More: [docs/RELATE.md](docs/RELATE.md).
 
@@ -64,7 +64,7 @@ About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 Euro
 
 ## What was checked
 
-Each line: a measure and the command that reruns it (outputs in [docs/JUDGES.md](docs/JUDGES.md)).
+Each line: a measure and the command that reruns it (outputs in [docs/VERIFY.md](docs/VERIFY.md)).
 
 - **Graph versus web search, key sealed first: 38 of 39 against 26 of 39.** 39 food questions on this store, answers committed and hashed before any agent saw a question (commit `e9c08a0`, [SEAL.md](bench/v10/SEAL.md)); Claude with our graph API got 38 in each of three passes, Claude with web search alone 26 in its full pass; with a list or a count, 18 of 19 against 8 of 19. An earlier, unsealed run with GPT-6.2 Sol (the figure quoted in the video) gave 24 of 25 against 13 of 25 ([bench/RESULTS.md](bench/RESULTS.md)). Every reply and its grade: [bench/v10/RESULTS.md](bench/v10/RESULTS.md)
 - **Ring 1, same plant: about 4 times.** After a first recall at a plant, a new episode (not the same hazard within 7 days, lot or product) followed within 90 days in 14% of cases (175 of 1,222), against 3.5% of similar plants: x4.08 (95% interval 3.47 to 4.72); x8.3 counting every notice. With barcode links kept only for products already in Open Food Facts before the notice: still x4.08 (3.45 to 4.71; key `as_of_off` of [the output](docs/rings/rings-backtest.json)).
@@ -196,7 +196,11 @@ Built with AI coding agents under human direction: a person set the goals, made 
 
 ## History
 
-**Timeline.** 8 December 2026, inside the contest period: started as Same Plant at the AI Tinkerers x Neo4j hackathon in Paris (2nd place): a recall, its plant, the plant's other products. Built after that, for this contest: barcode scan, official plant names, additives and scores, the assortment check, two MCP servers, the whole graph in the browser, the benchmark, the daily check, the recount and the tests; recalls from 24 countries, brand pages, the backtests, the desktop app; the ingredient and group rings, the oval check, the "what if" rollback.
+**Timeline.** Started on 8 December 2026 as Same Plant: a recall, its plant, the plant's other products. Built after that: barcode scan, official plant names, additives and scores, the assortment check, two MCP servers, the whole graph in the browser, the benchmark, the daily check, the recount and the tests; recalls from 24 countries, brand pages, the backtests, the desktop app; the ingredient and group rings, the oval check, the "what if" rollback.
+
+## Who makes it
+
+Whopakit is a project by [Intégralité](https://integralite.co), an AI integration firm in Paris. Same team: [Au boulot](https://boulot.ai), an AI agent for small businesses and freelancers.
 
 ## License
 

@@ -2014,16 +2014,16 @@ i.rkd{border-radius:1px}
 .alg-leg i.dc,.alg-leg i.dt{width:14px;height:10px;border-radius:2px;background:#fff;border:1.5px solid var(--sp-check-ink);box-sizing:border-box}
 .alg-leg i.dt{border:1.5px dashed var(--sp-check)}
 /* 11/12 fix2 (second review, AVIS2): the last coloured left rules go (recall card of the product page, brand recall
-   record, official quotes under an oval recall) and the brand caveat loses its dashed frame. Also: the judges' link
+   record, official quotes under an oval recall) and the brand caveat loses its dashed frame. Also: the verification link
    under the home buttons, and the line saying that an oval barcode comes from several plants. */
 .verdict::before{display:none}
 .verdict{padding-left:24px}
 .card.rcd,.card.rcd.g-more,.card.rcd.g-fewer{border-left:1px solid var(--sp-line)}
 .rec-cav{background:none;border:0;border-radius:0;padding:0}
 .ovs-q,.ovs-q.imp{border-left:0;border-radius:12px}
-.hero-judges{margin:16px 0 0;font:700 15px/1.4 var(--sans)}
-.hero-judges a{color:var(--sp-plant-ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
-.hero-judges a:hover{color:var(--sp-text)}
+.hero-verify{margin:16px 0 0;font:700 15px/1.4 var(--sans)}
+.hero-verify a{color:var(--sp-plant-ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.hero-verify a:hover{color:var(--sp-text)}
 .ovs-multi{display:flex;align-items:center;gap:8px;margin:12px 0 0;font:700 14.5px/1.45 var(--sans);color:var(--sp-text)}
 .ovs-multi .picon{flex:none}
 @media (max-width:640px){
@@ -2031,12 +2031,12 @@ i.rkd{border-radius:1px}
   .ovs-multi{font-size:13.5px;align-items:flex-start}
 }
 
-/* ---------- jury-1112: the first screen, two doors onto the same graph ---------- */
+/* ---------- the first screen, two doors onto the same graph ---------- */
 .hero.hero2{padding:34px 0 20px}
 .h2-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 56px;align-items:end}
 .hero2 h1{margin:16px 0 0;font-size:clamp(40px,4.7vw,70px)}
 .h2-lead .lead{margin:0 0 8px;font-size:16.5px;line-height:1.6;max-width:600px}
-.h2-lead .hero-judges{margin:0}
+.h2-lead .hero-verify{margin:0}
 .doors{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:22px;margin-top:30px;align-items:stretch}
 .door{position:relative;display:flex;flex-direction:column;gap:16px;min-width:0;padding:24px 26px 22px;border-radius:24px;background:#fff;border:1.5px solid var(--sp-border);box-shadow:var(--sp-shadow)}
 .door-pro{border-top:5px solid var(--sp-recall)}
@@ -2122,7 +2122,11 @@ html.can-install .door-alt .sb-install{display:inline}
 /* review 11/12: under "Made at", when the recall names another plant of the same barcode */
 .pv-made .pv-ovnote{margin:8px 0 2px;font-size:13.5px;line-height:1.5;color:var(--sp-recall-ink)}
 .pv-made .pv-ovnote .oval{vertical-align:middle}
-/* review 11/12 (GPT-6.3 Astra): the judges' tour is the fastest proof, make it a clear button */
-.hero-judges a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;background:var(--sp-plant-ink);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 10px 24px -14px rgba(47,58,47,.55)}
-.hero-judges a:hover{filter:brightness(1.08);text-decoration:none;color:#fff}
-.hero-judges a:focus-visible{outline:3px solid var(--sp-plant);outline-offset:3px}
+/* review 11/12 (GPT-6.3 Astra): the 5-minute tour is the fastest proof, make it a clear button */
+.hero-verify a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;background:var(--sp-plant-ink);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 10px 24px -14px rgba(47,58,47,.55)}
+.hero-verify a:hover{filter:brightness(1.08);text-decoration:none;color:#fff}
+.hero-verify a:focus-visible{outline:3px solid var(--sp-plant);outline-offset:3px}
+
+/* autopromo discrète (18/12/2026) : une ligne sous le pied de page */
+footer .made-by{margin:14px auto 0;max-width:1100px;padding:0 16px;font-size:12px;opacity:.75}
+footer .made-by a{color:inherit}

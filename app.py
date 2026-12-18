@@ -935,7 +935,7 @@ def off_lookup(code):
     res = None
     try:
         url = f"https://world.openfoodfacts.org/api/v2/product/{code}.json?fields=code,product_name,brands,image_small_url,nutriscore_grade,nova_group,environmental_score_grade,allergens_tags,traces_tags,emb_codes_tags,countries_tags"
-        req = urllib.request.Request(url, headers={"User-Agent": "SamePlant/1.0 (open data hackathon project)"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Whopakit/1.0 (open data project; https://whopakit.org)"})
         with urllib.request.urlopen(req, timeout=4) as r:
             j = json.load(r)
         p = j.get("product") if j.get("status") == 1 else None

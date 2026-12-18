@@ -4,7 +4,7 @@ Exact counts, the checks behind every number of the README, the benchmark and th
 
 ## The data, in numbers
 
-Exact counts change with each rebuild. These are for the store built on 9 December 2026 from the Open Food Facts export and the RappelConso notices of 8 December 2026, the notices of other European authorities collected on 9 December 2026, and the group and ingredient layers (sha256 `14b23fed...d009`, 127.6 MB), as served by the live API (`GET /api/stats`). Without the two layers, the same build gives the previous store node for node ([release v1.1.0-hackathon](https://github.com/MisterBD/whopakit/releases/tag/v1.1.0-hackathon), sha256 `e968902c...e595`).
+Exact counts change with each rebuild. These are for the store built on 9 December 2026 from the Open Food Facts export and the RappelConso notices of 8 December 2026, the notices of other European authorities collected on 9 December 2026, and the group and ingredient layers (sha256 `14b23fed...d009`, 127.6 MB), as served by the live API (`GET /api/stats`). Without the two layers, the same build gives the previous store node for node ([release v1.1.0](https://github.com/MisterBD/whopakit/releases/tag/v1.1.0), sha256 `e968902c...e595`).
 
 | | Count |
 |---|---|

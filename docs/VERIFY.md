@@ -1,4 +1,4 @@
-# Verify our numbers: a 5-minute path for judges
+# Verify our numbers: a 5-minute path
 
 Every command below was run on 9 December 2026, on the store described in the README (built on 9 December 2026: recall notices from 24 European countries, plus the group and ingredient layers; 249,059 nodes, 1,011,124 relationships); the expected output is printed under it (exact counts change with each rebuild). Nothing needs an account or a key. Steps 1 to 3 need only a browser and `curl` with `python3`; step 4 needs `git` and Python 3.10 or later.
 
@@ -118,7 +118,7 @@ True ['17495', '17473'] FR-25-155-001 141
 Relate's own MCP server (`get_schema`, `read_cypher`) is not on that host, by choice: free Cypher on a shared server lets one query take all its memory. It runs on your machine instead, over stdio, on the 0.5 MB Morbier cut loaded from its URL (no clone; [Relate CLI](https://relatedb.ai) needed). One read, then a write that is refused:
 
 ```bash
-printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"judge","version":"0"}}}' \
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"0"}}}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_cypher","arguments":{"statement":"MATCH (r:Recall {id: \"17265\"})-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(p:Product) WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(p) } RETURN pl.code AS plant, count(DISTINCT p) AS sisters LIMIT 5"}}}' \
   '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_cypher","arguments":{"statement":"CREATE (n:Test) RETURN n"}}}' \
 | relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio 2>/dev/null \

@@ -1,6 +1,6 @@
 # Whopakit
 
-> Whopakit (who packs it?) links ~160,000 food products (Open Food Facts) to the ~19,000 EU plants that packed them, read from the oval health mark printed on packs, and links 11,500+ official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. Around each recall it draws rings: same barcode, same plant, same ingredient, same corporate group; each ring is a lead with a measured strength, never a verdict. One Relate file (Neo4j's embedded graph database), served by a FastAPI app, the Relate CLI, two MCP servers, Relate's WebAssembly build in the browser and a desktop app. Entry for the Relate by Neo4j hackathon, December 2026.
+> Whopakit (who packs it?) links ~160,000 food products (Open Food Facts) to the ~19,000 EU plants that packed them, read from the oval health mark printed on packs, and links 11,500+ official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. Around each recall it draws rings: same barcode, same plant, same ingredient, same corporate group; each ring is a lead with a measured strength, never a verdict. One Relate file (Neo4j's embedded graph database), served by a FastAPI app, the Relate CLI, two MCP servers, Relate's WebAssembly build in the browser and a desktop app.
 
 Facts:
 - Mode: a single Relate file, store/sameplant.rl (128 MB, GitHub release asset with sha256; its French part rebuilt exactly by python build.py). A 496 KB cut, examples/morbier.rl, is committed and used by the tests.
@@ -21,7 +21,7 @@ Facts:
 ## Docs
 
 - [README](README.md): the story, try it, what was checked, how Relate is used, the rings, the oval check, architecture, setup, data and licences, limits; the judging criteria table is at the end
-- [Judges path](docs/JUDGES.md): commands with expected outputs
+- [Verification path](docs/VERIFY.md): commands with expected outputs
 - [Relate, feature by feature](docs/RELATE.md)
 - [Backtests](docs/BACKTESTS.md) and [numbers](docs/NUMBERS.md)
 - [AGENTS.md](AGENTS.md): facts and code map for AI assistants
@@ -38,3 +38,8 @@ Facts:
 - [brands.py](brands.py): brand pages and recall record; [cascade_backtest.py](cascade_backtest.py): cascade backtest and multi-hop queries
 - [scripts/rings_backtest.py](scripts/rings_backtest.py), [scripts/verify_rings.py](scripts/verify_rings.py): ring backtests and their separate recount
 - [scripts/verify.py](scripts/verify.py), [scripts/crosscheck.py](scripts/crosscheck.py), [tests/](tests): checks
+
+## Who makes it
+
+- Whopakit is a project by [Intégralité](https://integralite.co), an AI integration firm in Paris.
+- Same team: [Au boulot](https://boulot.ai), an AI agent for small businesses and freelancers.

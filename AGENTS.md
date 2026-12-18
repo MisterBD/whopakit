@@ -6,7 +6,7 @@ Facts about this repository for AI assistants and coding agents. Humans: start w
 
 Whopakit links food products to the EU plants that packed them, read from the oval health mark printed on packs (for example `FR 25.155.001 CE`, stored as plant `FR-25-155-001`), and links official recall notices from 24 European countries (French RappelConso and 23 other national food safety authorities) to those plants and products. Around each recall it draws rings: same barcode, same plant, same ingredient, same corporate group. Each ring is a lead with a measured strength, never a verdict. The graph is one [Relate](https://relatedb.ai) file (Relate is Neo4j's embedded graph database, Cypher, version 1.5.0). A FastAPI app (`app.py`) serves a web app and a JSON API over it; two MCP servers expose it to AI clients.
 
-Entry for the Relate by Neo4j hackathon (December 2026). Live app: https://whopakit.org. Public API and MCP host: https://mcp.whopakit.org.
+Live app: https://whopakit.org. A project by Intégralité (https://integralite.co). Public API and MCP host: https://mcp.whopakit.org.
 
 ## Data model
 
@@ -61,7 +61,7 @@ Full store: `./scripts/fetch_store.sh` (GitHub release asset, sha256 checked) or
 | With the graph tools (MCP), GPT-6.2 answers 24 of 25 food questions right; with web search only, 13 of 25 | [bench/RESULTS.md](bench/RESULTS.md), `bench/run.py` |
 | New official notices vs the graph, daily | `scripts/daily_check.py`, `.github/workflows/daily-check.yml` |
 | Sources, licences, extract dates | [DATA.md](DATA.md), [docs/EUROPE.md](docs/EUROPE.md) |
-| Step-by-step checks with expected outputs | [docs/JUDGES.md](docs/JUDGES.md) |
+| Step-by-step checks with expected outputs | [docs/VERIFY.md](docs/VERIFY.md) |
 
 ## Code map
 

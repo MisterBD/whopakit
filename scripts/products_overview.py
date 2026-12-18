@@ -491,7 +491,7 @@ for pl in sorted(own_and_big, key=lambda x: (-len(plant_fams[x]), x)):
     if len(pairs) >= 8:
         break
 
-# the demo product of the site: the Lidl Morbier of the judges' page (3760074963249, recalled twice, made at
+# the demo product of the site: the Lidl Morbier of the verification page (3760074963249, recalled twice, made at
 # FR 25.155.001, the plant of the featured recall 17265), the "try an example" of the scan box. Not the barcode of
 # recall 17265 itself: that one comes from two plants and its notice concerns only one of them.
 demo = [show(c) for c in ["3760074963249"] if c in prods][:1]

@@ -108,3 +108,7 @@ details.q p{color:var(--sp-text-2)}
 /* Wide screens (review 11/12) */
 @media (min-width:1700px){ .wrap{max-width:1240px} }
 @media (min-width:2100px){ .wrap{max-width:1400px} }
+
+/* autopromo discrète (18/12/2026) */
+.pfoot .made-by{font-size:12px;opacity:.75;margin-top:10px}
+.pfoot .made-by a{color:inherit}
