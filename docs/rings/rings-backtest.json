@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-19T01:52:25+00:00",
+ "generated": "2026-12-19T02:58:09+00:00",
  "store": {
   "file": "sameplant.rl",
   "bytes": 127963136,
-  "sha256": "7e5114f0101813ff38a44ab5a1a1553673dba035eae95117cb2ab0d85cb9dddc",
+  "sha256": "eb7fe06341791e54624b3d79bd9487493c72ae09dbcc276c84926d443f398871",
   "opened": "read_only=True"
  },
  "off_created": {
@@ -102,43 +102,43 @@
     "every_notice": {
      "lift": 2.82,
      "lift_ci": [
-      1.41,
-      5.07
+      1.39,
+      4.97
      ],
-     "observed": 281,
-     "expected": 99.64,
-     "units": 138844,
-     "events": 64,
-     "controls": 1841481,
-     "controls_with_a_notice": 1077,
+     "observed": 280,
+     "expected": 99.12,
+     "units": 137836,
+     "events": 63,
+     "controls": 1802098,
+     "controls_with_a_notice": 1051,
      "source": "summary.ring2_contaminant_strict_graph.raw"
     },
     "one_per_episode": {
-     "lift": 1.71,
+     "lift": 1.7,
      "lift_ci": [
-      1.29,
-      2.18
+      1.27,
+      2.21
      ],
-     "observed": 80,
-     "expected": 46.88,
-     "units": 138844,
-     "events": 64,
-     "controls": 1841481,
-     "controls_with_a_notice": 880,
+     "observed": 79,
+     "expected": 46.37,
+     "units": 137836,
+     "events": 63,
+     "controls": 1802098,
+     "controls_with_a_notice": 854,
      "source": "summary.ring2_contaminant_strict_graph.episodes_7_days_wave_symmetric"
     },
     "conservative_per_episode": {
-     "lift": 1.78,
+     "lift": 1.77,
      "lift_ci": [
-      1.16,
+      1.12,
       2.35
      ],
-     "observed": 62,
-     "expected": 34.9,
-     "units": 123729,
-     "events": 59,
-     "controls": 1621049,
-     "controls_with_a_notice": 763,
+     "observed": 61,
+     "expected": 34.39,
+     "units": 122721,
+     "events": 58,
+     "controls": 1581666,
+     "controls_with_a_notice": 737,
      "source": "summary.ring2_contaminant_strict_graph.conservative_episodes_7_days_wave_symmetric"
     }
    },
@@ -459,179 +459,179 @@
   },
   "ring2_contaminant_strict_graph": {
    "raw": {
-    "events": 64,
-    "ingredients": 34,
-    "followed": 138844,
-    "observed": 281,
+    "events": 63,
+    "ingredients": 33,
+    "followed": 137836,
+    "observed": 280,
     "followed_rate": 0.002,
-    "expected": 99.64,
+    "expected": 99.12,
     "lift": 2.82,
     "lift_ci": [
-     1.41,
-     5.07
+     1.39,
+     4.97
     ],
-    "controls": 1841481,
-    "controls_recalled": 1077,
+    "controls": 1802098,
+    "controls_recalled": 1051,
     "controls_rate": 0.001
    },
    "episodes_7_days": {
-    "events": 64,
-    "ingredients": 34,
-    "followed": 138844,
-    "observed": 80,
+    "events": 63,
+    "ingredients": 33,
+    "followed": 137836,
+    "observed": 79,
     "followed_rate": 0.001,
-    "expected": 95.86,
+    "expected": 95.34,
     "lift": 0.83,
     "lift_ci": [
-     0.41,
+     0.39,
      1.62
     ],
-    "controls": 1841481,
-    "controls_recalled": 1062,
+    "controls": 1802098,
+    "controls_recalled": 1036,
     "controls_rate": 0.001
    },
    "episodes_30_days": {
-    "events": 64,
-    "ingredients": 34,
-    "followed": 138844,
-    "observed": 49,
+    "events": 63,
+    "ingredients": 33,
+    "followed": 137836,
+    "observed": 48,
     "followed_rate": 0.0,
-    "expected": 94.79,
-    "lift": 0.52,
+    "expected": 94.27,
+    "lift": 0.51,
     "lift_ci": [
-     0.23,
-     0.96
+     0.22,
+     0.95
     ],
-    "controls": 1841481,
-    "controls_recalled": 1057,
+    "controls": 1802098,
+    "controls_recalled": 1031,
     "controls_rate": 0.001
    },
    "same_cause": {
-    "events": 64,
-    "ingredients": 34,
-    "followed": 138844,
-    "observed": 49,
+    "events": 63,
+    "ingredients": 33,
+    "followed": 137836,
+    "observed": 48,
     "followed_rate": 0.0,
-    "expected": 94.58,
-    "lift": 0.52,
+    "expected": 94.06,
+    "lift": 0.51,
     "lift_ci": [
      0.27,
-     0.89
+     0.88
     ],
-    "controls": 1841481,
-    "controls_recalled": 1054,
+    "controls": 1802098,
+    "controls_recalled": 1028,
     "controls_rate": 0.001
    },
    "episodes_7_days_wave_symmetric": {
-    "events": 64,
-    "ingredients": 34,
-    "followed": 138844,
-    "observed": 80,
+    "events": 63,
+    "ingredients": 33,
+    "followed": 137836,
+    "observed": 79,
     "followed_rate": 0.001,
-    "expected": 46.88,
-    "lift": 1.71,
+    "expected": 46.37,
+    "lift": 1.7,
     "lift_ci": [
-     1.29,
-     2.18
+     1.27,
+     2.21
     ],
-    "controls": 1841481,
-    "controls_recalled": 880,
+    "controls": 1802098,
+    "controls_recalled": 854,
     "controls_rate": 0.0
    },
    "other_hazard_only": {
-    "events": 64,
-    "ingredients": 34,
-    "followed": 138844,
-    "observed": 49,
+    "events": 63,
+    "ingredients": 33,
+    "followed": 137836,
+    "observed": 48,
     "followed_rate": 0.0,
-    "expected": 33.91,
-    "lift": 1.44,
+    "expected": 33.47,
+    "lift": 1.43,
     "lift_ci": [
-     0.99,
+     0.96,
      1.81
     ],
-    "controls": 1841481,
-    "controls_recalled": 649,
+    "controls": 1802098,
+    "controls_recalled": 631,
     "controls_rate": 0.0
    },
    "conservative_raw": {
-    "events": 59,
-    "ingredients": 30,
-    "followed": 123729,
-    "observed": 86,
+    "events": 58,
+    "ingredients": 29,
+    "followed": 122721,
+    "observed": 85,
     "followed_rate": 0.001,
-    "expected": 56.16,
+    "expected": 55.65,
     "lift": 1.53,
     "lift_ci": [
-     1.14,
-     2.28
+     1.12,
+     2.29
     ],
-    "controls": 1621049,
-    "controls_recalled": 862,
+    "controls": 1581666,
+    "controls_recalled": 836,
     "controls_rate": 0.001
    },
    "conservative_episodes_7_days": {
-    "events": 59,
-    "ingredients": 30,
-    "followed": 123729,
-    "observed": 62,
-    "followed_rate": 0.001,
-    "expected": 54.83,
-    "lift": 1.13,
+    "events": 58,
+    "ingredients": 29,
+    "followed": 122721,
+    "observed": 61,
+    "followed_rate": 0.0,
+    "expected": 54.32,
+    "lift": 1.12,
     "lift_ci": [
-     0.59,
-     2.24
+     0.56,
+     2.26
     ],
-    "controls": 1621049,
-    "controls_recalled": 854,
+    "controls": 1581666,
+    "controls_recalled": 828,
     "controls_rate": 0.001
    },
    "conservative_episodes_30_days": {
-    "events": 59,
-    "ingredients": 30,
-    "followed": 123729,
-    "observed": 40,
+    "events": 58,
+    "ingredients": 29,
+    "followed": 122721,
+    "observed": 39,
     "followed_rate": 0.0,
-    "expected": 53.98,
-    "lift": 0.74,
+    "expected": 53.46,
+    "lift": 0.73,
     "lift_ci": [
-     0.36,
-     1.46
+     0.35,
+     1.45
     ],
-    "controls": 1621049,
-    "controls_recalled": 852,
+    "controls": 1581666,
+    "controls_recalled": 826,
     "controls_rate": 0.001
    },
    "conservative_episodes_7_days_wave_symmetric": {
-    "events": 59,
-    "ingredients": 30,
-    "followed": 123729,
-    "observed": 62,
-    "followed_rate": 0.001,
-    "expected": 34.9,
-    "lift": 1.78,
+    "events": 58,
+    "ingredients": 29,
+    "followed": 122721,
+    "observed": 61,
+    "followed_rate": 0.0,
+    "expected": 34.39,
+    "lift": 1.77,
     "lift_ci": [
-     1.16,
+     1.12,
      2.35
     ],
-    "controls": 1621049,
-    "controls_recalled": 763,
+    "controls": 1581666,
+    "controls_recalled": 737,
     "controls_rate": 0.0
    },
    "conservative_other_hazard_only": {
-    "events": 59,
-    "ingredients": 30,
-    "followed": 123729,
-    "observed": 38,
+    "events": 58,
+    "ingredients": 29,
+    "followed": 122721,
+    "observed": 37,
     "followed_rate": 0.0,
-    "expected": 25.72,
-    "lift": 1.48,
+    "expected": 25.28,
+    "lift": 1.46,
     "lift_ci": [
-     0.85,
+     0.8,
      2.04
     ],
-    "controls": 1621049,
-    "controls_recalled": 586,
+    "controls": 1581666,
+    "controls_recalled": 568,
     "controls_rate": 0.0
    }
   },
@@ -903,7 +903,7 @@
     },
     "query_s": 1.31
    },
-   "seconds": 5.7,
+   "seconds": 5.8,
    "module": "cascade_backtest.py",
    "module_sha256": "893b7d0712342ef0e0212c72f71c80df224065aa7c2a116e3a7cbf69115e27aa"
   },
@@ -2698,19 +2698,19 @@
     "namings_used": 2523,
     "contaminant": {
      "all": {
-      "events": 64,
-      "ingredients": 34,
-      "followed": 138844,
-      "observed": 281,
+      "events": 63,
+      "ingredients": 33,
+      "followed": 137836,
+      "observed": 280,
       "followed_rate": 0.002,
-      "controls": 1841481,
-      "controls_recalled": 1077,
+      "controls": 1802098,
+      "controls_recalled": 1051,
       "controls_rate": 0.001,
-      "expected": 99.64,
+      "expected": 99.12,
       "lift": 2.82,
       "lift_ci": [
-       1.41,
-       5.07
+       1.39,
+       4.97
       ],
       "top_ingredients": [
        {
@@ -2899,15 +2899,15 @@
        }
       ],
       "without_e410": {
-       "events": 63,
-       "ingredients": 33,
-       "followed": 136738,
-       "observed": 192,
+       "events": 62,
+       "ingredients": 32,
+       "followed": 135730,
+       "observed": 191,
        "followed_rate": 0.001,
-       "controls": 1798926,
-       "controls_recalled": 1029,
+       "controls": 1759543,
+       "controls_recalled": 1003,
        "controls_rate": 0.001,
-       "expected": 92.52,
+       "expected": 92.0,
        "lift": 2.08,
        "lift_ci": null,
        "top_ingredients": [
@@ -2950,16 +2950,16 @@
        ]
       },
       "without_e410_and_e412": {
-       "events": 62,
-       "ingredients": 32,
-       "followed": 133279,
-       "observed": 103,
+       "events": 61,
+       "ingredients": 31,
+       "followed": 132271,
+       "observed": 102,
        "followed_rate": 0.001,
-       "controls": 1747286,
-       "controls_recalled": 959,
+       "controls": 1707903,
+       "controls_recalled": 933,
        "controls_rate": 0.001,
-       "expected": 66.55,
-       "lift": 1.55,
+       "expected": 66.04,
+       "lift": 1.54,
        "lift_ci": null,
        "top_ingredients": [
         {
@@ -3002,18 +3002,18 @@
       }
      },
      "episode_7_days": {
-      "events": 64,
-      "ingredients": 34,
-      "followed": 138844,
-      "observed": 80,
+      "events": 63,
+      "ingredients": 33,
+      "followed": 137836,
+      "observed": 79,
       "followed_rate": 0.001,
-      "controls": 1841481,
-      "controls_recalled": 1062,
+      "controls": 1802098,
+      "controls_recalled": 1036,
       "controls_rate": 0.001,
-      "expected": 95.86,
+      "expected": 95.34,
       "lift": 0.83,
       "lift_ci": [
-       0.41,
+       0.39,
        1.62
       ],
       "top_ingredients": [
@@ -3055,16 +3055,16 @@
        }
       ],
       "without_e410_and_e412": {
-       "events": 62,
-       "ingredients": 32,
-       "followed": 133279,
-       "observed": 78,
+       "events": 61,
+       "ingredients": 31,
+       "followed": 132271,
+       "observed": 77,
        "followed_rate": 0.001,
-       "controls": 1747286,
-       "controls_recalled": 951,
+       "controls": 1707903,
+       "controls_recalled": 925,
        "controls_rate": 0.001,
-       "expected": 65.22,
-       "lift": 1.2,
+       "expected": 64.7,
+       "lift": 1.19,
        "lift_ci": null,
        "top_ingredients": [
         {
@@ -3125,19 +3125,19 @@
       ]
      },
      "episode_30_days": {
-      "events": 64,
-      "ingredients": 34,
-      "followed": 138844,
-      "observed": 49,
+      "events": 63,
+      "ingredients": 33,
+      "followed": 137836,
+      "observed": 48,
       "followed_rate": 0.0,
-      "controls": 1841481,
-      "controls_recalled": 1057,
+      "controls": 1802098,
+      "controls_recalled": 1031,
       "controls_rate": 0.001,
-      "expected": 94.79,
-      "lift": 0.52,
+      "expected": 94.27,
+      "lift": 0.51,
       "lift_ci": [
-       0.23,
-       0.96
+       0.22,
+       0.95
       ],
       "top_ingredients": [
        {
@@ -3179,19 +3179,19 @@
       ]
      },
      "same_cause": {
-      "events": 64,
-      "ingredients": 34,
-      "followed": 138844,
-      "observed": 49,
+      "events": 63,
+      "ingredients": 33,
+      "followed": 137836,
+      "observed": 48,
       "followed_rate": 0.0,
-      "controls": 1841481,
-      "controls_recalled": 1054,
+      "controls": 1802098,
+      "controls_recalled": 1028,
       "controls_rate": 0.001,
-      "expected": 94.58,
-      "lift": 0.52,
+      "expected": 94.06,
+      "lift": 0.51,
       "lift_ci": [
        0.27,
-       0.89
+       0.88
       ],
       "top_ingredients": [
        {
@@ -3233,19 +3233,19 @@
       ]
      },
      "wave_symmetric": {
-      "events": 64,
-      "ingredients": 34,
-      "followed": 138844,
-      "observed": 80,
+      "events": 63,
+      "ingredients": 33,
+      "followed": 137836,
+      "observed": 79,
       "followed_rate": 0.001,
-      "controls": 1841481,
-      "controls_recalled": 880,
+      "controls": 1802098,
+      "controls_recalled": 854,
       "controls_rate": 0.0,
-      "expected": 46.88,
-      "lift": 1.71,
+      "expected": 46.37,
+      "lift": 1.7,
       "lift_ci": [
-       1.29,
-       2.18
+       1.27,
+       2.21
       ],
       "top_ingredients": [
        {
@@ -3287,18 +3287,18 @@
       ]
      },
      "other_hazard_only": {
-      "events": 64,
-      "ingredients": 34,
-      "followed": 138844,
-      "observed": 49,
+      "events": 63,
+      "ingredients": 33,
+      "followed": 137836,
+      "observed": 48,
       "followed_rate": 0.0,
-      "controls": 1841481,
-      "controls_recalled": 649,
+      "controls": 1802098,
+      "controls_recalled": 631,
       "controls_rate": 0.0,
-      "expected": 33.91,
-      "lift": 1.44,
+      "expected": 33.47,
+      "lift": 1.43,
       "lift_ci": [
-       0.99,
+       0.96,
        1.81
       ],
       "top_ingredients": [
@@ -3341,19 +3341,19 @@
       ]
      },
      "as_of_off": {
-      "events": 64,
-      "ingredients": 34,
-      "followed": 118280,
-      "observed": 182,
+      "events": 63,
+      "ingredients": 33,
+      "followed": 117401,
+      "observed": 181,
       "followed_rate": 0.002,
-      "controls": 1517854,
-      "controls_recalled": 991,
+      "controls": 1481952,
+      "controls_recalled": 966,
       "controls_rate": 0.001,
-      "expected": 84.47,
+      "expected": 84.04,
       "lift": 2.15,
       "lift_ci": [
        1.42,
-       3.21
+       3.13
       ],
       "top_ingredients": [
        {
@@ -4061,11 +4061,11 @@
      }
     },
     "observed_products_all_families": {
-     "followed_product_events": 326524,
-     "followed_already_in_off_on_day_d": 291790,
-     "observed": 644,
-     "observed_already_in_off_on_day_d": 641,
-     "distinct_notices_behind_observed": 336
+     "followed_product_events": 325516,
+     "followed_already_in_off_on_day_d": 290889,
+     "observed": 643,
+     "observed_already_in_off_on_day_d": 640,
+     "distinct_notices_behind_observed": 335
     }
    },
    "lookback_90": {
@@ -4075,19 +4075,19 @@
     "namings_used": 2523,
     "contaminant": {
      "all": {
-      "events": 59,
-      "ingredients": 30,
-      "followed": 123729,
-      "observed": 86,
+      "events": 58,
+      "ingredients": 29,
+      "followed": 122721,
+      "observed": 85,
       "followed_rate": 0.001,
-      "controls": 1621049,
-      "controls_recalled": 862,
+      "controls": 1581666,
+      "controls_recalled": 836,
       "controls_rate": 0.001,
-      "expected": 56.16,
+      "expected": 55.65,
       "lift": 1.53,
       "lift_ci": [
-       1.14,
-       2.28
+       1.12,
+       2.29
       ],
       "top_ingredients": [
        {
@@ -4259,15 +4259,15 @@
        }
       ],
       "without_e410": {
-       "events": 59,
-       "ingredients": 30,
-       "followed": 123729,
-       "observed": 86,
+       "events": 58,
+       "ingredients": 29,
+       "followed": 122721,
+       "observed": 85,
        "followed_rate": 0.001,
-       "controls": 1621049,
-       "controls_recalled": 862,
+       "controls": 1581666,
+       "controls_recalled": 836,
        "controls_rate": 0.001,
-       "expected": 56.16,
+       "expected": 55.65,
        "lift": 1.53,
        "lift_ci": null,
        "top_ingredients": [
@@ -4310,15 +4310,15 @@
        ]
       },
       "without_e410_and_e412": {
-       "events": 59,
-       "ingredients": 30,
-       "followed": 123729,
-       "observed": 86,
+       "events": 58,
+       "ingredients": 29,
+       "followed": 122721,
+       "observed": 85,
        "followed_rate": 0.001,
-       "controls": 1621049,
-       "controls_recalled": 862,
+       "controls": 1581666,
+       "controls_recalled": 836,
        "controls_rate": 0.001,
-       "expected": 56.16,
+       "expected": 55.65,
        "lift": 1.53,
        "lift_ci": null,
        "top_ingredients": [
@@ -4362,19 +4362,19 @@
       }
      },
      "episode_7_days": {
-      "events": 59,
-      "ingredients": 30,
-      "followed": 123729,
-      "observed": 62,
-      "followed_rate": 0.001,
-      "controls": 1621049,
-      "controls_recalled": 854,
+      "events": 58,
+      "ingredients": 29,
+      "followed": 122721,
+      "observed": 61,
+      "followed_rate": 0.0,
+      "controls": 1581666,
+      "controls_recalled": 828,
       "controls_rate": 0.001,
-      "expected": 54.83,
-      "lift": 1.13,
+      "expected": 54.32,
+      "lift": 1.12,
       "lift_ci": [
-       0.59,
-       2.24
+       0.56,
+       2.26
       ],
       "top_ingredients": [
        {
@@ -4415,16 +4415,16 @@
        }
       ],
       "without_e410_and_e412": {
-       "events": 59,
-       "ingredients": 30,
-       "followed": 123729,
-       "observed": 62,
-       "followed_rate": 0.001,
-       "controls": 1621049,
-       "controls_recalled": 854,
+       "events": 58,
+       "ingredients": 29,
+       "followed": 122721,
+       "observed": 61,
+       "followed_rate": 0.0,
+       "controls": 1581666,
+       "controls_recalled": 828,
        "controls_rate": 0.001,
-       "expected": 54.83,
-       "lift": 1.13,
+       "expected": 54.32,
+       "lift": 1.12,
        "lift_ci": null,
        "top_ingredients": [
         {
@@ -4468,19 +4468,19 @@
       "e410_events": []
      },
      "episode_30_days": {
-      "events": 59,
-      "ingredients": 30,
-      "followed": 123729,
-      "observed": 40,
+      "events": 58,
+      "ingredients": 29,
+      "followed": 122721,
+      "observed": 39,
       "followed_rate": 0.0,
-      "controls": 1621049,
-      "controls_recalled": 852,
+      "controls": 1581666,
+      "controls_recalled": 826,
       "controls_rate": 0.001,
-      "expected": 53.98,
-      "lift": 0.74,
+      "expected": 53.46,
+      "lift": 0.73,
       "lift_ci": [
-       0.36,
-       1.46
+       0.35,
+       1.45
       ],
       "top_ingredients": [
        {
@@ -4522,19 +4522,19 @@
       ]
      },
      "same_cause": {
-      "events": 59,
-      "ingredients": 30,
-      "followed": 123729,
-      "observed": 38,
+      "events": 58,
+      "ingredients": 29,
+      "followed": 122721,
+      "observed": 37,
       "followed_rate": 0.0,
-      "controls": 1621049,
-      "controls_recalled": 849,
+      "controls": 1581666,
+      "controls_recalled": 823,
       "controls_rate": 0.001,
-      "expected": 53.77,
-      "lift": 0.71,
+      "expected": 53.25,
+      "lift": 0.69,
       "lift_ci": [
-       0.33,
-       1.4
+       0.31,
+       1.39
       ],
       "top_ingredients": [
        {
@@ -4576,18 +4576,18 @@
       ]
      },
      "wave_symmetric": {
-      "events": 59,
-      "ingredients": 30,
-      "followed": 123729,
-      "observed": 62,
-      "followed_rate": 0.001,
-      "controls": 1621049,
-      "controls_recalled": 763,
+      "events": 58,
+      "ingredients": 29,
+      "followed": 122721,
+      "observed": 61,
+      "followed_rate": 0.0,
+      "controls": 1581666,
+      "controls_recalled": 737,
       "controls_rate": 0.0,
-      "expected": 34.9,
-      "lift": 1.78,
+      "expected": 34.39,
+      "lift": 1.77,
       "lift_ci": [
-       1.16,
+       1.12,
        2.35
       ],
       "top_ingredients": [
@@ -4630,18 +4630,18 @@
       ]
      },
      "other_hazard_only": {
-      "events": 59,
-      "ingredients": 30,
-      "followed": 123729,
-      "observed": 38,
+      "events": 58,
+      "ingredients": 29,
+      "followed": 122721,
+      "observed": 37,
       "followed_rate": 0.0,
-      "controls": 1621049,
-      "controls_recalled": 586,
+      "controls": 1581666,
+      "controls_recalled": 568,
       "controls_rate": 0.0,
-      "expected": 25.72,
-      "lift": 1.48,
+      "expected": 25.28,
+      "lift": 1.46,
       "lift_ci": [
-       0.85,
+       0.8,
        2.04
       ],
       "top_ingredients": [
@@ -4684,18 +4684,18 @@
       ]
      },
      "as_of_off": {
-      "events": 59,
-      "ingredients": 30,
-      "followed": 107369,
-      "observed": 80,
+      "events": 58,
+      "ingredients": 29,
+      "followed": 106490,
+      "observed": 79,
       "followed_rate": 0.001,
-      "controls": 1373046,
-      "controls_recalled": 796,
+      "controls": 1337144,
+      "controls_recalled": 771,
       "controls_rate": 0.001,
-      "expected": 52.73,
-      "lift": 1.52,
+      "expected": 52.3,
+      "lift": 1.51,
       "lift_ci": [
-       1.15,
+       1.14,
        2.13
       ],
       "top_ingredients": [
@@ -5404,16 +5404,16 @@
      }
     },
     "observed_products_all_families": {
-     "followed_product_events": 305011,
-     "followed_already_in_off_on_day_d": 274854,
-     "observed": 355,
-     "observed_already_in_off_on_day_d": 352,
-     "distinct_notices_behind_observed": 254
+     "followed_product_events": 304003,
+     "followed_already_in_off_on_day_d": 273953,
+     "observed": 354,
+     "observed_already_in_off_on_day_d": 351,
+     "distinct_notices_behind_observed": 253
     }
    }
   },
   "original_edges": {}
  },
- "runtime_s": 33.9,
+ "runtime_s": 35.6,
  "published_copy_note": "Example rows (brand and group names quoted from official notices) are left out of this published copy; rerun the command to see them locally."
 }

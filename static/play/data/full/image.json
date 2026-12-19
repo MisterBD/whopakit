@@ -3,11 +3,11 @@
  "engine": "@relate/relate-wasm 1.6.0",
  "store": "whopakit-full",
  "scope": "full",
- "data_built": "2026-12-19T01:54:46+00:00",
- "image_built": "2026-12-19T01:57:53Z",
- "source": "store-v11c-copy.rl",
- "full_store_nodes": 249137,
- "full_store_rels": 1011347,
+ "data_built": "2026-12-19T03:00:41+00:00",
+ "image_built": "2026-12-19T03:04:01Z",
+ "source": "store-v11d-copy.rl",
+ "full_store_nodes": 249148,
+ "full_store_rels": 1011369,
  "full_store_mb": 128,
  "left_out": "image URLs; Product.additive_codes, has_allergen_info, has_ingredients, our_score_parts, our_score_nutrition, our_score_additives, our_score_processing; empty strings and empty lists",
  "credits": [
@@ -31,7 +31,7 @@
    "BrandFamily": 20118,
    "Brand": 20551,
    "Recall": 11554,
-   "Alert": 8115,
+   "Alert": 8126,
    "Product": 160710
   },
   "rels": {
@@ -42,11 +42,11 @@
    "OPERATED_BY": 8101,
    "OWNED_BY": 2995,
    "IN_FAMILY": 20551,
-   "ISSUED_IN": 19669,
+   "ISSUED_IN": 19680,
    "NAMES_BRAND": 9325,
    "AT_PLANT": 5431,
    "RECALLS": 2789,
-   "CONCERNS_INGREDIENT": 16030,
+   "CONCERNS_INGREDIENT": 16041,
    "LIKELY_PRODUCT": 84,
    "MADE_AT": 180826,
    "HAS_BRAND": 161152,
@@ -55,10 +55,10 @@
    "CONTAINS": 157668
   }
  },
- "nodes": 249137,
- "rels": 1011347,
- "bytes": 160460300,
- "gz": 14739154,
+ "nodes": 249148,
+ "rels": 1011369,
+ "bytes": 160464389,
+ "gz": 14739757,
  "files": [
   {
    "file": "catalog",
@@ -75,8 +75,8 @@
   {
    "file": "slot-61",
    "holds": "graph.json",
-   "bytes": 160459338,
-   "gz": 14738673
+   "bytes": 160463427,
+   "gz": 14739276
   },
   {
    "file": "slot-60",

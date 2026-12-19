@@ -428,8 +428,8 @@ PATHOGEN_RE = [
     ("listeria", r"list[eé]ri"), ("salmonella", r"salmonel"),
     ("e_coli", r"\be\.?\s?coli|escherichia|\bstec\b|\bvtec\b|\behec\b|shiga"),
     ("clostridium", r"botuli|clostridi"), ("norovirus", r"norovirus"),
-    # cereulide is the toxin of Bacillus cereus (fourth review, 19/12/2026: infant formula notices of 2026)
-    ("hepatitis_a", r"h[ée]patit[ei]s?\s*a\b|hepatitis[\s-]a\b"), ("bacillus_cereus", r"\bbacillus|cereus|c[ée]r[ée]ulid"),
+    # cereulide, the toxin, is not the germ (sixth review, 19/12/2026): see CEREULIDE below
+    ("hepatitis_a", r"h[ée]patit[ei]s?\s*a\b|hepatitis[\s-]a\b"), ("bacillus_cereus", r"\bbacillus|cereus"),
     ("staphylococcus", r"staphylo"), ("vibrio", r"vibrio"), ("campylobacter", r"campylobact"),
     ("cronobacter", r"cronobacter|sakazakii"), ("yersinia", r"yersinia"), ("brucella", r"brucell"),
     ("shigella", r"shigell"), ("anisakis", r"anisaki"), ("toxoplasma", r"toxoplasm"),
@@ -454,7 +454,41 @@ MARINE_BIOTOXIN = (r"biotox|bioto(?:ks|ss)|toxines? (?:amn[ée]sian|paralysan|di
                    r"|\b(?:asp|psp|dsp)[- ]tox|(?:amnesic|paralytic|diarrh?o?etic|neurotoxic) shellfish|shellfish poison"
                    r"|domo[ïi]c|domo[ïi]que|dom[óo]ico|domoin|saxito(?:x|ks|ss)|okada|ciguat|yessoto|azaspira|pectenoto"
                    r"|brevetox|tetrodoto|lipophil\w* (?:marine )?tox|tox\w* lipof|muschelgift")
-NAMED_TOXIN = MYCOTOXIN + "|" + MARINE_BIOTOXIN
+# Natural toxins of the food itself follow the same rule (fifth review, 19/12/2026): histamine and the other biogenic
+# amines of spoiled fish (RappelConso files them under "autres contaminants biologiques" or undeclared allergens, RASFF
+# under "biological contaminants"), and the toxins plants make: alkaloids (tropane from datura, pyrrolizidine, opium),
+# glycoalkaloids, hydrocyanic acid from cyanogenic seeds and kernels, erucic acid, coumarin, grayanotoxin, lectins.
+BIOGENIC_AMINE = (r"histamin|istamin|hisztamin|histamiini|scombro[ïi]d|sgombroid|escombroid|amines? biog[èe]n"
+                  r"|biogen\w* amin|ammine biogen|aminas? biog[ée]n|tyramin|cadaverin|putrescin")
+PLANT_TOXIN = (r"alcalo[ïi]d|alkalo[ïi]d|alcaloiz|tropan|\bdatura|stramoni|atropin|scopolamin|hyoscyamin|pyrrolizid"
+               r"|pirrolizid|pirolizyd|glyco?alcalo|glyco?alkalo|glikoalkalo|solanin|chaconin|cyanhydri|cianh[íi]dric"
+               r"|cianidric|hydrocyan|\bcyanid|\bcyanur|cyanog[eè]n|zyanid|blaus[äa]ure|amygdalin|amigdalin|\bcianur"
+               r"|\bcianid|\bkyanid|cyjan|opium|opioid|opi[aá]c[ée]|opiat|morphin|morfin|codein|kodein|thebain|tebain"
+               r"|noscapin|papaverin|[ée]ruci(?:que|c)|erucas[äa]ure|coumarin|cumarin|grayanotox|\blectin|phasin")
+# Cereulide is a toxin (sixth review, 19/12/2026, after Astra's fifth pass): the infant formula notices of 2026 speak of a
+# content of cereulide that may exceed the exposure threshold, not of the bacterium. Chemical, as RASFF files it
+# ("natural toxins"), with no pathogen. Bacillus cereus named only as the maker of the toxin ("a toxin produced by some
+# strains of Bacillus cereus", "toksin bacillus cereusa") is no germ found in the food; named as present, it stays one.
+CEREULIDE = r"c[ée]r[ée]ul[iy]d|kereulid|цереулид"
+_CEREUS = r"(?:bacil+us|b\.)\s?cereus\w*"
+CEREUS_AS_MAKER = (
+    r"(?:produced|produite?s?|formed|secreted|s[ée]cr[ée]t[ée]e?s?|prodott[ao]|producid[ao]|produsert|wytwarzan\w*"
+    r"|produkowan\w*|produciran\w*|proizvod\w*|продуцира\w*|vytv[aá][řr]en\w*)\b[^|.;]{0,40}?" + _CEREUS +
+    r"|" + _CEREUS + r"\s*(?:-?\s*bakteerin\s+tuottama|geproduceerd|gebildet|produziert|kan\s+(?:også\s+)?danne"
+    r"|can\s+(?:also\s+)?(?:produce|form)|kann\s+(?:auch\s+)?(?:bilden|produzieren))"
+    r"|(?:toxin\w*|toksin\w*)\s+(?:(?:of|de|du|des|della|del|van|der|the|la|le|bakterije|bakterii|bacterium|bact[ée]rie"
+    r"|bacteria|bakterie)\s+){0,3}" + _CEREUS +
+    r"|(?:toxin\w*|toksin\w*|giftstof\w*|c[ée]r[ée]ulid\w*)[^|.;]{0,25}?\b(?:fra|from|von|van|iz)\s+(?:\w+\s+){0,2}?"
+    + _CEREUS)
+# the notice says the bacterium itself was not found ("toxin cereulid, bakterie prokázána nebyla")
+CEREUS_NOT_FOUND = (r"bakteri\w*\s+(?:" + _CEREUS + r"\s+)?(?:prokázána nebyla|nebyla prokázána)"
+                    r"|bacteri\w*\s+(?:" + _CEREUS + r"\s+)?(?:was |were )?not (?:detected|found|demonstrated)")
+NAMED_TOXIN = (MYCOTOXIN + "|" + MARINE_BIOTOXIN + "|" + BIOGENIC_AMINE + "|" + PLANT_TOXIN + "|" + CEREULIDE + "|"
+               + CEREUS_AS_MAKER)
+# histamine poisoning looks like an allergy ("symptoms similar to those of an allergic reaction"): no allergen for all that
+ALLERGY_LIKE = (r"(?:similar to|like|resembl\w*)(?: those of)? (?:an? )?allerg\w*(?: reactions?)?|allerg\w*[- ]like"
+                r"|pseudo-?allerg\w*|allergie[äa]hnlich\w*|de type allergique|(?:proches?|semblables?) (?:de|[àa]) (?:celles? d.)?"
+                r"une? (?:r[ée]action )?allerg\w*")
 # a swollen pack, not a life jacket that inflates too slowly: the swelling word near a food container word
 _PACK = (r"\b(?:emballage|barquette|bo[îi]te|conserve|couvercle|canette|cannette|bocal|bocau|sachet|opercule|capsule|pot"
          r"|brique|bouteille|flacon|poche|tube|can|tin|jar|lid|pouch|pack|dose|verpackung|deckel|lattin\w|barattol\w"
@@ -474,7 +508,9 @@ CONSERVATION = (
     r"|fermentation|g[äa]rung|fermentazion|fermentaci[óo]n"
     r"|(?:appertisation|traitement thermique)[^|]{0,40}?(?:insuffisant|inadapt|d[ée]faillant|non (?:conforme|garanti|ma[îi]tris))"
     r"|(?:absence|d[ée]faut|manque) de (?:garantie|ma[îi]trise)[^|]{0,30}?(?:appertis|st[ée]rilis|pasteuris|traitement thermique)"
-    r"|probl[èe]mes? de st[ée]rilit[ée]")
+    r"|probl[èe]mes? de st[ée]rilit[ée]"
+    # (sixth review) the words of the European notices for the same fault
+    r"|temperature abuse|poor temperature control|temperature (?:failure|deviation)|temperaturmissbrauch")
 HAZARD_RE = [
     ("microbiological", "|".join(p for _, p in PATHOGEN_RE) +
      r"|microbio|mikrobio|bact[ée]ri|bakteri|contaminants? biologiques|\bgerm(?:es|s)?\b|\bkeim|levure|yeast|\bhefe"
@@ -491,7 +527,7 @@ HAZARD_RE = [
      r"|cuerpos? extra[ñn]|fragmentos? de|trozos? de|vreemde? (?:voorwerp|deeltje|bestandd)|stukjes? (?:glas|metaal|plastic)"
      r"|glasscherf|ciał[oa] obc|corpos? estranho|främmande föremål|fremmedlegeme"),
     ("chemical", r"chimi|chemi|qu[íi]mic|pesticid|pestizid|fitosanit|phytosanit|aflatox|mycotox|mykotox|ochratox|patulin"
-     r"|deoxyniv|zearal|alcalo[ïi]d|alkalo|datura|atropin|scopolamin|histamin|dioxin|\bpcb|m[ée]taux lourds|heavy metal"
+     r"|deoxyniv|zearal|alcalo[ïi]d|alkalo|\bdatura|atropin|scopolamin|histamin|dioxin|\bpcb|m[ée]taux lourds|heavy metal"
      r"|schwermetal|metalli pesanti|metales pesados|\bplomb\b|\blead\b|\bblei\b|cadmium|mercur|quecksilber|arsenic|arsen\b"
      r"|ethylene oxide|oxyde d.?[ée]thyl|ethylenoxid|ossido di etilene|[óo]xido de etileno|chloro[ée]thanol|chlorethanol"
      r"|substances? interdite|unauthori[sz]ed (?:substance|ingredient|novel)|nicht zugelassen|non autoris|m[ée]dicaments v[ée]t"
@@ -513,7 +549,7 @@ ALLERGEN_RE = {
     "eggs": r"\b(?:œ|oe)ufs?\b|\beggs?\b|\beier?\b|\buov[oa]|\bhuevos?\b|\beieren\b|\bjaj|\bägg|\bæg\b|\bovos?\b",
     "gluten": r"gluten|\bbl[ée]\b|froment|wheat|weizen|frumento|\btrigo|tarwe|pszen|\bvete\b|hvede|\borge\b|barley|gerste"
               r"|seigle|\brye\b|roggen|avoine|\boats?\b|hafer|[ée]peautre|spelt|dinkel",
-    "peanuts": r"arachide|cacahu|peanut|erdn[üu]ss|arachid|\bman[íi]\b|pinda|orzesz(?:ki|ek) ziem|jordn[öø]t|amendoim",
+    "peanuts": r"arachide|cacahu|peanut|erdn[üu]ss|arachid(?!on)|\bman[íi]\b|pinda|orzesz(?:ki|ek) ziem|jordn[öø]t|amendoim",
     "nuts": r"fruits? [àa] coques?|noisette|\bnoix\b(?! de coco)|amande|pistache|cajou|tree nuts?|\bnuts?\b|hazelnut|almond"
             r"|walnut|cashew|pecan|pistachio|macadamia|schalenfr|haseln[üu]ss|\bmandel|waln[üu]ss|nocciol|mandorl"
             r"|frutta a guscio|frutos? de c[áa]scara|avellana|almendra|\bnoten\b|hazelno|amandel|orzech|migdał|n[öø]tter|n[øo]dder",
@@ -534,23 +570,32 @@ ALLERGEN_KEY = {"soy": "soybeans", "soya": "soybeans", "soybean": "soybeans", "s
                 "peanut": "peanuts", "mollusc": "molluscs", "mollusks": "molluscs", "crustacean": "crustaceans"}
 
 
+def germ_text(t):
+    """The text without the mentions of Bacillus cereus as the maker of a toxin (that names the toxin, not a germ)."""
+    if re.search(CEREUS_NOT_FOUND, t):
+        return re.sub(_CEREUS, " ", t)
+    return re.sub(CEREUS_AS_MAKER, " toxin ", t)
+
+
 def pathogen_in(t):
+    t = germ_text(t)
     return next((k for k, p in PATHOGEN_RE if re.search(p, t)), "")
 
 
 def pathogens_in(t):
     """Every germ the text names, in PATHOGEN_RE order (the first is pathogen_in's): 'listeria,salmonella'."""
+    t = germ_text(t)
     return ",".join(k for k, p in PATHOGEN_RE if re.search(p, t))
 
 
 def named_hazard(t):
-    """The class a named agent decides, whatever the category beside it says, or "": a mycotoxin or a marine biotoxin
-    is chemical unless a germ is named too (mould aside), cereulide is microbiological (Bacillus cereus)."""
+    """The class a named agent decides, whatever the category beside it says, or "": a natural toxin (mycotoxin,
+    marine biotoxin, histamine or another biogenic amine, a plant toxin, cereulide) is chemical unless a germ is named
+    too (mould aside; Bacillus cereus named as the maker of the toxin is no germ). The toxin wins over a reason that
+    only says "microbiologique" (notice 446: DSP toxins in the risk field, "(microbiologique)" in the reason)."""
     germs = [k for k in pathogens_in(t).split(",") if k and k != "mould"]
     if re.search(NAMED_TOXIN, t) and not germs:
         return "chemical"
-    if re.search(r"c[ée]r[ée]ulid", t):
-        return "microbiological"
     return ""
 
 
@@ -562,10 +607,18 @@ def allergens_in(t):
 HAZARD_TEXT = {h: "|".join(p for k, p in HAZARD_RE if k == h) for h in HAZARDS if h != "other"}
 
 
+def allergen_named(t):
+    """The text speaks of an allergen (not of symptoms "like an allergy") and names one of the 14."""
+    return bool(re.search(HAZARD_TEXT["allergen"], re.sub(ALLERGY_LIKE, " ", t)) and allergens_in(t))
+
+
 def classify_hazard(text):
     """(hazard, pathogen, allergen) from a notice's reason, risk or title, any of the languages above."""
     t = (text or "").lower()
-    hazard = named_hazard(t) or next((h for h, p in HAZARD_RE if re.search(p, t)), "other")
+    named = named_hazard(t)
+    if named == "chemical" and allergen_named(t):
+        named = "allergen"   # an undeclared allergen of the 14 beside the toxin: the allergen stays the hazard shown
+    hazard = named or next((h for h, p in HAZARD_RE if re.search(p, t)), "other")
     return (hazard, pathogen_in(t) if hazard == "microbiological" else "",
             allergens_in(t) if hazard == "allergen" else "")
 
@@ -781,10 +834,19 @@ def eu_records(folder=RECALLS_EU):
                 hazard = hazard if hazard in HAZARDS else classify_hazard(text)[0]
                 # a named toxin also decides over the collector's class when that class is a contaminant one or
                 # finds no support in the text (an ochratoxin notice filed under mould, cereulide under labelling)
+                # (fifth review: an allergen class needs an allergen, not a histamine poisoning "like an allergy")
                 named = named_hazard(text)
+                if named == "chemical" and hazard != "chemical" and allergen_named(text):
+                    named = "allergen"
                 if named and named != hazard and (hazard in ("microbiological", "chemical", "other")
-                                                  or not re.search(HAZARD_TEXT[hazard], text)):
+                                                  or not re.search(HAZARD_TEXT[hazard], re.sub(ALLERGY_LIKE, " ", text))):
                     hazard = named
+                # a conservation fault the reason states (a broken cold chain, "Kühlkettenunterbrechung") is
+                # microbiological, as in France, when the collector says "other" or "chemical" with no chemical in the
+                # text (sixth review: de-lmw-2643, be-afsca-6299)
+                if not named and hazard in ("other", "chemical") and re.search(CONSERVATION, reason.lower()) \
+                        and not (hazard == "chemical" and re.search(HAZARD_TEXT["chemical"], text)):
+                    hazard = "microbiological"
                 pathogen = re.sub(r"[^a-z_]+", "_", _txt(r.get("pathogen")).lower()).strip("_")
                 pathogen = pathogen_in(pathogen.replace("_", " ")) or pathogen  # "e. coli", "Listeria" -> our keys
                 if hazard == "microbiological" and (not pathogen or named):
