@@ -21,8 +21,8 @@ V9_TAG="v1.1.0"    # store v9 (no layers, no rings), on request only
 release() {  # release v11|v10|v9: the tag, the sha256 of the gzipped asset and of the unpacked store
   case "$1" in
     v11) TAG="$V11_TAG"
-         GZ_SHA256="a20eaf11684d09557676bfb387aaabd6261a9ba689ef21f1ec2f6f70159512b7"
-         RL_SHA256="9590dda7ce163de0ad3b92566770e9628d69a85e26877e11d1059572f7e41aee" ;;
+         GZ_SHA256="be86ef78cef8f8dad20ac697dd70e9be060443717662a0125de57fad382c6e05"
+         RL_SHA256="7e5114f0101813ff38a44ab5a1a1553673dba035eae95117cb2ab0d85cb9dddc" ;;
     v10) TAG="$V10_TAG"
          GZ_SHA256="25589cc0f8fdc004bac5e06c376df9098e00170fa4752c9f5b24d5ff3e91db6c"
          RL_SHA256="14b23fed2d2c081be6ce3483836b52eff2d6a0be5938fa52993ca7de531bd009" ;;

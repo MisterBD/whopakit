@@ -428,7 +428,8 @@ PATHOGEN_RE = [
     ("listeria", r"list[eé]ri"), ("salmonella", r"salmonel"),
     ("e_coli", r"\be\.?\s?coli|escherichia|\bstec\b|\bvtec\b|\behec\b|shiga"),
     ("clostridium", r"botuli|clostridi"), ("norovirus", r"norovirus"),
-    ("hepatitis_a", r"h[ée]patit[ei]s?\s*a\b|hepatitis[\s-]a\b"), ("bacillus_cereus", r"bacillus|cereus"),
+    # cereulide is the toxin of Bacillus cereus (fourth review, 19/12/2026: infant formula notices of 2026)
+    ("hepatitis_a", r"h[ée]patit[ei]s?\s*a\b|hepatitis[\s-]a\b"), ("bacillus_cereus", r"\bbacillus|cereus|c[ée]r[ée]ulid"),
     ("staphylococcus", r"staphylo"), ("vibrio", r"vibrio"), ("campylobacter", r"campylobact"),
     ("cronobacter", r"cronobacter|sakazakii"), ("yersinia", r"yersinia"), ("brucella", r"brucell"),
     ("shigella", r"shigell"), ("anisakis", r"anisaki"), ("toxoplasma", r"toxoplasm"),
@@ -441,6 +442,39 @@ _DATE_BAD = (r"(?:erron|erreur|incorrect|mauvaise?s?\b|fausses?\b|faux\b|wrong|a
              r"|non (?:pr[ée]sent|indiqu|mentionn|imprim)|au lieu|instead|too long|trop longue?|falsch|fehl|ontbreek|onjuist"
              r"|verkeerd|sbagliat|errat|mancan|d[ée]pass|expired|past (?:its|the)|abgelaufen|[üu]berschritten|scadut|caducad)")
 _DATE_WRONG = rf"{_DATE_BAD}[^|]{{0,60}}{_DATE_TERM}|{_DATE_TERM}[^|]{{0,60}}{_DATE_BAD}"
+# A named toxin decides the class whatever the generic category beside it says (fourth review, 19/12/2026: RappelConso
+# files ochratoxin A under "autres contaminants biologiques"). Mycotoxins and marine biotoxins are chemical hazards,
+# unless the notice also names a germ (then it stays microbiological, with that germ). Mould alone is not a germ here:
+# "ochratoxine, une toxine de moisissure" is about the toxin.
+MYCOTOXIN = (r"aflato(?:x|ks|ss)|o[ck]h?rato(?:x|ks|ss)|m[iy][ck]oto(?:x|ks|ss)|patul[ií]n|d[ée]o?xyniv|desoxiniv|deossiniv"
+             r"|deoksyniw|vomito(?:x|ks)|z[ée]aral[ée]non|fumoni[sz]|\bergot|mutterkorn|claviceps|moederkoorn|cornezuelo"
+             r"|sporysz|n[áa]melov|segale cornuta|\bt-?2[- ]to[xk]|\bht-?2\b|citrinin|sterigmatocyst|alternariol|tenuazon"
+             r"|schimmelpilz(?:gift|tox)")
+MARINE_BIOTOXIN = (r"biotox|bioto(?:ks|ss)|toxines? (?:amn[ée]sian|paralysan|diarrh[ée]iq|lipophil|marines?|asp\b|psp\b|dsp\b)"
+                   r"|\b(?:asp|psp|dsp)[- ]tox|(?:amnesic|paralytic|diarrh?o?etic|neurotoxic) shellfish|shellfish poison"
+                   r"|domo[ïi]c|domo[ïi]que|dom[óo]ico|domoin|saxito(?:x|ks|ss)|okada|ciguat|yessoto|azaspira|pectenoto"
+                   r"|brevetox|tetrodoto|lipophil\w* (?:marine )?tox|tox\w* lipof|muschelgift")
+NAMED_TOXIN = MYCOTOXIN + "|" + MARINE_BIOTOXIN
+# a swollen pack, not a life jacket that inflates too slowly: the swelling word near a food container word
+_PACK = (r"\b(?:emballage|barquette|bo[îi]te|conserve|couvercle|canette|cannette|bocal|bocau|sachet|opercule|capsule|pot"
+         r"|brique|bouteille|flacon|poche|tube|can|tin|jar|lid|pouch|pack|dose|verpackung|deckel|lattin\w|barattol\w"
+         r"|confezion\w|blik|verpakking|puszk\w|opakowa\w)(?:s|x)?\b")
+_SWELL = r"(?:gonfl|bomb|swollen|swelling|bloat|aufgebl|rigonfi|hinchad|opgezwol)"
+_SWOLLEN_PACK = rf"{_PACK}[^|.;¤]{{0,40}}?{_SWELL}|{_SWELL}\w*[^|.;¤]{{0,30}}?{_PACK}"
+# A conservation fault is microbiological without a named germ: the food may spoil or let germs grow (fourth review:
+# low salt, a broken cold chain, curdled UHT milk, a swollen pack, fermentation, a heat treatment not ensured). It comes
+# after the injury terms, so a bottle that may burst stays physical, and before the packaging faults of RappelConso's
+# category "défaut de fabrication, défaut d'étanchéité...", which names no cause.
+CONSERVATION = (
+    r"(?:manque|d[ée]faut|insuffisance|absence) de (?:sel|salage)\b|(?:faible|insuffisant|bas) (?:taux|teneur) (?:de |en )?sel\b"
+    r"|(?:taux|teneur) (?:de |en )?sel (?:trop |tr[èe]s )?(?:faible|insuffisant|bas)|teneur insuffisante en sel"
+    r"|insuffisamment sal[ée]|cha[îi]ne d[ue] froid|cold chain|k[üu]hlkette|catena del freddo|cadena de(?:l)? fr[íi]o"
+    r"|koelketen|koudeketen|łańcuch\w* chłodnicz|kylkedja|d[ée]fauts? de conservation|mauvaise conservation"
+    r"|probl[èe]mes? de conservation|lait caill[ée]|" + _SWOLLEN_PACK + "|bombage|bombiert"
+    r"|fermentation|g[äa]rung|fermentazion|fermentaci[óo]n"
+    r"|(?:appertisation|traitement thermique)[^|]{0,40}?(?:insuffisant|inadapt|d[ée]faillant|non (?:conforme|garanti|ma[îi]tris))"
+    r"|(?:absence|d[ée]faut|manque) de (?:garantie|ma[îi]trise)[^|]{0,30}?(?:appertis|st[ée]rilis|pasteuris|traitement thermique)"
+    r"|probl[èe]mes? de st[ée]rilit[ée]")
 HAZARD_RE = [
     ("microbiological", "|".join(p for _, p in PATHOGEN_RE) +
      r"|microbio|mikrobio|bact[ée]ri|bakteri|contaminants? biologiques|\bgerm(?:es|s)?\b|\bkeim|levure|yeast|\bhefe"
@@ -463,10 +497,15 @@ HAZARD_RE = [
      r"|substances? interdite|unauthori[sz]ed (?:substance|ingredient|novel)|nicht zugelassen|non autoris|m[ée]dicaments v[ée]t"
      r"|veterinary|tierarzneimittel|additif|additive|zusatzstoff|hydrocarbures|\bpah\b|benzo\W?a\W?pyren|acrylamid"
      r"|mineral oil|huile min[ée]rale|mineral[öo]l|biotox|toxines? (?:marines|endog)|ciguat|tetrodotox|toxin|nitrit|melamin"
-     r"|sudan|cbd|cannabidiol|\bthc\b|alcool m[ée]thylique|methanol"),
+     r"|sudan|cbd|cannabidiol|\bthc\b|alcool m[ée]thylique|methanol"
+     # a material that releases a substance into the food (fourth review: "migration de contaminants", notice 6251)
+     r"|migration|migrazion|migraci[óo]n|migratie"),
     ("physical", r"blessure|injur|verletz|lesion|lesi[óo]n|[ée]touffement|chok|ersticken|erstick|soffoc|asfixia|suffocat"
-     r"|stikken|dommages internes|internal damage|d[ée]faut de fabrication|d[ée]faut d.[ée]tanch[ée]it[ée]|leak|undicht"
-     r"|bomb[ée]|gonfl|swollen|bloat|aufgebl|projectile|explos|sertissage|sharp|scharfkantig|tagliente|cortante|coupant"),
+     r"|stikken|dommages internes|internal damage|projectile|explos|[ée]clatement|[ée]clater|surpression|\bburst"
+     r"|sharp|scharfkantig|tagliente|cortante|coupant"),
+    ("microbiological", CONSERVATION),
+    ("physical", r"d[ée]faut de fabrication|(?:probl[èe]me|d[ée]faut|perte|manque)s? (?:\w+ ){0,2}d.[ée]tanch[ée]it[ée]"
+     r"|non[- ][ée]tanche|leak|undicht|bomb[ée]|gonfl|swollen|bloat|aufgebl|sertissage"),
     ("labelling", r"[ée]tiquet|label(?!\s*rouge)|kennzeichn|etikett|etichett|etiquet|etiket|oznakow|traduction|translation"
      r"|[üu]bersetz|" + _DATE_WRONG)]
 ALLERGEN_RE = {
@@ -499,15 +538,34 @@ def pathogen_in(t):
     return next((k for k, p in PATHOGEN_RE if re.search(p, t)), "")
 
 
+def pathogens_in(t):
+    """Every germ the text names, in PATHOGEN_RE order (the first is pathogen_in's): 'listeria,salmonella'."""
+    return ",".join(k for k, p in PATHOGEN_RE if re.search(p, t))
+
+
+def named_hazard(t):
+    """The class a named agent decides, whatever the category beside it says, or "": a mycotoxin or a marine biotoxin
+    is chemical unless a germ is named too (mould aside), cereulide is microbiological (Bacillus cereus)."""
+    germs = [k for k in pathogens_in(t).split(",") if k and k != "mould"]
+    if re.search(NAMED_TOXIN, t) and not germs:
+        return "chemical"
+    if re.search(r"c[ée]r[ée]ulid", t):
+        return "microbiological"
+    return ""
+
+
 def allergens_in(t):
     t = re.sub(r"noix de (?:saint|st)[- ]jacques", "", t)
     return ",".join(a for a in EU14 if re.search(ALLERGEN_RE[a], t))
 
 
+HAZARD_TEXT = {h: "|".join(p for k, p in HAZARD_RE if k == h) for h in HAZARDS if h != "other"}
+
+
 def classify_hazard(text):
     """(hazard, pathogen, allergen) from a notice's reason, risk or title, any of the languages above."""
     t = (text or "").lower()
-    hazard = next((h for h, p in HAZARD_RE if re.search(p, t)), "other")
+    hazard = named_hazard(t) or next((h for h, p in HAZARD_RE if re.search(p, t)), "other")
     return (hazard, pathogen_in(t) if hazard == "microbiological" else "",
             allergens_in(t) if hazard == "allergen" else "")
 
@@ -650,6 +708,7 @@ def rappelconso_records(path=RAPPELCONSO):
                     "product": model, "category": r.get("sous_categorie_produit") or "", "gtins": gtins, "lots": lots,
                     "best_before": bbs, "health_marks": [r["marque_salubrite"]] if r.get("marque_salubrite") else [],
                     "reason": reason, "hazard": hz[0], "pathogen": hz[1], "allergen": hz[2],
+                    "pathogens": pathogens_in((risk + " | " + reason).lower()) if hz[0] == "microbiological" else "",
                     "image": imgs[0] if imgs and imgs[0] else "",
                     "distributors": (r.get("distributeurs") or "").replace("¤", ", "), "countries_sold": [],
                     "licence": "Licence Ouverte / Open Licence 2.0", "risk": risk,
@@ -720,10 +779,18 @@ def eu_records(folder=RECALLS_EU):
                 text = " | ".join([reason, title, product]).lower()
                 hazard = _txt(r.get("hazard")).lower()
                 hazard = hazard if hazard in HAZARDS else classify_hazard(text)[0]
+                # a named toxin also decides over the collector's class when that class is a contaminant one or
+                # finds no support in the text (an ochratoxin notice filed under mould, cereulide under labelling)
+                named = named_hazard(text)
+                if named and named != hazard and (hazard in ("microbiological", "chemical", "other")
+                                                  or not re.search(HAZARD_TEXT[hazard], text)):
+                    hazard = named
                 pathogen = re.sub(r"[^a-z_]+", "_", _txt(r.get("pathogen")).lower()).strip("_")
                 pathogen = pathogen_in(pathogen.replace("_", " ")) or pathogen  # "e. coli", "Listeria" -> our keys
-                if hazard == "microbiological" and not pathogen:
-                    pathogen = pathogen_in(text)
+                if hazard == "microbiological" and (not pathogen or named):
+                    pathogen = pathogen_in(text) or pathogen
+                pathogens = ",".join(dict.fromkeys(k for k in [pathogen] + pathogens_in(text).split(",") if k)) \
+                    if hazard == "microbiological" else ""
                 # lots and dates as printed, without the column labels some pages repeat ("Batch Code", "Use By Date");
                 # a barcode written in the lot field ("Barcode: 4061459455298") goes to the barcodes
                 lots = [x for x in _lst(r.get("lots")) if re.search(r"\d", x)]
@@ -746,6 +813,7 @@ def eu_records(folder=RECALLS_EU):
                     "lots": lots, "best_before": [x for x in _lst(r.get("best_before")) if re.search(r"\d", x)],
                     "health_marks": marks,
                     "reason": reason, "hazard": hazard, "pathogen": pathogen if hazard == "microbiological" else "",
+                    "pathogens": pathogens,
                     "allergen": allergen if hazard == "allergen" else "", "image": _txt(r.get("image")),
                     "distributors": _txt(r.get("distributors")), "countries_sold": _lst(r.get("countries_sold")),
                     "licence": _txt(r.get("licence")), "risk": "", "_file": fn, "_food": True}
@@ -783,14 +851,15 @@ BARE_MARK = re.compile(r"[A-Za-z]{0,3}[\s.\-]?\d{3,8}[A-Za-z]?")
 
 def recall_node(rec):
     """Recall node properties. The v8 ones keep their v8 values for RappelConso; the v9 ones say where the notice
-    comes from (country, authority, lang, source) and what it is about (hazard, pathogen, allergen)."""
+    comes from (country, authority, lang, source) and what it is about (hazard, pathogen, allergen). pathogens lists
+    every germ the notice names, the first one being pathogen (19/12/2026)."""
     lots = ", ".join(rec["lots"])
     return {"id": rec["id"], "date": rec["date"], "title": rec["title"][:200], "reason": rec["reason"][:400],
             "risk": rec.get("risk", "")[:300], "url": rec["url"], "image": rec["image"], "brand": rec["brand"][:80],
             "category": rec["category"], "health_mark": ", ".join(rec["health_marks"])[:60],
             "distributors": rec["distributors"][:200], "country": rec["country"], "authority": rec["authority"],
             "lang": rec["lang"], "source": rec["source"], "hazard": rec["hazard"], "pathogen": rec["pathogen"],
-            "allergen": rec["allergen"], "gtins_n": len(set(rec["gtins"])),
+            "pathogens": rec.get("pathogens", ""), "allergen": rec["allergen"], "gtins_n": len(set(rec["gtins"])),
             "lots": lots if len(lots) <= 120 else lots[:117].rsplit(", ", 1)[0] + " ...",
             "title_en": rec.get("title_en", "")[:200]}
 
@@ -1465,8 +1534,8 @@ def main():
          "n.health_mark = r.health_mark, n.distributors = r.distributors, n.n_siblings = r.n_siblings, "
          "n.n_sibling_families = r.n_sibling_families, n.n_sibling_countries = r.n_sibling_countries, "
          "n.n_recalled_products = r.n_recalled_products, n.country = r.country, n.authority = r.authority, "
-         "n.lang = r.lang, n.source = r.source, n.hazard = r.hazard, n.pathogen = r.pathogen, n.allergen = r.allergen, "
-         "n.gtins_n = r.gtins_n, n.lots = r.lots, n.title_en = r.title_en, n.link = r.link", recalls.values(), "Recall")
+         "n.lang = r.lang, n.source = r.source, n.hazard = r.hazard, n.pathogen = r.pathogen, n.pathogens = r.pathogens, "
+         "n.allergen = r.allergen, n.gtins_n = r.gtins_n, n.lots = r.lots, n.title_en = r.title_en, n.link = r.link", recalls.values(), "Recall")
     load("UNWIND $rows AS r MATCH (a:Product {code: r.a}) MATCH (b:Plant {code: r.b}) CREATE (a)-[:MADE_AT]->(b)",
          ({"a": a, "b": b} for a, b in made_at), "MADE_AT")
     load("UNWIND $rows AS r MATCH (a:Product {code: r.a}) MATCH (b:Brand {key: r.b}) CREATE (a)-[:HAS_BRAND]->(b)",
@@ -1520,7 +1589,8 @@ def main():
              "n.risk = r.risk, n.url = r.url, n.image = r.image, n.brand = r.brand, n.category = r.category, "
              "n.health_mark = r.health_mark, n.distributors = r.distributors, n.country = r.country, "
              "n.authority = r.authority, n.lang = r.lang, n.source = r.source, n.hazard = r.hazard, "
-             "n.pathogen = r.pathogen, n.allergen = r.allergen, n.gtins_n = r.gtins_n, n.lots = r.lots, "
+             "n.pathogen = r.pathogen, n.pathogens = r.pathogens, n.allergen = r.allergen, n.gtins_n = r.gtins_n, "
+             "n.lots = r.lots, "
              "n.title_en = r.title_en, n.link = r.link", alerts["nodes"].values(), "Alert")
         load("UNWIND $rows AS r MATCH (a:Alert {id: r.a}) MATCH (b:Country {code: r.b}) CREATE (a)-[:ISSUED_IN]->(b)",
              ({"a": a, "b": b} for a, b in alerts["issued_in"]), "Alert ISSUED_IN")

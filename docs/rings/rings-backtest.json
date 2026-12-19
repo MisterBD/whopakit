@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-19T00:06:04+00:00",
+ "generated": "2026-12-19T01:52:25+00:00",
  "store": {
   "file": "sameplant.rl",
-  "bytes": 127553536,
-  "sha256": "9590dda7ce163de0ad3b92566770e9628d69a85e26877e11d1059572f7e41aee",
+  "bytes": 127963136,
+  "sha256": "7e5114f0101813ff38a44ab5a1a1553673dba035eae95117cb2ab0d85cb9dddc",
   "opened": "read_only=True"
  },
  "off_created": {
@@ -107,10 +107,10 @@
      ],
      "observed": 281,
      "expected": 99.64,
-     "units": 138704,
-     "events": 63,
-     "controls": 1828722,
-     "controls_with_a_notice": 1075,
+     "units": 138844,
+     "events": 64,
+     "controls": 1841481,
+     "controls_with_a_notice": 1077,
      "source": "summary.ring2_contaminant_strict_graph.raw"
     },
     "one_per_episode": {
@@ -121,10 +121,10 @@
      ],
      "observed": 80,
      "expected": 46.88,
-     "units": 138704,
-     "events": 63,
-     "controls": 1828722,
-     "controls_with_a_notice": 878,
+     "units": 138844,
+     "events": 64,
+     "controls": 1841481,
+     "controls_with_a_notice": 880,
      "source": "summary.ring2_contaminant_strict_graph.episodes_7_days_wave_symmetric"
     },
     "conservative_per_episode": {
@@ -135,10 +135,10 @@
      ],
      "observed": 62,
      "expected": 34.9,
-     "units": 123589,
-     "events": 58,
-     "controls": 1608290,
-     "controls_with_a_notice": 761,
+     "units": 123729,
+     "events": 59,
+     "controls": 1621049,
+     "controls_with_a_notice": 763,
      "source": "summary.ring2_contaminant_strict_graph.conservative_episodes_7_days_wave_symmetric"
     }
    },
@@ -459,9 +459,9 @@
   },
   "ring2_contaminant_strict_graph": {
    "raw": {
-    "events": 63,
+    "events": 64,
     "ingredients": 34,
-    "followed": 138704,
+    "followed": 138844,
     "observed": 281,
     "followed_rate": 0.002,
     "expected": 99.64,
@@ -470,30 +470,30 @@
      1.41,
      5.07
     ],
-    "controls": 1828722,
-    "controls_recalled": 1075,
+    "controls": 1841481,
+    "controls_recalled": 1077,
     "controls_rate": 0.001
    },
    "episodes_7_days": {
-    "events": 63,
+    "events": 64,
     "ingredients": 34,
-    "followed": 138704,
+    "followed": 138844,
     "observed": 80,
     "followed_rate": 0.001,
-    "expected": 95.85,
+    "expected": 95.86,
     "lift": 0.83,
     "lift_ci": [
      0.41,
      1.62
     ],
-    "controls": 1828722,
-    "controls_recalled": 1060,
+    "controls": 1841481,
+    "controls_recalled": 1062,
     "controls_rate": 0.001
    },
    "episodes_30_days": {
-    "events": 63,
+    "events": 64,
     "ingredients": 34,
-    "followed": 138704,
+    "followed": 138844,
     "observed": 49,
     "followed_rate": 0.0,
     "expected": 94.79,
@@ -502,14 +502,14 @@
      0.23,
      0.96
     ],
-    "controls": 1828722,
-    "controls_recalled": 1055,
+    "controls": 1841481,
+    "controls_recalled": 1057,
     "controls_rate": 0.001
    },
    "same_cause": {
-    "events": 63,
+    "events": 64,
     "ingredients": 34,
-    "followed": 138704,
+    "followed": 138844,
     "observed": 49,
     "followed_rate": 0.0,
     "expected": 94.58,
@@ -518,14 +518,14 @@
      0.27,
      0.89
     ],
-    "controls": 1828722,
-    "controls_recalled": 1052,
+    "controls": 1841481,
+    "controls_recalled": 1054,
     "controls_rate": 0.001
    },
    "episodes_7_days_wave_symmetric": {
-    "events": 63,
+    "events": 64,
     "ingredients": 34,
-    "followed": 138704,
+    "followed": 138844,
     "observed": 80,
     "followed_rate": 0.001,
     "expected": 46.88,
@@ -534,30 +534,30 @@
      1.29,
      2.18
     ],
-    "controls": 1828722,
-    "controls_recalled": 878,
+    "controls": 1841481,
+    "controls_recalled": 880,
     "controls_rate": 0.0
    },
    "other_hazard_only": {
-    "events": 63,
+    "events": 64,
     "ingredients": 34,
-    "followed": 138704,
+    "followed": 138844,
     "observed": 49,
     "followed_rate": 0.0,
     "expected": 33.91,
-    "lift": 1.45,
+    "lift": 1.44,
     "lift_ci": [
      0.99,
      1.81
     ],
-    "controls": 1828722,
-    "controls_recalled": 647,
+    "controls": 1841481,
+    "controls_recalled": 649,
     "controls_rate": 0.0
    },
    "conservative_raw": {
-    "events": 58,
+    "events": 59,
     "ingredients": 30,
-    "followed": 123589,
+    "followed": 123729,
     "observed": 86,
     "followed_rate": 0.001,
     "expected": 56.16,
@@ -566,14 +566,14 @@
      1.14,
      2.28
     ],
-    "controls": 1608290,
-    "controls_recalled": 860,
+    "controls": 1621049,
+    "controls_recalled": 862,
     "controls_rate": 0.001
    },
    "conservative_episodes_7_days": {
-    "events": 58,
+    "events": 59,
     "ingredients": 30,
-    "followed": 123589,
+    "followed": 123729,
     "observed": 62,
     "followed_rate": 0.001,
     "expected": 54.83,
@@ -582,14 +582,14 @@
      0.59,
      2.24
     ],
-    "controls": 1608290,
-    "controls_recalled": 852,
+    "controls": 1621049,
+    "controls_recalled": 854,
     "controls_rate": 0.001
    },
    "conservative_episodes_30_days": {
-    "events": 58,
+    "events": 59,
     "ingredients": 30,
-    "followed": 123589,
+    "followed": 123729,
     "observed": 40,
     "followed_rate": 0.0,
     "expected": 53.98,
@@ -598,14 +598,14 @@
      0.36,
      1.46
     ],
-    "controls": 1608290,
-    "controls_recalled": 850,
+    "controls": 1621049,
+    "controls_recalled": 852,
     "controls_rate": 0.001
    },
    "conservative_episodes_7_days_wave_symmetric": {
-    "events": 58,
+    "events": 59,
     "ingredients": 30,
-    "followed": 123589,
+    "followed": 123729,
     "observed": 62,
     "followed_rate": 0.001,
     "expected": 34.9,
@@ -614,24 +614,24 @@
      1.16,
      2.35
     ],
-    "controls": 1608290,
-    "controls_recalled": 761,
+    "controls": 1621049,
+    "controls_recalled": 763,
     "controls_rate": 0.0
    },
    "conservative_other_hazard_only": {
-    "events": 58,
+    "events": 59,
     "ingredients": 30,
-    "followed": 123589,
+    "followed": 123729,
     "observed": 38,
     "followed_rate": 0.0,
-    "expected": 25.71,
+    "expected": 25.72,
     "lift": 1.48,
     "lift_ci": [
      0.85,
      2.04
     ],
-    "controls": 1608290,
-    "controls_recalled": 584,
+    "controls": 1621049,
+    "controls_recalled": 586,
     "controls_rate": 0.0
    }
   },
@@ -901,9 +901,9 @@
      "only_recalled": 86,
      "families": 2003
     },
-    "query_s": 1.32
+    "query_s": 1.31
    },
-   "seconds": 5.4,
+   "seconds": 5.7,
    "module": "cascade_backtest.py",
    "module_sha256": "893b7d0712342ef0e0212c72f71c80df224065aa7c2a116e3a7cbf69115e27aa"
   },
@@ -2695,16 +2695,16 @@
     "data_start": "2021-04-01",
     "data_last": "2026-12-18",
     "lookback_days": 60,
-    "namings_used": 2521,
+    "namings_used": 2523,
     "contaminant": {
      "all": {
-      "events": 63,
+      "events": 64,
       "ingredients": 34,
-      "followed": 138704,
+      "followed": 138844,
       "observed": 281,
       "followed_rate": 0.002,
-      "controls": 1828722,
-      "controls_recalled": 1075,
+      "controls": 1841481,
+      "controls_recalled": 1077,
       "controls_rate": 0.001,
       "expected": 99.64,
       "lift": 2.82,
@@ -2899,13 +2899,13 @@
        }
       ],
       "without_e410": {
-       "events": 62,
+       "events": 63,
        "ingredients": 33,
-       "followed": 136598,
+       "followed": 136738,
        "observed": 192,
        "followed_rate": 0.001,
-       "controls": 1786167,
-       "controls_recalled": 1027,
+       "controls": 1798926,
+       "controls_recalled": 1029,
        "controls_rate": 0.001,
        "expected": 92.52,
        "lift": 2.08,
@@ -2950,13 +2950,13 @@
        ]
       },
       "without_e410_and_e412": {
-       "events": 61,
+       "events": 62,
        "ingredients": 32,
-       "followed": 133139,
+       "followed": 133279,
        "observed": 103,
        "followed_rate": 0.001,
-       "controls": 1734527,
-       "controls_recalled": 957,
+       "controls": 1747286,
+       "controls_recalled": 959,
        "controls_rate": 0.001,
        "expected": 66.55,
        "lift": 1.55,
@@ -3002,15 +3002,15 @@
       }
      },
      "episode_7_days": {
-      "events": 63,
+      "events": 64,
       "ingredients": 34,
-      "followed": 138704,
+      "followed": 138844,
       "observed": 80,
       "followed_rate": 0.001,
-      "controls": 1828722,
-      "controls_recalled": 1060,
+      "controls": 1841481,
+      "controls_recalled": 1062,
       "controls_rate": 0.001,
-      "expected": 95.85,
+      "expected": 95.86,
       "lift": 0.83,
       "lift_ci": [
        0.41,
@@ -3055,13 +3055,13 @@
        }
       ],
       "without_e410_and_e412": {
-       "events": 61,
+       "events": 62,
        "ingredients": 32,
-       "followed": 133139,
+       "followed": 133279,
        "observed": 78,
        "followed_rate": 0.001,
-       "controls": 1734527,
-       "controls_recalled": 949,
+       "controls": 1747286,
+       "controls_recalled": 951,
        "controls_rate": 0.001,
        "expected": 65.22,
        "lift": 1.2,
@@ -3125,13 +3125,13 @@
       ]
      },
      "episode_30_days": {
-      "events": 63,
+      "events": 64,
       "ingredients": 34,
-      "followed": 138704,
+      "followed": 138844,
       "observed": 49,
       "followed_rate": 0.0,
-      "controls": 1828722,
-      "controls_recalled": 1055,
+      "controls": 1841481,
+      "controls_recalled": 1057,
       "controls_rate": 0.001,
       "expected": 94.79,
       "lift": 0.52,
@@ -3179,13 +3179,13 @@
       ]
      },
      "same_cause": {
-      "events": 63,
+      "events": 64,
       "ingredients": 34,
-      "followed": 138704,
+      "followed": 138844,
       "observed": 49,
       "followed_rate": 0.0,
-      "controls": 1828722,
-      "controls_recalled": 1052,
+      "controls": 1841481,
+      "controls_recalled": 1054,
       "controls_rate": 0.001,
       "expected": 94.58,
       "lift": 0.52,
@@ -3233,13 +3233,13 @@
       ]
      },
      "wave_symmetric": {
-      "events": 63,
+      "events": 64,
       "ingredients": 34,
-      "followed": 138704,
+      "followed": 138844,
       "observed": 80,
       "followed_rate": 0.001,
-      "controls": 1828722,
-      "controls_recalled": 878,
+      "controls": 1841481,
+      "controls_recalled": 880,
       "controls_rate": 0.0,
       "expected": 46.88,
       "lift": 1.71,
@@ -3287,16 +3287,16 @@
       ]
      },
      "other_hazard_only": {
-      "events": 63,
+      "events": 64,
       "ingredients": 34,
-      "followed": 138704,
+      "followed": 138844,
       "observed": 49,
       "followed_rate": 0.0,
-      "controls": 1828722,
-      "controls_recalled": 647,
+      "controls": 1841481,
+      "controls_recalled": 649,
       "controls_rate": 0.0,
       "expected": 33.91,
-      "lift": 1.45,
+      "lift": 1.44,
       "lift_ci": [
        0.99,
        1.81
@@ -3341,13 +3341,13 @@
       ]
      },
      "as_of_off": {
-      "events": 63,
+      "events": 64,
       "ingredients": 34,
-      "followed": 118158,
+      "followed": 118280,
       "observed": 182,
       "followed_rate": 0.002,
-      "controls": 1509356,
-      "controls_recalled": 989,
+      "controls": 1517854,
+      "controls_recalled": 991,
       "controls_rate": 0.001,
       "expected": 84.47,
       "lift": 2.15,
@@ -4061,8 +4061,8 @@
      }
     },
     "observed_products_all_families": {
-     "followed_product_events": 326384,
-     "followed_already_in_off_on_day_d": 291667,
+     "followed_product_events": 326524,
+     "followed_already_in_off_on_day_d": 291790,
      "observed": 644,
      "observed_already_in_off_on_day_d": 641,
      "distinct_notices_behind_observed": 336
@@ -4072,16 +4072,16 @@
     "data_start": "2021-04-01",
     "data_last": "2026-12-18",
     "lookback_days": 90,
-    "namings_used": 2521,
+    "namings_used": 2523,
     "contaminant": {
      "all": {
-      "events": 58,
+      "events": 59,
       "ingredients": 30,
-      "followed": 123589,
+      "followed": 123729,
       "observed": 86,
       "followed_rate": 0.001,
-      "controls": 1608290,
-      "controls_recalled": 860,
+      "controls": 1621049,
+      "controls_recalled": 862,
       "controls_rate": 0.001,
       "expected": 56.16,
       "lift": 1.53,
@@ -4259,13 +4259,13 @@
        }
       ],
       "without_e410": {
-       "events": 58,
+       "events": 59,
        "ingredients": 30,
-       "followed": 123589,
+       "followed": 123729,
        "observed": 86,
        "followed_rate": 0.001,
-       "controls": 1608290,
-       "controls_recalled": 860,
+       "controls": 1621049,
+       "controls_recalled": 862,
        "controls_rate": 0.001,
        "expected": 56.16,
        "lift": 1.53,
@@ -4310,13 +4310,13 @@
        ]
       },
       "without_e410_and_e412": {
-       "events": 58,
+       "events": 59,
        "ingredients": 30,
-       "followed": 123589,
+       "followed": 123729,
        "observed": 86,
        "followed_rate": 0.001,
-       "controls": 1608290,
-       "controls_recalled": 860,
+       "controls": 1621049,
+       "controls_recalled": 862,
        "controls_rate": 0.001,
        "expected": 56.16,
        "lift": 1.53,
@@ -4362,13 +4362,13 @@
       }
      },
      "episode_7_days": {
-      "events": 58,
+      "events": 59,
       "ingredients": 30,
-      "followed": 123589,
+      "followed": 123729,
       "observed": 62,
       "followed_rate": 0.001,
-      "controls": 1608290,
-      "controls_recalled": 852,
+      "controls": 1621049,
+      "controls_recalled": 854,
       "controls_rate": 0.001,
       "expected": 54.83,
       "lift": 1.13,
@@ -4415,13 +4415,13 @@
        }
       ],
       "without_e410_and_e412": {
-       "events": 58,
+       "events": 59,
        "ingredients": 30,
-       "followed": 123589,
+       "followed": 123729,
        "observed": 62,
        "followed_rate": 0.001,
-       "controls": 1608290,
-       "controls_recalled": 852,
+       "controls": 1621049,
+       "controls_recalled": 854,
        "controls_rate": 0.001,
        "expected": 54.83,
        "lift": 1.13,
@@ -4468,13 +4468,13 @@
       "e410_events": []
      },
      "episode_30_days": {
-      "events": 58,
+      "events": 59,
       "ingredients": 30,
-      "followed": 123589,
+      "followed": 123729,
       "observed": 40,
       "followed_rate": 0.0,
-      "controls": 1608290,
-      "controls_recalled": 850,
+      "controls": 1621049,
+      "controls_recalled": 852,
       "controls_rate": 0.001,
       "expected": 53.98,
       "lift": 0.74,
@@ -4522,13 +4522,13 @@
       ]
      },
      "same_cause": {
-      "events": 58,
+      "events": 59,
       "ingredients": 30,
-      "followed": 123589,
+      "followed": 123729,
       "observed": 38,
       "followed_rate": 0.0,
-      "controls": 1608290,
-      "controls_recalled": 847,
+      "controls": 1621049,
+      "controls_recalled": 849,
       "controls_rate": 0.001,
       "expected": 53.77,
       "lift": 0.71,
@@ -4576,13 +4576,13 @@
       ]
      },
      "wave_symmetric": {
-      "events": 58,
+      "events": 59,
       "ingredients": 30,
-      "followed": 123589,
+      "followed": 123729,
       "observed": 62,
       "followed_rate": 0.001,
-      "controls": 1608290,
-      "controls_recalled": 761,
+      "controls": 1621049,
+      "controls_recalled": 763,
       "controls_rate": 0.0,
       "expected": 34.9,
       "lift": 1.78,
@@ -4630,15 +4630,15 @@
       ]
      },
      "other_hazard_only": {
-      "events": 58,
+      "events": 59,
       "ingredients": 30,
-      "followed": 123589,
+      "followed": 123729,
       "observed": 38,
       "followed_rate": 0.0,
-      "controls": 1608290,
-      "controls_recalled": 584,
+      "controls": 1621049,
+      "controls_recalled": 586,
       "controls_rate": 0.0,
-      "expected": 25.71,
+      "expected": 25.72,
       "lift": 1.48,
       "lift_ci": [
        0.85,
@@ -4684,13 +4684,13 @@
       ]
      },
      "as_of_off": {
-      "events": 58,
+      "events": 59,
       "ingredients": 30,
-      "followed": 107247,
+      "followed": 107369,
       "observed": 80,
       "followed_rate": 0.001,
-      "controls": 1364548,
-      "controls_recalled": 794,
+      "controls": 1373046,
+      "controls_recalled": 796,
       "controls_rate": 0.001,
       "expected": 52.73,
       "lift": 1.52,
@@ -5404,8 +5404,8 @@
      }
     },
     "observed_products_all_families": {
-     "followed_product_events": 304871,
-     "followed_already_in_off_on_day_d": 274731,
+     "followed_product_events": 305011,
+     "followed_already_in_off_on_day_d": 274854,
      "observed": 355,
      "observed_already_in_off_on_day_d": 352,
      "distinct_notices_behind_observed": 254
@@ -5414,6 +5414,6 @@
   },
   "original_edges": {}
  },
- "runtime_s": 33.0,
+ "runtime_s": 33.9,
  "published_copy_note": "Example rows (brand and group names quoted from official notices) are left out of this published copy; rerun the command to see them locally."
 }

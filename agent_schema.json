@@ -321,6 +321,10 @@
     "type": "String",
     "note": "listeria, salmonella, e_coli... when microbiological, '' otherwise"
    },
+   "pathogens": {
+    "type": "String",
+    "note": "every germ the notice names, comma-separated, the first being pathogen (listeria,salmonella), when microbiological, '' otherwise"
+   },
    "allergen": {
     "type": "String",
     "note": "EU 14 allergen keys, comma-separated (milk, soybeans...), when hazard = allergen"
@@ -666,6 +670,10 @@
    "pathogen": {
     "type": "String",
     "note": "listeria, salmonella, e_coli... when microbiological, '' otherwise"
+   },
+   "pathogens": {
+    "type": "String",
+    "note": "every germ the notice names, comma-separated, the first being pathogen (listeria,salmonella), when microbiological, '' otherwise"
    },
    "allergen": {
     "type": "String",

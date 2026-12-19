@@ -686,8 +686,8 @@ MATCH (r:Recall {id: $id})
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.risk AS risk, r.url AS url,
        r.image AS image, r.brand AS brand, r.category AS category, r.health_mark AS health_mark,
        r.distributors AS distributors, r.country AS country, r.authority AS authority, r.lang AS lang,
-       r.source AS source, r.hazard AS hazard, r.pathogen AS pathogen, r.allergen AS allergen, r.link AS link,
-       r.title_en AS title_en, r.gtins_n AS gtins_n, r.lots AS lots""", p)
+       r.source AS source, r.hazard AS hazard, r.pathogen AS pathogen, r.pathogens AS pathogens, r.allergen AS allergen,
+       r.link AS link, r.title_en AS title_en, r.gtins_n AS gtins_n, r.lots AS lots""", p)
         if not info:
             raise HTTPException(404, "recall not found")
         # the weak links, kept apart: brand families the notice names, products a pack photo suggests (never "recalled")
@@ -1585,7 +1585,7 @@ def alert(aid: str):
 MATCH (a:Alert {id: $id})
 RETURN a.id AS id, a.date AS date, a.title AS title, a.title_en AS title_en, a.reason AS reason, a.url AS url,
        a.country AS country, a.authority AS authority, a.lang AS lang, a.source AS source, a.hazard AS hazard,
-       a.pathogen AS pathogen, a.allergen AS allergen, a.link AS link""", {"id": aid})
+       a.pathogen AS pathogen, a.pathogens AS pathogens, a.allergen AS allergen, a.link AS link""", {"id": aid})
         if not info:
             raise HTTPException(404, "alert not found")
         return reply(q, alert=info[0], kind="alert", caveat=ALERT_CAVEAT, ingredients=_recall_ingredients(q, aid, "Alert"))
