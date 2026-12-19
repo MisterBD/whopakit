@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download the full Whopakit graph (one Relate file, store v11: 128 MB, 44 MB gzipped) from the GitHub release, check
+# Download the full Whopakit graph (one Relate file, store v11: 130 MB, 45 MB gzipped) from the GitHub release, check
 # it, unpack it.
 #
 # Usage: ./scripts/fetch_store.sh [out.rl]        default: store/sameplant.rl (where app.py looks for it)
@@ -21,8 +21,8 @@ V9_TAG="v1.1.0"    # store v9 (no layers, no rings), on request only
 release() {  # release v11|v10|v9: the tag, the sha256 of the gzipped asset and of the unpacked store
   case "$1" in
     v11) TAG="$V11_TAG"
-         GZ_SHA256="ad511e00706a9de0d22c81edfde9a1f35e9e483324c0f64fbe0a102a9119aa08"
-         RL_SHA256="eb7fe06341791e54624b3d79bd9487493c72ae09dbcc276c84926d443f398871" ;;
+         GZ_SHA256="20ecd6a5bcc0f5a3209d520160aa812494455d1ab6fbccbffdee58e4f3717ed7"
+         RL_SHA256="3042b52302844fa2f424f359cd59b1cd24dbeea899eb778ac7e0bf445517e4d2" ;;
     v10) TAG="$V10_TAG"
          GZ_SHA256="25589cc0f8fdc004bac5e06c376df9098e00170fa4752c9f5b24d5ff3e91db6c"
          RL_SHA256="14b23fed2d2c081be6ce3483836b52eff2d6a0be5938fa52993ca7de531bd009" ;;

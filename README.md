@@ -30,7 +30,7 @@ One [Relate](https://relatedb.ai) graph of about 250,000 nodes, all open data: O
 | Reproducibility | every number next to its command; a benchmark sealed before any answer; [a 5-minute path](docs/VERIFY.md) | `python scripts/verify.py` |
 | The idea | the join key is printed on the pack; a "what if" recall written, read, then rolled back | `GET /api/whatif/plant/FR-72-331-001` |
 
-**With no server of ours:** from a clone, `pip install -r requirements.txt && python scripts/verify.py` runs on the committed 0.5 MB example ([full app](#run-it-yourself)); with no clone, Relate's own MCP server on that same cut: `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio`, or on the whole graph with `--load https://whopakit.org/static/data/whopakit.rl` (128 MB, loaded in about 10 s) ([docs/MCP.md](docs/MCP.md)).
+**With no server of ours:** from a clone, `pip install -r requirements.txt && python scripts/verify.py` runs on the committed 0.5 MB example ([full app](#run-it-yourself)); with no clone, Relate's own MCP server on that same cut: `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio`, or on the whole graph with `--load https://whopakit.org/static/data/whopakit.rl` (130 MB, loaded in about 10 s) ([docs/MCP.md](docs/MCP.md)).
 
 **Found on the way, filed upstream:** four Relate issues with minimal repros, [#1812](https://github.com/relatedb/relate/issues/1812) (the CLI on Amazon Linux 2023), [#1813](https://github.com/relatedb/relate/issues/1813) and [#1814](https://github.com/relatedb/relate/issues/1814) (safe mode), [#1815](https://github.com/relatedb/relate/issues/1815) (a traversal about 1,000x slower depending on its direction), plus a docs note on [#1137](https://github.com/relatedb/relate/issues/1137).
 
@@ -45,17 +45,17 @@ On 29 January 2025, a Morbier was recalled in France. The notice printed the pac
 
 ## How Relate is used
 
-**Mode: single file.** One Relate store file, `store/sameplant.rl`, opened in-process (not committed, 128 MB: `./scripts/fetch_store.sh` downloads it from release v1.3.0 and checks its sha256; a 0.5 MB cut, `examples/morbier.rl`, is committed); the same graph runs in the browser from an image the engine writes (details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+**Mode: single file.** One Relate store file, `store/sameplant.rl`, opened in-process (not committed, 130 MB: `./scripts/fetch_store.sh` downloads it from release v1.3.0 and checks its sha256; a 0.5 MB cut, `examples/morbier.rl`, is committed); the same graph runs in the browser from an image the engine writes (details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 European countries, 7,000 companies and 1,300 ingredients, in one [Relate](https://relatedb.ai) file (Neo4j's embedded graph database), `store/sameplant.rl`, opened in-process: no database server. Every API answer returns its Cypher. More: [docs/RELATE.md](docs/RELATE.md).
 
 | Relate feature | Where it works in Whopakit | See it |
 |---|---|---|
 | Single-file store | the app and API (embedded Python), the agent's CLI and Relate's MCP server read the same file; the tests run on a 0.5 MB cut of it, the browser on an image made by the same engine | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| `--load` from an https URL | the 0.5 MB Morbier cut or the whole 128 MB graph, queried or served over MCP without cloning | [Try it](#try-it) |
+| `--load` from an https URL | the 0.5 MB Morbier cut or the whole 130 MB graph, queried or served over MCP without cloning | [Try it](#try-it) |
 | Fixed path, 2 hops | ring 1: recall `AT_PLANT` plant `<-MADE_AT-` products, split by the dates of their own notices | [recall 17265](https://whopakit.org/#/recall/17265) |
 | Variable-length paths | ring 2 down the ingredient taxonomy (`IS_A*0..4`), ring 3 up and down the company tree (`PART_OF*0..8`) | [recall 4157](https://whopakit.org/#/recall/4157), `GET /api/recall/4157/rings` |
-| Explicit transaction, rolled back | "what if this plant were recalled tomorrow?": a fictitious recall written, its rings read, then ROLLBACK (249,148 nodes before and after) | `GET /api/whatif/plant/FR-72-331-001` |
+| Explicit transaction, rolled back | "what if this plant were recalled tomorrow?": a fictitious recall written, its rings read, then ROLLBACK (249,045 nodes before and after) | `GET /api/whatif/plant/FR-72-331-001` |
 | `shortestPath` on typed relationships | "Why this product?": the chain from a recall to any product, up to 8 hops | [why](https://whopakit.org/#/why/17265/3760074963249) |
 | `EXISTS { }` subqueries, full-text index | sister products filtered by date and country; product search (`db.index.fulltext.queryNodes`) | `GET /api/search?q=morbier` |
 | PROFILE, WebAssembly build, OPFS | the plan of each answer drawn under it; the graph opened in a Web Worker, kept in the browser's private file system | [In your browser](https://whopakit.org/static/play/index.html) |

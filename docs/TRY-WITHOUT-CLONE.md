@@ -102,4 +102,4 @@ Six rows: `FR` 29, then `CH`, `ES`, `IS`, `IT` and `NO` with 1 each.
 
 ## The full graph
 
-The cut holds one plant. The full store (about 128 MB, every plant, recall, product, company and ingredient) is a [release asset](https://github.com/MisterBD/whopakit/releases) with its sha256: see [SETUP.md](SETUP.md). The public MCP server answers Cypher on the full graph without any download: [MCP.md](MCP.md).
+The cut holds one plant. The full store (about 130 MB, every plant, recall, product, company and ingredient) is a [release asset](https://github.com/MisterBD/whopakit/releases) with its sha256: see [SETUP.md](SETUP.md). The public MCP server answers Cypher on the full graph without any download: [MCP.md](MCP.md).

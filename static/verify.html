@@ -168,7 +168,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 python scripts/verify.py           # 3 Cypher checks on the committed example store
 python -m pytest                   # API tests on a copy of the example store
 python scripts/crosscheck.py       # plain-Python recount, no Relate, vs the app's Cypher
-./scripts/fetch_store.sh           # the full graph, 128 MB (45 MB download), sha256 checked
+./scripts/fetch_store.sh           # the full graph, 130 MB (45 MB download), sha256 checked
 ./run.sh                           # http://127.0.0.1:8000</pre>
 <pre class="out">All checks passed.
 136 passed
@@ -186,7 +186,7 @@ OK: store/sameplant.rl (122M, sha256 14b23fed...d009)</pre>
 (function(){
   'use strict';
   var CHECKS = [
-    {label: 'The graph: nodes and relationships', want: '249,148 nodes, 1,011,369 relationships', url: '/api/stats',
+    {label: 'The graph: nodes and relationships', want: '249,045 nodes, 1,012,335 relationships', url: '/api/stats',
      got: function(d){ var n = 0; for(var k in d.counts) n += d.counts[k]; return n.toLocaleString('en') + ' nodes, ' + d.relationships.toLocaleString('en') + ' relationships'; }},
     {label: 'Recall 17265: sister products', want: '142 total, 7 before, 8 later, 127 to check', url: '/api/recall/17265',
      got: function(d){ var t = d.sibling_totals; return t.total + ' total, ' + t.before + ' before, ' + t.later + ' later, ' + t.to_check + ' to check'; }},

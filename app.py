@@ -24,6 +24,14 @@ DETAILS_EU = os.environ.get("SP_RECALL_DETAILS_EU") or os.path.join(HERE, "data"
 # link types of a notice (r.link): how it reaches the graph. Notices linked by brand name or likely product only name
 # no barcode and no plant: they never stand for "this product was recalled"
 GRAPH_LINK = "(r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])"
+# The status of a notice (store v11e, seventh review): '' (active), 'lifted' (lifted after a favourable re-analysis, or
+# cancelled) or 'closed' (over, for instance the product expired). A lifted recall is never counted as a recall: no plant,
+# brand or country count, no "recalled" marker on a product, no sister product to check, no rings, no cascade. A closed
+# one counts (it took place). Lists of notices keep both, each with status, status_date, status_reason and status_url
+# ('' when active), added to every notice of an answer by reply().
+ACTIVE = "coalesce(r.status, '') <> 'lifted'"
+ACTIVE2 = "coalesce(r2.status, '') <> 'lifted'"
+STATUS_FIELDS = ("status", "status_date", "status_reason", "status_url")
 
 app = FastAPI(title="Whopakit")
 os.makedirs(os.path.join(HERE, "static"), exist_ok=True)
@@ -161,8 +169,55 @@ def _with_plant_names(x, found=None):
     return x
 
 
+_NOTICE_STATUS = None
+
+
+def notice_status():
+    """id -> (status, status_date, status_reason, status_url) of every Recall and Alert node ('' on an older store)."""
+    global _NOTICE_STATUS
+    if _NOTICE_STATUS is None:
+        st = {}
+        for label in ("Recall", "Alert"):
+            rows, _ = run(f"""
+MATCH (r:{label})
+RETURN r.id AS id, coalesce(r.status, '') AS s, coalesce(r.status_date, '') AS d, coalesce(r.status_reason, '') AS w,
+       coalesce(r.status_url, '') AS u""")
+            st.update((r["id"], (r["s"], r["d"], r["w"], r["u"])) for r in rows)
+        _NOTICE_STATUS = st
+    return _NOTICE_STATUS
+
+
+def is_lifted(rid):
+    return notice_status().get(str(rid), ("",))[0] == "lifted"
+
+
+def _with_status(x, st):
+    """Walk an answer: every notice (a dict whose id is a Recall or Alert id) gets status, status_date, status_reason and
+    status_url. A notice row that already holds a status of another meaning (the allergen overview: no_plant, listed...)
+    keeps it and gets notice_status."""
+    if isinstance(x, list):
+        for v in x:
+            if isinstance(v, (list, dict)):
+                _with_status(v, st)
+    elif isinstance(x, dict):
+        i = x.get("id")
+        if isinstance(i, str) and i in st:
+            s = st[i]
+            if x.get("status") not in (None, "", "lifted", "closed"):
+                x.setdefault("notice_status", s[0])
+            else:
+                x["status"] = s[0]
+            for k, v in zip(STATUS_FIELDS[1:], s[1:]):
+                x.setdefault(k, v)
+        for v in x.values():
+            if isinstance(v, (list, dict)):
+                _with_status(v, st)
+    return x
+
+
 def reply(q, **data):
     found = {}
+    _with_status(data, notice_status())
     _with_plant_names(data, found)
     if found and "plant_names" not in data:
         data["plant_names"] = found   # official name and town of the plant codes listed as plain strings
@@ -192,6 +247,7 @@ RETURN count(r) AS rels""")
             pass
         rc = q(f"""
 MATCH (r:Recall)-[:ISSUED_IN]->(c:Country)
+WHERE {ACTIVE}
 RETURN c.code AS code, count(r) AS notices,
        sum(CASE WHEN {GRAPH_LINK} THEN 1 ELSE 0 END) AS linked
 ORDER BY notices DESC""")
@@ -428,7 +484,7 @@ MATCH (p:Product) WHERE p.has_allergen_info
 UNWIND p.traces AS a
 RETURN a AS k, count(*) AS n""")}
         recs = q(f"""
-MATCH (r:Recall) WHERE {GRAPH_LINK}
+MATCH (r:Recall) WHERE {GRAPH_LINK} AND {ACTIVE}
 OPTIONAL MATCH (r)-[:AT_PLANT]->(pl:Plant)
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.url AS url, r.image AS image,
        r.source AS source, r.allergen AS allergen, r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link,
@@ -608,7 +664,7 @@ def recalls_top(limit: int = 40):
         q = Q()
         rows = q("""
 MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant)
-WHERE r.n_siblings > 0
+WHERE r.n_siblings > 0 AND coalesce(r.status, '') <> 'lifted'
 WITH r, collect(pl.code) AS plants
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.image AS image,
        r.n_siblings AS siblings, r.n_sibling_families AS families, r.n_sibling_countries AS countries, plants,
@@ -616,7 +672,7 @@ RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.image
 ORDER BY siblings DESC, countries DESC LIMIT $limit""", {"limit": limit})
         feat = q("""
 MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant)
-WHERE r.id IN $ids
+WHERE r.id IN $ids AND coalesce(r.status, '') <> 'lifted'
 WITH r, collect(pl.code) AS plants
 RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.image AS image,
        r.n_siblings AS siblings, r.n_sibling_families AS families, r.n_sibling_countries AS countries, plants,
@@ -659,16 +715,19 @@ RETURN r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.r
        r.hazard AS hazard, r.n_siblings AS siblings, brands_named
 ORDER BY date DESC, id SKIP $offset LIMIT $limit""", p)
         lw = ("WHERE " + LINK_FILTERS[link]) if link else ""
+        # n: recalls (a lifted one is not); listed: the notices of the list, lifted ones included (for paging)
         by_country = q(f"""
 MATCH (r:Recall) {lw}
-RETURN r.country AS code, count(r) AS n ORDER BY n DESC""")
+RETURN r.country AS code, sum(CASE WHEN {ACTIVE} THEN 1 ELSE 0 END) AS n, count(r) AS listed ORDER BY n DESC""")
         cw = "WHERE r.country = $country" if country else ""
         links = q(f"""
 MATCH (r:Recall) {cw}
-RETURN r.link AS link, count(r) AS n ORDER BY n DESC""", {"country": country or None})
-        total = sum(c["n"] for c in by_country if not country or c["code"] == country)
-        return reply(q, recalls=rows, total=total, offset=offset, limit=limit, by_country=by_country, by_link=links,
-                     filters={"country": country, "link": link})
+RETURN r.link AS link, sum(CASE WHEN {ACTIVE} THEN 1 ELSE 0 END) AS n, count(r) AS listed ORDER BY n DESC""",
+                  {"country": country or None})
+        mine = [c for c in by_country if not country or c["code"] == country]
+        total, listed = sum(c["n"] for c in mine), sum(c["listed"] for c in mine)
+        return reply(q, recalls=rows, total=total, listed=listed, offset=offset, limit=limit, by_country=by_country,
+                     by_link=links, filters={"country": country, "link": link})
     return cached(("recalls", country, link, limit, offset), go)
 
 
@@ -687,7 +746,9 @@ RETURN r.id AS id, r.date AS date, r.title AS title, r.reason AS reason, r.risk 
        r.image AS image, r.brand AS brand, r.category AS category, r.health_mark AS health_mark,
        r.distributors AS distributors, r.country AS country, r.authority AS authority, r.lang AS lang,
        r.source AS source, r.hazard AS hazard, r.pathogen AS pathogen, r.pathogens AS pathogens, r.allergen AS allergen,
-       r.link AS link, r.title_en AS title_en, r.gtins_n AS gtins_n, r.lots AS lots""", p)
+       r.link AS link, r.title_en AS title_en, r.gtins_n AS gtins_n, r.lots AS lots,
+       coalesce(r.status, '') AS status, coalesce(r.status_date, '') AS status_date,
+       coalesce(r.status_reason, '') AS status_reason, coalesce(r.status_url, '') AS status_url""", p)
         if not info:
             raise HTTPException(404, "recall not found")
         # the weak links, kept apart: brand families the notice names, products a pack photo suggests (never "recalled")
@@ -712,11 +773,11 @@ RETURN pl.code AS code, pl.country AS country, pl.n_products AS products, pl.n_f
         # "before" = already had a notice of its own on or before this recall's date; "later" = only after it.
         totals = q("""
 MATCH (r:Recall {id: $id})-[:AT_PLANT]->(:Plant)<-[:MADE_AT]-(other:Product)
-WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(other) }
+WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(other) } AND coalesce(r.status, '') <> 'lifted'
   AND ($country IS NULL OR EXISTS { MATCH (other)-[:SOLD_IN]->(c:Country) WHERE c.name = $country OR c.code = $country })
 WITH DISTINCT r, other
 OPTIONAL MATCH (other)<-[:RECALLS]-(r2:Recall)
-WHERE r2.id <> r.id AND ($asof IS NULL OR r2.date <= $asof)
+WHERE r2.id <> r.id AND ($asof IS NULL OR r2.date <= $asof) AND coalesce(r2.status, '') <> 'lifted'
 WITH r, other, collect(r2.date) AS ds
 RETURN count(other) AS total,
        sum(CASE WHEN size(ds) > 0 THEN 1 ELSE 0 END) AS with_own,
@@ -726,10 +787,10 @@ RETURN count(other) AS total,
         t0["to_check"] = t0["total"] - t0["with_own"]
         siblings = q("""
 MATCH (r:Recall {id: $id})-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(other:Product)
-WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(other) }
+WHERE NOT EXISTS { MATCH (r)-[:RECALLS]->(other) } AND coalesce(r.status, '') <> 'lifted'
   AND ($country IS NULL OR EXISTS { MATCH (other)-[:SOLD_IN]->(c:Country) WHERE c.name = $country OR c.code = $country })
 OPTIONAL MATCH (other)<-[:RECALLS]-(r2:Recall)
-WHERE $asof IS NULL OR r2.date <= $asof
+WHERE ($asof IS NULL OR r2.date <= $asof) AND coalesce(r2.status, '') <> 'lifted'
 WITH r, pl, other, collect(DISTINCT r2.id) AS own_recalls, collect(DISTINCT r2.url) AS own_urls,
      collect(DISTINCT CASE WHEN r2 IS NULL THEN NULL ELSE {id: r2.id, date: r2.date, url: r2.url} END) AS own
 OPTIONAL MATCH (other)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
@@ -748,14 +809,15 @@ WHERE r2.id <> $id
 RETURN DISTINCT r2.id AS id, r2.date AS date, r2.title AS title, r2.brand AS brand, r2.url AS url,
        r2.country AS country, r2.lang AS lang, r2.title_en AS title_en
 ORDER BY date DESC LIMIT 40""", p)
-        allergen_ctx = recall_allergens(q, rid, info[0])
+        lifted = (info[0].get("status") or "") == "lifted" or is_lifted(rid)
+        allergen_ctx = None if lifted else recall_allergens(q, rid, info[0])
         # v10 layers: the ingredient the notice names, and the company operating the plant it names, with its group
         groups = q(f"""
 MATCH (r:Recall {{id: $id}})-[:AT_PLANT]->(pl:Plant)-[o:OPERATED_BY]->(c:Company)
 RETURN pl.code AS plant, {GROUP_FIELDS}, o.source AS source, o.kind AS kind""", p)
         return reply(q, recall=info[0], recalled=recalled, plants=plants, siblings=siblings, sibling_totals=t0, other_notices=others,
                      allergen_context=allergen_ctx, names_brands=named, likely_products=likely,
-                     cascade=_episode_for(rid), filters={"asof": asof, "country": country},
+                     cascade=None if lifted else _episode_for(rid), filters={"asof": asof, "country": country},
                      ingredients=_recall_ingredients(q, rid), groups=groups)
     return cached(("recall", rid, asof, country), go)
 
@@ -787,6 +849,7 @@ def why(rid: str, code: str):
         p = {"id": rid, "code": code}
         path = q("""
 MATCH (r:Recall {id: $id})-[:AT_PLANT]->(pl:Plant)<-[:MADE_AT]-(o:Product {code: $code})
+WHERE coalesce(r.status, '') <> 'lifted'
 OPTIONAL MATCH (o)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
 OPTIONAL MATCH (o)-[:SOLD_IN]->(c:Country)
 RETURN r.id AS recall, r.date AS date, r.title AS title, r.brand AS recall_brand, r.health_mark AS printed_mark,
@@ -800,7 +863,7 @@ RETURN r.id AS recall, r.date AS date, r.title AS title, r.brand AS recall_brand
         d0 = path[0]
         own = q("""
 MATCH (o:Product {code: $code})<-[:RECALLS]-(r2:Recall)
-WHERE r2.id <> $id
+WHERE r2.id <> $id AND coalesce(r2.status, '') <> 'lifted'
 RETURN r2.id AS id, r2.date AS date, r2.title AS title, r2.reason AS reason, r2.brand AS brand, r2.url AS url,
        r2.country AS country, r2.lang AS lang, r2.title_en AS title_en, r2.authority AS authority
 ORDER BY date""", p)
@@ -1023,7 +1086,7 @@ MATCH (p:Product {code: $code})-[:MADE_AT]->(pl:Plant)<-[:MADE_AT]-(o:Product)
 WHERE o.code <> $code
 WITH DISTINCT o, pl
 OPTIONAL MATCH (o)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
-OPTIONAL MATCH (o)<-[:RECALLS]-(r:Recall)
+OPTIONAL MATCH (o)<-[:RECALLS]-(r:Recall) WHERE coalesce(r.status, '') <> 'lifted'
 WITH o, pl, collect(DISTINCT f.name) AS brands, count(DISTINCT r) AS recalls
 RETURN o.code AS code, o.name AS name, o.image AS image, o.nutriscore AS nutriscore, o.nova AS nova,
        o.greenscore AS greenscore, brands, recalls, pl.code AS plant
@@ -1082,7 +1145,7 @@ MATCH (r:Recall {id: $id}) OPTIONAL MATCH (r)-[:AT_PLANT]->(pl:Plant)
 RETURN r.id AS id, r.date AS date, r.title AS title, r.url AS url, r.country AS country, r.authority AS authority, r.lang AS lang, r.title_en AS title_en, r.link AS link, collect(pl.code) AS plants""", {"id": rid})
         if rr:
             rec = rr[0]
-            rec_plants = set(rec["plants"] or [])
+            rec_plants = set(rec["plants"] or []) if not is_lifted(rid) else set()   # a lifted recall names no plant to ask
     idx = recalls_by_gtin()
     own_ids = {c: sorted({r for v in variants[c] for r in idx.get(v.lstrip("0"), set())}) for c in codes}
     all_ids = sorted({r for ids in own_ids.values() for r in ids})
@@ -1093,7 +1156,7 @@ MATCH (r:Recall) WHERE r.id IN $ids RETURN r.id AS id, r.date AS date, r.title A
     plant_recalls = collections.defaultdict(list)
     if plant_list:
         for r in q("""
-MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant) WHERE pl.code IN $plants
+MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant) WHERE pl.code IN $plants AND coalesce(r.status, '') <> 'lifted'
 RETURN pl.code AS plant, r.id AS id, r.date AS date ORDER BY date DESC""", {"plants": plant_list}):
             plant_recalls[r["plant"]].append({"id": r["id"], "date": r["date"]})
     out, counts = [], collections.Counter()
@@ -1109,8 +1172,8 @@ RETURN pl.code AS plant, r.id AS id, r.date AS date ORDER BY date DESC""", {"pla
         own = [notices.get(i, {"id": i}) for i in own_ids[c]]
         same = sorted(set(plants) & rec_plants) if rec_plants else []
         hist = [r for pl in plants for r in plant_recalls.get(pl, []) if not (rid and r["id"] == rid)][:5]
-        if own:
-            action = "recalled"          # an official notice names this barcode: check the lots
+        if any(not is_lifted(o["id"]) for o in own):
+            action = "recalled"          # an official notice names this barcode: check the lots (a lifted one does not)
         elif same:
             action = "same_plant"        # made at the plant named by this recall: ask the supplier, check lots and dates
         elif not p or p.get("_live"):
@@ -1203,6 +1266,7 @@ def _all_episodes():
         q = Q()
         rows = q("""
 MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant)
+WHERE coalesce(r.status, '') <> 'lifted'
 RETURN pl.code AS plant, r.id AS id, r.date AS date, r.brand AS brand
 ORDER BY plant, date""")
         by = collections.defaultdict(list)
@@ -1267,7 +1331,7 @@ RETURN pl.code AS code, pl.country AS country, pl.kind AS kind, pl.n_products AS
         st = start or next((e["start"] for e in _all_episodes()[1] if e["plant"] == code), "1900-01-01")
         recs = q("""
 MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant {code: $code})
-WHERE r.date >= $start
+WHERE r.date >= $start AND coalesce(r.status, '') <> 'lifted'
 RETURN r.id AS id, r.date AS date, r.title AS title, r.brand AS brand, r.reason AS reason, r.url AS url,
        r.image AS image, r.country AS country, r.lang AS lang, r.title_en AS title_en, r.authority AS authority
 ORDER BY date""", {"code": code, "start": st})
@@ -1453,7 +1517,7 @@ RETURN a.code AS code, a.name AS name, a.risk AS risk""", p)
         totals = q("""
 MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(:Ingredient)<-[:HAS_INGREDIENT]-(p:Product)
 WITH DISTINCT p
-OPTIONAL MATCH (p)<-[:RECALLS]-(r:Recall)
+OPTIONAL MATCH (p)<-[:RECALLS]-(r:Recall) WHERE coalesce(r.status, '') <> 'lifted'
 WITH p, count(r) AS own
 RETURN count(p) AS products, sum(CASE WHEN own > 0 THEN 1 ELSE 0 END) AS recalled_by_barcode""", p)
         n_plants = q("""
@@ -1473,7 +1537,7 @@ ORDER BY products DESC LIMIT 30""", p)
 MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(j:Ingredient)<-[:HAS_INGREDIENT]-(p:Product)
 WITH p, collect(DISTINCT j.name) AS as_ingredient
 OPTIONAL MATCH (p)-[:MADE_AT]->(pl:Plant)
-OPTIONAL MATCH (p)<-[:RECALLS]-(r:Recall)
+OPTIONAL MATCH (p)<-[:RECALLS]-(r:Recall) WHERE coalesce(r.status, '') <> 'lifted'
 WITH p, as_ingredient, collect(DISTINCT pl.code) AS plants, collect(DISTINCT r.id) AS recalls
 RETURN p.code AS code, p.name AS name, p.image AS image, as_ingredient, plants, recalls
 ORDER BY size(recalls) DESC, CASE WHEN p.image = '' THEN 1 ELSE 0 END, p.code LIMIT 40""", p)
@@ -1490,6 +1554,7 @@ RETURN DISTINCT r.id AS id, r.date AS date, r.title AS title, r.title_en AS titl
 ORDER BY date DESC LIMIT 60""", p)
         counts = q("""
 MATCH (i:Ingredient {id: $id})<-[:IS_A*0..4]-(:Ingredient)<-[:CONCERNS_INGREDIENT]-(r)
+WHERE coalesce(r.status, '') <> 'lifted'
 RETURN labels(r)[0] AS kind, count(DISTINCT r) AS n, min(r.date) AS first, max(r.date) AS last""", p)
         for a in alerts:
             a["kind"] = "alert"
@@ -1567,7 +1632,8 @@ MATCH (c:Company)<-[:OWNED_BY]-(f:BrandFamily)<-[x:NAMES_BRAND]-(r:Recall) WHERE
 RETURN r.id AS id, r.date AS date, r.title AS title, r.country AS country, r.url AS url, f.name AS brand_named
 ORDER BY date DESC LIMIT 30""", p)
         return reply(q, group=info[0] if info else {"id": g_id}, asked=gid, companies=companies, chains=chains,
-                     brand_families=families, plants=plants, recalls=recs[:80], recalls_total=len(recs),
+                     brand_families=families, plants=plants, recalls=recs[:80],
+                     recalls_total=sum(1 for r in recs if not is_lifted(r["id"])),
                      notices_naming_a_group_brand=named,
                      caution="Same group does not mean same line or same batch: a lead to check, not a finding.")
     return cached(("group", g_id), go)
@@ -1585,7 +1651,9 @@ def alert(aid: str):
 MATCH (a:Alert {id: $id})
 RETURN a.id AS id, a.date AS date, a.title AS title, a.title_en AS title_en, a.reason AS reason, a.url AS url,
        a.country AS country, a.authority AS authority, a.lang AS lang, a.source AS source, a.hazard AS hazard,
-       a.pathogen AS pathogen, a.pathogens AS pathogens, a.allergen AS allergen, a.link AS link""", {"id": aid})
+       a.pathogen AS pathogen, a.pathogens AS pathogens, a.allergen AS allergen, a.link AS link,
+       coalesce(a.status, '') AS status, coalesce(a.status_date, '') AS status_date,
+       coalesce(a.status_reason, '') AS status_reason, coalesce(a.status_url, '') AS status_url""", {"id": aid})
         if not info:
             raise HTTPException(404, "alert not found")
         return reply(q, alert=info[0], kind="alert", caveat=ALERT_CAVEAT, ingredients=_recall_ingredients(q, aid, "Alert"))
@@ -1666,6 +1734,10 @@ RETURN r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.c
     if not head:
         return None
     rec = head[0]
+    if is_lifted(rid):   # a lifted recall sends no one to check anything: no ring (seventh review)
+        return {"recall": rec, "as_of": asof, "links": "strict" if strict else "all", "scope": None, "rings": [],
+                "summary": {}, "lifted": True, "caveat": RINGS_CAVEAT,
+                "note": "The authority lifted this recall: it is no recall, and no product is to check around it."}
     ref = str(rec["date"] or "")[:10]
     p = {"id": rid}
     out, taken = [], set()
@@ -1686,7 +1758,7 @@ RETURN count(DISTINCT pl) AS plants, count(DISTINCT f) AS brands""", {"codes": c
             r["counts"].update(plants=c["plants"], brands=c["brands"])
             own = {x["code"]: x for x in q("""
 MATCH (p:Product)<-[:RECALLS]-(r2:Recall)
-WHERE p.code IN $codes AND r2.id <> $id AND ($asof IS NULL OR r2.date <= $asof)
+WHERE p.code IN $codes AND r2.id <> $id AND ($asof IS NULL OR r2.date <= $asof) AND coalesce(r2.status, '') <> 'lifted'
 RETURN p.code AS code, min(r2.date) AS first, count(DISTINCT r2) AS n, collect(DISTINCT r2.id)[0..3] AS ids""",
                                            {"codes": codes, "id": rid, "asof": asof})}
             r["own_recalls"] = {"before": sum(1 for x in own.values() if str(x["first"])[:10] <= ref),

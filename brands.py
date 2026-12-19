@@ -34,6 +34,9 @@ NOT_A_BRAND = {"sans-marque", "marque-distributeur", "neutre", "divers", "na", "
                "generic", "no-brand", "unbranded", "sin-marca", "ohne-marke", "senza-marchio", "x", "none"}
 _FAM = "(f:BrandFamily {key: $key})<-[:IN_FAMILY]-(:Brand)<-[:HAS_BRAND]-"
 FRENCH = "(r.country IS NULL OR r.country = 'FR')"   # the recall record (rate, grade) is about the French market
+# a lifted recall (store v11e) counts nowhere: neither in the record nor in the counts of a page; lists keep it, with its
+# status (app.reply)
+ACTIVE = "coalesce(r.status, '') <> 'lifted'"
 _EU_FIELDS = ("r.id AS id, r.date AS date, r.title AS title, r.title_en AS title_en, r.lang AS lang, r.country AS country, "
               "r.authority AS authority, r.url AS url, r.link AS link, r.image AS image")
 
@@ -94,16 +97,16 @@ RETURN f.key AS key, count(DISTINCT p) AS products_fr, count(DISTINCT pl) AS pla
         by_code = collections.defaultdict(set)
         for r in q(f"""
 MATCH (r:Recall)-[:RECALLS]->(:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
-WHERE {FRENCH}
+WHERE {FRENCH} AND {ACTIVE}
 RETURN f.key AS key, collect(DISTINCT r.id) AS ids"""):
             by_code[r["key"]] = set(r["ids"])
         notices = q(f"""
-MATCH (r:Recall) WHERE {FRENCH}
+MATCH (r:Recall) WHERE {FRENCH} AND {ACTIVE}
 RETURN r.id AS id, r.date AS date, r.brand AS brand""")
         by_name = collections.defaultdict(set)
         for r in q(f"""
 MATCH (r:Recall)-[:NAMES_BRAND]->(f:BrandFamily)
-WHERE {FRENCH}
+WHERE {FRENCH} AND {ACTIVE}
 RETURN f.key AS key, collect(DISTINCT r.id) AS ids"""):
             by_name[r["key"]] = set(r["ids"])
         if not by_name:   # a store built before NAMES_BRAND: the brand field is matched here, as before
@@ -268,6 +271,7 @@ ORDER BY date DESC""", {"ids": ids}) if ids else []
                 here[c].add(r["id"])
         for r in q(f"""
 MATCH {_FAM}(p:Product)<-[:RECALLS]-(r:Recall), (p)-[:MADE_AT]->(pl:Plant)
+WHERE {ACTIVE}
 RETURN pl.code AS plant, collect(DISTINCT r.id) AS ids""", p):
             here[r["plant"]] |= set(r["ids"])
         for pl in plants:
@@ -299,7 +303,7 @@ WITH DISTINCT p
 ORDER BY CASE WHEN p.image = '' THEN 1 ELSE 0 END, CASE WHEN p.nutriscore IN ['a', 'b', 'c', 'd', 'e'] THEN 0 ELSE 1 END, p.code
 LIMIT 48
 OPTIONAL MATCH (p)-[:MADE_AT]->(pl:Plant)
-OPTIONAL MATCH (p)<-[:RECALLS]-(r:Recall)
+OPTIONAL MATCH (p)<-[:RECALLS]-(r:Recall) WHERE {ACTIVE}
 OPTIONAL MATCH (p)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f2:BrandFamily)
 OPTIONAL MATCH (p)-[:SOLD_IN]->(c:Country)
 WITH p, collect(DISTINCT pl.code) AS plants, count(DISTINCT r) AS recalls, collect(DISTINCT f2.name) AS brands,
@@ -338,7 +342,7 @@ RETURN {_EU_FIELDS}, 'barcode' AS via""", p):
             if e["via"] != r["via"]:
                 e["via"] = "both"
         europe = sorted(eu.values(), key=lambda r: str(r["date"] or ""), reverse=True)
-        europe_countries = collections.Counter(r["country"] for r in europe)
+        europe_countries = collections.Counter(r["country"] for r in europe if not A.is_lifted(r["id"]))
         # v10 layers: who owns the family (and its group), and which groups operate the plants that make it
         owner = q(f"""
 MATCH (f:BrandFamily {{key: $key}})-[o:OWNED_BY]->(c:Company)
@@ -354,7 +358,7 @@ ORDER BY products DESC, group_name LIMIT 12""", p)
                                   "brands": subs},
                        record=_record(v, I["method"]), plants=plants[:60], plants_total=len(plants),
                        recalls=recs[:80], recalls_total=len(recs), partners=partners,
-                       europe=europe[:60], europe_total=len(europe),
+                       europe=europe[:60], europe_total=sum(1 for r in europe if not A.is_lifted(r["id"])),
                        europe_countries=[{"code": c, "n": n} for c, n in europe_countries.most_common()],
                        graph={"plants": top, "families": gfams}, products=sample, profile=profile,
                        groups=owner, maker_groups=makers)

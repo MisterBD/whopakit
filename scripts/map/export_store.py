@@ -19,9 +19,12 @@ RETURN pl.code AS code, pl.country AS country, pl.kind AS kind, pl.name AS name,
        pl.n_recalls AS n_recalls"""),
     "fams": q("""MATCH (pl:Plant)<-[:MADE_AT]-(p:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily)
 RETURN pl.code AS code, f.name AS fam, count(DISTINCT p) AS n"""),
-    "recalls": q("""MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant) RETURN DISTINCT r.id AS rid, r.country AS rc, pl.code AS code
+    # a lifted recall (store v11e) is no recall of the plant: out of the map's counts, like pl.n_recalls
+    "recalls": q("""MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant) WHERE coalesce(r.status, '') <> 'lifted'
+RETURN DISTINCT r.id AS rid, r.country AS rc, pl.code AS code
 UNION
-MATCH (r:Recall)-[:RECALLS]->(:Product)-[:MADE_AT]->(pl:Plant) RETURN DISTINCT r.id AS rid, r.country AS rc, pl.code AS code"""),
+MATCH (r:Recall)-[:RECALLS]->(:Product)-[:MADE_AT]->(pl:Plant) WHERE coalesce(r.status, '') <> 'lifted'
+RETURN DISTINCT r.id AS rid, r.country AS rc, pl.code AS code"""),
 }
 os.makedirs(out, exist_ok=True)
 for k, v in data.items():

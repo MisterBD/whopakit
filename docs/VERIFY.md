@@ -129,7 +129,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol
 3 Only MATCH queries are allowed for read-query
 ```
 
-To use them from Claude Code: `claude mcp add --transport http whopakit $API/tools/mcp`, and `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio` (the whole graph: `--load https://whopakit.org/static/data/whopakit.rl`, 128 MB). In the Claude app: Settings, Connectors, Add custom connector, paste the `/tools/mcp` URL.
+To use them from Claude Code: `claude mcp add --transport http whopakit $API/tools/mcp`, and `claude mcp add whopakit-graph -- relate serve --database :memory: --load https://whopakit.org/static/data/morbier.rl --read-only --mcp stdio` (the whole graph: `--load https://whopakit.org/static/data/whopakit.rl`, 130 MB). In the Claude app: Settings, Connectors, Add custom connector, paste the `/tools/mcp` URL.
 
 ## Minute 4: one Cypher query, without cloning
 
@@ -157,7 +157,7 @@ With `uv` instead, in PowerShell, and three more queries: [TRY-WITHOUT-CLONE.md]
 
 ## Minute 5 and after: reproduce it on your machine
 
-The repository ships a 496 KB cut of the graph (`examples/morbier.rl`: one plant, its 142 products, 35 recalls from 7 countries). No download, no build:
+The repository ships a 512 KB cut of the graph (`examples/morbier.rl`: one plant, its 142 products, 35 recalls from 7 countries). No download, no build:
 
 ```bash
 git clone https://github.com/MisterBD/whopakit.git && cd whopakit
@@ -184,7 +184,7 @@ examples/morbier.rl: 29 of 29 French recalls that name a plant agree with the pl
 
 `crosscheck.py` recomputes the sister products of every French recall from the raw extracts in plain Python, without Relate, and compares them with the app's Cypher (the notices of the other countries are not redistributed here, so they are left out on both sides).
 
-The full graph (about 128 MB, from the release, sha256 checked), then the same checks on it:
+The full graph (about 130 MB, from the release, sha256 checked), then the same checks on it:
 
 ```bash
 ./scripts/fetch_store.sh

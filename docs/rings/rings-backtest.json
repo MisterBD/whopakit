@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-19T02:58:09+00:00",
+ "generated": "2026-12-19T04:36:02+00:00",
  "store": {
   "file": "sameplant.rl",
-  "bytes": 127963136,
-  "sha256": "eb7fe06341791e54624b3d79bd9487493c72ae09dbcc276c84926d443f398871",
+  "bytes": 129605632,
+  "sha256": "3042b52302844fa2f424f359cd59b1cd24dbeea899eb778ac7e0bf445517e4d2",
   "opened": "read_only=True"
  },
  "off_created": {
@@ -146,45 +146,45 @@
     "label": "2. Same ingredient, undeclared allergens",
     "unit": "product follow-ups (a product counts in each event)",
     "every_notice": {
-     "lift": 1.73,
+     "lift": 1.71,
      "lift_ci": [
-      1.37,
-      2.14
+      1.36,
+      2.07
      ],
-     "observed": 363,
-     "expected": 209.56,
-     "units": 187680,
-     "events": 227,
-     "controls": 4542196,
-     "controls_with_a_notice": 2983,
+     "observed": 348,
+     "expected": 203.7,
+     "units": 168870,
+     "events": 208,
+     "controls": 4125372,
+     "controls_with_a_notice": 2915,
      "source": "summary.ring2_allergen_strict_graph.raw"
     },
     "one_per_episode": {
-     "lift": 1.73,
+     "lift": 1.7,
      "lift_ci": [
-      1.37,
-      2.14
+      1.36,
+      2.06
      ],
-     "observed": 362,
-     "expected": 209.09,
-     "units": 187680,
-     "events": 227,
-     "controls": 4542196,
-     "controls_with_a_notice": 2982,
+     "observed": 346,
+     "expected": 203.7,
+     "units": 168870,
+     "events": 208,
+     "controls": 4125372,
+     "controls_with_a_notice": 2915,
      "source": "summary.ring2_allergen_strict_graph.episodes_7_days"
     },
     "conservative_per_episode": {
-     "lift": 1.59,
+     "lift": 1.55,
      "lift_ci": [
-      1.2,
-      2.01
+      1.16,
+      1.91
      ],
-     "observed": 268,
-     "expected": 168.22,
-     "units": 181282,
-     "events": 219,
-     "controls": 4354700,
-     "controls_with_a_notice": 2491,
+     "observed": 252,
+     "expected": 162.83,
+     "units": 162472,
+     "events": 200,
+     "controls": 3937876,
+     "controls_with_a_notice": 2424,
      "source": "summary.ring2_allergen_strict_graph.conservative_episodes_7_days"
     }
    },
@@ -637,179 +637,179 @@
   },
   "ring2_allergen_strict_graph": {
    "raw": {
-    "events": 227,
+    "events": 208,
     "ingredients": 34,
-    "followed": 187680,
-    "observed": 363,
+    "followed": 168870,
+    "observed": 348,
     "followed_rate": 0.002,
-    "expected": 209.56,
-    "lift": 1.73,
+    "expected": 203.7,
+    "lift": 1.71,
     "lift_ci": [
-     1.37,
-     2.14
+     1.36,
+     2.07
     ],
-    "controls": 4542196,
-    "controls_recalled": 2983,
+    "controls": 4125372,
+    "controls_recalled": 2915,
     "controls_rate": 0.001
    },
    "episodes_7_days": {
-    "events": 227,
+    "events": 208,
     "ingredients": 34,
-    "followed": 187680,
-    "observed": 362,
+    "followed": 168870,
+    "observed": 346,
     "followed_rate": 0.002,
-    "expected": 209.09,
-    "lift": 1.73,
+    "expected": 203.7,
+    "lift": 1.7,
     "lift_ci": [
-     1.37,
-     2.14
+     1.36,
+     2.06
     ],
-    "controls": 4542196,
-    "controls_recalled": 2982,
+    "controls": 4125372,
+    "controls_recalled": 2915,
     "controls_rate": 0.001
    },
    "episodes_30_days": {
-    "events": 227,
+    "events": 208,
     "ingredients": 34,
-    "followed": 187680,
-    "observed": 347,
+    "followed": 168870,
+    "observed": 332,
     "followed_rate": 0.002,
-    "expected": 205.43,
-    "lift": 1.69,
+    "expected": 200.04,
+    "lift": 1.66,
     "lift_ci": [
-     1.29,
-     2.13
+     1.28,
+     2.05
     ],
-    "controls": 4542196,
-    "controls_recalled": 2967,
+    "controls": 4125372,
+    "controls_recalled": 2900,
     "controls_rate": 0.001
    },
    "same_cause": {
-    "events": 227,
+    "events": 208,
     "ingredients": 34,
-    "followed": 187680,
-    "observed": 340,
+    "followed": 168870,
+    "observed": 325,
     "followed_rate": 0.002,
-    "expected": 205.43,
-    "lift": 1.66,
+    "expected": 200.04,
+    "lift": 1.62,
     "lift_ci": [
-     1.27,
-     2.07
+     1.26,
+     2.0
     ],
-    "controls": 4542196,
-    "controls_recalled": 2967,
+    "controls": 4125372,
+    "controls_recalled": 2900,
     "controls_rate": 0.001
    },
    "episodes_7_days_wave_symmetric": {
-    "events": 227,
+    "events": 208,
     "ingredients": 34,
-    "followed": 187680,
-    "observed": 362,
+    "followed": 168870,
+    "observed": 346,
     "followed_rate": 0.002,
-    "expected": 209.07,
-    "lift": 1.73,
+    "expected": 203.67,
+    "lift": 1.7,
     "lift_ci": [
-     1.37,
-     2.14
+     1.36,
+     2.06
     ],
-    "controls": 4542196,
-    "controls_recalled": 2981,
+    "controls": 4125372,
+    "controls_recalled": 2914,
     "controls_rate": 0.001
    },
    "other_hazard_only": {
-    "events": 227,
+    "events": 208,
     "ingredients": 34,
-    "followed": 187680,
-    "observed": 340,
+    "followed": 168870,
+    "observed": 325,
     "followed_rate": 0.002,
-    "expected": 196.29,
-    "lift": 1.73,
+    "expected": 190.84,
+    "lift": 1.7,
     "lift_ci": [
-     1.34,
-     2.13
+     1.33,
+     2.07
     ],
-    "controls": 4542196,
-    "controls_recalled": 2811,
+    "controls": 4125372,
+    "controls_recalled": 2751,
     "controls_rate": 0.001
    },
    "conservative_raw": {
-    "events": 219,
+    "events": 200,
     "ingredients": 34,
-    "followed": 181282,
-    "observed": 269,
-    "followed_rate": 0.001,
-    "expected": 168.7,
-    "lift": 1.59,
+    "followed": 162472,
+    "observed": 254,
+    "followed_rate": 0.002,
+    "expected": 162.83,
+    "lift": 1.56,
     "lift_ci": [
-     1.21,
-     2.01
+     1.18,
+     1.93
     ],
-    "controls": 4354700,
-    "controls_recalled": 2492,
+    "controls": 3937876,
+    "controls_recalled": 2424,
     "controls_rate": 0.001
    },
    "conservative_episodes_7_days": {
-    "events": 219,
+    "events": 200,
     "ingredients": 34,
-    "followed": 181282,
-    "observed": 268,
-    "followed_rate": 0.001,
-    "expected": 168.22,
-    "lift": 1.59,
+    "followed": 162472,
+    "observed": 252,
+    "followed_rate": 0.002,
+    "expected": 162.83,
+    "lift": 1.55,
     "lift_ci": [
-     1.2,
-     2.01
+     1.16,
+     1.91
     ],
-    "controls": 4354700,
-    "controls_recalled": 2491,
+    "controls": 3937876,
+    "controls_recalled": 2424,
     "controls_rate": 0.001
    },
    "conservative_episodes_30_days": {
-    "events": 219,
+    "events": 200,
     "ingredients": 34,
-    "followed": 181282,
-    "observed": 253,
+    "followed": 162472,
+    "observed": 238,
     "followed_rate": 0.001,
-    "expected": 164.56,
-    "lift": 1.54,
+    "expected": 159.17,
+    "lift": 1.5,
     "lift_ci": [
-     1.12,
-     1.99
+     1.08,
+     1.89
     ],
-    "controls": 4354700,
-    "controls_recalled": 2476,
+    "controls": 3937876,
+    "controls_recalled": 2409,
     "controls_rate": 0.001
    },
    "conservative_episodes_7_days_wave_symmetric": {
-    "events": 219,
+    "events": 200,
     "ingredients": 34,
-    "followed": 181282,
-    "observed": 268,
-    "followed_rate": 0.001,
-    "expected": 168.2,
-    "lift": 1.59,
+    "followed": 162472,
+    "observed": 252,
+    "followed_rate": 0.002,
+    "expected": 162.81,
+    "lift": 1.55,
     "lift_ci": [
-     1.2,
-     2.01
+     1.16,
+     1.91
     ],
-    "controls": 4354700,
-    "controls_recalled": 2490,
+    "controls": 3937876,
+    "controls_recalled": 2423,
     "controls_rate": 0.001
    },
    "conservative_other_hazard_only": {
-    "events": 219,
+    "events": 200,
     "ingredients": 34,
-    "followed": 181282,
-    "observed": 246,
+    "followed": 162472,
+    "observed": 231,
     "followed_rate": 0.001,
-    "expected": 155.84,
-    "lift": 1.58,
+    "expected": 150.39,
+    "lift": 1.54,
     "lift_ci": [
-     1.13,
-     2.01
+     1.09,
+     1.91
     ],
-    "controls": 4354700,
-    "controls_recalled": 2332,
+    "controls": 3937876,
+    "controls_recalled": 2272,
     "controls_rate": 0.001
    }
   },
@@ -901,11 +901,11 @@
      "only_recalled": 86,
      "families": 2003
     },
-    "query_s": 1.31
+    "query_s": 2.63
    },
-   "seconds": 5.8,
+   "seconds": 7.1,
    "module": "cascade_backtest.py",
-   "module_sha256": "893b7d0712342ef0e0212c72f71c80df224065aa7c2a116e3a7cbf69115e27aa"
+   "module_sha256": "b5f83c1298e71fa51abd12ac6fdd11e1f3bc2cbf274dba3eef1dc1c778ec40c3"
   },
   "headline": {
    "units": 1224,
@@ -2285,7 +2285,7 @@
     "named": "MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant) WHERE (r.source IS NULL OR r.source = 'rappelconso') AND (r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])\nRETURN r.id AS id, pl.code AS plant",
     "barcode": "MATCH (r:Recall)-[:RECALLS]->(:Product)-[:MADE_AT]->(pl:Plant) WHERE (r.source IS NULL OR r.source = 'rappelconso') AND (r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])\nRETURN DISTINCT r.id AS id, pl.code AS plant",
     "plants": "MATCH (pl:Plant)\nRETURN pl.code AS code, pl.country AS country, pl.kind AS kind, pl.n_products AS products",
-    "only_recalled": "MATCH (pl:Plant)<-[:MADE_AT]-(p:Product)\nWITH pl, count(p) AS n, sum(CASE WHEN EXISTS { MATCH (p)<-[:RECALLS]-(:Recall) } THEN 1 ELSE 0 END) AS rec\nWHERE rec = n\nRETURN pl.code AS code",
+    "only_recalled": "MATCH (pl:Plant)<-[:MADE_AT]-(p:Product)\nWITH pl, count(p) AS n,\n     sum(CASE WHEN EXISTS { MATCH (p)<-[:RECALLS]-(x:Recall) WHERE coalesce(x.status, '') <> 'lifted' } THEN 1 ELSE 0 END) AS rec\nWHERE rec = n\nRETURN pl.code AS code",
     "families": "MATCH (r:Recall)-[:RECALLS]->(:Product)-[:HAS_BRAND]->(:Brand)-[:IN_FAMILY]->(f:BrandFamily) WHERE (r.source IS NULL OR r.source = 'rappelconso') AND (r.link IS NULL OR NOT r.link IN ['brand_name', 'likely_product'])\nRETURN r.id AS id, collect(DISTINCT f.key) AS families"
    },
    "lots": "MATCH (r:Recall) RETURN r.id AS id, r.lots AS lots, r.title AS title",
@@ -2683,9 +2683,9 @@
  },
  "ring2": {
   "queries": {
-   "notices": "MATCH (r:Recall) WHERE r.date IS NOT NULL AND r.date <> '' RETURN r.id AS id, r.date AS date, r.lots AS lots, r.title AS title, r.reason AS reason, r.risk AS risk",
-   "recalls": "MATCH (r:Recall)-[:RECALLS]->(p:Product) RETURN r.id AS id, p.code AS code",
-   "named": "MATCH (r:Recall)-[c:CONCERNS_INGREDIENT]->(i:Ingredient) WHERE c.confidence >= 0.6 RETURN r.id AS id, i.id AS ing, c.agent AS agent, c.how AS how",
+   "notices": "MATCH (r:Recall) WHERE r.date IS NOT NULL AND r.date <> '' AND coalesce(r.status, '') <> 'lifted' RETURN r.id AS id, r.date AS date, r.lots AS lots, r.title AS title, r.reason AS reason, r.risk AS risk",
+   "recalls": "MATCH (r:Recall)-[:RECALLS]->(p:Product) WHERE coalesce(r.status, '') <> 'lifted' RETURN r.id AS id, p.code AS code",
+   "named": "MATCH (r:Recall)-[c:CONCERNS_INGREDIENT]->(i:Ingredient) WHERE c.confidence >= 0.6 AND coalesce(r.status, '') <> 'lifted' RETURN r.id AS id, i.id AS ing, c.agent AS agent, c.how AS how",
    "has": "MATCH (p:Product)-[:HAS_INGREDIENT]->(i:Ingredient) RETURN p.code AS code, i.id AS ing",
    "is_a": "MATCH (a:Ingredient)-[:IS_A]->(b:Ingredient) RETURN a.id AS a, b.id AS b",
    "cat": "MATCH (p:Product) WHERE p.category IS NOT NULL AND p.category <> '' RETURN p.code AS code, p.category AS cat"
@@ -2695,7 +2695,7 @@
     "data_start": "2021-04-01",
     "data_last": "2026-12-18",
     "lookback_days": 60,
-    "namings_used": 2523,
+    "namings_used": 2768,
     "contaminant": {
      "all": {
       "events": 63,
@@ -3397,56 +3397,56 @@
     },
     "allergen": {
      "all": {
-      "events": 227,
+      "events": 208,
       "ingredients": 34,
-      "followed": 187680,
-      "observed": 363,
+      "followed": 168870,
+      "observed": 348,
       "followed_rate": 0.002,
-      "controls": 4542196,
-      "controls_recalled": 2983,
+      "controls": 4125372,
+      "controls_recalled": 2915,
       "controls_rate": 0.001,
-      "expected": 209.56,
-      "lift": 1.73,
+      "expected": 203.7,
+      "lift": 1.71,
       "lift_ci": [
-       1.37,
-       2.14
+       1.36,
+       2.07
       ],
       "top_ingredients": [
        {
         "ingredient": "en:wheat",
-        "observed": 65,
-        "expected": 47.07,
+        "observed": 60,
+        "expected": 43.4,
         "lift": 1.38
-       },
-       {
-        "ingredient": "en:egg",
-        "observed": 58,
-        "expected": 30.22,
-        "lift": 1.92
-       },
-       {
-        "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.93,
-        "lift": 2.77
        },
        {
         "ingredient": "en:soya-lecithin",
         "observed": 56,
-        "expected": 21.01,
-        "lift": 2.67
+        "expected": 20.93,
+        "lift": 2.68
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 55,
+        "expected": 22.78,
+        "lift": 2.41
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 54,
+        "expected": 27.74,
+        "lift": 1.95
        },
        {
         "ingredient": "en:hazelnut",
         "observed": 24,
-        "expected": 15.17,
+        "expected": 15.16,
         "lift": 1.58
        },
        {
         "ingredient": "en:soya",
         "observed": 13,
-        "expected": 7.96,
-        "lift": 1.63
+        "expected": 7.7,
+        "lift": 1.69
        }
       ],
       "e410_events": [],
@@ -3581,498 +3581,498 @@
        }
       ],
       "without_e410": {
-       "events": 227,
+       "events": 208,
        "ingredients": 34,
-       "followed": 187680,
-       "observed": 363,
+       "followed": 168870,
+       "observed": 348,
        "followed_rate": 0.002,
-       "controls": 4542196,
-       "controls_recalled": 2983,
+       "controls": 4125372,
+       "controls_recalled": 2915,
        "controls_rate": 0.001,
-       "expected": 209.56,
-       "lift": 1.73,
+       "expected": 203.7,
+       "lift": 1.71,
        "lift_ci": null,
        "top_ingredients": [
         {
          "ingredient": "en:wheat",
-         "observed": 65,
-         "expected": 47.07,
+         "observed": 60,
+         "expected": 43.4,
          "lift": 1.38
-        },
-        {
-         "ingredient": "en:egg",
-         "observed": 58,
-         "expected": 30.22,
-         "lift": 1.92
-        },
-        {
-         "ingredient": "en:fish",
-         "observed": 58,
-         "expected": 20.93,
-         "lift": 2.77
         },
         {
          "ingredient": "en:soya-lecithin",
          "observed": 56,
-         "expected": 21.01,
-         "lift": 2.67
+         "expected": 20.93,
+         "lift": 2.68
+        },
+        {
+         "ingredient": "en:fish",
+         "observed": 55,
+         "expected": 22.78,
+         "lift": 2.41
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 54,
+         "expected": 27.74,
+         "lift": 1.95
         },
         {
          "ingredient": "en:hazelnut",
          "observed": 24,
-         "expected": 15.17,
+         "expected": 15.16,
          "lift": 1.58
         },
         {
          "ingredient": "en:soya",
          "observed": 13,
-         "expected": 7.96,
-         "lift": 1.63
+         "expected": 7.7,
+         "lift": 1.69
         }
        ]
       },
       "without_e410_and_e412": {
-       "events": 227,
+       "events": 208,
        "ingredients": 34,
-       "followed": 187680,
-       "observed": 363,
+       "followed": 168870,
+       "observed": 348,
        "followed_rate": 0.002,
-       "controls": 4542196,
-       "controls_recalled": 2983,
+       "controls": 4125372,
+       "controls_recalled": 2915,
        "controls_rate": 0.001,
-       "expected": 209.56,
-       "lift": 1.73,
+       "expected": 203.7,
+       "lift": 1.71,
        "lift_ci": null,
        "top_ingredients": [
         {
          "ingredient": "en:wheat",
-         "observed": 65,
-         "expected": 47.07,
+         "observed": 60,
+         "expected": 43.4,
          "lift": 1.38
-        },
-        {
-         "ingredient": "en:egg",
-         "observed": 58,
-         "expected": 30.22,
-         "lift": 1.92
-        },
-        {
-         "ingredient": "en:fish",
-         "observed": 58,
-         "expected": 20.93,
-         "lift": 2.77
         },
         {
          "ingredient": "en:soya-lecithin",
          "observed": 56,
-         "expected": 21.01,
-         "lift": 2.67
+         "expected": 20.93,
+         "lift": 2.68
+        },
+        {
+         "ingredient": "en:fish",
+         "observed": 55,
+         "expected": 22.78,
+         "lift": 2.41
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 54,
+         "expected": 27.74,
+         "lift": 1.95
         },
         {
          "ingredient": "en:hazelnut",
          "observed": 24,
-         "expected": 15.17,
+         "expected": 15.16,
          "lift": 1.58
         },
         {
          "ingredient": "en:soya",
          "observed": 13,
-         "expected": 7.96,
-         "lift": 1.63
+         "expected": 7.7,
+         "lift": 1.69
         }
        ]
       }
      },
      "episode_7_days": {
-      "events": 227,
+      "events": 208,
       "ingredients": 34,
-      "followed": 187680,
-      "observed": 362,
+      "followed": 168870,
+      "observed": 346,
       "followed_rate": 0.002,
-      "controls": 4542196,
-      "controls_recalled": 2982,
+      "controls": 4125372,
+      "controls_recalled": 2915,
       "controls_rate": 0.001,
-      "expected": 209.09,
-      "lift": 1.73,
+      "expected": 203.7,
+      "lift": 1.7,
       "lift_ci": [
-       1.37,
-       2.14
+       1.36,
+       2.06
       ],
       "top_ingredients": [
        {
         "ingredient": "en:wheat",
-        "observed": 65,
-        "expected": 47.07,
+        "observed": 60,
+        "expected": 43.4,
         "lift": 1.38
-       },
-       {
-        "ingredient": "en:egg",
-        "observed": 58,
-        "expected": 29.74,
-        "lift": 1.95
-       },
-       {
-        "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.93,
-        "lift": 2.77
        },
        {
         "ingredient": "en:soya-lecithin",
         "observed": 56,
-        "expected": 21.01,
-        "lift": 2.67
+        "expected": 20.93,
+        "lift": 2.68
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 55,
+        "expected": 22.78,
+        "lift": 2.41
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 54,
+        "expected": 27.74,
+        "lift": 1.95
        },
        {
         "ingredient": "en:hazelnut",
         "observed": 24,
-        "expected": 15.17,
+        "expected": 15.16,
         "lift": 1.58
        },
        {
         "ingredient": "en:soya",
         "observed": 13,
-        "expected": 7.96,
-        "lift": 1.63
+        "expected": 7.7,
+        "lift": 1.69
        }
       ],
       "without_e410_and_e412": {
-       "events": 227,
+       "events": 208,
        "ingredients": 34,
-       "followed": 187680,
-       "observed": 362,
+       "followed": 168870,
+       "observed": 346,
        "followed_rate": 0.002,
-       "controls": 4542196,
-       "controls_recalled": 2982,
+       "controls": 4125372,
+       "controls_recalled": 2915,
        "controls_rate": 0.001,
-       "expected": 209.09,
-       "lift": 1.73,
+       "expected": 203.7,
+       "lift": 1.7,
        "lift_ci": null,
        "top_ingredients": [
         {
          "ingredient": "en:wheat",
-         "observed": 65,
-         "expected": 47.07,
+         "observed": 60,
+         "expected": 43.4,
          "lift": 1.38
-        },
-        {
-         "ingredient": "en:egg",
-         "observed": 58,
-         "expected": 29.74,
-         "lift": 1.95
-        },
-        {
-         "ingredient": "en:fish",
-         "observed": 58,
-         "expected": 20.93,
-         "lift": 2.77
         },
         {
          "ingredient": "en:soya-lecithin",
          "observed": 56,
-         "expected": 21.01,
-         "lift": 2.67
+         "expected": 20.93,
+         "lift": 2.68
+        },
+        {
+         "ingredient": "en:fish",
+         "observed": 55,
+         "expected": 22.78,
+         "lift": 2.41
+        },
+        {
+         "ingredient": "en:egg",
+         "observed": 54,
+         "expected": 27.74,
+         "lift": 1.95
         },
         {
          "ingredient": "en:hazelnut",
          "observed": 24,
-         "expected": 15.17,
+         "expected": 15.16,
          "lift": 1.58
         },
         {
          "ingredient": "en:soya",
          "observed": 13,
-         "expected": 7.96,
-         "lift": 1.63
+         "expected": 7.7,
+         "lift": 1.69
         }
        ]
       },
       "e410_events": []
      },
      "episode_30_days": {
-      "events": 227,
+      "events": 208,
       "ingredients": 34,
-      "followed": 187680,
-      "observed": 347,
+      "followed": 168870,
+      "observed": 332,
       "followed_rate": 0.002,
-      "controls": 4542196,
-      "controls_recalled": 2967,
+      "controls": 4125372,
+      "controls_recalled": 2900,
       "controls_rate": 0.001,
-      "expected": 205.43,
-      "lift": 1.69,
+      "expected": 200.04,
+      "lift": 1.66,
       "lift_ci": [
-       1.29,
-       2.13
+       1.28,
+       2.05
       ],
       "top_ingredients": [
        {
+        "ingredient": "en:soya-lecithin",
+        "observed": 56,
+        "expected": 20.93,
+        "lift": 2.68
+       },
+       {
         "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.88,
-        "lift": 2.78
+        "observed": 55,
+        "expected": 22.73,
+        "lift": 2.42
        },
        {
         "ingredient": "en:egg",
-        "observed": 57,
-        "expected": 29.23,
+        "observed": 53,
+        "expected": 27.23,
         "lift": 1.95
        },
        {
-        "ingredient": "en:soya-lecithin",
-        "observed": 56,
-        "expected": 21.01,
-        "lift": 2.67
-       },
-       {
         "ingredient": "en:wheat",
-        "observed": 55,
-        "expected": 43.97,
-        "lift": 1.25
+        "observed": 51,
+        "expected": 40.31,
+        "lift": 1.27
        },
        {
         "ingredient": "en:hazelnut",
         "observed": 23,
-        "expected": 15.17,
+        "expected": 15.16,
         "lift": 1.52
        },
        {
         "ingredient": "en:soya",
         "observed": 13,
-        "expected": 7.96,
-        "lift": 1.63
+        "expected": 7.7,
+        "lift": 1.69
        }
       ]
      },
      "same_cause": {
-      "events": 227,
+      "events": 208,
       "ingredients": 34,
-      "followed": 187680,
-      "observed": 340,
+      "followed": 168870,
+      "observed": 325,
       "followed_rate": 0.002,
-      "controls": 4542196,
-      "controls_recalled": 2967,
+      "controls": 4125372,
+      "controls_recalled": 2900,
       "controls_rate": 0.001,
-      "expected": 205.43,
-      "lift": 1.66,
+      "expected": 200.04,
+      "lift": 1.62,
       "lift_ci": [
-       1.27,
-       2.07
+       1.26,
+       2.0
       ],
       "top_ingredients": [
        {
-        "ingredient": "en:egg",
-        "observed": 56,
-        "expected": 29.23,
-        "lift": 1.92
+        "ingredient": "en:soya-lecithin",
+        "observed": 55,
+        "expected": 20.93,
+        "lift": 2.63
        },
        {
         "ingredient": "en:fish",
-        "observed": 56,
-        "expected": 20.88,
-        "lift": 2.68
+        "observed": 53,
+        "expected": 22.73,
+        "lift": 2.33
        },
        {
-        "ingredient": "en:soya-lecithin",
-        "observed": 55,
-        "expected": 21.01,
-        "lift": 2.62
+        "ingredient": "en:egg",
+        "observed": 52,
+        "expected": 27.23,
+        "lift": 1.91
        },
        {
         "ingredient": "en:wheat",
-        "observed": 55,
-        "expected": 43.97,
-        "lift": 1.25
+        "observed": 51,
+        "expected": 40.31,
+        "lift": 1.27
        },
        {
         "ingredient": "en:hazelnut",
         "observed": 24,
-        "expected": 15.17,
+        "expected": 15.16,
         "lift": 1.58
        },
        {
         "ingredient": "en:soya",
         "observed": 13,
-        "expected": 7.96,
-        "lift": 1.63
+        "expected": 7.7,
+        "lift": 1.69
        }
       ]
      },
      "wave_symmetric": {
-      "events": 227,
+      "events": 208,
       "ingredients": 34,
-      "followed": 187680,
-      "observed": 362,
+      "followed": 168870,
+      "observed": 346,
       "followed_rate": 0.002,
-      "controls": 4542196,
-      "controls_recalled": 2981,
+      "controls": 4125372,
+      "controls_recalled": 2914,
       "controls_rate": 0.001,
-      "expected": 209.07,
-      "lift": 1.73,
+      "expected": 203.67,
+      "lift": 1.7,
       "lift_ci": [
-       1.37,
-       2.14
+       1.36,
+       2.06
       ],
       "top_ingredients": [
        {
         "ingredient": "en:wheat",
-        "observed": 65,
-        "expected": 47.07,
+        "observed": 60,
+        "expected": 43.4,
         "lift": 1.38
-       },
-       {
-        "ingredient": "en:egg",
-        "observed": 58,
-        "expected": 29.74,
-        "lift": 1.95
-       },
-       {
-        "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.93,
-        "lift": 2.77
        },
        {
         "ingredient": "en:soya-lecithin",
         "observed": 56,
-        "expected": 21.01,
-        "lift": 2.67
+        "expected": 20.93,
+        "lift": 2.68
+       },
+       {
+        "ingredient": "en:fish",
+        "observed": 55,
+        "expected": 22.78,
+        "lift": 2.41
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 54,
+        "expected": 27.74,
+        "lift": 1.95
        },
        {
         "ingredient": "en:hazelnut",
         "observed": 24,
-        "expected": 15.17,
+        "expected": 15.16,
         "lift": 1.58
        },
        {
         "ingredient": "en:soya",
         "observed": 13,
-        "expected": 7.96,
-        "lift": 1.63
+        "expected": 7.7,
+        "lift": 1.69
        }
       ]
      },
      "other_hazard_only": {
-      "events": 227,
+      "events": 208,
       "ingredients": 34,
-      "followed": 187680,
-      "observed": 340,
+      "followed": 168870,
+      "observed": 325,
       "followed_rate": 0.002,
-      "controls": 4542196,
-      "controls_recalled": 2811,
+      "controls": 4125372,
+      "controls_recalled": 2751,
       "controls_rate": 0.001,
-      "expected": 196.29,
-      "lift": 1.73,
+      "expected": 190.84,
+      "lift": 1.7,
       "lift_ci": [
-       1.34,
-       2.13
+       1.33,
+       2.07
       ],
       "top_ingredients": [
        {
-        "ingredient": "en:egg",
-        "observed": 56,
-        "expected": 27.43,
-        "lift": 2.04
+        "ingredient": "en:soya-lecithin",
+        "observed": 55,
+        "expected": 20.83,
+        "lift": 2.64
        },
        {
         "ingredient": "en:fish",
-        "observed": 56,
-        "expected": 20.57,
-        "lift": 2.72
+        "observed": 53,
+        "expected": 22.16,
+        "lift": 2.39
        },
        {
-        "ingredient": "en:soya-lecithin",
-        "observed": 55,
-        "expected": 20.91,
-        "lift": 2.63
+        "ingredient": "en:egg",
+        "observed": 52,
+        "expected": 25.43,
+        "lift": 2.04
        },
        {
         "ingredient": "en:wheat",
-        "observed": 55,
-        "expected": 40.43,
-        "lift": 1.36
+        "observed": 51,
+        "expected": 36.88,
+        "lift": 1.38
        },
        {
         "ingredient": "en:hazelnut",
         "observed": 24,
-        "expected": 14.59,
+        "expected": 14.57,
         "lift": 1.65
        },
        {
         "ingredient": "en:soya",
         "observed": 13,
-        "expected": 7.42,
-        "lift": 1.75
+        "expected": 7.17,
+        "lift": 1.81
        }
       ]
      },
      "as_of_off": {
-      "events": 224,
+      "events": 205,
       "ingredients": 34,
-      "followed": 162683,
-      "observed": 318,
+      "followed": 145577,
+      "observed": 302,
       "followed_rate": 0.002,
-      "controls": 3862034,
-      "controls_recalled": 2751,
+      "controls": 3480520,
+      "controls_recalled": 2683,
       "controls_rate": 0.001,
-      "expected": 186.19,
-      "lift": 1.71,
+      "expected": 179.16,
+      "lift": 1.69,
       "lift_ci": [
-       1.36,
-       2.11
+       1.35,
+       2.04
       ],
       "top_ingredients": [
        {
         "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.65,
-        "lift": 2.81
+        "observed": 54,
+        "expected": 21.56,
+        "lift": 2.5
        },
        {
         "ingredient": "en:egg",
-        "observed": 56,
-        "expected": 30.28,
-        "lift": 1.85
+        "observed": 52,
+        "expected": 27.83,
+        "lift": 1.87
        },
        {
         "ingredient": "en:wheat",
-        "observed": 47,
-        "expected": 36.85,
+        "observed": 42,
+        "expected": 32.93,
         "lift": 1.28
        },
        {
         "ingredient": "en:soya-lecithin",
         "observed": 39,
-        "expected": 15.56,
-        "lift": 2.51
+        "expected": 15.48,
+        "lift": 2.52
        },
        {
         "ingredient": "en:hazelnut",
         "observed": 24,
-        "expected": 14.14,
+        "expected": 14.13,
         "lift": 1.7
        },
        {
         "ingredient": "en:soy-protein",
         "observed": 12,
-        "expected": 4.63,
-        "lift": 2.59
+        "expected": 4.51,
+        "lift": 2.66
        }
       ]
      }
     },
     "observed_products_all_families": {
-     "followed_product_events": 325516,
-     "followed_already_in_off_on_day_d": 290889,
-     "observed": 643,
-     "observed_already_in_off_on_day_d": 640,
-     "distinct_notices_behind_observed": 335
+     "followed_product_events": 306706,
+     "followed_already_in_off_on_day_d": 273293,
+     "observed": 628,
+     "observed_already_in_off_on_day_d": 625,
+     "distinct_notices_behind_observed": 321
     }
    },
    "lookback_90": {
     "data_start": "2021-04-01",
     "data_last": "2026-12-18",
     "lookback_days": 90,
-    "namings_used": 2523,
+    "namings_used": 2768,
     "contaminant": {
      "all": {
       "events": 58,
@@ -4740,56 +4740,56 @@
     },
     "allergen": {
      "all": {
-      "events": 219,
+      "events": 200,
       "ingredients": 34,
-      "followed": 181282,
-      "observed": 269,
-      "followed_rate": 0.001,
-      "controls": 4354700,
-      "controls_recalled": 2492,
+      "followed": 162472,
+      "observed": 254,
+      "followed_rate": 0.002,
+      "controls": 3937876,
+      "controls_recalled": 2424,
       "controls_rate": 0.001,
-      "expected": 168.7,
-      "lift": 1.59,
+      "expected": 162.83,
+      "lift": 1.56,
       "lift_ci": [
-       1.21,
-       2.01
+       1.18,
+       1.93
       ],
       "top_ingredients": [
        {
         "ingredient": "en:wheat",
-        "observed": 65,
-        "expected": 47.07,
+        "observed": 60,
+        "expected": 43.4,
         "lift": 1.38
        },
        {
-        "ingredient": "en:egg",
-        "observed": 58,
-        "expected": 30.22,
-        "lift": 1.92
+        "ingredient": "en:fish",
+        "observed": 55,
+        "expected": 22.78,
+        "lift": 2.41
        },
        {
-        "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.93,
-        "lift": 2.77
+        "ingredient": "en:egg",
+        "observed": 54,
+        "expected": 27.74,
+        "lift": 1.95
        },
        {
         "ingredient": "en:mustard",
         "observed": 12,
-        "expected": 13.11,
+        "expected": 13.1,
         "lift": 0.92
        },
        {
         "ingredient": "en:almond",
         "observed": 12,
-        "expected": 7.24,
-        "lift": 1.66
+        "expected": 7.2,
+        "lift": 1.67
        },
        {
-        "ingredient": "en:barley",
-        "observed": 9,
-        "expected": 3.97,
-        "lift": 2.26
+        "ingredient": "en:celery",
+        "observed": 7,
+        "expected": 6.81,
+        "lift": 1.03
        }
       ],
       "e410_events": [],
@@ -4902,9 +4902,9 @@
         "trigger_link": [
          "undeclared_allergen"
         ],
-        "episode_notices": 1,
-        "episode_span_days": 0,
-        "wave_notices": 1
+        "episode_notices": 2,
+        "episode_span_days": 7,
+        "wave_notices": 2
        },
        {
         "family": "allergen",
@@ -4924,355 +4924,355 @@
        }
       ],
       "without_e410": {
-       "events": 219,
+       "events": 200,
        "ingredients": 34,
-       "followed": 181282,
-       "observed": 269,
-       "followed_rate": 0.001,
-       "controls": 4354700,
-       "controls_recalled": 2492,
+       "followed": 162472,
+       "observed": 254,
+       "followed_rate": 0.002,
+       "controls": 3937876,
+       "controls_recalled": 2424,
        "controls_rate": 0.001,
-       "expected": 168.7,
-       "lift": 1.59,
+       "expected": 162.83,
+       "lift": 1.56,
        "lift_ci": null,
        "top_ingredients": [
         {
          "ingredient": "en:wheat",
-         "observed": 65,
-         "expected": 47.07,
+         "observed": 60,
+         "expected": 43.4,
          "lift": 1.38
         },
         {
-         "ingredient": "en:egg",
-         "observed": 58,
-         "expected": 30.22,
-         "lift": 1.92
+         "ingredient": "en:fish",
+         "observed": 55,
+         "expected": 22.78,
+         "lift": 2.41
         },
         {
-         "ingredient": "en:fish",
-         "observed": 58,
-         "expected": 20.93,
-         "lift": 2.77
+         "ingredient": "en:egg",
+         "observed": 54,
+         "expected": 27.74,
+         "lift": 1.95
         },
         {
          "ingredient": "en:mustard",
          "observed": 12,
-         "expected": 13.11,
+         "expected": 13.1,
          "lift": 0.92
         },
         {
          "ingredient": "en:almond",
          "observed": 12,
-         "expected": 7.24,
-         "lift": 1.66
+         "expected": 7.2,
+         "lift": 1.67
         },
         {
-         "ingredient": "en:barley",
-         "observed": 9,
-         "expected": 3.97,
-         "lift": 2.26
+         "ingredient": "en:celery",
+         "observed": 7,
+         "expected": 6.81,
+         "lift": 1.03
         }
        ]
       },
       "without_e410_and_e412": {
-       "events": 219,
+       "events": 200,
        "ingredients": 34,
-       "followed": 181282,
-       "observed": 269,
-       "followed_rate": 0.001,
-       "controls": 4354700,
-       "controls_recalled": 2492,
+       "followed": 162472,
+       "observed": 254,
+       "followed_rate": 0.002,
+       "controls": 3937876,
+       "controls_recalled": 2424,
        "controls_rate": 0.001,
-       "expected": 168.7,
-       "lift": 1.59,
+       "expected": 162.83,
+       "lift": 1.56,
        "lift_ci": null,
        "top_ingredients": [
         {
          "ingredient": "en:wheat",
-         "observed": 65,
-         "expected": 47.07,
+         "observed": 60,
+         "expected": 43.4,
          "lift": 1.38
         },
         {
-         "ingredient": "en:egg",
-         "observed": 58,
-         "expected": 30.22,
-         "lift": 1.92
+         "ingredient": "en:fish",
+         "observed": 55,
+         "expected": 22.78,
+         "lift": 2.41
         },
         {
-         "ingredient": "en:fish",
-         "observed": 58,
-         "expected": 20.93,
-         "lift": 2.77
+         "ingredient": "en:egg",
+         "observed": 54,
+         "expected": 27.74,
+         "lift": 1.95
         },
         {
          "ingredient": "en:mustard",
          "observed": 12,
-         "expected": 13.11,
+         "expected": 13.1,
          "lift": 0.92
         },
         {
          "ingredient": "en:almond",
          "observed": 12,
-         "expected": 7.24,
-         "lift": 1.66
+         "expected": 7.2,
+         "lift": 1.67
         },
         {
-         "ingredient": "en:barley",
-         "observed": 9,
-         "expected": 3.97,
-         "lift": 2.26
+         "ingredient": "en:celery",
+         "observed": 7,
+         "expected": 6.81,
+         "lift": 1.03
         }
        ]
       }
      },
      "episode_7_days": {
-      "events": 219,
+      "events": 200,
       "ingredients": 34,
-      "followed": 181282,
-      "observed": 268,
-      "followed_rate": 0.001,
-      "controls": 4354700,
-      "controls_recalled": 2491,
+      "followed": 162472,
+      "observed": 252,
+      "followed_rate": 0.002,
+      "controls": 3937876,
+      "controls_recalled": 2424,
       "controls_rate": 0.001,
-      "expected": 168.22,
-      "lift": 1.59,
+      "expected": 162.83,
+      "lift": 1.55,
       "lift_ci": [
-       1.2,
-       2.01
+       1.16,
+       1.91
       ],
       "top_ingredients": [
        {
         "ingredient": "en:wheat",
-        "observed": 65,
-        "expected": 47.07,
+        "observed": 60,
+        "expected": 43.4,
         "lift": 1.38
        },
        {
-        "ingredient": "en:egg",
-        "observed": 58,
-        "expected": 29.74,
-        "lift": 1.95
+        "ingredient": "en:fish",
+        "observed": 55,
+        "expected": 22.78,
+        "lift": 2.41
        },
        {
-        "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.93,
-        "lift": 2.77
+        "ingredient": "en:egg",
+        "observed": 54,
+        "expected": 27.74,
+        "lift": 1.95
        },
        {
         "ingredient": "en:mustard",
         "observed": 12,
-        "expected": 13.11,
+        "expected": 13.1,
         "lift": 0.92
        },
        {
         "ingredient": "en:almond",
         "observed": 12,
-        "expected": 7.24,
-        "lift": 1.66
+        "expected": 7.2,
+        "lift": 1.67
        },
        {
-        "ingredient": "en:barley",
-        "observed": 9,
-        "expected": 3.97,
-        "lift": 2.26
+        "ingredient": "en:celery",
+        "observed": 7,
+        "expected": 6.81,
+        "lift": 1.03
        }
       ],
       "without_e410_and_e412": {
-       "events": 219,
+       "events": 200,
        "ingredients": 34,
-       "followed": 181282,
-       "observed": 268,
-       "followed_rate": 0.001,
-       "controls": 4354700,
-       "controls_recalled": 2491,
+       "followed": 162472,
+       "observed": 252,
+       "followed_rate": 0.002,
+       "controls": 3937876,
+       "controls_recalled": 2424,
        "controls_rate": 0.001,
-       "expected": 168.22,
-       "lift": 1.59,
+       "expected": 162.83,
+       "lift": 1.55,
        "lift_ci": null,
        "top_ingredients": [
         {
          "ingredient": "en:wheat",
-         "observed": 65,
-         "expected": 47.07,
+         "observed": 60,
+         "expected": 43.4,
          "lift": 1.38
         },
         {
-         "ingredient": "en:egg",
-         "observed": 58,
-         "expected": 29.74,
-         "lift": 1.95
+         "ingredient": "en:fish",
+         "observed": 55,
+         "expected": 22.78,
+         "lift": 2.41
         },
         {
-         "ingredient": "en:fish",
-         "observed": 58,
-         "expected": 20.93,
-         "lift": 2.77
+         "ingredient": "en:egg",
+         "observed": 54,
+         "expected": 27.74,
+         "lift": 1.95
         },
         {
          "ingredient": "en:mustard",
          "observed": 12,
-         "expected": 13.11,
+         "expected": 13.1,
          "lift": 0.92
         },
         {
          "ingredient": "en:almond",
          "observed": 12,
-         "expected": 7.24,
-         "lift": 1.66
+         "expected": 7.2,
+         "lift": 1.67
         },
         {
-         "ingredient": "en:barley",
-         "observed": 9,
-         "expected": 3.97,
-         "lift": 2.26
+         "ingredient": "en:celery",
+         "observed": 7,
+         "expected": 6.81,
+         "lift": 1.03
         }
        ]
       },
       "e410_events": []
      },
      "episode_30_days": {
-      "events": 219,
+      "events": 200,
       "ingredients": 34,
-      "followed": 181282,
-      "observed": 253,
+      "followed": 162472,
+      "observed": 238,
       "followed_rate": 0.001,
-      "controls": 4354700,
-      "controls_recalled": 2476,
+      "controls": 3937876,
+      "controls_recalled": 2409,
       "controls_rate": 0.001,
-      "expected": 164.56,
-      "lift": 1.54,
+      "expected": 159.17,
+      "lift": 1.5,
       "lift_ci": [
-       1.12,
-       1.99
+       1.08,
+       1.89
       ],
       "top_ingredients": [
        {
         "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.88,
-        "lift": 2.78
+        "observed": 55,
+        "expected": 22.73,
+        "lift": 2.42
        },
        {
         "ingredient": "en:egg",
-        "observed": 57,
-        "expected": 29.23,
+        "observed": 53,
+        "expected": 27.23,
         "lift": 1.95
        },
        {
         "ingredient": "en:wheat",
-        "observed": 55,
-        "expected": 43.97,
-        "lift": 1.25
+        "observed": 51,
+        "expected": 40.31,
+        "lift": 1.27
        },
        {
         "ingredient": "en:mustard",
         "observed": 12,
-        "expected": 13.11,
+        "expected": 13.1,
         "lift": 0.92
        },
        {
         "ingredient": "en:almond",
         "observed": 12,
-        "expected": 7.24,
-        "lift": 1.66
+        "expected": 7.2,
+        "lift": 1.67
        },
        {
-        "ingredient": "en:barley",
-        "observed": 9,
-        "expected": 3.97,
-        "lift": 2.26
+        "ingredient": "en:celery",
+        "observed": 7,
+        "expected": 6.81,
+        "lift": 1.03
        }
       ]
      },
      "same_cause": {
-      "events": 219,
+      "events": 200,
       "ingredients": 34,
-      "followed": 181282,
-      "observed": 246,
+      "followed": 162472,
+      "observed": 231,
       "followed_rate": 0.001,
-      "controls": 4354700,
-      "controls_recalled": 2476,
+      "controls": 3937876,
+      "controls_recalled": 2409,
       "controls_rate": 0.001,
-      "expected": 164.56,
-      "lift": 1.49,
+      "expected": 159.17,
+      "lift": 1.45,
       "lift_ci": [
-       1.07,
-       1.92
+       1.04,
+       1.82
       ],
       "top_ingredients": [
        {
-        "ingredient": "en:egg",
-        "observed": 56,
-        "expected": 29.23,
-        "lift": 1.92
+        "ingredient": "en:fish",
+        "observed": 53,
+        "expected": 22.73,
+        "lift": 2.33
        },
        {
-        "ingredient": "en:fish",
-        "observed": 56,
-        "expected": 20.88,
-        "lift": 2.68
+        "ingredient": "en:egg",
+        "observed": 52,
+        "expected": 27.23,
+        "lift": 1.91
        },
        {
         "ingredient": "en:wheat",
-        "observed": 55,
-        "expected": 43.97,
-        "lift": 1.25
+        "observed": 51,
+        "expected": 40.31,
+        "lift": 1.27
        },
        {
         "ingredient": "en:mustard",
         "observed": 12,
-        "expected": 13.11,
+        "expected": 13.1,
         "lift": 0.92
        },
        {
         "ingredient": "en:almond",
         "observed": 10,
-        "expected": 7.24,
-        "lift": 1.38
+        "expected": 7.2,
+        "lift": 1.39
        },
        {
-        "ingredient": "en:barley",
-        "observed": 9,
-        "expected": 3.97,
-        "lift": 2.26
+        "ingredient": "en:sesame",
+        "observed": 7,
+        "expected": 1.33,
+        "lift": 5.28
        }
       ]
      },
      "wave_symmetric": {
-      "events": 219,
+      "events": 200,
       "ingredients": 34,
-      "followed": 181282,
-      "observed": 268,
-      "followed_rate": 0.001,
-      "controls": 4354700,
-      "controls_recalled": 2490,
+      "followed": 162472,
+      "observed": 252,
+      "followed_rate": 0.002,
+      "controls": 3937876,
+      "controls_recalled": 2423,
       "controls_rate": 0.001,
-      "expected": 168.2,
-      "lift": 1.59,
+      "expected": 162.81,
+      "lift": 1.55,
       "lift_ci": [
-       1.2,
-       2.01
+       1.16,
+       1.91
       ],
       "top_ingredients": [
        {
         "ingredient": "en:wheat",
-        "observed": 65,
-        "expected": 47.07,
+        "observed": 60,
+        "expected": 43.4,
         "lift": 1.38
        },
        {
-        "ingredient": "en:egg",
-        "observed": 58,
-        "expected": 29.74,
-        "lift": 1.95
+        "ingredient": "en:fish",
+        "observed": 55,
+        "expected": 22.78,
+        "lift": 2.41
        },
        {
-        "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.93,
-        "lift": 2.77
+        "ingredient": "en:egg",
+        "observed": 54,
+        "expected": 27.74,
+        "lift": 1.95
        },
        {
         "ingredient": "en:mustard",
@@ -5283,103 +5283,103 @@
        {
         "ingredient": "en:almond",
         "observed": 12,
-        "expected": 7.24,
-        "lift": 1.66
+        "expected": 7.2,
+        "lift": 1.67
        },
        {
-        "ingredient": "en:barley",
-        "observed": 9,
-        "expected": 3.97,
-        "lift": 2.26
+        "ingredient": "en:celery",
+        "observed": 7,
+        "expected": 6.81,
+        "lift": 1.03
        }
       ]
      },
      "other_hazard_only": {
-      "events": 219,
+      "events": 200,
       "ingredients": 34,
-      "followed": 181282,
-      "observed": 246,
+      "followed": 162472,
+      "observed": 231,
       "followed_rate": 0.001,
-      "controls": 4354700,
-      "controls_recalled": 2332,
+      "controls": 3937876,
+      "controls_recalled": 2272,
       "controls_rate": 0.001,
-      "expected": 155.84,
-      "lift": 1.58,
+      "expected": 150.39,
+      "lift": 1.54,
       "lift_ci": [
-       1.13,
-       2.01
+       1.09,
+       1.91
       ],
       "top_ingredients": [
        {
+        "ingredient": "en:fish",
+        "observed": 53,
+        "expected": 22.16,
+        "lift": 2.39
+       },
+       {
         "ingredient": "en:egg",
-        "observed": 56,
-        "expected": 27.43,
+        "observed": 52,
+        "expected": 25.43,
         "lift": 2.04
        },
        {
-        "ingredient": "en:fish",
-        "observed": 56,
-        "expected": 20.57,
-        "lift": 2.72
-       },
-       {
         "ingredient": "en:wheat",
-        "observed": 55,
-        "expected": 40.43,
-        "lift": 1.36
+        "observed": 51,
+        "expected": 36.88,
+        "lift": 1.38
        },
        {
         "ingredient": "en:mustard",
         "observed": 12,
-        "expected": 12.64,
+        "expected": 12.63,
         "lift": 0.95
        },
        {
         "ingredient": "en:almond",
         "observed": 10,
-        "expected": 7.03,
+        "expected": 7.04,
         "lift": 1.42
        },
        {
-        "ingredient": "en:barley",
-        "observed": 9,
-        "expected": 3.85,
-        "lift": 2.33
+        "ingredient": "en:sesame",
+        "observed": 7,
+        "expected": 1.16,
+        "lift": 6.02
        }
       ]
      },
      "as_of_off": {
-      "events": 216,
+      "events": 197,
       "ingredients": 34,
-      "followed": 158317,
-      "observed": 241,
+      "followed": 141211,
+      "observed": 225,
       "followed_rate": 0.002,
-      "controls": 3740622,
-      "controls_recalled": 2296,
+      "controls": 3359108,
+      "controls_recalled": 2228,
       "controls_rate": 0.001,
-      "expected": 151.02,
-      "lift": 1.6,
+      "expected": 143.99,
+      "lift": 1.56,
       "lift_ci": [
-       1.18,
-       2.04
+       1.17,
+       1.96
       ],
       "top_ingredients": [
        {
         "ingredient": "en:fish",
-        "observed": 58,
-        "expected": 20.65,
-        "lift": 2.81
+        "observed": 54,
+        "expected": 21.56,
+        "lift": 2.5
        },
        {
         "ingredient": "en:egg",
-        "observed": 56,
-        "expected": 30.28,
-        "lift": 1.85
+        "observed": 52,
+        "expected": 27.83,
+        "lift": 1.87
        },
        {
         "ingredient": "en:wheat",
-        "observed": 47,
-        "expected": 36.85,
+        "observed": 42,
+        "expected": 32.93,
         "lift": 1.28
        },
        {
@@ -5391,29 +5391,29 @@
        {
         "ingredient": "en:almond",
         "observed": 10,
-        "expected": 5.71,
-        "lift": 1.75
+        "expected": 5.68,
+        "lift": 1.76
        },
        {
-        "ingredient": "en:barley",
-        "observed": 9,
-        "expected": 3.77,
-        "lift": 2.38
+        "ingredient": "en:celery",
+        "observed": 7,
+        "expected": 6.23,
+        "lift": 1.12
        }
       ]
      }
     },
     "observed_products_all_families": {
-     "followed_product_events": 304003,
-     "followed_already_in_off_on_day_d": 273953,
-     "observed": 354,
-     "observed_already_in_off_on_day_d": 351,
-     "distinct_notices_behind_observed": 253
+     "followed_product_events": 285193,
+     "followed_already_in_off_on_day_d": 256357,
+     "observed": 339,
+     "observed_already_in_off_on_day_d": 336,
+     "distinct_notices_behind_observed": 239
     }
    }
   },
   "original_edges": {}
  },
- "runtime_s": 35.6,
+ "runtime_s": 36.1,
  "published_copy_note": "Example rows (brand and group names quoted from official notices) are left out of this published copy; rerun the command to see them locally."
 }

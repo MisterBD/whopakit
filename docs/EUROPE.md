@@ -7,10 +7,11 @@ Since 9 December 2026, the graph holds official food recall notices from 24 Euro
 | | Notices |
 |---|---|
 | Read from the authorities (France and 25 other countries, plus the EU's RASFF Window) | 66,967: 19,479 French, 16,767 from other national authorities, 30,721 RASFF notifications |
-| In the graph (`Recall` nodes, each `ISSUED_IN` its country) | **11,554**: 8,222 French, 3,332 from 23 other countries (and 1 RASFF notification) |
-| Tied to a product (barcode) or a plant (health mark) | **6,359**: 5,627 French, 732 from other countries |
-| Naming a brand family only | 5,177 (no product and no plant is said to be concerned) |
-| With an English title next to the original one | 2,470 notices (machine translation, `title_en`) |
+| In the graph (`Recall` nodes, each `ISSUED_IN` its country) | **11,490**: 8,222 French, 3,268 from 23 other countries (and 1 RASFF notification) |
+| Tied to a product (barcode) or a plant (health mark) | **6,320**: 5,627 French, 693 from other countries |
+| Naming a brand family only | 5,152 (no product and no plant is said to be concerned) |
+| Lifting or closing a recall (no recall of their own) | 228: Italy 216, Slovenia 6, Denmark 3, the Netherlands 2, Norway 1; 18 tied to the recall they end (`status` `lifted` or `closed`), 5 recalls rewritten as cancelled (`lifted`), 205 left out of the graph, none found (`data/recall_status.json`); none in RappelConso, the RASFF Window or the other sources |
+| With an English title next to the original one | 2,406 notices (machine translation, `title_en`) |
 
 Counts per country: `GET /api/stats` (`recall_countries`), and `recalls_by_country` in `store/build-meta.json`.
 
@@ -24,7 +25,7 @@ Refreshed on 18 December 2026: notices published up to that day (RASFF up to 17 
 | `health_mark` | `(:Recall)-[:AT_PLANT]->(:Plant)` | the notice prints the oval health mark of a plant in the graph: its other products are sister products | exact: only the notice's health mark field is read (never the free text, where company numbers, lot codes and postcodes look like marks), parsed by `normalize_plant_code` in `build.py` (94 cases in `tests/test_normalize.py`) |
 | `+photo` (for example `health_mark+photo`) | the same two | the barcode or the mark was read on the pack photo published with the notice: 223 notices | barcodes decoded from the image (zxing-cpp) or read by a vision model, oval marks read by the vision model; a link is kept only when that barcode or plant code exists in the graph; checked by hand: the mark was read right on 44 of 50 photos |
 | `brand_name` | `(:Recall)-[:NAMES_BRAND {how, score}]->(:BrandFamily)` | the notice's brand field (or its title) names a brand family; it gives no barcode and no plant | checked by hand on random samples: 323 of 330 right (97.9%: French 90 of 90, other countries 233 of 240), then 88 of 90 on the sources added last; never read as "this product was recalled" |
-| `likely_product` | `(:Recall)-[:LIKELY_PRODUCT {score, method}]->(:Product)` | a name match between the notice and an Open Food Facts product (brand, name, size), with a score: 84 edges, 18 notices with only this link | a lead to check, never a recall |
+| `likely_product` | `(:Recall)-[:LIKELY_PRODUCT {score, method}]->(:Product)` | a name match between the notice and an Open Food Facts product (brand, name, size), with a score: 78 edges, 18 notices with only this link | a lead to check, never a recall |
 
 The app, the API and the MCP tools keep these apart: sister products, cascades and backtests use `barcode` and `health_mark` links only; a notice linked by brand name only shows the brand family it names, and no product.
 
@@ -35,13 +36,13 @@ The French notices come from RappelConso (Licence Ouverte 2.0). The other notice
 | Country | Authority | Terms of re-use (as published) | Read | In the graph | By barcode or mark |
 |---|---|---|---|---|---|
 | France | DGCCRF and DGAL, RappelConso | Licence Ouverte 2.0 (Etalab) | 19,479 | 8,222 | 5,627 |
-| Italy | Ministero della Salute | CC BY 4.0 | 3,387 | 869 | 287 |
+| Italy | Ministero della Salute | CC BY 4.0 | 3,387 | 806 | 249 |
 | Germany | BVL, lebensmittelwarnung.de | copyright BVL: non-commercial, unchanged, with attribution | 2,148 | 417 | 12 |
 | United Kingdom | Food Standards Agency, Food Standards Scotland | Open Government Licence v3.0 | 1,454 | 397 | 0 |
 | Belgium | AFSCA / FAVV | non-commercial re-use citing source and date | 1,021 | 310 | 36 |
 | Czechia | SVS and SZPI | public information, re-use with attribution | 2,692 | 284 | 182 |
 | Ireland | FSAI | re-use of public sector information, with attribution | 582 | 149 | 35 |
-| Netherlands | NVWA | CC0 (texts) | 344 | 130 | 5 |
+| Netherlands | NVWA | CC0 (texts) | 344 | 129 | 4 |
 | Poland | GIS | CC BY-SA 4.0 (texts; the images, CC BY-NC-ND, are not reused) | 503 | 103 | 69 |
 | Romania | ANSVSA | public information, no open licence stated | 483 | 100 | 19 |
 | Croatia | State Inspectorate (DIRH), HAH | public information, re-use with attribution | 630 | 96 | 12 |
@@ -76,7 +77,7 @@ History is short in many countries, because the agencies rebuilt their sites and
 
 ## Files
 
-- `data/recall_details_eu.json`: lot lines, printed health mark, sale area and link type of each European notice in the graph (3,332 notices, 4,672 lot lines), read by the app's barcode index. `data/recall_details.json` stays RappelConso only.
+- `data/recall_details_eu.json`: lot lines, printed health mark, sale area and link type of each European notice in the graph (3,268 notices, 4,616 lot lines), read by the app's barcode index. `data/recall_details.json` stays RappelConso only.
 - `data/recall_titles_en.json`: English titles of the notices that are neither in English nor in French (Gemini 3.1 Flash Lite through OpenRouter; the 85 titles added on 18 December 2026 were translated by Claude, Anthropic), made by `scripts/translate_titles.py`.
 - Not in this repository: the per-source files of the collectors (one `<cc>-<source>.jsonl` per source, one JSON object per notice: id, country, authority, url, date, language, title, brand, product, barcodes, lots, best-before dates, health marks, reason, hazard, pathogen, allergen, image, distributors, countries sold, licence) and the links read on pack photos (`<cc>-<source>.links.jsonl`). The pack photos themselves were read once and not kept.
 

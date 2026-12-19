@@ -35,20 +35,20 @@
      "CONTAINS": 12933
     }
    },
-   "full_store_nodes": 249148,
-   "full_store_rels": 1011369,
+   "full_store_nodes": 249045,
+   "full_store_rels": 1012335,
    "est_first_s": 1,
    "est_open_s": 1
   },
   "full": {
    "store": "whopakit-full",
-   "version": "2026-12-19T03:04:01Z",
+   "version": "2026-12-19T04:41:42Z",
    "dir": "full/",
    "engine": "@relate/relate-wasm 1.6.0",
-   "nodes": 249148,
-   "rels": 1011369,
-   "bytes": 160464389,
-   "gz": 14739757,
+   "nodes": 249045,
+   "rels": 1012335,
+   "bytes": 160572776,
+   "gz": 14736718,
    "counts": {
     "nodes": {
      "Country": 129,
@@ -59,8 +59,8 @@
      "Plant": 18959,
      "BrandFamily": 20118,
      "Brand": 20551,
-     "Recall": 11554,
-     "Alert": 8126,
+     "Recall": 11490,
+     "Alert": 8087,
      "Product": 160710
     },
     "rels": {
@@ -71,12 +71,12 @@
      "OPERATED_BY": 8101,
      "OWNED_BY": 2995,
      "IN_FAMILY": 20551,
-     "ISSUED_IN": 19680,
-     "NAMES_BRAND": 9325,
-     "AT_PLANT": 5431,
-     "RECALLS": 2789,
-     "CONCERNS_INGREDIENT": 16041,
-     "LIKELY_PRODUCT": 84,
+     "ISSUED_IN": 19577,
+     "NAMES_BRAND": 9287,
+     "AT_PLANT": 5382,
+     "RECALLS": 2788,
+     "CONCERNS_INGREDIENT": 17204,
+     "LIKELY_PRODUCT": 78,
      "MADE_AT": 180826,
      "HAS_BRAND": 161152,
      "SOLD_IN": 179504,
@@ -84,8 +84,8 @@
      "CONTAINS": 157668
     }
    },
-   "full_store_nodes": 249148,
-   "full_store_rels": 1011369,
+   "full_store_nodes": 249045,
+   "full_store_rels": 1012335,
    "est_first_s": 14,
    "est_open_s": 12
   }

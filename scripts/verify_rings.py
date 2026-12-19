@@ -322,7 +322,7 @@ def recount(db, boot, off_path=None):
 
 
 def ring2(q, boot):
-    notices = q("MATCH (r:Recall) WHERE r.date IS NOT NULL AND r.date <> '' "
+    notices = q("MATCH (r:Recall) WHERE r.date IS NOT NULL AND r.date <> '' AND coalesce(r.status, '') <> 'lifted' "
                 "RETURN r.id AS id, r.date AS date, r.lots AS lots, r.title AS title, r.reason AS reason, r.risk AS risk")
     meta = {r["id"]: {"day": day(r["date"]), "hz": hazard_of(r["reason"], r["risk"]), "lots": lots_of(r["lots"]),
                       "title": slug(r["title"] or "")} for r in notices}

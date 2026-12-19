@@ -707,11 +707,14 @@ def examples_r3(events, notices, G, n=8):
 
 
 # ====================================================================== ring 2 (independent recomputation)
+# a lifted recall (store v11e) is no recall: neither a trigger nor an outcome
 R2_QUERIES = {
-    "notices": "MATCH (r:Recall) WHERE r.date IS NOT NULL AND r.date <> '' "
+    "notices": "MATCH (r:Recall) WHERE r.date IS NOT NULL AND r.date <> '' AND coalesce(r.status, '') <> 'lifted' "
                "RETURN r.id AS id, r.date AS date, r.lots AS lots, r.title AS title, r.reason AS reason, r.risk AS risk",
-    "recalls": "MATCH (r:Recall)-[:RECALLS]->(p:Product) RETURN r.id AS id, p.code AS code",
+    "recalls": "MATCH (r:Recall)-[:RECALLS]->(p:Product) WHERE coalesce(r.status, '') <> 'lifted' "
+               "RETURN r.id AS id, p.code AS code",
     "named": "MATCH (r:Recall)-[c:CONCERNS_INGREDIENT]->(i:Ingredient) WHERE c.confidence >= 0.6 "
+             "AND coalesce(r.status, '') <> 'lifted' "
              "RETURN r.id AS id, i.id AS ing, c.agent AS agent, c.how AS how",
     "has": "MATCH (p:Product)-[:HAS_INGREDIENT]->(i:Ingredient) RETURN p.code AS code, i.id AS ing",
     "is_a": "MATCH (a:Ingredient)-[:IS_A]->(b:Ingredient) RETURN a.id AS a, b.id AS b",

@@ -78,8 +78,10 @@ def alert_candidates(threshold=None):
     return out
 
 
-def read_rows(recall_ids, product_codes, additive_codes=(), alert_ids=(), cut=CUT, min_conf=MIN_CONF, strict=STRICT):
-    """Plain-Python rows for the Cypher above, filtered to the nodes that exist in this build."""
+def read_rows(recall_ids, product_codes, additive_codes=(), alert_ids=(), cut=CUT, min_conf=MIN_CONF, strict=STRICT,
+              not_counted=()):
+    """Plain-Python rows for the Cypher above, filtered to the nodes that exist in this build. not_counted: recalls
+    that keep their links but count in no n_recalls (lifted recalls, store v11e)."""
     nodes = {}
     for line in open(os.path.join(FOLDER, "ingredients.jsonl"), encoding="utf-8"):
         d = json.loads(line)
@@ -117,7 +119,8 @@ def read_rows(recall_ids, product_codes, additive_codes=(), alert_ids=(), cut=CU
         row = {"a": rid, "b": d["ingredient"], "how": d["how"], "confidence": d["confidence"], "agent": d.get("agent", "")}
         if rid in recall_ids:
             concerns.append(row)
-            nodes[d["ingredient"]]["n_recalls"] += 1
+            if rid not in not_counted:
+                nodes[d["ingredient"]]["n_recalls"] += 1
         else:
             alert_concerns.append(row)
             nodes[d["ingredient"]]["n_alerts"] += 1

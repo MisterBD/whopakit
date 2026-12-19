@@ -14,7 +14,7 @@ data/raw/recalls-eu/ (SP_RECALLS_EU to read another folder), and the links read 
 notices only, and leaves data/recall_details_eu.json as it is.
 Output: store/sameplant.rl, or the path in SP_STORE_OUT.
 """
-import csv, gzip, json, os, re, sys, time, unicodedata, collections
+import csv, datetime, gzip, json, os, re, sys, time, unicodedata, collections
 
 os.environ.setdefault("RELATE_TELEMETRY", "0")
 import relate
@@ -421,6 +421,10 @@ TITLES_EN = os.environ.get("SP_TITLES_EN") or os.path.join(HERE, "data", "recall
 DETAILS_EU = os.environ.get("SP_DETAILS_EU_OUT") or (
     os.path.splitext(STORE)[0] + "-recall_details_eu.json" if os.environ.get("SP_STORE_OUT")
     else os.path.join(HERE, "data", "recall_details_eu.json"))
+# what became of each status notice (a lift or a closure, seventh review): tied to its recall, left out, or rewritten
+STATUS_OUT = os.environ.get("SP_STATUS_OUT") or (
+    os.path.splitext(STORE)[0] + "-recall_status.json" if os.environ.get("SP_STORE_OUT")
+    else os.path.join(HERE, "data", "recall_status.json"))
 RC_AUTHORITY = "DGCCRF / DGAL (RappelConso)"
 HAZARDS = ("microbiological", "allergen", "foreign_body", "chemical", "physical", "labelling", "other")
 # Keyword maps (fr, en, de, it, es, nl, pl, pt, nordic), tried in this order: the first family that matches wins.
@@ -449,7 +453,7 @@ _DATE_WRONG = rf"{_DATE_BAD}[^|]{{0,60}}{_DATE_TERM}|{_DATE_TERM}[^|]{{0,60}}{_D
 MYCOTOXIN = (r"aflato(?:x|ks|ss)|o[ck]h?rato(?:x|ks|ss)|m[iy][ck]oto(?:x|ks|ss)|patul[ií]n|d[ée]o?xyniv|desoxiniv|deossiniv"
              r"|deoksyniw|vomito(?:x|ks)|z[ée]aral[ée]non|fumoni[sz]|\bergot|mutterkorn|claviceps|moederkoorn|cornezuelo"
              r"|sporysz|n[áa]melov|segale cornuta|\bt-?2[- ]to[xk]|\bht-?2\b|citrinin|sterigmatocyst|alternariol|tenuazon"
-             r"|schimmelpilz(?:gift|tox)")
+             r"|schimmelpilz(?:gift|tox)|alternaria\W+to[xk]|to[xk]s?y?\w*\W+(?:d['’]\s*)?alternari")
 MARINE_BIOTOXIN = (r"biotox|bioto(?:ks|ss)|toxines? (?:amn[ée]sian|paralysan|diarrh[ée]iq|lipophil|marines?|asp\b|psp\b|dsp\b)"
                    r"|\b(?:asp|psp|dsp)[- ]tox|(?:amnesic|paralytic|diarrh?o?etic|neurotoxic) shellfish|shellfish poison"
                    r"|domo[ïi]c|domo[ïi]que|dom[óo]ico|domoin|saxito(?:x|ks|ss)|okada|ciguat|yessoto|azaspira|pectenoto"
@@ -545,10 +549,11 @@ HAZARD_RE = [
     ("labelling", r"[ée]tiquet|label(?!\s*rouge)|kennzeichn|etikett|etichett|etiquet|etiket|oznakow|traduction|translation"
      r"|[üu]bersetz|" + _DATE_WRONG)]
 ALLERGEN_RE = {
-    "milk": r"\blait\b|lactose|\bmilk|\bmilch|\blatte\b|\bleche\b|\bmelk\b|\bmlek[oa]|mj[öo]lk|m[æa]lk\b|\bleite\b|lapte|maito",
+    "milk": r"\blait\b|lactose|\bmilk|\bmilch|\blatte\b|\bleche\b|\bmelk\b|\bmlek[oa]|mj[öo]lk|m[æa]lk\b|\bleite\b|lapte|maito"
+            r"|lactos[ée]rum|\bwhey\b|\bmolke|siero di latte|suero de leche|valleprotein|vallepulver|serwatk|\bvassle",
     "eggs": r"\b(?:œ|oe)ufs?\b|\beggs?\b|\beier?\b|\buov[oa]|\bhuevos?\b|\beieren\b|\bjaj|\bägg|\bæg\b|\bovos?\b",
     "gluten": r"gluten|\bbl[ée]\b|froment|wheat|weizen|frumento|\btrigo|tarwe|pszen|\bvete\b|hvede|\borge\b|barley|gerste"
-              r"|seigle|\brye\b|roggen|avoine|\boats?\b|hafer|[ée]peautre|spelt|dinkel",
+              r"|seigle|\brye\b|roggen|avoine|\boats?\b|hafer|[ée]peautre|spelt|dinkel|\bbyg\b|cebada|\bgerst\b|j[ęe]czmie",
     "peanuts": r"arachide|cacahu|peanut|erdn[üu]ss|arachid(?!on)|\bman[íi]\b|pinda|orzesz(?:ki|ek) ziem|jordn[öø]t|amendoim",
     "nuts": r"fruits? [àa] coques?|noisette|\bnoix\b(?! de coco)|amande|pistache|cajou|tree nuts?|\bnuts?\b|hazelnut|almond"
             r"|walnut|cashew|pecan|pistachio|macadamia|schalenfr|haseln[üu]ss|\bmandel|waln[üu]ss|nocciol|mandorl"
@@ -558,11 +563,34 @@ ALLERGEN_RE = {
     "mustard": r"moutarde|mustard|\bsenf\b|senape|mostaza|mosterd|gorczyc|\bsenap|sennep|mostarda",
     "celery": r"c[ée]leri|celery|sellerie|sedano|\bapio\b|selderij|seler|selleri|\baipo\b",
     "fish": r"\bpoissons?\b|\bfish\b|\bfisch\b|\bpesce\b|pescado|\bvis\b|\bryb|\bfisk\b|\bpeixe\b",
-    "crustaceans": r"crustac|krebstier|krustent|skorupiak|kr[äa]ftdjur|krebsdyr|shrimp|prawn|crevette|garnele",
+    "crustaceans": r"crustac|krebstier|krustent|skorupiak|kr[äa]ftdjur|krebsdyr",
     "molluscs": r"mollus|weichtier|weekdier|mi[ęe]czak|bl[öø]tdjur|bl[øo]ddyr",
     "lupin": r"lupin|lupine|lupino|altramuz|łubin",
     "sulphur-dioxide-and-sulphites": r"sulfit|sulphit|sulphur dioxide|anhydride sulfureux|dioxyde de soufre|schwefel"
                                      r"|solfit|sulfiet|siarczyn|\bso2\b"}
+# The families by their species too (seventh review, 9557: "orge et anchois" is gluten AND fish), to list the families
+# of an allergen notice. Never to decide that a notice is about an allergen: the tuna of a histamine notice is the food,
+# not an undeclared allergen (allergen_named reads the family words only). Words that mean something else in another
+# corpus language are left out ("bar", "sole", "lieu", German "tun", Polish "ostra", Italian "valle").
+ALLERGEN_SPECIES = {
+    "fish": r"anchois|sardine|\bthon\b|saumon|maquereau|cabillaud|\bmorue|hareng|\btruite|\bmerlu|[ée]glefin"
+            r"|fl[ée]tan|espadon|anguille|\bsprats?\b|tilapia|pangas|dorade|daurade|rouget|merlan|limande"
+            r"|anchov|\btuna\b|salmon(?!ell)|mackerel|\bcod\b|herring|\btrout|\bhake\b|pollock|haddock|halibut|plaice"
+            r"|swordfish|\beels?\b|sea ?bass|sea ?bream|whiting|sardell|anchovis|thunfisch|lachs(?!schinken)|makrele|kabeljau"
+            r"|\bhering|forelle|seelachs|\bdorsch|scholle|schwertfisch|sprotte|rotbarsch|zander|acciug|\balici\b|sardin"
+            r"|\btonno|salmon[ei]\b|sgombr|merluzz|\baring|\btrota|pesce spada|baccal|nasello|\borata|branzino|spigola"
+            r"|anguill|anchoa|boquer[oó]n|at[uú]n\b|salm[oó]n\b|caballa|bacalao|arenque|trucha|merluza|pez espada|lubina"
+            r"|ansjovis|tonijn|\bzalm|makreel|kabeljauw|\bharing|\bforel\b|koolvis|heilbot|paling|tu[ńn]czyk|[łl]oso[śs]"
+            r"|\bmakrel|\bdorsz|[śs]led[źz]|pstr[ąa]g|mintaj|morszczuk|ansjos|tunfisk|\blaks|\blax\b|torsk|\bsild\b|[øo]rred"
+            r"|r[øo]dsp[æa]tte|hellefisk|str[öo]mming",
+    "crustaceans": r"shrimp|prawn|crevette|garnele|homard|langous|\bcrabes?\b|[ée]crevisse|\bcrabs?\b|lobster|crayfish|scampi|gamber|aragost|granchi"
+                   r"|\bgambas\b|langostin|cangrej|bogavante|garna(?:al|len)|kreeft|\bkrab|krewet|homar|\brejer|hummer"
+                   r"|languste|flusskrebs",
+    "molluscs": r"\bmoules?\b|hu[îi]tres?|coquilles? (?:de )?(?:saint|st)[- ]jacques|calamar|\bseiches?\b|poulpe|escargot|\bbulots?\b|palourde"
+                r"|p[ée]toncle|vongol|\bcozze|ostric|seppi[ae]\b|\bpolp[oi]\b|lumac|capesant|mejill[oó]n|almeja|\bpulpo"
+                r"|caracol|vieira|mussel|oyster|\bclams?\b|scallop|\bsquids?\b|octopus|cuttlefish|whelk|\bsnails?\b"
+                r"|muschel|\bauster|tintenfisch|\bkalmar|mossel|oester|inktvis|kokkel|ma[łl]ż|ostryg|o[śs]miornic"
+                r"|musling|[øo]sters|bl[æa]ksprutte"}
 # collectors may use the short SPEC names: map them to the EU 14 keys of the products (milk, soybeans, sesame-seeds...)
 ALLERGEN_KEY = {"soy": "soybeans", "soya": "soybeans", "soybean": "soybeans", "sesame": "sesame-seeds",
                 "sulphites": "sulphur-dioxide-and-sulphites", "sulfites": "sulphur-dioxide-and-sulphites",
@@ -599,9 +627,80 @@ def named_hazard(t):
     return ""
 
 
-def allergens_in(t):
-    t = re.sub(r"noix de (?:saint|st)[- ]jacques", "", t)
-    return ",".join(a for a in EU14 if re.search(ALLERGEN_RE[a], t))
+def allergens_in(t, species=True):
+    """The EU 14 families a text names, by their names or (species=True) by the species of fish, crustaceans and
+    molluscs it names."""
+    t = re.sub(r"noix de ((?:saint|st)[- ]jacques)", r"coquille \1", t)   # a scallop, not a nut
+    return ",".join(a for a in EU14 if re.search(ALLERGEN_RE[a], t)
+                    or (species and a in ALLERGEN_SPECIES and re.search(ALLERGEN_SPECIES[a], t)))
+
+
+# An allergen list in a reason: "hvede, byg, maelk, valleprotein og aeg", "tarwegluten en vis", "orge et anchois",
+# "Almonds, Cashew Nuts, Cereals containing Gluten". Two names belong to the same list when only separators, "and" or
+# "or" in one of the corpus languages and at most two words before the second name stand between them. The food that
+# carries the allergen is not in the list: "sulphite in frozen shrimp", "undeclared mustard in cow's milk cream
+# cheese", "soja in whey protein isolate", "MINI MANDU PRAWN ... nicht deklariertem Allergen Ei".
+# "and"/"or" by language: "en" is "and" in Dutch but "in" in Spanish ("(huevo) en langostinos"), "i" is "and" in Polish
+# and Catalan; English always counts (RASFF titles are in English, or bilingual)
+_LIST_CONJ_EN = r"and/or|and|or|as well as|plus|&"
+_LIST_CONJ = {"fr": r"et/ou|et|ou", "de": r"und/oder|und|oder|sowie|als auch", "it": r"e/o|ed|e|o|oppure",
+              "es": r"y/o|y|o|e|u", "pt": r"e/ou|e|ou", "nl": r"en/of|en|of", "da": r"og/eller|og|eller",
+              "no": r"og/eller|og|eller", "sv": r"och/eller|och|eller|samt", "is": r"og|eða",
+              "pl": r"i/lub|i|oraz|lub|albo", "cs": r"a/nebo|a|nebo", "sk": r"a/alebo|a|alebo",
+              "sl": r"in/ali|in|ali", "hr": r"i/ili|i|ili", "sr": r"i/ili|i|ili", "bs": r"i/ili|i|ili",
+              "ro": r"și/sau|si/sau|și|si|sau", "hu": r"és/vagy|és|vagy", "fi": r"ja/tai|ja|tai", "lt": r"ir/ar|ir|ar",
+              "el": r"και/ή|και|ή", "mk": r"и/или|и|или", "ca": r"i/o|i|o"}
+# words that may stand between two names of a list ("Cashew Nuts, Cereals containing Gluten", "crevette et de
+# céleri"), never a preposition: what follows "in", "on", "dans", "en"... is the food, not one more allergen
+_LIST_NOT_WORD = re.compile(r"^(?:in|on|from|of|for|with|into|inside|dans|sur|en|avec|pour|im|auf|aus"
+                            r"|mit|von|vom|für|nel|nella|nei|negli|su|sul|sulla|con|per|di|del|della|da|dal|op|van|met"
+                            r"|voor|bij|w|we|z|ze|na|po|på|i|med|fra|från|em|no|na|com|do|da|v|ve|s|u|iz|sa|în|din|cu)$",
+                            re.I)
+_ALLERGEN_CUE = re.compile(r"allerg|alerg|undeclared|not declared|non[- ]?d[ée]clar|nicht (?:deklar|gekennz)|undeklar"
+                           r"|non dichiarat|no declarad|niet vermeld|ikke fremg|ej deklar|niezadeklar|not mentioned"
+                           r"|non mentionn|not labell?ed|non indicat|nicht angegeben", re.I)
+# the label of another product: "contre-étiquette de la rillettes de limande", "labelled as salmon", "Etikett von Lachs"
+_LABEL_OF = re.compile(r"(?:[ée]tiquet\w*|label(?:l?ed)?|etikett\w*|etichett\w*|etiket\w*)\s+(?:de|du|des|d'|of|for|as|von|der"
+                       r"|di|del|della|van)\s*(?:la\s+|le\s+|les\s+|l'|the\s+)?(?:[^\W\d_][\w'-]*\s+){0,2}$", re.I)
+_FOOD_BEFORE = re.compile(r"\b(?:in|on|dans|sur|im|nel|nella|nei|w|we|en|op|i|på|em|no|na)\s+(?:[^\W\d_][\w'-]*\s+){0,2}$",
+                          re.I)
+# RASFF findings: "(findings: peanut - undeclared - allergens; hazelnut - presence - allergens)"
+_RASFF_FINDING = re.compile(r"(?:findings:|;)\s*([^;:()]+?)\s+-\s+[^;)]*?\ballergens\b", re.I)
+
+
+def _list_gap(gap, lang):
+    conj = _LIST_CONJ_EN + ("|" + _LIST_CONJ[lang] if lang in _LIST_CONJ else "")
+    m = re.match(rf"^(?:\s*(?:[,;/+(:]|\)|(?<!\w)(?:{conj})(?!\w))\s*)+((?:[^\W\d_][\w'-]*\s+){{0,2}})$", gap, re.I)
+    return bool(m) and not any(_LIST_NOT_WORD.match(w) for w in m.group(1).split())
+
+
+def allergens_listed(t, known, lang=""):
+    """The EU 14 families of an allergen notice's reason t: the families known (the collector's list, or the family
+    names the text gives), every family named in the same list as one of them (species included), every family of a
+    RASFF finding "<name> - ... - allergens"; with nothing known, the species the text names (an anchovy alone)."""
+    t = re.sub(r"noix de ((?:saint|st)[- ]jacques)", r"coquille \1", (t or "").lower())
+    known = {a for a in (known if isinstance(known, (set, list, tuple)) else str(known or "").split(",")) if a in EU14}
+    word_end = lambda i: i + len(re.match(r"\w*", t[i:]).group(0))   # "almond" of "almonds" ends after the s
+    hits = sorted({(m.start(), word_end(m.end()), a) for a in EU14
+                   for rx in (ALLERGEN_RE[a], ALLERGEN_SPECIES.get(a)) if rx for m in re.finditer(rx, t)})
+    out = set(known)
+    if not known:   # the names alone, in a sentence that speaks of an allergen ("substances allergisantes non déclarées |
+        # nems aux crevettes ... à la place des nems au porc"), but not the food ("Undeclared allergen (albumin) in tuna
+        # from Ecuador") nor the product whose label was used ("contre-étiquette de la rillettes de limande")
+        out = {a for s0, e0, a in hits if not re.search(_FOOD_BEFORE, t[max(0, s0 - 40):s0])
+               and not re.search(_LABEL_OF, t[max(0, s0 - 60):s0])
+               and re.search(_ALLERGEN_CUE, re.split(r"[.;!?]", t[:s0])[-1] + t[s0:e0] + re.split(r"[.;!?]", t[e0:])[0])}
+    else:
+        grow = True
+        while grow:   # a list is a chain of names: follow it both ways from every name already in
+            grow = False
+            for (s1, e1, a1), (s2, e2, a2) in zip(hits, hits[1:]):
+                if (a1 in out) != (a2 in out) and (s2 <= e1 or _list_gap(t[e1:s2], lang)):
+                    out |= {a1, a2}
+                    grow = True
+    for m in _RASFF_FINDING.finditer(t):
+        out |= set(filter(None, allergens_in(m.group(1)).split(",")))
+    return ",".join(a for a in EU14 if a in out)
 
 
 HAZARD_TEXT = {h: "|".join(p for k, p in HAZARD_RE if k == h) for h in HAZARDS if h != "other"}
@@ -609,10 +708,10 @@ HAZARD_TEXT = {h: "|".join(p for k, p in HAZARD_RE if k == h) for h in HAZARDS i
 
 def allergen_named(t):
     """The text speaks of an allergen (not of symptoms "like an allergy") and names one of the 14."""
-    return bool(re.search(HAZARD_TEXT["allergen"], re.sub(ALLERGY_LIKE, " ", t)) and allergens_in(t))
+    return bool(re.search(HAZARD_TEXT["allergen"], re.sub(ALLERGY_LIKE, " ", t)) and allergens_in(t, species=False))
 
 
-def classify_hazard(text):
+def classify_hazard(text, lang="fr"):
     """(hazard, pathogen, allergen) from a notice's reason, risk or title, any of the languages above."""
     t = (text or "").lower()
     named = named_hazard(t)
@@ -620,7 +719,7 @@ def classify_hazard(text):
         named = "allergen"   # an undeclared allergen of the 14 beside the toxin: the allergen stays the hazard shown
     hazard = named or next((h for h, p in HAZARD_RE if re.search(p, t)), "other")
     return (hazard, pathogen_in(t) if hazard == "microbiological" else "",
-            allergens_in(t) if hazard == "allergen" else "")
+            allergens_listed(t, allergens_in(t, species=False), lang) if hazard == "allergen" else "")
 
 
 def allergen_keys(v):
@@ -847,6 +946,12 @@ def eu_records(folder=RECALLS_EU):
                 if not named and hazard in ("other", "chemical") and re.search(CONSERVATION, reason.lower()) \
                         and not (hazard == "chemical" and re.search(HAZARD_TEXT["chemical"], text)):
                     hazard = "microbiological"
+                # a germ the reason names, and no allergen: the collector's allergen class came from the product's
+                # name (seventh review, pl-gis-65b628fb20bd: Listeria in a cheese "made from raw cow's milk" filed as
+                # milk). The milk of a cheese is its food, not an undeclared allergen.
+                if hazard == "allergen" and not allergen_named(reason.lower()) and any(
+                        g not in ("", "mould") for g in pathogens_in(reason.lower()).split(",")):
+                    hazard = "microbiological"
                 pathogen = re.sub(r"[^a-z_]+", "_", _txt(r.get("pathogen")).lower()).strip("_")
                 pathogen = pathogen_in(pathogen.replace("_", " ")) or pathogen  # "e. coli", "Listeria" -> our keys
                 if hazard == "microbiological" and (not pathogen or named):
@@ -859,8 +964,15 @@ def eu_records(folder=RECALLS_EU):
                 gtins = _lst(r.get("gtins")) + [g for x in lots
                                                 for g in re.findall(r"(?:barcode|ean|gtin)\D{0,5}(\d{8,14})", x, re.I)]
                 allergen = allergen_keys(r.get("allergen"))
-                if hazard == "allergen" and not allergen:
-                    allergen = allergens_in(text)
+                if hazard == "allergen":
+                    # every family the reason names joins the collector's list (seventh review: "tarwegluten en vis"
+                    # gave gluten alone, "hvede, byg, maelk, valleprotein og aeg" too)
+                    # the families listed with them in the reason (allergens_listed; the reason only: the salmon of
+                    # "gerookte zalm" in a title is the food, not what is undeclared)
+                    lang = _txt(r.get("lang")).lower()[:2]
+                    allergen = allergens_listed(reason, allergen, lang) if allergen else (
+                        allergens_listed(reason, allergens_in(text, species=False), lang)
+                        if allergens_in(text, species=False) else allergens_listed(reason, "", lang))
                 hm = r.get("health_marks")
                 marks = _lst(hm) if isinstance(hm, list) else [_txt(hm)] if _txt(hm) else []
                 # an approval number copied into the barcodes ("PL 20041601 WE" -> "20041601") is not a barcode
@@ -881,6 +993,169 @@ def eu_records(folder=RECALLS_EU):
                     "licence": _txt(r.get("licence")), "risk": "", "_file": fn, "_food": True}
                 st["records"] += 1
     return list(recs.values()), stats
+
+
+# Status of a notice (seventh review, 19/12/2026). Some authorities publish the end of a recall as a notice of its own:
+# the Italian Ministry's "Revoca" (product expired, favourable re-analysis, other reason), the Slovenian "PREKLIC
+# OBVESTILA", the Dutch "ingetrokken - ...", the Norwegian "kalles ikke tilbake likevel". Others rewrite the recall
+# itself ("ANNULLERET" in Denmark, "Let op: ... ingetrokken" in the Netherlands). Neither is a new recall.
+# - status: '' (active), 'lifted' (lifted after a favourable re-analysis, or cancelled) or 'closed' (over, for
+#   instance the product expired). A lifted notice is never counted as a recall; a closed one is (it took place).
+# - A status notice of its own is tied to the recall it ends (same source, published before, same product and the
+#   same lot, barcode or RASFF reference; or the same product and plant; or, with no lot printed, the same product
+#   name within 60 days), which takes its status; it is then no node of its own. Not tied, it leaves the graph: it
+#   would count as a recall or show a status nothing supports (its record stays in data/recall_status.json).
+# - A cancelled lift is the only sure one: an Italian revocation that gives no cause is "closed" (the recall is
+#   presumed real), never "lifted". A lift is tied on a lot, a barcode, a RASFF reference or a plant, never on the
+#   name alone: tying it to the wrong recall would take a real recall out of the counts.
+STATUS_NOTICE = re.compile(r"preklic obvestila|^\s*ingetrokken\b|kalles ikke tilbake|^\s*recall (?:lifted|cancell?ed)\b"
+                           r"|^\s*(?:aufhebung|widerruf) (?:der|des) (?:warnung|r[üu]ckrufs)", re.I)
+STATUS_IT = re.compile(r"^\s*(?:revoca\b|altro motivo di revoca)", re.I)
+STATUS_IN_PLACE = re.compile(r"^\s*annulleret\b|\bannulleret[.:]|waarschuwing ingetrokken|onterechte waarschuwing"
+                             r"|\s-\s*preklic\s*$", re.I)
+STATUS_LIFTED = re.compile(r"favorevol|controll\w* conform|esito (?:negativo|conforme)|\bconforme\b|assente in\b"
+                           r"|annullament|soggetto terzo|non (?:[èe]|era) (?:stat[ao] )?confermat|skladno|onterecht"
+                           r"|ingetrokken|geen besmetting|annulleret|oppfyller|opphevet|kalles ikke tilbake"
+                           r"|ikke været udbudt|naknadni pregled", re.I)
+STATUS_CLOSED = re.compile(r"scadenza|scadut|superato termine|completamento (?:delle )?operazioni|ri-?etichettat"
+                           r"|riconfezionat", re.I)
+_STATUS_WORDS = re.compile(r"\s*[-:]?\s*\b(?:preklic obvestila|preklic|ingetrokken|annulleret|kalles ikke tilbake likevel)"
+                           r"\b\s*[-:]?\s*", re.I)
+_UNITS = {"gr", "g", "kg", "ml", "cl", "lt", "l", "x", "pz", "conf", "con", "per", "di", "da", "del", "della", "al", "alla",
+          "in", "e", "il", "la", "le", "van", "en", "de", "het", "med", "og", "uten", "the", "and", "of"}
+
+
+def _nfold(s):
+    s = unicodedata.normalize("NFKD", (s or "").lower())
+    return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if not unicodedata.combining(c))).strip()
+
+
+def _product_words(rec):
+    return {w for w in _nfold(_STATUS_WORDS.sub(" ", rec.get("title") or "")).split()
+            if len(w) > 1 and w not in _UNITS and not w.isdigit()}
+
+
+def _similarity(a, b):
+    """Share of the product words in common (1.0 when one name holds the other); 0.5 or more: the same product."""
+    if not a or not b:
+        return 0.0
+    return 1.0 if a <= b or b <= a else len(a & b) / len(a | b)
+
+
+def notice_status(rec):
+    """(kind, where) of a notice: kind '', 'lifted' or 'closed'; where 'notice' (a notice of its own that ends an
+    earlier recall) or 'in_place' (the recall itself, rewritten)."""
+    cat, title, reason = rec.get("category") or "", rec.get("title") or "", rec.get("reason") or ""
+    text = " | ".join([cat, title, reason])
+    if rec.get("source") == "salute" and STATUS_IT.search(cat):
+        if re.match(r"\s*revoca per scadenza", cat, re.I):
+            return "closed", "notice"
+        if re.match(r"\s*revoca per analisi di revisione favorevole", cat, re.I) or STATUS_LIFTED.search(reason):
+            return "lifted", "notice"
+        return "closed", "notice"
+    if STATUS_NOTICE.search(title):
+        return ("lifted" if STATUS_LIFTED.search(text) else "closed"), "notice"
+    if STATUS_IN_PLACE.search(title) or STATUS_IN_PLACE.search(reason[:160]):
+        return ("lifted" if STATUS_LIFTED.search(text) else "closed"), "in_place"
+    return "", ""
+
+
+def _status_reason(rec, where):
+    cat, reason = (rec.get("category") or "").strip(), (rec.get("reason") or "").strip()
+    if where == "in_place":
+        m = STATUS_IN_PLACE.search(rec.get("title") or "") or STATUS_IN_PLACE.search(reason[:160])
+        txt = reason if STATUS_IN_PLACE.search(reason[:160]) else (rec.get("title") or "")
+        return (txt or (m.group(0) if m else ""))[:160].strip()
+    if cat and reason and _nfold(cat) != _nfold(reason) and STATUS_IT.search(cat):
+        return f"{cat}: {reason}"[:160].strip()
+    return (reason or cat or rec.get("title") or "")[:160].strip()
+
+
+def _status_date(rec, where):
+    if where == "notice":
+        return rec.get("date") or ""
+    m = re.search(r"(?:opdateret|updated|bijgewerkt|aktualisiert)\D{0,12}(\d{1,2})[./-](\d{1,2})[./-](\d{4})",
+                  rec.get("reason") or "", re.I)
+    return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else ""
+
+
+def apply_notice_status(records):
+    """Give every record status, status_date, status_reason, status_url ('' when active), tie the status notices to
+    the recall they end, and return (records left, log). Records left: every notice but the status notices (tied ones
+    and untied ones alike). log: one line per status notice or rewritten recall, with what became of it."""
+    for r in records:
+        r.update(status="", status_date="", status_reason="", status_url="")
+    found = [(r, *notice_status(r)) for r in records]
+    notices = [(r, k) for r, k, w in found if w == "notice"]
+    log = []
+    for r, k, w in found:
+        if w == "in_place":
+            r.update(status=k, status_date=_status_date(r, w), status_reason=_status_reason(r, w), status_url=r["url"])
+            log.append({"id": r["id"], "source": r["source"], "country": r["country"], "status": k, "date": r["date"],
+                        "status_date": r["status_date"], "reason": r["status_reason"], "url": r["url"],
+                        "outcome": "in_place", "tied_to": []})
+    gone = {r["id"] for r, _ in notices}
+    by_src = collections.defaultdict(list)
+    for r in records:
+        if r["id"] not in gone and r.get("date"):
+            by_src[r["source"]].append(r)
+    rasff = lambda r: set(re.findall(r"\b(20\d\d\.\d{3,5})\b", r.get("reason") or ""))
+    lots = lambda r: {x for x in (re.sub(r"[^a-z0-9]", "", _nfold(v)) for v in r.get("lots") or []) if len(x) >= 3}
+    marks = lambda r: {re.sub(r"[^a-z0-9]", "", _nfold(m)) for m in r.get("health_marks") or []} - {""}
+    ties = collections.defaultdict(list)   # original id -> [(level, kind, notice)]
+    for p, kind in notices:
+        pw, pl, pm, pg, pr = _product_words(p), lots(p), marks(p), set(p.get("gtins") or []), rasff(p)
+        try:
+            pd = datetime.date.fromisoformat(p["date"])
+        except (KeyError, ValueError):
+            pd = None
+        best, level = [], (0, 0.0)
+        for o in by_src[p["source"]] if pd else []:
+            try:
+                days = (pd - datetime.date.fromisoformat(o["date"])).days
+            except ValueError:
+                continue
+            if days < 0 or days > 1100:
+                continue
+            ow = _product_words(o)
+            sim = _similarity(pw, ow)
+            same = sim >= 0.5
+            lv = 0
+            if pg & set(o.get("gtins") or []) or (pr and pr & rasff(o) and (same or pl & lots(o))):
+                lv = 4
+            elif same and pl & lots(o):
+                lv = 3
+            elif same and pm and pm & marks(o) and days <= 400:
+                lv = 2
+            elif same and pw == ow and not pl and days <= 60:
+                lv = 1
+            if lv and (lv, sim) > level:   # the strongest tie, then the closest name (one pack among twelve)
+                best, level = [o], (lv, sim)
+            elif lv and (lv, sim) == level:
+                best.append(o)
+        if level[0] < (2 if kind == "lifted" else 1):
+            best = []
+        for o in best:
+            ties[o["id"]].append((level, kind, p))
+        log.append({"id": p["id"], "source": p["source"], "country": p["country"], "status": kind, "date": p["date"],
+                    "status_date": p["date"], "reason": _status_reason(p, "notice"), "url": p["url"],
+                    "outcome": "tied" if best else "left_out", "tied_to": sorted(o["id"] for o in best)})
+    by_id = {r["id"]: r for r in records}
+    for oid, lst in ties.items():
+        # a lift wins over a closure (it says more); then the latest notice
+        level, kind, p = max(lst, key=lambda x: (x[1] == "lifted", x[2]["date"], x[0]))
+        by_id[oid].update(status=kind, status_date=p["date"], status_reason=_status_reason(p, "notice"),
+                          status_url=p["url"])
+    return [r for r in records if r["id"] not in gone], log
+
+
+def plant_recall_ids(recalls, recalls_plant):
+    """plant key -> ids of the recalls that count for it (n_recalls): a lifted recall is none (seventh review)."""
+    out = collections.defaultdict(set)
+    for rid, k in recalls_plant:
+        if recalls[rid].get("status") != "lifted":
+            out[k].add(rid)
+    return out
 
 
 def plant_matcher(plants):
@@ -923,7 +1198,10 @@ def recall_node(rec):
             "lang": rec["lang"], "source": rec["source"], "hazard": rec["hazard"], "pathogen": rec["pathogen"],
             "pathogens": rec.get("pathogens", ""), "allergen": rec["allergen"], "gtins_n": len(set(rec["gtins"])),
             "lots": lots if len(lots) <= 120 else lots[:117].rsplit(", ", 1)[0] + " ...",
-            "title_en": rec.get("title_en", "")[:200]}
+            "title_en": rec.get("title_en", "")[:200],
+            # seventh review: '' (active), 'lifted' (never counted as a recall) or 'closed' (counted, it took place)
+            "status": rec.get("status", ""), "status_date": rec.get("status_date", ""),
+            "status_reason": rec.get("status_reason", "")[:160], "status_url": rec.get("status_url", "")}
 
 
 def lot_lines(rec):
@@ -1005,6 +1283,13 @@ def load_recalls(products, plants, countries, brand_data=None, alerts=None):
     eu, eu_stats = eu_records()
     for fn, st in eu_stats.items():
         print(f"  recalls file {fn}: " + ", ".join(f"{k} {v}" for k, v in sorted(st.items())))
+    # a lift or a closure published as a notice of its own is no recall: tied to the recall it ends, or left out
+    every_id = {r["id"] for r in rc} | {r["id"] for r in eu}
+    rc_ids = {r["id"] for r in rc}
+    left, status_log = apply_notice_status(rc + eu)
+    rc, eu = [r for r in left if r["id"] in rc_ids], [r for r in left if r["id"] not in rc_ids]
+    print("  status notices: " + ", ".join(f"{k} {v}" for k, v in sorted(collections.Counter(
+        f"{x['source']}/{x['status']}/{x['outcome']}" for x in status_log).items())))
     by_stripped = {c.lstrip("0"): c for c in products}
     match = plant_matcher(plants)
     names = {}
@@ -1019,6 +1304,8 @@ def load_recalls(products, plants, countries, brand_data=None, alerts=None):
     links, likely = load_links(), []
     # photo-link lines whose notice id is not in the collector files (re-keyed ids, excluded sources): dropped, counted
     known = {r["id"] for r in rc} | {r["id"] for r in eu}
+    for rid in [rid for rid in links if rid in every_id and rid not in known]:
+        del links[rid]   # photo lines of a status notice: it is no node of its own
     unknown = [rid for rid in links if rid not in known]
     links_unknown = {"ids": len(unknown), "lines": sum(links[rid]["lines"] for rid in unknown),
                      "examples": sorted(unknown)[:10]}
@@ -1149,7 +1436,7 @@ def load_recalls(products, plants, countries, brand_data=None, alerts=None):
     if links:
         print(f"  photo links: {photo_stats}")
     return recalls, recalls_prod, recalls_plant, issued_in, details_eu, by_cc, (names_brand, brand_stats, likely,
-                                                                                  photo_stats)
+                                                                                  photo_stats, status_log)
 
 
 # ---------------------------------------------------------------- brand names: the weak link (A2)
@@ -1497,7 +1784,7 @@ def main():
 
     # ---- recalls (RappelConso + European sources, see load_recalls)
     recalls, recalls_prod, recalls_plant, issued_in, details_eu, rec_per_country, (names_brand, brand_stats, likely,
-                                                                                   photo_stats) = load_recalls(
+                                                                                   photo_stats, status_log) = load_recalls(
         products, plants, countries, (brands, families, in_family, has_brand), alerts=alerts)
 
     # ---- precompute plant + recall stats (python, from the same edge lists)
@@ -1511,9 +1798,7 @@ def main():
     plant_prods = collections.defaultdict(set)
     for c, k in made_at:
         plant_prods[k].add(c)
-    plant_recalls = collections.defaultdict(set)
-    for rid, k in recalls_plant:
-        plant_recalls[k].add(rid)
+    plant_recalls = plant_recall_ids(recalls, recalls_plant)
     for k, pl in plants.items():
         ps = plant_prods[k]
         bs = set().union(*(prod_brands[c] for c in ps)) if ps else set()
@@ -1529,7 +1814,7 @@ def main():
         rec_prods[rid].add(c)
     for rid, rc in recalls.items():
         sib = set()
-        for k in rec_plants[rid]:
+        for k in rec_plants[rid] if rc.get("status") != "lifted" else ():   # a lift sends no one to check anything
             sib |= plant_prods[k]
         sib -= rec_prods[rid]
         fs = {fam_of[b] for c in sib for b in prod_brands[c]}
@@ -1597,7 +1882,9 @@ def main():
          "n.n_sibling_families = r.n_sibling_families, n.n_sibling_countries = r.n_sibling_countries, "
          "n.n_recalled_products = r.n_recalled_products, n.country = r.country, n.authority = r.authority, "
          "n.lang = r.lang, n.source = r.source, n.hazard = r.hazard, n.pathogen = r.pathogen, n.pathogens = r.pathogens, "
-         "n.allergen = r.allergen, n.gtins_n = r.gtins_n, n.lots = r.lots, n.title_en = r.title_en, n.link = r.link", recalls.values(), "Recall")
+         "n.allergen = r.allergen, n.gtins_n = r.gtins_n, n.lots = r.lots, n.title_en = r.title_en, n.link = r.link, "
+         "n.status = r.status, n.status_date = r.status_date, n.status_reason = r.status_reason, "
+         "n.status_url = r.status_url", recalls.values(), "Recall")
     load("UNWIND $rows AS r MATCH (a:Product {code: r.a}) MATCH (b:Plant {code: r.b}) CREATE (a)-[:MADE_AT]->(b)",
          ({"a": a, "b": b} for a, b in made_at), "MADE_AT")
     load("UNWIND $rows AS r MATCH (a:Product {code: r.a}) MATCH (b:Brand {key: r.b}) CREATE (a)-[:HAS_BRAND]->(b)",
@@ -1653,12 +1940,14 @@ def main():
              "n.authority = r.authority, n.lang = r.lang, n.source = r.source, n.hazard = r.hazard, "
              "n.pathogen = r.pathogen, n.pathogens = r.pathogens, n.allergen = r.allergen, n.gtins_n = r.gtins_n, "
              "n.lots = r.lots, "
-             "n.title_en = r.title_en, n.link = r.link", alerts["nodes"].values(), "Alert")
+             "n.title_en = r.title_en, n.link = r.link, n.status = r.status, n.status_date = r.status_date, "
+             "n.status_reason = r.status_reason, n.status_url = r.status_url", alerts["nodes"].values(), "Alert")
         load("UNWIND $rows AS r MATCH (a:Alert {id: r.a}) MATCH (b:Country {code: r.b}) CREATE (a)-[:ISSUED_IN]->(b)",
              ({"a": a, "b": b} for a, b in alerts["issued_in"]), "Alert ISSUED_IN")
         ing = layer_ingredients.load_ingredients(
             db, recall_ids=set(recalls), product_codes=set(products),
-            additive_codes={a["code"] for a in add["additives"]} if add else set(), alert_ids=set(alerts["nodes"]))
+            additive_codes={a["code"] for a in add["additives"]} if add else set(), alert_ids=set(alerts["nodes"]),
+            not_counted={k for k, r in recalls.items() if r.get("status") == "lifted"})
         extra_nodes += len(alerts["nodes"]) + ing["nodes"]
         extra_rels += (len(alerts["issued_in"]) + ing["is_a"] + ing["has"] + ing["concerns"] + ing["alert_concerns"]
                        + ing["additive"])
@@ -1713,6 +2002,27 @@ def main():
             # NAMES_BRAND is NOT a recall of a product: the notice's brand field or title names the brand family
             "names_brand": dict(brand_stats or {}, meaning="the notice names this brand family; no product of the "
                                 "graph is said to be recalled", precision_hand_check=BRAND_PRECISION)}
+    in_graph = set(recalls) | set((alerts or {}).get("nodes") or {})
+    by_status = collections.Counter((x["source"], x["status"], x["outcome"]) for x in status_log)
+    meta["notice_status"] = {
+        "meaning": "a lift or a closure published as a notice of its own is tied to the recall it ends (which takes "
+                   "status lifted or closed) or left out of the graph; a recall rewritten as cancelled is lifted in "
+                   "place; a lifted recall is never counted, a closed one is (data/recall_status.json)",
+        "by_source": {f"{a}/{b}/{c}": n for (a, b, c), n in sorted(by_status.items())},
+        "recalls_lifted": sum(1 for r in recalls.values() if r.get("status") == "lifted"),
+        "recalls_closed": sum(1 for r in recalls.values() if r.get("status") == "closed")}
+    json.dump({"meta": {"what": "Notices that end a recall (lifted after a favourable re-analysis or cancelled; closed, "
+                                "for instance the product expired), as the authorities publish them, and what the "
+                                "build made of each: tied (to the recall it ends, listed in tied_to, which takes the "
+                                "status), left_out (no recall found: not in the graph), in_place (the recall itself "
+                                "rewritten as cancelled). in_graph: the tied recalls or the rewritten notice are nodes.",
+                        "counts": meta["notice_status"]["by_source"]},
+               "notices": [dict(x, in_graph=sorted(i for i in (x["tied_to"] or [x["id"]] if x["outcome"] != "left_out"
+                                                               else []) if i in in_graph))
+                           for x in sorted(status_log, key=lambda x: (x["source"], x["date"], x["id"]))]},
+              open(STATUS_OUT, "w"), ensure_ascii=False, indent=1)
+    print(f"{STATUS_OUT}: {len(status_log)} status notices; recalls lifted {meta['notice_status']['recalls_lifted']}, "
+          f"closed {meta['notice_status']['recalls_closed']}")
     if details_eu or os.environ.get("SP_DETAILS_EU_OUT"):
         json.dump(details_eu, open(DETAILS_EU, "w"), ensure_ascii=False, separators=(",", ":"))
         print(f"{DETAILS_EU}: {len(details_eu)} European notices, {sum(len(v['lots']) for v in details_eu.values())} lot lines")

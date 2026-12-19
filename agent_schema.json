@@ -340,6 +340,22 @@
    "lots": {
     "type": "String",
     "note": "lot numbers as printed, shortened"
+   },
+   "status": {
+    "type": "String",
+    "note": "'' (active), 'lifted' (the authority lifted the recall after a favourable re-analysis, or cancelled it: never count it as a recall, no product to check around it) or 'closed' (over, e.g. the product expired: it counts, the recall took place). Filter active recalls with coalesce(r.status, '') <> 'lifted'"
+   },
+   "status_date": {
+    "type": "String",
+    "note": "YYYY-MM-DD of the lift or the closure, '' if unknown or active"
+   },
+   "status_reason": {
+    "type": "String",
+    "note": "short text of the source about the lift or the closure, '' when active"
+   },
+   "status_url": {
+    "type": "String",
+    "note": "the document of the lift or the closure, '' when active"
    }
   },
   "relationships": {
@@ -682,6 +698,22 @@
    "link": {
     "type": "String",
     "note": "always 'ingredient'"
+   },
+   "status": {
+    "type": "String",
+    "note": "'' (active), 'lifted' (the authority lifted the recall after a favourable re-analysis, or cancelled it: never count it as a recall, no product to check around it) or 'closed' (over, e.g. the product expired: it counts, the recall took place). Filter active recalls with coalesce(r.status, '') <> 'lifted'"
+   },
+   "status_date": {
+    "type": "String",
+    "note": "YYYY-MM-DD of the lift or the closure, '' if unknown or active"
+   },
+   "status_reason": {
+    "type": "String",
+    "note": "short text of the source about the lift or the closure, '' when active"
+   },
+   "status_url": {
+    "type": "String",
+    "note": "the document of the lift or the closure, '' when active"
    }
   },
   "relationships": {

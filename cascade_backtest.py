@@ -88,7 +88,8 @@ MATCH (pl:Plant)
 RETURN pl.code AS code, pl.country AS country, pl.kind AS kind, pl.n_products AS products""",
     "only_recalled": """
 MATCH (pl:Plant)<-[:MADE_AT]-(p:Product)
-WITH pl, count(p) AS n, sum(CASE WHEN EXISTS { MATCH (p)<-[:RECALLS]-(:Recall) } THEN 1 ELSE 0 END) AS rec
+WITH pl, count(p) AS n,
+     sum(CASE WHEN EXISTS { MATCH (p)<-[:RECALLS]-(x:Recall) WHERE coalesce(x.status, '') <> 'lifted' } THEN 1 ELSE 0 END) AS rec
 WHERE rec = n
 RETURN pl.code AS code""",
     "families": f"""
@@ -111,7 +112,7 @@ UNWIND fams AS f
 MATCH (f)<-[:IN_FAMILY]-(:Brand)<-[:HAS_BRAND]-(:Product)-[:MADE_AT]->(other:Plant)
 WHERE other <> pl
 WITH other, collect(DISTINCT f.name) AS shared
-OPTIONAL MATCH (rr:Recall)-[:AT_PLANT]->(other) WHERE rr.date >= $since
+OPTIONAL MATCH (rr:Recall)-[:AT_PLANT]->(other) WHERE rr.date >= $since AND coalesce(rr.status, '') <> 'lifted'
 RETURN other.code AS plant, other.country AS country, size(shared) AS shared_families, shared[0..5] AS families,
        count(DISTINCT rr) AS recent_recalls
 ORDER BY shared_families DESC, recent_recalls DESC LIMIT 20"""
