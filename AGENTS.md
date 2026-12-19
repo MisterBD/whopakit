@@ -53,7 +53,7 @@ Full store: `./scripts/fetch_store.sh` (GitHub release asset, sha256 checked) or
 | The Cypher agrees with an independent plain-Python recount | `scripts/crosscheck.py` (29 of 29 French recalls on the example, 4,613 of 4,613 on the full store) |
 | Ring backtests per episode: ring 1 x4.08, ring 2 x1.72, ring 3 x1.05 (no signal) | `python scripts/rings_backtest.py store/sameplant.rl -o rings.json`, recounted by `python scripts/verify_rings.py store/sameplant.rl rings.json` (53 of 53 checks), outputs in [docs/rings/](docs/rings/), [docs/BACKTESTS.md](docs/BACKTESTS.md) |
 | Cascade backtest counting every notice: after a first recall, 29.2% of plants (357 of 1,222) get another notice within 90 days, against 3.5% of similar plants: x8.3 (7.4 to 9.2) | `GET /api/recalls/cascade-backtest`, `cascade_backtest.py` |
-| Allergen backtest: 81 of 94 (86.2%), same-size baseline 74.4%, random 46.8% | `GET /api/allergens/backtest`, `app.py` (`allergen_backtest`) |
+| Allergen backtest: 80 of 95 (84.2%), same-size baseline 72.4%, random 45.4% | `GET /api/allergens/backtest`, `app.py` (`allergen_backtest`) |
 | The oval decides: 76 of 14,223 French food recall notices limit the recall to one plant (30 by the oval, 46 by a code after the barcode) | `static/data/recall_oval_scope.json` (`scope_kind` `oval` and `code_after_barcode`), `GET /api/recall/17265/rings` (`scope`), [docs/NUMBERS.md](docs/NUMBERS.md) |
 | "What if" leaves the store as it was (249,059 nodes before and after) | `GET /api/whatif/plant/FR-72-331-001`, `tests/test_v10.py` |
 | Recall notices from 24 countries, link types and their measured precision (brand names 323 of 330, photo marks 44 of 50) | `GET /api/stats`, `GET /api/recalls`, [docs/EUROPE.md](docs/EUROPE.md) |

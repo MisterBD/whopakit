@@ -251,9 +251,16 @@ WHERE {ACTIVE}
 RETURN c.code AS code, count(r) AS notices,
        sum(CASE WHEN {GRAPH_LINK} THEN 1 ELSE 0 END) AS linked
 ORDER BY notices DESC""")
+        # one total for the home page, recall_countries and /api/recalls (eighth review): counted = active + closed,
+        # the Recall nodes less the lifted ones (a lifted notice stays a node, listed, never counted)
+        tot = q(f"""
+MATCH (r:Recall)
+RETURN count(r) AS nodes, sum(CASE WHEN {ACTIVE} THEN 1 ELSE 0 END) AS counted,
+       sum(CASE WHEN r.status = 'lifted' THEN 1 ELSE 0 END) AS lifted,
+       sum(CASE WHEN r.status = 'closed' THEN 1 ELSE 0 END) AS closed""")
         # "EU" holds the EU-wide RASFF notifications: a source, not a country of the count
         return reply(q, counts=counts, relationships=rel[0]["rels"] if rel else 0, meta=meta, recall_countries=rc,
-                     recall_countries_n=len([c for c in rc if c["code"] != "EU"]))
+                     recall_countries_n=len([c for c in rc if c["code"] != "EU"]), recall_totals=tot[0] if tot else {})
     return cached("stats", go)
 
 
@@ -289,11 +296,18 @@ ALLERGEN_FR = {
 
 
 def notice_allergens(r):
-    """EU 14 keys of an undeclared-allergen notice: the build's key for European notices (any language), the French
-    keyword list on RappelConso (unchanged)."""
+    """EU 14 keys of an undeclared-allergen notice: the build's list (recall.allergen) for every source, so that the
+    notice, its sister products, the overview and the backtest name the same families (eighth review: 11915 lost its
+    "produits laitiers", 7856 and 14783 counted the milk of the recipe). A French notice still needs its reason or title
+    to speak of an allergen, as before; a store without the field falls back on the French keyword list."""
+    al = r.get("allergen")
     if r.get("source") not in (None, "", "rappelconso"):
-        return [a for a in (r.get("allergen") or "").split(",") if a in EU14]
-    return allergens_in_notice(r.get("reason"), r.get("title"))
+        return [a for a in (al or "").split(",") if a in EU14]
+    if al is None:
+        return allergens_in_notice(r.get("reason"), r.get("title"))
+    if not re.search(r"allerg", ((r.get("reason") or "") + " " + (r.get("title") or "")).lower()):
+        return []
+    return [a for a in EU14 if a in al.split(",")]
 
 
 def allergens_in_notice(reason, title):
@@ -399,12 +413,13 @@ RETURN pl.code AS plant, p.allergens AS al, p.traces AS tr, collect(r.id) AS rec
         recs = q("""
 MATCH (r:Recall)-[:AT_PLANT]->(pl:Plant)
 WHERE r.source IS NULL OR r.source = 'rappelconso'
-RETURN r.id AS id, r.date AS date, r.reason AS reason, r.title AS title, r.url AS url, pl.code AS plant""")
+RETURN r.id AS id, r.date AS date, r.reason AS reason, r.title AS title, r.url AS url, pl.code AS plant,
+       r.source AS source, r.allergen AS allergen""")
         seen, tested, hits, base, per = set(), 0, 0, 0.0, collections.Counter()
         per_hit, examples = collections.Counter(), []
         n_pl = len(handled_all) or 1
         for r in recs:
-            found = allergens_in_notice(r["reason"], r["title"])
+            found = notice_allergens(r)
             if not found or r["plant"] not in by or (r["id"], r["plant"]) in seen:
                 continue
             others = [x for x in by[r["plant"]] if r["id"] not in (x["recalls"] or [])]

@@ -66,7 +66,7 @@ curl -s $API/api/allergens/backtest | python3 -c "import json,sys; d=json.load(s
 94 81 0.862 0.744 0.468
 ```
 
-(94 undeclared-allergen recalls tested; in 81, another product of the same plant already listed the allergen: 86.2%, against 74.4% for plants of the same size and 46.8% for a random plant.)
+(95 undeclared-allergen recalls tested; in 80, another product of the same plant already listed the allergen: 84.2%, against 72.4% for plants of the same size and 45.4% for a random plant.)
 
 ```bash
 curl -s $API/api/recalls/cascade-backtest | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; h=d['headline']; c=[w for w in d['windows'] if w['window_days']==90][0]['size_matched_with_older_recall']; print(h['cascades'], h['events'], h['rate'], h['base'], h['lift'], h['lift_ci'], c['lift'], c['lift_ci'])"

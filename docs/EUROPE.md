@@ -7,11 +7,11 @@ Since 9 December 2026, the graph holds official food recall notices from 24 Euro
 | | Notices |
 |---|---|
 | Read from the authorities (France and 25 other countries, plus the EU's RASFF Window) | 66,967: 19,479 French, 16,767 from other national authorities, 30,721 RASFF notifications |
-| In the graph (`Recall` nodes, each `ISSUED_IN` its country) | **11,490**: 8,222 French, 3,268 from 23 other countries (and 1 RASFF notification) |
+| In the graph (`Recall` nodes, each `ISSUED_IN` its country) | **11,503**: 8,227 French, 3,276 from 23 other countries (and 1 RASFF notification); 11,501 counted as recalls, 2 lifted |
 | Tied to a product (barcode) or a plant (health mark) | **6,320**: 5,627 French, 693 from other countries |
-| Naming a brand family only | 5,152 (no product and no plant is said to be concerned) |
-| Lifting or closing a recall (no recall of their own) | 228: Italy 216, Slovenia 6, Denmark 3, the Netherlands 2, Norway 1; 18 tied to the recall they end (`status` `lifted` or `closed`), 5 recalls rewritten as cancelled (`lifted`), 205 left out of the graph, none found (`data/recall_status.json`); none in RappelConso, the RASFF Window or the other sources |
-| With an English title next to the original one | 2,406 notices (machine translation, `title_en`) |
+| Naming a brand family only | 5,165 (no product and no plant is said to be concerned) |
+| Lifting or closing a recall (no recall of their own) | 235: Italy 216, Slovenia 9, Denmark 5, the Netherlands 2, Norway 2, Finland 1; 18 tied to the recall they end (`status` `lifted` or `closed`), 10 recalls cancelled in place (9 `lifted`, 1 `closed`; in the title, the reason or the measure field of the notice), 207 left out of the graph, none found (`data/recall_status.json`); none in RappelConso, the RASFF Window or the other sources |
+| With an English title next to the original one | 2,408 notices (machine translation, `title_en`) |
 
 Counts per country: `GET /api/stats` (`recall_countries`), and `recalls_by_country` in `store/build-meta.json`.
 
@@ -35,11 +35,11 @@ The French notices come from RappelConso (Licence Ouverte 2.0). The other notice
 
 | Country | Authority | Terms of re-use (as published) | Read | In the graph | By barcode or mark |
 |---|---|---|---|---|---|
-| France | DGCCRF and DGAL, RappelConso | Licence Ouverte 2.0 (Etalab) | 19,479 | 8,222 | 5,627 |
-| Italy | Ministero della Salute | CC BY 4.0 | 3,387 | 806 | 249 |
-| Germany | BVL, lebensmittelwarnung.de | copyright BVL: non-commercial, unchanged, with attribution | 2,148 | 417 | 12 |
+| France | DGCCRF and DGAL, RappelConso | Licence Ouverte 2.0 (Etalab) | 19,479 | 8,227 | 5,627 |
+| Italy | Ministero della Salute | CC BY 4.0 | 3,387 | 807 | 249 |
+| Germany | BVL, lebensmittelwarnung.de | copyright BVL: non-commercial, unchanged, with attribution | 2,148 | 418 | 12 |
 | United Kingdom | Food Standards Agency, Food Standards Scotland | Open Government Licence v3.0 | 1,454 | 397 | 0 |
-| Belgium | AFSCA / FAVV | non-commercial re-use citing source and date | 1,021 | 310 | 36 |
+| Belgium | AFSCA / FAVV | non-commercial re-use citing source and date | 1,021 | 315 | 36 |
 | Czechia | SVS and SZPI | public information, re-use with attribution | 2,692 | 284 | 182 |
 | Ireland | FSAI | re-use of public sector information, with attribution | 582 | 149 | 35 |
 | Netherlands | NVWA | CC0 (texts) | 344 | 129 | 4 |
@@ -56,7 +56,7 @@ The French notices come from RappelConso (Licence Ouverte 2.0). The other notice
 | Hungary | Nébih | public sector information, re-use with attribution | 109 | 13 | 3 |
 | Slovakia | ŠVPS SR | public information, re-use with attribution | 88 | 13 | 11 |
 | Bosnia and Herzegovina | Food Safety Agency of BiH | public information, re-use with attribution | 97 | 8 | 0 |
-| Malta | Environmental Health Directorate | gov.mt terms of use | 36 | 6 | 0 |
+| Malta | Environmental Health Directorate | gov.mt terms of use | 36 | 7 | 0 |
 | Greece | EFET | public sector information (Law 4727/2020), no explicit licence | 284 | 3 | 1 |
 | North Macedonia | Food and Veterinary Agency | public information, re-use with attribution | 43 | 1 | 1 |
 | Cyprus, Lithuania | Ministry of Health, VMVT | official public information, no open licence stated | 22 | 0 | 0 |
@@ -77,7 +77,7 @@ History is short in many countries, because the agencies rebuilt their sites and
 
 ## Files
 
-- `data/recall_details_eu.json`: lot lines, printed health mark, sale area and link type of each European notice in the graph (3,268 notices, 4,616 lot lines), read by the app's barcode index. `data/recall_details.json` stays RappelConso only.
+- `data/recall_details_eu.json`: lot lines, printed health mark, sale area and link type of each European notice in the graph (3,276 notices, 4,625 lot lines), read by the app's barcode index. `data/recall_details.json` stays RappelConso only.
 - `data/recall_titles_en.json`: English titles of the notices that are neither in English nor in French (Gemini 3.1 Flash Lite through OpenRouter; the 85 titles added on 18 December 2026 were translated by Claude, Anthropic), made by `scripts/translate_titles.py`.
 - Not in this repository: the per-source files of the collectors (one `<cc>-<source>.jsonl` per source, one JSON object per notice: id, country, authority, url, date, language, title, brand, product, barcodes, lots, best-before dates, health marks, reason, hazard, pathogen, allergen, image, distributors, countries sold, licence) and the links read on pack photos (`<cc>-<source>.links.jsonl`). The pack photos themselves were read once and not kept.
 

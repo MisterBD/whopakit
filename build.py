@@ -177,6 +177,41 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+# An elided article is written with a straight apostrophe ("L'Étal", Open Food Facts tag l-etal-du-boucher), a curly
+# one ("L’Étal", tag letal-du-boucher) or none ("Daucy" beside "D'aucy"): one name. name_key glues the article to its
+# word, so that the three give one key to compare names on (eighth review: L'Étal du Boucher and L'Étal du Volailler
+# were each split in two brand families, their notices shared between them).
+ELISION = re.compile(r"(?:^|(?<=-))(l|d|j|qu|dell|all|nell|sull|dall)-(?=[aeiouyh])")
+
+
+def name_key(s):
+    """slug of a name, the elided article glued to its word: name_key("L'Étal") == name_key("L’Étal") == "letal"."""
+    return ELISION.sub(r"\1", slug(s))
+
+
+def merge_elided_families(families, in_family, has_brand):
+    """Families whose keys differ only by the apostrophe of an elided article become one (in place). The family kept
+    is the one written with the straight apostrophe (l-etal-du-boucher, the key of the static pages), then the one with
+    more products; the other key stays a brand of it, so that the API still resolves it. Returns {old: kept}."""
+    fam_of = dict(in_family)
+    size = collections.Counter(fam_of[b] for _, b in has_brand)
+    groups = collections.defaultdict(set)
+    for fk in families:
+        groups[ELISION.sub(r"\1", fk)].add(fk)
+    remap = {}
+    for fks in groups.values():
+        if len(fks) > 1:
+            keep = max(fks, key=lambda k: (bool(ELISION.search(k)), size[k], k))
+            remap.update({k: keep for k in fks if k != keep})
+    if remap:
+        moved = {(b, remap.get(f, f)) for b, f in in_family}
+        in_family.clear()
+        in_family.update(moved)
+        for k in remap:
+            families.pop(k, None)
+    return remap
+
+
 FAMILIES = ["aldi", "lidl", "carrefour", "auchan", "leclerc", "intermarche", "casino", "monoprix",
             "systeme-u", "tesco", "sainsbury-s", "asda", "morrisons", "waitrose", "edeka", "rewe", "penny",
             "netto", "kaufland", "spar", "coop", "albert-heijn", "jumbo", "delhaize", "mercadona", "hacendado",
@@ -550,7 +585,10 @@ HAZARD_RE = [
      r"|[üu]bersetz|" + _DATE_WRONG)]
 ALLERGEN_RE = {
     "milk": r"\blait\b|lactose|\bmilk|\bmilch|\blatte\b|\bleche\b|\bmelk\b|\bmlek[oa]|mj[öo]lk|m[æa]lk\b|\bleite\b|lapte|maito"
-            r"|lactos[ée]rum|\bwhey\b|\bmolke|siero di latte|suero de leche|valleprotein|vallepulver|serwatk|\bvassle",
+            r"|lactos[ée]rum|\bwhey\b|\bmolke|siero di latte|suero de leche|valleprotein|vallepulver|serwatk|\bvassle"
+            # dairy products are milk (eighth review, 11915: "allergenes gluten/oeufs/produits laitiers")
+            r"|produits? laitiers?|\bdairy\b|\bl[áa]cteos\b|latticini|\bzuivel|milchprodukt|mejeriprodukt|meieriprodukt"
+            r"|nabia[łl]",
     "eggs": r"\b(?:œ|oe)ufs?\b|\beggs?\b|\beier?\b|\buov[oa]|\bhuevos?\b|\beieren\b|\bjaj|\bägg|\bæg\b|\bovos?\b",
     "gluten": r"gluten|\bbl[ée]\b|froment|wheat|weizen|frumento|\btrigo|tarwe|pszen|\bvete\b|hvede|\borge\b|barley|gerste"
               r"|seigle|\brye\b|roggen|avoine|\boats?\b|hafer|[ée]peautre|spelt|dinkel|\bbyg\b|cebada|\bgerst\b|j[ęe]czmie",
@@ -627,10 +665,28 @@ def named_hazard(t):
     return ""
 
 
+# A plant drink called milk is no milk: "lait de coco", "lait de soja", "almond milk", "Hafermilch" (eighth review,
+# 9392: a coconut drink box around soy drink bricks gave milk). The word milk is put aside, the plant stays (soja is
+# soy, amande a nut); nothing is said of milk being absent.
+_PLANT = (r"coco|soja|soya|soia|soy|riz|rice|riso|arroz|amandes?|almonds?|mandorl[ae]|almendras?|avoine|oats?|avena"
+          r"|noisettes?|hazelnuts?|nocciol[ae]|avellanas?|ch[aâ]taignes?|chanvre|hemp|quinoa|[ée]peautre|spelt|cajou"
+          r"|cashews?|noix|walnuts?|kokos|coconut|cocco|pois|peas?|mandel|hafer|reis|amandel|haver|rijst|havre|ris")
+PLANT_MILK = re.compile(rf"\b(?:lait|latte|leche|leite|milk|melk|milch)\s+(?:de|d['’]|di)\s*(?=(?:{_PLANT})\b)"
+                        rf"|\bmleko\s+(?=(?:soj|kokos|migda|owsian|ry[żz]))"
+                        rf"|\b(?P<plant>{_PLANT})[\s-]?(?:milk|milch|melk|m[æa]lk|mj[öo]lk)\b", re.I)
+
+
+def allergen_text(t):
+    """The text an allergen family is read in: a scallop ("noix de Saint-Jacques") is no nut, a plant drink called
+    milk is no milk ("lait de soja" -> "plantdrink soja")."""
+    t = re.sub(r"noix de ((?:saint|st)[- ]jacques)", r"coquille \1", t)   # a scallop, not a nut
+    return PLANT_MILK.sub(lambda m: f" {m.group('plant')} plantdrink " if m.group("plant") else " plantdrink ", t)
+
+
 def allergens_in(t, species=True):
     """The EU 14 families a text names, by their names or (species=True) by the species of fish, crustaceans and
     molluscs it names."""
-    t = re.sub(r"noix de ((?:saint|st)[- ]jacques)", r"coquille \1", t)   # a scallop, not a nut
+    t = allergen_text(t)
     return ",".join(a for a in EU14 if re.search(ALLERGEN_RE[a], t)
                     or (species and a in ALLERGEN_SPECIES and re.search(ALLERGEN_SPECIES[a], t)))
 
@@ -666,11 +722,47 @@ _FOOD_BEFORE = re.compile(r"\b(?:in|on|dans|sur|im|nel|nella|nei|w|we|en|op|i|p�
                           re.I)
 # RASFF findings: "(findings: peanut - undeclared - allergens; hazelnut - presence - allergens)"
 _RASFF_FINDING = re.compile(r"(?:findings:|;)\s*([^;:()]+?)\s+-\s+[^;)]*?\ballergens\b", re.I)
+# A name the notice gives as what the allergy is about (eighth review: 14783 "riz au lait ... allergiques au gluten",
+# 7856 "allergisante non déclarée (lysozyme d'oeuf) et traitement du lait"): in French right after "allergiques au",
+# "allergène(s)", "non déclarée (... d'", or right before "non déclaré", "(allergène", "-allergie"; in English after
+# "undeclared" or before "not declared" (the English "allergy to" sentences of the FSA name every family, they stay as
+# they were). When the notice names such targets, the list is theirs, the families it says may be there as traces
+# ("peut contenir du gluten", "traces éventuelles d'œuf"), and the names chained to them by a plain list (separators,
+# "et", "ou", an article at most); the other names are the food, its recipe or its process.
+_TARGET_CUES = {
+    "fr": (re.compile(r"(?:allergiques?|intol[ée]rants?)\s+(?:ou\s+(?:allergiques?|intol[ée]rants?)\s+)?"
+                      r"(?:[àa]\s+(?:l['’]\s*|la\s+|les\s+)?|aux?\s+)$"
+                      r"|allerg[èe]nes?\s+(?:majeurs?\s+)?(?:[:(«\"]\s*)?$"
+                      r"|non[- ]d[ée]clar[ée]e?s?\s*[(:]\s*(?:[\w']+\s+){0,2}?(?:d['’]\s*|de\s+)?$", re.I),
+           re.compile(r"^\s*\)?\s*non[- ](?:d[ée]clar|mentionn|[ée]tiquet|indiqu|signal)|^\s*\)?\s*\(\s*allerg"
+                      r"|^[\s-]*allerg", re.I),
+           re.compile(r"traces?\s+(?:[ée]ventuelles?\s+|possibles?\s+)?(?:de\s+(?:la\s+|l['’]\s*)?|d['’]\s*|du\s+|des\s+)$"
+                      r"|peut\s+contenir\s+(?:des\s+traces\s+(?:de\s+|d['’]\s*))?(?:de\s+(?:la\s+|l['’]\s*)?|d['’]\s*|du\s+"
+                      r"|des\s+)?$", re.I)),
+    "en": (re.compile(r"\bundeclared\s+$", re.I), re.compile(r"^\s*\)?\s*not\s+declared", re.I), None)}
 
 
-def _list_gap(gap, lang):
+def _targets(t, hits, lang):
+    """Families named as what the allergy is about (see _TARGET_CUES), with their traces; empty when none is."""
+    cues = _TARGET_CUES.get((lang or "")[:2])
+    if not cues:
+        return set()
+    before, after, traces = cues
+    found = {a for s0, e0, a in hits if re.search(before, t[max(0, s0 - 60):s0]) or re.match(after, t[e0:e0 + 40])}
+    if found and traces is not None:
+        found |= {a for s0, e0, a in hits if re.search(traces, t[max(0, s0 - 60):s0])}
+    return found
+
+
+_LIST_ARTICLE = {"de", "d", "du", "des", "la", "le", "les", "l", "the", "der", "die", "das", "den", "het", "el", "los",
+                 "las", "il", "lo", "gli"}
+
+
+def _list_gap(gap, lang, strict=False):
     conj = _LIST_CONJ_EN + ("|" + _LIST_CONJ[lang] if lang in _LIST_CONJ else "")
     m = re.match(rf"^(?:\s*(?:[,;/+(:]|\)|(?<!\w)(?:{conj})(?!\w))\s*)+((?:[^\W\d_][\w'-]*\s+){{0,2}})$", gap, re.I)
+    if strict and m and any(w.strip("'’") not in _LIST_ARTICLE for w in m.group(1).split()):
+        return False   # "(lysozyme d'oeuf) et traitement du lait": a word of the sentence, not a list
     return bool(m) and not any(_LIST_NOT_WORD.match(w) for w in m.group(1).split())
 
 
@@ -678,7 +770,7 @@ def allergens_listed(t, known, lang=""):
     """The EU 14 families of an allergen notice's reason t: the families known (the collector's list, or the family
     names the text gives), every family named in the same list as one of them (species included), every family of a
     RASFF finding "<name> - ... - allergens"; with nothing known, the species the text names (an anchovy alone)."""
-    t = re.sub(r"noix de ((?:saint|st)[- ]jacques)", r"coquille \1", (t or "").lower())
+    t = allergen_text((t or "").lower())
     known = {a for a in (known if isinstance(known, (set, list, tuple)) else str(known or "").split(",")) if a in EU14}
     word_end = lambda i: i + len(re.match(r"\w*", t[i:]).group(0))   # "almond" of "almonds" ends after the s
     hits = sorted({(m.start(), word_end(m.end()), a) for a in EU14
@@ -691,11 +783,15 @@ def allergens_listed(t, known, lang=""):
                and not re.search(_LABEL_OF, t[max(0, s0 - 60):s0])
                and re.search(_ALLERGEN_CUE, re.split(r"[.;!?]", t[:s0])[-1] + t[s0:e0] + re.split(r"[.;!?]", t[e0:])[0])}
     else:
+        # the names given as what the allergy is about, when the notice says it (eighth review)
+        targets = _targets(t, hits, lang)
+        if targets:
+            out = targets
         grow = True
         while grow:   # a list is a chain of names: follow it both ways from every name already in
             grow = False
             for (s1, e1, a1), (s2, e2, a2) in zip(hits, hits[1:]):
-                if (a1 in out) != (a2 in out) and (s2 <= e1 or _list_gap(t[e1:s2], lang)):
+                if (a1 in out) != (a2 in out) and (s2 <= e1 or _list_gap(t[e1:s2], lang, strict=bool(targets))):
                     out |= {a1, a2}
                     grow = True
     for m in _RASFF_FINDING.finditer(t):
@@ -990,15 +1086,22 @@ def eu_records(folder=RECALLS_EU):
                     "pathogens": pathogens,
                     "allergen": allergen if hazard == "allergen" else "", "image": _txt(r.get("image")),
                     "distributors": _txt(r.get("distributors")), "countries_sold": _lst(r.get("countries_sold")),
-                    "licence": _txt(r.get("licence")), "risk": "", "_file": fn, "_food": True}
+                    "licence": _txt(r.get("licence")), "risk": "",
+                    # what the page says of the notice itself outside title and reason (the Slovenian "Ukrep", a
+                    # Danish lead "Annulleres ..."): written by the collectors' add_status_text.py, read by
+                    # notice_status (eighth review)
+                    "status_text": _txt(r.get("status_text")), "_file": fn, "_food": True}
                 st["records"] += 1
     return list(recs.values()), stats
 
 
 # Status of a notice (seventh review, 19/12/2026). Some authorities publish the end of a recall as a notice of its own:
 # the Italian Ministry's "Revoca" (product expired, favourable re-analysis, other reason), the Slovenian "PREKLIC
-# OBVESTILA", the Dutch "ingetrokken - ...", the Norwegian "kalles ikke tilbake likevel". Others rewrite the recall
-# itself ("ANNULLERET" in Denmark, "Let op: ... ingetrokken" in the Netherlands). Neither is a new recall.
+# OBVESTILA", the Dutch "ingetrokken - ...", the Norwegian "kalles ikke tilbake likevel", the Finnish "takaisinveto
+# perutaan". Others rewrite the recall itself ("ANNULLERET" in Denmark, "Let op: ... ingetrokken" in the Netherlands),
+# sometimes outside the title and the reason: the Slovenian measure field "Odpoklic - preklic 18.10.2024", a Danish
+# lead "Annulleres, da ..." (eighth review: the limes si-uvhvvr-68ab98af1c20 stayed counted). The collectors keep that
+# passage as status_text. Neither is a new recall.
 # - status: '' (active), 'lifted' (lifted after a favourable re-analysis, or cancelled) or 'closed' (over, for
 #   instance the product expired). A lifted notice is never counted as a recall; a closed one is (it took place).
 # - A status notice of its own is tied to the recall it ends (same source, published before, same product and the
@@ -1008,19 +1111,28 @@ def eu_records(folder=RECALLS_EU):
 # - A cancelled lift is the only sure one: an Italian revocation that gives no cause is "closed" (the recall is
 #   presumed real), never "lifted". A lift is tied on a lot, a barcode, a RASFF reference or a plant, never on the
 #   name alone: tying it to the wrong recall would take a real recall out of the counts.
-STATUS_NOTICE = re.compile(r"preklic obvestila|^\s*ingetrokken\b|kalles ikke tilbake|^\s*recall (?:lifted|cancell?ed)\b"
+STATUS_NOTICE = re.compile(r"preklic obvestila|^\s*ingetrokken\b|(?:kalles|trekkes) ikke tilbake|takaisinve\w+ peru\w*"
+                           r"|^\s*recall (?:lifted|cancell?ed)\b"
                            r"|^\s*(?:aufhebung|widerruf) (?:der|des) (?:warnung|r[üu]ckrufs)", re.I)
 STATUS_IT = re.compile(r"^\s*(?:revoca\b|altro motivo di revoca)", re.I)
 STATUS_IN_PLACE = re.compile(r"^\s*annulleret\b|\bannulleret[.:]|waarschuwing ingetrokken|onterechte waarschuwing"
                              r"|\s-\s*preklic\s*$", re.I)
 STATUS_LIFTED = re.compile(r"favorevol|controll\w* conform|esito (?:negativo|conforme)|\bconforme\b|assente in\b"
                            r"|annullament|soggetto terzo|non (?:[èe]|era) (?:stat[ao] )?confermat|skladno|onterecht"
-                           r"|ingetrokken|geen besmetting|annulleret|oppfyller|opphevet|kalles ikke tilbake"
-                           r"|ikke været udbudt|naknadni pregled", re.I)
+                           r"|ingetrokken|geen besmetting|annuller\w*|oppfyller|opphevet"
+                           r"|(?:kalles|trekkes) ikke tilbake|likevel ikke|ikke været udbudt|naknadni pregled"
+                           r"|ni predmet odpoklica|izpolnjuje (?:\w+ )?merila|aiheet\w*", re.I)
+# the passage of status_text that ends the recall (STATUS_LIFTED then decides between lifted and closed); a Slovenian
+# "preklicano" alone, with no cause, is a closure (the recall is presumed real: "odpoklic - preklicano" after a
+# warning was added to the pack)
+STATUS_TEXT = re.compile(r"preklic\w*|annuller\w*|tilbaketrekkingen er slettet|tilbakekallingen er slettet"
+                         r"|(?:kalles|trekkes) ikke tilbake likevel|likevel ikke (?:er )?(?:trukket|kalt) tilbake"
+                         r"|takaisinve\w+ peru\w*|peru\w+ takaisinve\w*|waarschuwing\w* (?:is )?ingetrokken"
+                         r"|onterechte waarschuwing", re.I)
 STATUS_CLOSED = re.compile(r"scadenza|scadut|superato termine|completamento (?:delle )?operazioni|ri-?etichettat"
                            r"|riconfezionat", re.I)
-_STATUS_WORDS = re.compile(r"\s*[-:]?\s*\b(?:preklic obvestila|preklic|ingetrokken|annulleret|kalles ikke tilbake likevel)"
-                           r"\b\s*[-:]?\s*", re.I)
+_STATUS_WORDS = re.compile(r"\s*[-:]?\s*\b(?:preklic obvestila|preklic|ingetrokken|annulleret"
+                           r"|(?:kalles|trekkes) ikke tilbake likevel|takaisinveto perutaan)\b\s*[-:]?\s*", re.I)
 _UNITS = {"gr", "g", "kg", "ml", "cl", "lt", "l", "x", "pz", "conf", "con", "per", "di", "da", "del", "della", "al", "alla",
           "in", "e", "il", "la", "le", "van", "en", "de", "het", "med", "og", "uten", "the", "and", "of"}
 
@@ -1042,9 +1154,19 @@ def _similarity(a, b):
     return 1.0 if a <= b or b <= a else len(a & b) / len(a | b)
 
 
+def _partial(rec, st):
+    """True when the status passage names part of the products of the notice only: the Finnish figs and goji berries
+    notice, whose page says the goji recall alone is cancelled (the figs stay recalled). Words of four letters or
+    more, compared on their first five."""
+    tw = {w for w in _product_words(rec) if len(w) >= 4}
+    sw = {w[:5] for w in _nfold(st).split() if len(w) >= 4}
+    hit = {w for w in tw if w[:5] in sw}
+    return bool(hit) and hit != tw
+
+
 def notice_status(rec):
     """(kind, where) of a notice: kind '', 'lifted' or 'closed'; where 'notice' (a notice of its own that ends an
-    earlier recall) or 'in_place' (the recall itself, rewritten)."""
+    earlier recall) or 'in_place' (the recall itself, rewritten, in its title, its reason or its status_text)."""
     cat, title, reason = rec.get("category") or "", rec.get("title") or "", rec.get("reason") or ""
     text = " | ".join([cat, title, reason])
     if rec.get("source") == "salute" and STATUS_IT.search(cat):
@@ -1056,26 +1178,42 @@ def notice_status(rec):
     if STATUS_NOTICE.search(title):
         return ("lifted" if STATUS_LIFTED.search(text) else "closed"), "notice"
     if STATUS_IN_PLACE.search(title) or STATUS_IN_PLACE.search(reason[:160]):
-        return ("lifted" if STATUS_LIFTED.search(text) else "closed"), "in_place"
+        return ("lifted" if STATUS_LIFTED.search(" | ".join([text, rec.get("status_text") or ""])) else "closed"), \
+            "in_place"
+    st = rec.get("status_text") or ""
+    if STATUS_TEXT.search(st) and not _partial(rec, st):
+        return ("lifted" if STATUS_LIFTED.search(" | ".join([text, st])) else "closed"), "in_place"
     return "", ""
 
 
 def _status_reason(rec, where):
     cat, reason = (rec.get("category") or "").strip(), (rec.get("reason") or "").strip()
     if where == "in_place":
+        if rec.get("status_text"):   # the authority's own words on the status (eighth review)
+            return _cut(rec["status_text"], STATUS_REASON_MAX)
         m = STATUS_IN_PLACE.search(rec.get("title") or "") or STATUS_IN_PLACE.search(reason[:160])
         txt = reason if STATUS_IN_PLACE.search(reason[:160]) else (rec.get("title") or "")
-        return (txt or (m.group(0) if m else ""))[:160].strip()
+        return _cut(txt or (m.group(0) if m else ""), STATUS_REASON_MAX)
     if cat and reason and _nfold(cat) != _nfold(reason) and STATUS_IT.search(cat):
-        return f"{cat}: {reason}"[:160].strip()
-    return (reason or cat or rec.get("title") or "")[:160].strip()
+        return _cut(f"{cat}: {reason}", STATUS_REASON_MAX)
+    return _cut(reason or cat or rec.get("title") or "", STATUS_REASON_MAX)
+
+
+STATUS_REASON_MAX = 400   # the cause in full (eighth review: 160 characters cut an Italian lift on "I contr")
+
+
+def _cut(s, n):
+    """s cut to n characters on a word boundary, with "..." when cut."""
+    s = (s or "").strip()
+    return s if len(s) <= n else s[:n - 4].rsplit(" ", 1)[0].rstrip(" ,;:") + " ..."
 
 
 def _status_date(rec, where):
     if where == "notice":
         return rec.get("date") or ""
-    m = re.search(r"(?:opdateret|updated|bijgewerkt|aktualisiert)\D{0,12}(\d{1,2})[./-](\d{1,2})[./-](\d{4})",
-                  rec.get("reason") or "", re.I)
+    m = re.search(r"(?:opdateret|opdatering|updated|bijgewerkt|aktualisiert|posodobljeno|preklic|endret|p[äa]ivitetty)"
+                  r"\D{0,12}(\d{1,2})[./-]\s?(\d{1,2})[./-]\s?(\d{4})",
+                  " | ".join([rec.get("status_text") or "", rec.get("reason") or ""]), re.I)
     return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else ""
 
 
@@ -1201,7 +1339,7 @@ def recall_node(rec):
             "title_en": rec.get("title_en", "")[:200],
             # seventh review: '' (active), 'lifted' (never counted as a recall) or 'closed' (counted, it took place)
             "status": rec.get("status", ""), "status_date": rec.get("status_date", ""),
-            "status_reason": rec.get("status_reason", "")[:160], "status_url": rec.get("status_url", "")}
+            "status_reason": rec.get("status_reason", "")[:STATUS_REASON_MAX], "status_url": rec.get("status_url", "")}
 
 
 def lot_lines(rec):
@@ -1525,14 +1663,14 @@ def brand_index(brands, families, in_family, has_brand, products):
     fam_prods = collections.defaultdict(set)
     for c, b in has_brand:
         fam_prods[fam_of[b]].add(c)
-    names = collections.defaultdict(set)
+    names = collections.defaultdict(set)   # name_key -> family keys (eighth review: the elided article glued)
     for fk, f in families.items():
-        names[fk].add(fk); names[slug(f["name"])].add(fk)
+        names[name_key(fk)].add(fk); names[name_key(f["name"])].add(fk)
     for bk, b in brands.items():
-        names[bk].add(fam_of[bk]); names[slug(b["name"])].add(fam_of[bk])
+        names[name_key(bk)].add(fam_of[bk]); names[name_key(b["name"])].add(fam_of[bk])
     for a, fk in EXTRA_ALIAS.items():
         if fk in families:
-            names[a] = {fk}
+            names[name_key(a)] = {fk}
     try:
         logo_alias = json.load(open(os.path.join(HERE, "static", "assets", "logos", "logos.json"))).get("aliases", {})
     except (OSError, ValueError):
@@ -1541,8 +1679,11 @@ def brand_index(brands, families, in_family, has_brand, products):
     for a, v in logo_alias.items():
         fk = fam_of.get(compact_brand.get(v[2:], ""), None) if v.startswith("b:") else (v if v in families else None)
         if fk:
-            names[slug(a)] = {fk}
+            names[name_key(a)] = {fk}
     names.pop("", None)
+    # families whose brand is written with a final "+" ("Eco+"): the field "eco+" of a notice names them, though "eco"
+    # alone is a common word (eighth review: eight Eco+ notices had no brand)
+    plus = {fam_of[bk] for bk, b in brands.items() if re.search(r"[^\W_]\s*\+\s*$", b["name"] or "")}
     # generic words: how many products of OTHER families carry the name in their product name (1 to 4 word n-grams)
     want = set(names)
     df, df_own = collections.Counter(), collections.Counter()
@@ -1550,20 +1691,24 @@ def brand_index(brands, families, in_family, has_brand, products):
     for c, b in has_brand:
         prod_fams[c].add(fam_of[b])
     for c, p in products.items():
-        toks = slug(p["name"]).split("-")
-        grams = {"-".join(toks[i:i + n]) for n in (1, 2, 3, 4) for i in range(len(toks) - n + 1)} & want
+        # both forms: "jus d'orange" carries "orange" as before, "tradizioni d'italia" carries "tradizioni-ditalia"
+        grams = set()
+        for toks in (slug(p["name"]).split("-"), name_key(p["name"]).split("-")):
+            grams |= {"-".join(toks[i:i + n]) for n in (1, 2, 3, 4) for i in range(len(toks) - n + 1)}
+        grams &= want
         for g in grams:
             df[g] += 1
             for fk in names[g] & prod_fams[c]:
                 df_own[(g, fk)] += 1
-    return {"names": names, "size": {k: len(v) for k, v in fam_prods.items()}, "df": df, "df_own": df_own}
+    return {"names": names, "size": {k: len(v) for k, v in fam_prods.items()}, "df": df, "df_own": df_own,
+            "plus": plus}
 
 
 def brand_matcher(idx):
     """Notice -> [(family key, how, score)]. Rules: normalised exact names and known aliases only, never a generic word,
     a certification label or a name of 3 letters or less (except retailer own labels), never a name shared by several
     families; retailers only when named as the brand of the product (not as the seller)."""
-    names, size, df, df_own = idx["names"], idx["size"], idx["df"], idx["df_own"]
+    names, size, df, df_own, plus = idx["names"], idx["size"], idx["df"], idx["df_own"], idx.get("plus", set())
     WORDS = _dictionary_words()  # read here, not at import: the app imports this module
 
     def generic(n, fk, limit):
@@ -1587,16 +1732,19 @@ def brand_matcher(idx):
         return not generic(n, fk, limit)
 
     def resolve(n):
-        fks = names.get(n)
+        fks = names.get(ELISION.sub(r"\1", n))
         return next(iter(fks)) if fks and len(fks) == 1 else None  # a name of several families is ambiguous
 
     def from_brand(part):
-        s = slug(part)
+        s = name_key(part)
         if not s:
             return None
         fk = resolve(s)
+        if fk and fk in plus and re.search(r"[^\W_]\s*\+\s*$", part):
+            # "eco+", "eco +": the brand written with its + sign, not the common word (eighth review)
+            return fk, ("brand" if s == name_key(fk) or name_key(FAMILY_NAMES.get(fk, "")) == s else "brand_alias"), s
         if fk and ok_name(s, fk, 40):
-            return fk, ("brand" if s == fk or slug(FAMILY_NAMES.get(fk, "")) == s else "brand_alias"), s
+            return fk, ("brand" if s == name_key(fk) or name_key(FAMILY_NAMES.get(fk, "")) == s else "brand_alias"), s
         fa = family_of(s)
         if fa != s and fa in size and ok_name(fa, fa, 40):
             return fa, "brand_alias", s
@@ -1609,7 +1757,7 @@ def brand_matcher(idx):
         for i in range(len(toks) - 1, 0, -1):
             c = "-".join(toks[:i])
             fk = resolve(c)
-            if fk and fk == c and len(c) >= 4 and size.get(fk, 0) >= 20 and ok_name(c, fk, 40, strict=True):
+            if fk and name_key(fk) == c and len(c) >= 4 and size.get(fk, 0) >= 20 and ok_name(c, fk, 40, strict=True):
                 return fk, "brand_prefix", c
         return None
 
@@ -1636,7 +1784,7 @@ def brand_matcher(idx):
     def names_retailer(fk, text):
         """The retailer, or one of its own labels, is named in the product text, not as the seller ('... - LIDL
         Hrvatska', 'sold at Tesco', 'bei Aldi')."""
-        t = slug(SELLER.sub(" ", text))
+        t = name_key(SELLER.sub(" ", text))
         al = [n for n, fks in names.items() if fks == {fk} and (len(n) > 3 or n in SHORT_OWN_LABELS)]
         return any(re.search(r"(?:^|-)" + re.escape(n) + r"(?:-|$)", t) for n in al if n in t)
 
@@ -1662,8 +1810,9 @@ def brand_matcher(idx):
         text = product_text(rec)
         brand = IMPORTERS.sub(" ", rec["brand"] or "").strip(" ;,")
         if brand:
-            parts = [p for p in re.split(r"\s*(?:[,;|+¤]|\s/\s|\bet\b|\band\b|\bund\b|\bog\b|\by\b|\bés\b"
-                                         r"|\boraz\b)\s*", brand, flags=re.I) if p.strip()]
+            # a "+" between two names separates them; a final "+" belongs to the name ("eco+", "eco +")
+            parts = [p for p in re.split(r"\s*(?:[,;|¤]|\+(?=\s*[^\W\d_])|\s/\s|\bet\b|\band\b|\bund\b|\bog\b"
+                                         r"|\by\b|\bés\b|\boraz\b)\s*", brand, flags=re.I) if p.strip()]
             if len(parts) > 1:  # the whole field first ("Marks and Spencer"), unless a retailer would hide in a list
                 m = from_brand(brand)
                 if m and m[0] not in RETAILERS:
@@ -1689,7 +1838,7 @@ def brand_matcher(idx):
                     for n_ in (4, 3, 2, 1):
                         if i + n_ > len(words):
                             continue
-                        g = "-".join(w for w, _ in words[i:i + n_])
+                        g = ELISION.sub(r"\1", "-".join(w for w, _ in words[i:i + n_]))
                         fk = resolve(g)
                         if n_ == 1 and fk and not brand_like(words, i, quoted):
                             continue  # "uno de los campos", "Spezialnahrung für Kinder": a word of the sentence
@@ -1766,7 +1915,9 @@ def load_off(src):
                 if c:
                     countries.setdefault(c[0], {"code": c[0], "name": c[1]})
                     sold_in.add((code, c[0]))
-    print(f"parsed OFF in {time.time()-t0:.1f}s: {len(products)} products, {len(plants)} plants")
+    merged = merge_elided_families(families, in_family, has_brand)
+    print(f"parsed OFF in {time.time()-t0:.1f}s: {len(products)} products, {len(plants)} plants; "
+          f"{len(merged)} brand families merged into another (elided article written two ways)")
     return products, plants, brands, families, countries, made_at, has_brand, in_family, sold_in
 
 
