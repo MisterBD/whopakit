@@ -186,7 +186,7 @@ OK: store/sameplant.rl (122M, sha256 14b23fed...d009)</pre>
 (function(){
   'use strict';
   var CHECKS = [
-    {label: 'The graph: nodes and relationships', want: '249,059 nodes, 1,011,124 relationships', url: '/api/stats',
+    {label: 'The graph: nodes and relationships', want: '249,129 nodes, 1,011,329 relationships', url: '/api/stats',
      got: function(d){ var n = 0; for(var k in d.counts) n += d.counts[k]; return n.toLocaleString('en') + ' nodes, ' + d.relationships.toLocaleString('en') + ' relationships'; }},
     {label: 'Recall 17265: sister products', want: '142 total, 7 before, 8 later, 127 to check', url: '/api/recall/17265',
      got: function(d){ var t = d.sibling_totals; return t.total + ' total, ' + t.before + ' before, ' + t.later + ' later, ' + t.to_check + ' to check'; }},
@@ -194,7 +194,7 @@ OK: store/sameplant.rl (122M, sha256 14b23fed...d009)</pre>
      got: function(d){ var t = d.sibling_totals; return t.total + ' total, ' + t.before + ' before, ' + t.later + ' later, ' + t.to_check + ' to check'; }},
     {label: 'Barcode 3760074963249: own recalls, plant, sisters', want: '17473 17495, FR-25-155-001, 141', url: '/api/product/3760074963249',
      got: function(d){ return d.own_recalls.map(function(r){ return r.id; }).sort().join(' ') + ', ' + (d.plants[0] || {}).code + ', ' + d.sister_total; }},
-    {label: 'Allergen backtest: hits of tested', want: '80 of 94', url: '/api/allergens/backtest',
+    {label: 'Allergen backtest: hits of tested', want: '81 of 94', url: '/api/allergens/backtest',
      got: function(d){ return d.hits + ' of ' + d.tested; }}
   ];
   var body = document.getElementById('checks');

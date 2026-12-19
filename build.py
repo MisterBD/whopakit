@@ -433,10 +433,21 @@ PATHOGEN_RE = [
     ("cronobacter", r"cronobacter|sakazakii"), ("yersinia", r"yersinia"), ("brucella", r"brucell"),
     ("shigella", r"shigell"), ("anisakis", r"anisaki"), ("toxoplasma", r"toxoplasm"),
     ("mould", r"moisissure|\bmou?lds?\b|mouldy|schimmel|muffa|\bmoho|ple[śs][ńn]|bolor|mögel|skimmel")]
+# A date is a labelling issue only when the notice says it is wrong or missing: a best-before date quoted to identify
+# the lot ("lot fb6808x, ddm 08/01/2029") says nothing about the cause (third review, 18/12/2026, notice 21997).
+_DATE_TERM = (r"(?:date limite|date de (?:durabilit|p[ée]remption|consommation)|\bdlc\b|\bddm\b|\bdluo\b|best before"
+              r"|use[- ]by|\bmhd\b|mindesthaltbar|verbrauchsdatum|scadenza|caducidad|houdbaarheidsdatum|datum)")
+_DATE_BAD = (r"(?:erron|erreur|incorrect|mauvaise?s?\b|fausses?\b|faux\b|wrong|absen|manqu|missing|illisible|illegible"
+             r"|non (?:pr[ée]sent|indiqu|mentionn|imprim)|au lieu|instead|too long|trop longue?|falsch|fehl|ontbreek|onjuist"
+             r"|verkeerd|sbagliat|errat|mancan|d[ée]pass|expired|past (?:its|the)|abgelaufen|[üu]berschritten|scadut|caducad)")
+_DATE_WRONG = rf"{_DATE_BAD}[^|]{{0,60}}{_DATE_TERM}|{_DATE_TERM}[^|]{{0,60}}{_DATE_BAD}"
 HAZARD_RE = [
     ("microbiological", "|".join(p for _, p in PATHOGEN_RE) +
      r"|microbio|mikrobio|bact[ée]ri|bakteri|contaminants? biologiques|\bgerm(?:es|s)?\b|\bkeim|levure|yeast|\bhefe"
-     r"|lievit|levadura|enterobact|coliform|toxine botul|parasit"),
+     r"|lievit|levadura|enterobact|coliform|toxine botul|parasit"
+     # heat treatment that failed (third review, 18/12/2026: a pasteurisation fault that lets the juice ferment)
+     r"|d[ée]fauts? de (?:pasteuris|st[ée]rilis)|(?:pasteurisation|st[ée]rilisation) insuffisante|insuffisamment pasteuris"
+     r"|under-?pasteuri[sz]|insufficient(?:ly)? (?:pasteuri[sz]|steriliz|heat[- ]treat)"),
     ("allergen", r"allerg|alerg|allergeen"),
     ("foreign_body", r"corps [ée]trangers?|morceaux? de (?:verre|m[ée]tal|plastique|bois)|fragments? de|particules? de"
      r"|inertes|insectes?|larves?|[ée]clats? de verre|foreign (?:body|bodies|matter|material|object)"
@@ -456,8 +467,8 @@ HAZARD_RE = [
     ("physical", r"blessure|injur|verletz|lesion|lesi[óo]n|[ée]touffement|chok|ersticken|erstick|soffoc|asfixia|suffocat"
      r"|stikken|dommages internes|internal damage|d[ée]faut de fabrication|d[ée]faut d.[ée]tanch[ée]it[ée]|leak|undicht"
      r"|bomb[ée]|gonfl|swollen|bloat|aufgebl|projectile|explos|sertissage|sharp|scharfkantig|tagliente|cortante|coupant"),
-    ("labelling", r"[ée]tiquet|label|kennzeichn|etikett|etichett|etiquet|etiket|oznakow|date limite|\bdlc\b|\bddm\b"
-     r"|best before|use by|\bmhd\b|mindesthaltbar|verbrauchsdatum|traduction|translation|[üu]bersetz")]
+    ("labelling", r"[ée]tiquet|label(?!\s*rouge)|kennzeichn|etikett|etichett|etiquet|etiket|oznakow|traduction|translation"
+     r"|[üu]bersetz|" + _DATE_WRONG)]
 ALLERGEN_RE = {
     "milk": r"\blait\b|lactose|\bmilk|\bmilch|\blatte\b|\bleche\b|\bmelk\b|\bmlek[oa]|mj[öo]lk|m[æa]lk\b|\bleite\b|lapte|maito",
     "eggs": r"\b(?:œ|oe)ufs?\b|\beggs?\b|\beier?\b|\buov[oa]|\bhuevos?\b|\beieren\b|\bjaj|\bägg|\bæg\b|\bovos?\b",
@@ -512,9 +523,103 @@ def allergen_keys(v):
     return ",".join(out)
 
 
+# Title of a RappelConso notice (third review, 18/12/2026): the product name comes from "libelle", the official label;
+# "modeles_ou_references" only adds to it when it says something. "Nc", "néant", a weight, a number of slices or a
+# packaging never name a product. When the label itself is poor ("500ml 1902"), the first reference that can name a
+# product is the name. The brand stays in front, as before. Same rule as the static pages (whopakit-gen).
+NAME_STOP = {"nc", "n c", "neant", "na", "n a", "nd", "n d", "non communique", "non communiquee", "non communiques",
+             "non concerne", "non concernee", "sans objet", "aucun", "aucune", "inconnu", "inconnue",
+             "sous atmosphere modifiee", "sous vide", "conditionne sous atmosphere modifiee", "tous", "toutes",
+             "tous lots", "tous les lots", "voir photo", "voir photos", "voir ci dessous", "voir pdf", "voir fiche",
+             "cf photo", "cf photos", "idem", "rien", "non applicable", "sans", "sans marque"}
+_QTY_WORDS = {"environ", "env", "de", "x", "et", "a", "ou", "par", "la", "le", "les", "un", "une", "du", "des", "en",
+              "g", "gr", "grs", "kg", "mg", "ml", "cl", "l", "litre", "litres", "tranche", "tranches", "piece", "pieces",
+              "pot", "pots", "portion", "portions", "sachet", "sachets", "barquette", "barquettes", "boite", "boites",
+              "carton", "cartons", "unite", "unites", "uvc", "colis", "poids", "variable", "fixe", "net", "format",
+              "bac", "lot", "lots", "sous", "vide", "atmosphere", "modifiee", "conditionnement", "emballage", "vrac",
+              "conserve", "conserves", "bocal", "bocaux", "bouteille", "bouteilles", "flacon", "flacons", "brique",
+              "briques", "canette", "canettes", "tube", "tubes", "seau", "seaux",
+              "ddm", "dlc", "dluo", "date", "dates", "entre", "inclus", "incluse", "incluses", "compris", "code", "barre",
+              "barres", "ean", "gtin", "reference", "references", "ref", "numero",
+              "gelule", "gelules", "pilulier", "piluliers", "comprime", "comprimes", "capsule", "capsules", "sac", "sacs",
+              "verre", "verres", "verrine", "verrines", "protectrice", "protegee", "etui", "etuis", "conditionne",
+              "conditionnee", "conditionnes", "conditionnees", "emballe", "emballee", "emballes", "emballees", "marque",
+              "modele", "modeles", "seul", "pas", "tous", "toutes", "article", "articles", "expedie", "expediee",
+              "expedies", "expediees", "fabrication", "fabrique", "fabriquee", "gramme", "grammes", "kilo", "kilos"}
+NOBRAND_RE = r"^(sans marque|no brand|ohne marke|sin marca|senza marchio|unbranded|geen merk|bez marki|sem marca)$"
+
+
+def _nkey(s):
+    s = unicodedata.normalize("NFD", str(s or ""))
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn").lower()
+    return re.sub(r"[^a-z0-9+]+", " ", s).strip()
+
+
+def _sp(s):
+    return re.sub(r"\s+", " ", str(s or "").replace("¤", " ")).strip()
+
+
+def ref_is_name(s):
+    """True when a reference can name a product: not a placeholder, not only a weight, a count or a packaging."""
+    k = _nkey(s)
+    if not k or k in NAME_STOP:
+        return False
+    words = [w for w in k.split() if not re.fullmatch(r"\d+[a-z]{0,3}|[a-z]?\d+", w) and w not in _QTY_WORDS]
+    return any(len(w) >= 3 for w in words)
+
+
+def _words(s):
+    """Words of a name that say something (no number, no quantity or packaging word), plural marks dropped."""
+    return {w[:-1] if len(w) > 4 and w[-1] in "sx" else w for w in _nkey(s).split()
+            if len(w) >= 3 and w not in _QTY_WORDS and not re.fullmatch(r"\d+[a-z]{0,3}|[a-z]?\d+", w)}
+
+
+def rc_title(brand, label, refs):
+    """'<brand> <name> (<reference> ; <reference>)' of a RappelConso notice, see the rule above."""
+    b = _sp(brand)
+    real_brand = b and not re.match(NOBRAND_RE, b, re.I)
+    parts, seen = [], set()
+    for part in str(refs or "").split("¤"):
+        x = _sp(part)
+        if real_brand and len(_nkey(x)) > len(_nkey(b)) + 2:   # "merguez x 6 le gaulois", ", marque carrefour"
+            x = re.sub(r"(?:[\s,;]+(?:de la |de )?marque\s*:?)?\s+" + re.escape(b) + r"\s*$", "", x, flags=re.I)
+        x = x.strip(" ,;-/")
+        if _nkey(x) and _nkey(x) not in seen:
+            seen.add(_nkey(x))
+            parts.append(x)
+    lab = _sp(label)
+    name = lab if ref_is_name(lab) else next((x for x in parts if ref_is_name(x)), "")
+    if not name:
+        return " ".join(x for x in [b, _sp(refs)] if x) or lab
+    if real_brand and len(_nkey(name)) > len(_nkey(b)) + 2:   # "haché de dinde 350g, volandrie" (any dash or comma before the brand)
+        name = re.sub(r"[\s,;\-\u2013\u2014]+(?:de la |de )?(?:marque\s*:?\s*)?" + re.escape(b) + r"\s*$", "", name,
+                      flags=re.I).strip() or name
+    kn, nw = f" {_nkey(name)} ", len(_nkey(name).split())
+    extras = []
+    for x in parts:
+        k = _nkey(x)
+        if not ref_is_name(x) or f" {k} " in kn:
+            continue
+        w = x.split()
+        if len(_nkey(" ".join(w[:nw])).split()) == nw and _nkey(" ".join(w[:nw])) == _nkey(name):
+            x = " ".join(w[nw:]).strip(" ,;-/")   # "morbier aop" + "morbier aop lait cru 180g": "lait cru 180g"
+            if not ref_is_name(x):
+                continue
+        if re.match(r"(?:ddm|dlc|dluo|lots?|code|ean|gtin|poids)\b", _nkey(x)):
+            continue   # a date, a lot or a barcode identifies the batch, not the product
+        if _nkey(x).replace(" ", "") in _nkey(name).replace(" ", "") or not _words(x) - _words(name) - _words(b) - set(
+                ).union(*[_words(e) for e in extras]):
+            continue   # a reference that only repeats the name (or an earlier reference) adds nothing
+        extras.append(x)
+    out = name + (" (" + " ; ".join(extras[:2]) + (" ; …" if len(extras) > 2 else "") + ")" if extras else "")
+    if b and not _nkey(name).startswith(_nkey(b)):
+        out = b + " " + out
+    return out
+
+
 def rappelconso_records(path=RAPPELCONSO):
     """RappelConso export -> common records (latest version of each notice). Extra keys keep the v8 Recall properties
-    exactly: risk (risques_encourus) and the v8 title rule (brand + model, else the label)."""
+    exactly: risk (risques_encourus); the title is brand + label (+ references that say something), rc_title()."""
     latest = {}
     plain = path[:-3] if path.endswith(".gz") else path   # the committed extract is gzipped; a fresh export is not
     src = gzip.open(path, "rt", encoding="utf-8") if os.path.exists(path) and path.endswith(".gz") else open(plain, encoding="utf-8")
@@ -536,7 +641,7 @@ def rappelconso_records(path=RAPPELCONSO):
                 bbs.append(p[3].strip()[:10])
         imgs = re.split(r"[\s|]+", (r.get("liens_vers_les_images") or "").strip())
         brand, model = (r.get("marque_produit") or "").strip(), (r.get("modeles_ou_references") or "").strip()
-        title = " ".join(x for x in [brand, model] if x)
+        title = rc_title(brand, r.get("libelle"), model)
         reason, risk = r.get("motif_rappel") or "", r.get("risques_encourus") or ""
         hz = classify_hazard(risk + " | " + reason)
         out.append({"id": str(r.get("id")), "country": "FR", "authority": RC_AUTHORITY, "source": "rappelconso",

@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-18T21:54:42+00:00",
+ "generated": "2026-12-19T00:06:04+00:00",
  "store": {
   "file": "sameplant.rl",
   "bytes": 127553536,
-  "sha256": "301ee919a0c6e212a61c79ce4bd0a8ce4eb5ee355e08f6219ebd4db6c821053d",
+  "sha256": "9590dda7ce163de0ad3b92566770e9628d69a85e26877e11d1059572f7e41aee",
   "opened": "read_only=True"
  },
  "off_created": {
@@ -68,12 +68,12 @@
      "source": "summary.ring1_same_plant.raw"
     },
     "one_per_episode": {
-     "lift": 4.07,
+     "lift": 4.12,
      "lift_ci": [
-      3.47,
-      4.71
+      3.5,
+      4.75
      ],
-     "observed": 175.0,
+     "observed": 177.0,
      "expected": 42.98,
      "units": 1224,
      "events": 1224,
@@ -82,12 +82,12 @@
      "source": "summary.ring1_same_plant.episodes_7_days"
     },
     "conservative_per_episode": {
-     "lift": 2.09,
+     "lift": 2.11,
      "lift_ci": [
-      1.76,
-      2.42
+      1.78,
+      2.45
      ],
-     "observed": 156.0,
+     "observed": 158.0,
      "expected": 74.74,
      "units": 1083,
      "events": 1083,
@@ -100,45 +100,45 @@
     "label": "2. Same ingredient, contaminants",
     "unit": "product follow-ups (a product counts in each event)",
     "every_notice": {
-     "lift": 2.88,
+     "lift": 2.82,
      "lift_ci": [
-      1.38,
-      5.12
+      1.41,
+      5.07
      ],
-     "observed": 274,
-     "expected": 95.14,
-     "units": 125961,
-     "events": 56,
-     "controls": 1620892,
-     "controls_with_a_notice": 978,
+     "observed": 281,
+     "expected": 99.64,
+     "units": 138704,
+     "events": 63,
+     "controls": 1828722,
+     "controls_with_a_notice": 1075,
      "source": "summary.ring2_contaminant_strict_graph.raw"
     },
     "one_per_episode": {
-     "lift": 1.72,
+     "lift": 1.71,
      "lift_ci": [
-      1.23,
-      2.33
+      1.29,
+      2.18
      ],
-     "observed": 73,
-     "expected": 42.38,
-     "units": 125961,
-     "events": 56,
-     "controls": 1620892,
-     "controls_with_a_notice": 781,
+     "observed": 80,
+     "expected": 46.88,
+     "units": 138704,
+     "events": 63,
+     "controls": 1828722,
+     "controls_with_a_notice": 878,
      "source": "summary.ring2_contaminant_strict_graph.episodes_7_days_wave_symmetric"
     },
     "conservative_per_episode": {
-     "lift": 1.81,
+     "lift": 1.78,
      "lift_ci": [
-      1.17,
-      2.44
+      1.16,
+      2.35
      ],
-     "observed": 55,
-     "expected": 30.4,
-     "units": 110846,
-     "events": 51,
-     "controls": 1400460,
-     "controls_with_a_notice": 664,
+     "observed": 62,
+     "expected": 34.9,
+     "units": 123589,
+     "events": 58,
+     "controls": 1608290,
+     "controls_with_a_notice": 761,
      "source": "summary.ring2_contaminant_strict_graph.conservative_episodes_7_days_wave_symmetric"
     }
    },
@@ -258,14 +258,14 @@
     "units": 1224,
     "events": 1224,
     "clusters": 800,
-    "observed": 175.0,
-    "rate": 0.143,
+    "observed": 177.0,
+    "rate": 0.145,
     "expected": 42.98,
     "base": 0.035,
-    "lift": 4.07,
+    "lift": 4.12,
     "lift_ci": [
-     3.47,
-     4.71
+     3.5,
+     4.75
     ],
     "controls": 545847,
     "controls_with_a_notice": 8864
@@ -306,14 +306,14 @@
     "units": 1083,
     "events": 1083,
     "clusters": 707,
-    "observed": 156.0,
-    "rate": 0.144,
+    "observed": 158.0,
+    "rate": 0.146,
     "expected": 74.74,
     "base": 0.069,
-    "lift": 2.09,
+    "lift": 2.11,
     "lift_ci": [
-     1.76,
-     2.42
+     1.78,
+     2.45
     ],
     "controls": 59778,
     "controls_with_a_notice": 3947
@@ -328,7 +328,7 @@
     "base": 0.069,
     "lift": 1.49,
     "lift_ci": [
-     1.22,
+     1.21,
      1.78
     ],
     "controls": 59778,
@@ -459,179 +459,179 @@
   },
   "ring2_contaminant_strict_graph": {
    "raw": {
-    "events": 56,
-    "ingredients": 33,
-    "followed": 125961,
-    "observed": 274,
+    "events": 63,
+    "ingredients": 34,
+    "followed": 138704,
+    "observed": 281,
     "followed_rate": 0.002,
-    "expected": 95.14,
-    "lift": 2.88,
+    "expected": 99.64,
+    "lift": 2.82,
     "lift_ci": [
-     1.38,
-     5.12
+     1.41,
+     5.07
     ],
-    "controls": 1620892,
-    "controls_recalled": 978,
+    "controls": 1828722,
+    "controls_recalled": 1075,
     "controls_rate": 0.001
    },
    "episodes_7_days": {
-    "events": 56,
-    "ingredients": 33,
-    "followed": 125961,
-    "observed": 73,
+    "events": 63,
+    "ingredients": 34,
+    "followed": 138704,
+    "observed": 80,
     "followed_rate": 0.001,
-    "expected": 91.36,
-    "lift": 0.8,
+    "expected": 95.85,
+    "lift": 0.83,
     "lift_ci": [
      0.41,
-     1.66
+     1.62
     ],
-    "controls": 1620892,
-    "controls_recalled": 963,
+    "controls": 1828722,
+    "controls_recalled": 1060,
     "controls_rate": 0.001
    },
    "episodes_30_days": {
-    "events": 56,
-    "ingredients": 33,
-    "followed": 125961,
-    "observed": 42,
+    "events": 63,
+    "ingredients": 34,
+    "followed": 138704,
+    "observed": 49,
     "followed_rate": 0.0,
-    "expected": 90.29,
-    "lift": 0.47,
+    "expected": 94.79,
+    "lift": 0.52,
     "lift_ci": [
-     0.24,
-     0.91
+     0.23,
+     0.96
     ],
-    "controls": 1620892,
-    "controls_recalled": 958,
+    "controls": 1828722,
+    "controls_recalled": 1055,
     "controls_rate": 0.001
    },
    "same_cause": {
-    "events": 56,
-    "ingredients": 33,
-    "followed": 125961,
-    "observed": 42,
+    "events": 63,
+    "ingredients": 34,
+    "followed": 138704,
+    "observed": 49,
     "followed_rate": 0.0,
-    "expected": 90.08,
-    "lift": 0.47,
+    "expected": 94.58,
+    "lift": 0.52,
     "lift_ci": [
      0.27,
-     0.85
+     0.89
     ],
-    "controls": 1620892,
-    "controls_recalled": 955,
+    "controls": 1828722,
+    "controls_recalled": 1052,
     "controls_rate": 0.001
    },
    "episodes_7_days_wave_symmetric": {
-    "events": 56,
-    "ingredients": 33,
-    "followed": 125961,
-    "observed": 73,
+    "events": 63,
+    "ingredients": 34,
+    "followed": 138704,
+    "observed": 80,
     "followed_rate": 0.001,
-    "expected": 42.38,
-    "lift": 1.72,
+    "expected": 46.88,
+    "lift": 1.71,
     "lift_ci": [
-     1.23,
-     2.33
+     1.29,
+     2.18
     ],
-    "controls": 1620892,
-    "controls_recalled": 781,
+    "controls": 1828722,
+    "controls_recalled": 878,
     "controls_rate": 0.0
    },
    "other_hazard_only": {
-    "events": 56,
-    "ingredients": 33,
-    "followed": 125961,
-    "observed": 42,
+    "events": 63,
+    "ingredients": 34,
+    "followed": 138704,
+    "observed": 49,
     "followed_rate": 0.0,
-    "expected": 29.7,
-    "lift": 1.41,
+    "expected": 33.91,
+    "lift": 1.45,
     "lift_ci": [
-     1.04,
-     1.82
+     0.99,
+     1.81
     ],
-    "controls": 1620892,
-    "controls_recalled": 564,
+    "controls": 1828722,
+    "controls_recalled": 647,
     "controls_rate": 0.0
    },
    "conservative_raw": {
-    "events": 51,
-    "ingredients": 28,
-    "followed": 110846,
-    "observed": 79,
+    "events": 58,
+    "ingredients": 30,
+    "followed": 123589,
+    "observed": 86,
     "followed_rate": 0.001,
-    "expected": 51.66,
+    "expected": 56.16,
     "lift": 1.53,
     "lift_ci": [
-     1.13,
-     2.45
+     1.14,
+     2.28
     ],
-    "controls": 1400460,
-    "controls_recalled": 763,
+    "controls": 1608290,
+    "controls_recalled": 860,
     "controls_rate": 0.001
    },
    "conservative_episodes_7_days": {
-    "events": 51,
-    "ingredients": 28,
-    "followed": 110846,
-    "observed": 55,
-    "followed_rate": 0.0,
-    "expected": 50.33,
-    "lift": 1.09,
+    "events": 58,
+    "ingredients": 30,
+    "followed": 123589,
+    "observed": 62,
+    "followed_rate": 0.001,
+    "expected": 54.83,
+    "lift": 1.13,
     "lift_ci": [
-     0.56,
-     2.39
+     0.59,
+     2.24
     ],
-    "controls": 1400460,
-    "controls_recalled": 755,
+    "controls": 1608290,
+    "controls_recalled": 852,
     "controls_rate": 0.001
    },
    "conservative_episodes_30_days": {
-    "events": 51,
-    "ingredients": 28,
-    "followed": 110846,
-    "observed": 33,
+    "events": 58,
+    "ingredients": 30,
+    "followed": 123589,
+    "observed": 40,
     "followed_rate": 0.0,
-    "expected": 49.48,
-    "lift": 0.67,
+    "expected": 53.98,
+    "lift": 0.74,
     "lift_ci": [
-     0.34,
-     1.47
+     0.36,
+     1.46
     ],
-    "controls": 1400460,
-    "controls_recalled": 753,
+    "controls": 1608290,
+    "controls_recalled": 850,
     "controls_rate": 0.001
    },
    "conservative_episodes_7_days_wave_symmetric": {
-    "events": 51,
-    "ingredients": 28,
-    "followed": 110846,
-    "observed": 55,
-    "followed_rate": 0.0,
-    "expected": 30.4,
-    "lift": 1.81,
+    "events": 58,
+    "ingredients": 30,
+    "followed": 123589,
+    "observed": 62,
+    "followed_rate": 0.001,
+    "expected": 34.9,
+    "lift": 1.78,
     "lift_ci": [
-     1.17,
-     2.44
+     1.16,
+     2.35
     ],
-    "controls": 1400460,
-    "controls_recalled": 664,
+    "controls": 1608290,
+    "controls_recalled": 761,
     "controls_rate": 0.0
    },
    "conservative_other_hazard_only": {
-    "events": 51,
-    "ingredients": 28,
-    "followed": 110846,
-    "observed": 31,
+    "events": 58,
+    "ingredients": 30,
+    "followed": 123589,
+    "observed": 38,
     "followed_rate": 0.0,
-    "expected": 21.51,
-    "lift": 1.44,
+    "expected": 25.71,
+    "lift": 1.48,
     "lift_ci": [
-     0.89,
-     1.99
+     0.85,
+     2.04
     ],
-    "controls": 1400460,
-    "controls_recalled": 501,
+    "controls": 1608290,
+    "controls_recalled": 584,
     "controls_rate": 0.0
    }
   },
@@ -873,14 +873,14 @@
    },
    "without_reissues": {
     "events": 1224,
-    "cascades": 326,
+    "cascades": 322,
     "expected_at_base": 43.0,
-    "rate": 0.266,
+    "rate": 0.263,
     "base": 0.035,
-    "lift": 7.58,
+    "lift": 7.49,
     "lift_ci": [
-     6.73,
-     8.45
+     6.64,
+     8.36
     ],
     "plants": 800
    },
@@ -901,9 +901,9 @@
      "only_recalled": 86,
      "families": 2003
     },
-    "query_s": 1.37
+    "query_s": 1.32
    },
-   "seconds": 5.8,
+   "seconds": 5.4,
    "module": "cascade_backtest.py",
    "module_sha256": "893b7d0712342ef0e0212c72f71c80df224065aa7c2a116e3a7cbf69115e27aa"
   },
@@ -948,14 +948,14 @@
      "units": 1224,
      "events": 1224,
      "clusters": 800,
-     "observed": 175.0,
+     "observed": 177.0,
      "expected": 42.98,
-     "rate": 0.143,
+     "rate": 0.145,
      "base": 0.035,
-     "lift": 4.07,
+     "lift": 4.12,
      "lift_ci": [
-      3.47,
-      4.71
+      3.5,
+      4.75
      ],
      "controls": 545847,
      "controls_with_a_notice": 8864,
@@ -965,14 +965,14 @@
      "units": 1083,
      "events": 1083,
      "clusters": 707,
-     "observed": 156.0,
+     "observed": 158.0,
      "expected": 74.74,
-     "rate": 0.144,
+     "rate": 0.146,
      "base": 0.069,
-     "lift": 2.09,
+     "lift": 2.11,
      "lift_ci": [
-      1.76,
-      2.42
+      1.78,
+      2.45
      ],
      "controls": 59778,
      "controls_with_a_notice": 3947,
@@ -1007,7 +1007,7 @@
      "base": 0.069,
      "lift": 1.49,
      "lift_ci": [
-      1.22,
+      1.21,
       1.78
      ],
      "controls": 59778,
@@ -1073,14 +1073,14 @@
    "units": 1224,
    "events": 1224,
    "clusters": 800,
-   "observed": 326.0,
+   "observed": 322.0,
    "expected": 42.98,
-   "rate": 0.266,
+   "rate": 0.263,
    "base": 0.035,
-   "lift": 7.58,
+   "lift": 7.49,
    "lift_ci": [
-    6.73,
-    8.45
+    6.64,
+    8.36
    ],
    "controls": 545847,
    "controls_with_a_notice": 8864,
@@ -1110,14 +1110,14 @@
      "units": 1266,
      "events": 1266,
      "clusters": 823,
-     "observed": 86.0,
+     "observed": 85.0,
      "expected": 16.05,
-     "rate": 0.068,
+     "rate": 0.067,
      "base": 0.013,
-     "lift": 5.36,
+     "lift": 5.3,
      "lift_ci": [
-      4.23,
-      6.64
+      4.18,
+      6.52
      ],
      "controls": 573224,
      "controls_with_a_notice": 3280,
@@ -1127,14 +1127,14 @@
      "units": 1121,
      "events": 1121,
      "clusters": 727,
-     "observed": 75.0,
+     "observed": 74.0,
      "expected": 28.84,
-     "rate": 0.067,
+     "rate": 0.066,
      "base": 0.026,
-     "lift": 2.6,
+     "lift": 2.57,
      "lift_ci": [
-      2.01,
-      3.23
+      1.97,
+      3.19
      ],
      "controls": 63173,
      "controls_with_a_notice": 1535,
@@ -1164,14 +1164,14 @@
      "units": 1224,
      "events": 1224,
      "clusters": 800,
-     "observed": 175.0,
+     "observed": 177.0,
      "expected": 42.98,
-     "rate": 0.143,
+     "rate": 0.145,
      "base": 0.035,
-     "lift": 4.07,
+     "lift": 4.12,
      "lift_ci": [
-      3.47,
-      4.71
+      3.5,
+      4.75
      ],
      "controls": 545847,
      "controls_with_a_notice": 8864,
@@ -1181,14 +1181,14 @@
      "units": 1083,
      "events": 1083,
      "clusters": 707,
-     "observed": 156.0,
+     "observed": 158.0,
      "expected": 74.74,
-     "rate": 0.144,
+     "rate": 0.146,
      "base": 0.069,
-     "lift": 2.09,
+     "lift": 2.11,
      "lift_ci": [
-      1.76,
-      2.42
+      1.78,
+      2.45
      ],
      "controls": 59778,
      "controls_with_a_notice": 3947,
@@ -1218,14 +1218,14 @@
      "units": 1153,
      "events": 1153,
      "clusters": 766,
-     "observed": 262.0,
+     "observed": 263.0,
      "expected": 75.65,
-     "rate": 0.227,
+     "rate": 0.228,
      "base": 0.066,
-     "lift": 3.46,
+     "lift": 3.48,
      "lift_ci": [
-      3.05,
-      3.86
+      3.06,
+      3.88
      ],
      "controls": 514301,
      "controls_with_a_notice": 15804,
@@ -1235,14 +1235,14 @@
      "units": 1022,
      "events": 1022,
      "clusters": 679,
-     "observed": 237.0,
+     "observed": 238.0,
      "expected": 131.75,
-     "rate": 0.232,
+     "rate": 0.233,
      "base": 0.129,
-     "lift": 1.8,
+     "lift": 1.81,
      "lift_ci": [
       1.58,
-      2.02
+      2.03
      ],
      "controls": 54512,
      "controls_with_a_notice": 6611,
@@ -1252,8 +1252,8 @@
   ],
   "cascades_split_by_episode": {
    "cascades": 357,
-   "only_same_episode_7_days": 182,
-   "with_another_episode_7_days": 175,
+   "only_same_episode_7_days": 180,
+   "with_another_episode_7_days": 177,
    "with_another_episode_30_days": 125
   },
   "plant_products_already_in_off_on_event_day": {
@@ -2377,14 +2377,14 @@
       "units": 1225,
       "events": 1225,
       "clusters": 801,
-      "observed": 175.0,
+      "observed": 177.0,
       "expected": 43.0,
-      "rate": 0.143,
+      "rate": 0.144,
       "base": 0.035,
-      "lift": 4.07,
+      "lift": 4.12,
       "lift_ci": [
-       3.44,
-       4.7
+       3.5,
+       4.75
       ],
       "controls": 546188,
       "controls_with_a_notice": 8868,
@@ -2394,14 +2394,14 @@
       "units": 1084,
       "events": 1084,
       "clusters": 708,
-      "observed": 156.0,
+      "observed": 158.0,
       "expected": 74.5,
-      "rate": 0.144,
+      "rate": 0.146,
       "base": 0.069,
-      "lift": 2.09,
+      "lift": 2.12,
       "lift_ci": [
-       1.76,
-       2.43
+       1.79,
+       2.45
       ],
       "controls": 59569,
       "controls_with_a_notice": 3931,
@@ -2419,7 +2419,7 @@
       "base": 0.035,
       "lift": 2.91,
       "lift_ci": [
-       2.35,
+       2.34,
        3.42
       ],
       "controls": 546188,
@@ -2437,7 +2437,7 @@
       "lift": 1.49,
       "lift_ci": [
        1.2,
-       1.78
+       1.77
       ],
       "controls": 59569,
       "controls_with_a_notice": 3931,
@@ -2695,22 +2695,22 @@
     "data_start": "2021-04-01",
     "data_last": "2026-12-18",
     "lookback_days": 60,
-    "namings_used": 2512,
+    "namings_used": 2521,
     "contaminant": {
      "all": {
-      "events": 56,
-      "ingredients": 33,
-      "followed": 125961,
-      "observed": 274,
+      "events": 63,
+      "ingredients": 34,
+      "followed": 138704,
+      "observed": 281,
       "followed_rate": 0.002,
-      "controls": 1620892,
-      "controls_recalled": 978,
+      "controls": 1828722,
+      "controls_recalled": 1075,
       "controls_rate": 0.001,
-      "expected": 95.14,
-      "lift": 2.88,
+      "expected": 99.64,
+      "lift": 2.82,
       "lift_ci": [
-       1.38,
-       5.12
+       1.41,
+       5.07
       ],
       "top_ingredients": [
        {
@@ -2738,16 +2738,16 @@
         "lift": 2.83
        },
        {
+        "ingredient": "en:pepper",
+        "observed": 17,
+        "expected": 11.07,
+        "lift": 1.54
+       },
+       {
         "ingredient": "en:berries",
         "observed": 10,
         "expected": 10.66,
         "lift": 0.94
-       },
-       {
-        "ingredient": "en:pepper",
-        "observed": 8,
-        "expected": 8.2,
-        "lift": 0.98
        }
       ],
       "e410_events": [
@@ -2852,6 +2852,22 @@
        {
         "family": "contaminant",
         "ingredient": "en:pepper",
+        "day": "2025-05-23",
+        "followed": 7130,
+        "observed": 9,
+        "expected": 2.873,
+        "controls": 55400,
+        "controls_recalled": 29,
+        "trigger_link": [
+         "title_is_ingredient"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:pepper",
         "day": "2021-06-24",
         "followed": 7235,
         "observed": 8,
@@ -2880,35 +2896,19 @@
         "episode_notices": 4,
         "episode_span_days": 4,
         "wave_notices": 5
-       },
-       {
-        "family": "contaminant",
-        "ingredient": "en:egg",
-        "day": "2025-02-25",
-        "followed": 5270,
-        "observed": 5,
-        "expected": 1.597,
-        "controls": 52220,
-        "controls_recalled": 12,
-        "trigger_link": [
-         "reason_names"
-        ],
-        "episode_notices": 1,
-        "episode_span_days": 0,
-        "wave_notices": 1
        }
       ],
       "without_e410": {
-       "events": 55,
-       "ingredients": 32,
-       "followed": 123855,
-       "observed": 185,
+       "events": 62,
+       "ingredients": 33,
+       "followed": 136598,
+       "observed": 192,
        "followed_rate": 0.001,
-       "controls": 1578337,
-       "controls_recalled": 930,
+       "controls": 1786167,
+       "controls_recalled": 1027,
        "controls_rate": 0.001,
-       "expected": 88.02,
-       "lift": 2.1,
+       "expected": 92.52,
+       "lift": 2.08,
        "lift_ci": null,
        "top_ingredients": [
         {
@@ -2930,16 +2930,16 @@
          "lift": 2.83
         },
         {
+         "ingredient": "en:pepper",
+         "observed": 17,
+         "expected": 11.07,
+         "lift": 1.54
+        },
+        {
          "ingredient": "en:berries",
          "observed": 10,
          "expected": 10.66,
          "lift": 0.94
-        },
-        {
-         "ingredient": "en:pepper",
-         "observed": 8,
-         "expected": 8.2,
-         "lift": 0.98
         },
         {
          "ingredient": "en:chili-pepper",
@@ -2950,15 +2950,15 @@
        ]
       },
       "without_e410_and_e412": {
-       "events": 54,
-       "ingredients": 31,
-       "followed": 120396,
-       "observed": 96,
+       "events": 61,
+       "ingredients": 32,
+       "followed": 133139,
+       "observed": 103,
        "followed_rate": 0.001,
-       "controls": 1526697,
-       "controls_recalled": 860,
+       "controls": 1734527,
+       "controls_recalled": 957,
        "controls_rate": 0.001,
-       "expected": 62.05,
+       "expected": 66.55,
        "lift": 1.55,
        "lift_ci": null,
        "top_ingredients": [
@@ -2975,16 +2975,16 @@
          "lift": 2.83
         },
         {
+         "ingredient": "en:pepper",
+         "observed": 17,
+         "expected": 11.07,
+         "lift": 1.54
+        },
+        {
          "ingredient": "en:berries",
          "observed": 10,
          "expected": 10.66,
          "lift": 0.94
-        },
-        {
-         "ingredient": "en:pepper",
-         "observed": 8,
-         "expected": 8.2,
-         "lift": 0.98
         },
         {
          "ingredient": "en:chili-pepper",
@@ -3002,19 +3002,19 @@
       }
      },
      "episode_7_days": {
-      "events": 56,
-      "ingredients": 33,
-      "followed": 125961,
-      "observed": 73,
+      "events": 63,
+      "ingredients": 34,
+      "followed": 138704,
+      "observed": 80,
       "followed_rate": 0.001,
-      "controls": 1620892,
-      "controls_recalled": 963,
+      "controls": 1828722,
+      "controls_recalled": 1060,
       "controls_rate": 0.001,
-      "expected": 91.36,
-      "lift": 0.8,
+      "expected": 95.85,
+      "lift": 0.83,
       "lift_ci": [
        0.41,
-       1.66
+       1.62
       ],
       "top_ingredients": [
        {
@@ -3024,16 +3024,16 @@
         "lift": 2.83
        },
        {
+        "ingredient": "en:pepper",
+        "observed": 17,
+        "expected": 11.07,
+        "lift": 1.54
+       },
+       {
         "ingredient": "en:dairy",
         "observed": 13,
         "expected": 20.04,
         "lift": 0.65
-       },
-       {
-        "ingredient": "en:pepper",
-        "observed": 8,
-        "expected": 8.2,
-        "lift": 0.98
        },
        {
         "ingredient": "en:chili-pepper",
@@ -3055,16 +3055,16 @@
        }
       ],
       "without_e410_and_e412": {
-       "events": 54,
-       "ingredients": 31,
-       "followed": 120396,
-       "observed": 71,
+       "events": 61,
+       "ingredients": 32,
+       "followed": 133139,
+       "observed": 78,
        "followed_rate": 0.001,
-       "controls": 1526697,
-       "controls_recalled": 852,
+       "controls": 1734527,
+       "controls_recalled": 949,
        "controls_rate": 0.001,
-       "expected": 60.72,
-       "lift": 1.17,
+       "expected": 65.22,
+       "lift": 1.2,
        "lift_ci": null,
        "top_ingredients": [
         {
@@ -3074,16 +3074,16 @@
          "lift": 2.83
         },
         {
+         "ingredient": "en:pepper",
+         "observed": 17,
+         "expected": 11.07,
+         "lift": 1.54
+        },
+        {
          "ingredient": "en:dairy",
          "observed": 13,
          "expected": 20.04,
          "lift": 0.65
-        },
-        {
-         "ingredient": "en:pepper",
-         "observed": 8,
-         "expected": 8.2,
-         "lift": 0.98
         },
         {
          "ingredient": "en:chili-pepper",
@@ -3125,19 +3125,73 @@
       ]
      },
      "episode_30_days": {
-      "events": 56,
-      "ingredients": 33,
-      "followed": 125961,
-      "observed": 42,
+      "events": 63,
+      "ingredients": 34,
+      "followed": 138704,
+      "observed": 49,
       "followed_rate": 0.0,
-      "controls": 1620892,
-      "controls_recalled": 958,
+      "controls": 1828722,
+      "controls_recalled": 1055,
       "controls_rate": 0.001,
-      "expected": 90.29,
-      "lift": 0.47,
+      "expected": 94.79,
+      "lift": 0.52,
       "lift_ci": [
-       0.24,
-       0.91
+       0.23,
+       0.96
+      ],
+      "top_ingredients": [
+       {
+        "ingredient": "en:pepper",
+        "observed": 15,
+        "expected": 11.07,
+        "lift": 1.35
+       },
+       {
+        "ingredient": "en:dairy",
+        "observed": 13,
+        "expected": 20.04,
+        "lift": 0.65
+       },
+       {
+        "ingredient": "en:egg",
+        "observed": 5,
+        "expected": 1.6,
+        "lift": 3.13
+       },
+       {
+        "ingredient": "en:rice",
+        "observed": 3,
+        "expected": 2.13,
+        "lift": 1.41
+       },
+       {
+        "ingredient": "en:e412",
+        "observed": 2,
+        "expected": 24.93,
+        "lift": 0.08
+       },
+       {
+        "ingredient": "en:corn",
+        "observed": 2,
+        "expected": 1.75,
+        "lift": 1.14
+       }
+      ]
+     },
+     "same_cause": {
+      "events": 63,
+      "ingredients": 34,
+      "followed": 138704,
+      "observed": 49,
+      "followed_rate": 0.0,
+      "controls": 1828722,
+      "controls_recalled": 1052,
+      "controls_rate": 0.001,
+      "expected": 94.58,
+      "lift": 0.52,
+      "lift_ci": [
+       0.27,
+       0.89
       ],
       "top_ingredients": [
        {
@@ -3148,57 +3202,9 @@
        },
        {
         "ingredient": "en:pepper",
-        "observed": 6,
-        "expected": 8.2,
-        "lift": 0.73
-       },
-       {
-        "ingredient": "en:egg",
-        "observed": 5,
-        "expected": 1.6,
-        "lift": 3.13
-       },
-       {
-        "ingredient": "en:almond",
-        "observed": 3,
-        "expected": 0.6,
-        "lift": 5.0
-       },
-       {
-        "ingredient": "en:rice",
-        "observed": 3,
-        "expected": 1.25,
-        "lift": 2.39
-       },
-       {
-        "ingredient": "en:e412",
-        "observed": 2,
-        "expected": 24.93,
-        "lift": 0.08
-       }
-      ]
-     },
-     "same_cause": {
-      "events": 56,
-      "ingredients": 33,
-      "followed": 125961,
-      "observed": 42,
-      "followed_rate": 0.0,
-      "controls": 1620892,
-      "controls_recalled": 955,
-      "controls_rate": 0.001,
-      "expected": 90.08,
-      "lift": 0.47,
-      "lift_ci": [
-       0.27,
-       0.85
-      ],
-      "top_ingredients": [
-       {
-        "ingredient": "en:dairy",
-        "observed": 13,
-        "expected": 20.04,
-        "lift": 0.65
+        "observed": 12,
+        "expected": 11.07,
+        "lift": 1.08
        },
        {
         "ingredient": "en:egg",
@@ -3219,33 +3225,27 @@
         "lift": 0.53
        },
        {
-        "ingredient": "en:pepper",
-        "observed": 3,
-        "expected": 8.2,
-        "lift": 0.37
-       },
-       {
         "ingredient": "en:rice",
         "observed": 3,
-        "expected": 1.25,
-        "lift": 2.39
+        "expected": 2.13,
+        "lift": 1.41
        }
       ]
      },
      "wave_symmetric": {
-      "events": 56,
-      "ingredients": 33,
-      "followed": 125961,
-      "observed": 73,
+      "events": 63,
+      "ingredients": 34,
+      "followed": 138704,
+      "observed": 80,
       "followed_rate": 0.001,
-      "controls": 1620892,
-      "controls_recalled": 781,
+      "controls": 1828722,
+      "controls_recalled": 878,
       "controls_rate": 0.0,
-      "expected": 42.38,
-      "lift": 1.72,
+      "expected": 46.88,
+      "lift": 1.71,
       "lift_ci": [
-       1.23,
-       2.33
+       1.29,
+       2.18
       ],
       "top_ingredients": [
        {
@@ -3255,16 +3255,16 @@
         "lift": 2.83
        },
        {
+        "ingredient": "en:pepper",
+        "observed": 17,
+        "expected": 11.07,
+        "lift": 1.54
+       },
+       {
         "ingredient": "en:dairy",
         "observed": 13,
         "expected": 9.03,
         "lift": 1.44
-       },
-       {
-        "ingredient": "en:pepper",
-        "observed": 8,
-        "expected": 8.2,
-        "lift": 0.98
        },
        {
         "ingredient": "en:chili-pepper",
@@ -3287,19 +3287,19 @@
       ]
      },
      "other_hazard_only": {
-      "events": 56,
-      "ingredients": 33,
-      "followed": 125961,
-      "observed": 42,
+      "events": 63,
+      "ingredients": 34,
+      "followed": 138704,
+      "observed": 49,
       "followed_rate": 0.0,
-      "controls": 1620892,
-      "controls_recalled": 564,
+      "controls": 1828722,
+      "controls_recalled": 647,
       "controls_rate": 0.0,
-      "expected": 29.7,
-      "lift": 1.41,
+      "expected": 33.91,
+      "lift": 1.45,
       "lift_ci": [
-       1.04,
-       1.82
+       0.99,
+       1.81
       ],
       "top_ingredients": [
        {
@@ -3307,6 +3307,12 @@
         "observed": 13,
         "expected": 8.89,
         "lift": 1.46
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 12,
+        "expected": 5.23,
+        "lift": 2.29
        },
        {
         "ingredient": "en:egg",
@@ -3327,33 +3333,27 @@
         "lift": 1.8
        },
        {
-        "ingredient": "en:pepper",
-        "observed": 3,
-        "expected": 2.55,
-        "lift": 1.17
-       },
-       {
         "ingredient": "en:rice",
         "observed": 3,
-        "expected": 1.25,
-        "lift": 2.41
+        "expected": 2.07,
+        "lift": 1.45
        }
       ]
      },
      "as_of_off": {
-      "events": 56,
-      "ingredients": 33,
-      "followed": 106680,
-      "observed": 173,
+      "events": 63,
+      "ingredients": 34,
+      "followed": 118158,
+      "observed": 182,
       "followed_rate": 0.002,
-      "controls": 1325857,
-      "controls_recalled": 907,
+      "controls": 1509356,
+      "controls_recalled": 989,
       "controls_rate": 0.001,
-      "expected": 79.91,
-      "lift": 2.16,
+      "expected": 84.47,
+      "lift": 2.15,
       "lift_ci": [
-       1.38,
-       3.28
+       1.42,
+       3.21
       ],
       "top_ingredients": [
        {
@@ -3375,6 +3375,12 @@
         "lift": 1.34
        },
        {
+        "ingredient": "en:pepper",
+        "observed": 17,
+        "expected": 10.82,
+        "lift": 1.57
+       },
+       {
         "ingredient": "en:e415",
         "observed": 15,
         "expected": 6.52,
@@ -3385,12 +3391,6 @@
         "observed": 10,
         "expected": 10.88,
         "lift": 0.92
-       },
-       {
-        "ingredient": "en:pepper",
-        "observed": 8,
-        "expected": 7.88,
-        "lift": 1.01
        }
       ]
      }
@@ -4061,33 +4061,33 @@
      }
     },
     "observed_products_all_families": {
-     "followed_product_events": 313641,
-     "followed_already_in_off_on_day_d": 279832,
-     "observed": 637,
-     "observed_already_in_off_on_day_d": 632,
-     "distinct_notices_behind_observed": 331
+     "followed_product_events": 326384,
+     "followed_already_in_off_on_day_d": 291667,
+     "observed": 644,
+     "observed_already_in_off_on_day_d": 641,
+     "distinct_notices_behind_observed": 336
     }
    },
    "lookback_90": {
     "data_start": "2021-04-01",
     "data_last": "2026-12-18",
     "lookback_days": 90,
-    "namings_used": 2512,
+    "namings_used": 2521,
     "contaminant": {
      "all": {
-      "events": 51,
-      "ingredients": 28,
-      "followed": 110846,
-      "observed": 79,
+      "events": 58,
+      "ingredients": 30,
+      "followed": 123589,
+      "observed": 86,
       "followed_rate": 0.001,
-      "controls": 1400460,
-      "controls_recalled": 763,
+      "controls": 1608290,
+      "controls_recalled": 860,
       "controls_rate": 0.001,
-      "expected": 51.66,
+      "expected": 56.16,
       "lift": 1.53,
       "lift_ci": [
-       1.13,
-       2.45
+       1.14,
+       2.28
       ],
       "top_ingredients": [
        {
@@ -4109,6 +4109,12 @@
         "lift": 0.94
        },
        {
+        "ingredient": "en:pepper",
+        "observed": 9,
+        "expected": 2.87,
+        "lift": 3.13
+       },
+       {
         "ingredient": "en:egg",
         "observed": 5,
         "expected": 1.6,
@@ -4117,14 +4123,8 @@
        {
         "ingredient": "en:rice",
         "observed": 4,
-        "expected": 1.25,
-        "lift": 3.19
-       },
-       {
-        "ingredient": "en:almond",
-        "observed": 3,
-        "expected": 0.6,
-        "lift": 5.0
+        "expected": 2.13,
+        "lift": 1.88
        }
       ],
       "e410_events": [],
@@ -4176,6 +4176,22 @@
         "episode_notices": 30,
         "episode_span_days": 24,
         "wave_notices": 257
+       },
+       {
+        "family": "contaminant",
+        "ingredient": "en:pepper",
+        "day": "2025-05-23",
+        "followed": 7130,
+        "observed": 9,
+        "expected": 2.873,
+        "controls": 55400,
+        "controls_recalled": 29,
+        "trigger_link": [
+         "title_is_ingredient"
+        ],
+        "episode_notices": 1,
+        "episode_span_days": 0,
+        "wave_notices": 1
        },
        {
         "family": "contaminant",
@@ -4240,34 +4256,18 @@
         "episode_notices": 3,
         "episode_span_days": 0,
         "wave_notices": 3
-       },
-       {
-        "family": "contaminant",
-        "ingredient": "en:corn",
-        "day": "2022-07-01",
-        "followed": 1238,
-        "observed": 2,
-        "expected": 0.699,
-        "controls": 43309,
-        "controls_recalled": 28,
-        "trigger_link": [
-         "reason_names"
-        ],
-        "episode_notices": 3,
-        "episode_span_days": 26,
-        "wave_notices": 9
        }
       ],
       "without_e410": {
-       "events": 51,
-       "ingredients": 28,
-       "followed": 110846,
-       "observed": 79,
+       "events": 58,
+       "ingredients": 30,
+       "followed": 123589,
+       "observed": 86,
        "followed_rate": 0.001,
-       "controls": 1400460,
-       "controls_recalled": 763,
+       "controls": 1608290,
+       "controls_recalled": 860,
        "controls_rate": 0.001,
-       "expected": 51.66,
+       "expected": 56.16,
        "lift": 1.53,
        "lift_ci": null,
        "top_ingredients": [
@@ -4290,6 +4290,12 @@
          "lift": 0.94
         },
         {
+         "ingredient": "en:pepper",
+         "observed": 9,
+         "expected": 2.87,
+         "lift": 3.13
+        },
+        {
          "ingredient": "en:egg",
          "observed": 5,
          "expected": 1.6,
@@ -4298,27 +4304,21 @@
         {
          "ingredient": "en:rice",
          "observed": 4,
-         "expected": 1.25,
-         "lift": 3.19
-        },
-        {
-         "ingredient": "en:almond",
-         "observed": 3,
-         "expected": 0.6,
-         "lift": 5.0
+         "expected": 2.13,
+         "lift": 1.88
         }
        ]
       },
       "without_e410_and_e412": {
-       "events": 51,
-       "ingredients": 28,
-       "followed": 110846,
-       "observed": 79,
+       "events": 58,
+       "ingredients": 30,
+       "followed": 123589,
+       "observed": 86,
        "followed_rate": 0.001,
-       "controls": 1400460,
-       "controls_recalled": 763,
+       "controls": 1608290,
+       "controls_recalled": 860,
        "controls_rate": 0.001,
-       "expected": 51.66,
+       "expected": 56.16,
        "lift": 1.53,
        "lift_ci": null,
        "top_ingredients": [
@@ -4341,6 +4341,12 @@
          "lift": 0.94
         },
         {
+         "ingredient": "en:pepper",
+         "observed": 9,
+         "expected": 2.87,
+         "lift": 3.13
+        },
+        {
          "ingredient": "en:egg",
          "observed": 5,
          "expected": 1.6,
@@ -4349,32 +4355,26 @@
         {
          "ingredient": "en:rice",
          "observed": 4,
-         "expected": 1.25,
-         "lift": 3.19
-        },
-        {
-         "ingredient": "en:almond",
-         "observed": 3,
-         "expected": 0.6,
-         "lift": 5.0
+         "expected": 2.13,
+         "lift": 1.88
         }
        ]
       }
      },
      "episode_7_days": {
-      "events": 51,
-      "ingredients": 28,
-      "followed": 110846,
-      "observed": 55,
-      "followed_rate": 0.0,
-      "controls": 1400460,
-      "controls_recalled": 755,
+      "events": 58,
+      "ingredients": 30,
+      "followed": 123589,
+      "observed": 62,
+      "followed_rate": 0.001,
+      "controls": 1608290,
+      "controls_recalled": 852,
       "controls_rate": 0.001,
-      "expected": 50.33,
-      "lift": 1.09,
+      "expected": 54.83,
+      "lift": 1.13,
       "lift_ci": [
-       0.56,
-       2.39
+       0.59,
+       2.24
       ],
       "top_ingredients": [
        {
@@ -4390,41 +4390,41 @@
         "lift": 0.65
        },
        {
+        "ingredient": "en:pepper",
+        "observed": 9,
+        "expected": 2.87,
+        "lift": 3.13
+       },
+       {
         "ingredient": "en:egg",
         "observed": 5,
         "expected": 1.6,
         "lift": 3.13
        },
        {
-        "ingredient": "en:almond",
-        "observed": 3,
-        "expected": 0.6,
-        "lift": 5.0
-       },
-       {
         "ingredient": "en:rice",
         "observed": 3,
-        "expected": 1.25,
-        "lift": 2.39
+        "expected": 2.13,
+        "lift": 1.41
        },
        {
         "ingredient": "en:cumin",
         "observed": 3,
-        "expected": 0.4,
-        "lift": 7.48
+        "expected": 0.5,
+        "lift": 6.01
        }
       ],
       "without_e410_and_e412": {
-       "events": 51,
-       "ingredients": 28,
-       "followed": 110846,
-       "observed": 55,
-       "followed_rate": 0.0,
-       "controls": 1400460,
-       "controls_recalled": 755,
+       "events": 58,
+       "ingredients": 30,
+       "followed": 123589,
+       "observed": 62,
+       "followed_rate": 0.001,
+       "controls": 1608290,
+       "controls_recalled": 852,
        "controls_rate": 0.001,
-       "expected": 50.33,
-       "lift": 1.09,
+       "expected": 54.83,
+       "lift": 1.13,
        "lift_ci": null,
        "top_ingredients": [
         {
@@ -4440,47 +4440,47 @@
          "lift": 0.65
         },
         {
+         "ingredient": "en:pepper",
+         "observed": 9,
+         "expected": 2.87,
+         "lift": 3.13
+        },
+        {
          "ingredient": "en:egg",
          "observed": 5,
          "expected": 1.6,
          "lift": 3.13
         },
         {
-         "ingredient": "en:almond",
-         "observed": 3,
-         "expected": 0.6,
-         "lift": 5.0
-        },
-        {
          "ingredient": "en:rice",
          "observed": 3,
-         "expected": 1.25,
-         "lift": 2.39
+         "expected": 2.13,
+         "lift": 1.41
         },
         {
          "ingredient": "en:cumin",
          "observed": 3,
-         "expected": 0.4,
-         "lift": 7.48
+         "expected": 0.5,
+         "lift": 6.01
         }
        ]
       },
       "e410_events": []
      },
      "episode_30_days": {
-      "events": 51,
-      "ingredients": 28,
-      "followed": 110846,
-      "observed": 33,
+      "events": 58,
+      "ingredients": 30,
+      "followed": 123589,
+      "observed": 40,
       "followed_rate": 0.0,
-      "controls": 1400460,
-      "controls_recalled": 753,
+      "controls": 1608290,
+      "controls_recalled": 850,
       "controls_rate": 0.001,
-      "expected": 49.48,
-      "lift": 0.67,
+      "expected": 53.98,
+      "lift": 0.74,
       "lift_ci": [
-       0.34,
-       1.47
+       0.36,
+       1.46
       ],
       "top_ingredients": [
        {
@@ -4490,22 +4490,22 @@
         "lift": 0.65
        },
        {
+        "ingredient": "en:pepper",
+        "observed": 9,
+        "expected": 2.87,
+        "lift": 3.13
+       },
+       {
         "ingredient": "en:egg",
         "observed": 5,
         "expected": 1.6,
         "lift": 3.13
        },
        {
-        "ingredient": "en:almond",
-        "observed": 3,
-        "expected": 0.6,
-        "lift": 5.0
-       },
-       {
         "ingredient": "en:rice",
         "observed": 3,
-        "expected": 1.25,
-        "lift": 2.39
+        "expected": 2.13,
+        "lift": 1.41
        },
        {
         "ingredient": "en:corn",
@@ -4516,25 +4516,25 @@
        {
         "ingredient": "en:ginger",
         "observed": 2,
-        "expected": 1.29,
-        "lift": 1.55
+        "expected": 1.25,
+        "lift": 1.59
        }
       ]
      },
      "same_cause": {
-      "events": 51,
-      "ingredients": 28,
-      "followed": 110846,
-      "observed": 31,
+      "events": 58,
+      "ingredients": 30,
+      "followed": 123589,
+      "observed": 38,
       "followed_rate": 0.0,
-      "controls": 1400460,
-      "controls_recalled": 750,
+      "controls": 1608290,
+      "controls_recalled": 847,
       "controls_rate": 0.001,
-      "expected": 49.27,
-      "lift": 0.63,
+      "expected": 53.77,
+      "lift": 0.71,
       "lift_ci": [
-       0.3,
-       1.35
+       0.33,
+       1.4
       ],
       "top_ingredients": [
        {
@@ -4542,6 +4542,12 @@
         "observed": 13,
         "expected": 20.04,
         "lift": 0.65
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 9,
+        "expected": 2.87,
+        "lift": 3.13
        },
        {
         "ingredient": "en:egg",
@@ -4552,14 +4558,8 @@
        {
         "ingredient": "en:rice",
         "observed": 3,
-        "expected": 1.25,
-        "lift": 2.39
-       },
-       {
-        "ingredient": "en:almond",
-        "observed": 2,
-        "expected": 0.6,
-        "lift": 3.33
+        "expected": 2.13,
+        "lift": 1.41
        },
        {
         "ingredient": "en:corn",
@@ -4570,25 +4570,25 @@
        {
         "ingredient": "en:ginger",
         "observed": 2,
-        "expected": 1.29,
-        "lift": 1.55
+        "expected": 1.25,
+        "lift": 1.59
        }
       ]
      },
      "wave_symmetric": {
-      "events": 51,
-      "ingredients": 28,
-      "followed": 110846,
-      "observed": 55,
-      "followed_rate": 0.0,
-      "controls": 1400460,
-      "controls_recalled": 664,
+      "events": 58,
+      "ingredients": 30,
+      "followed": 123589,
+      "observed": 62,
+      "followed_rate": 0.001,
+      "controls": 1608290,
+      "controls_recalled": 761,
       "controls_rate": 0.0,
-      "expected": 30.4,
-      "lift": 1.81,
+      "expected": 34.9,
+      "lift": 1.78,
       "lift_ci": [
-       1.17,
-       2.44
+       1.16,
+       2.35
       ],
       "top_ingredients": [
        {
@@ -4604,45 +4604,45 @@
         "lift": 1.44
        },
        {
+        "ingredient": "en:pepper",
+        "observed": 9,
+        "expected": 2.87,
+        "lift": 3.13
+       },
+       {
         "ingredient": "en:egg",
         "observed": 5,
         "expected": 1.6,
         "lift": 3.13
        },
        {
-        "ingredient": "en:almond",
-        "observed": 3,
-        "expected": 0.6,
-        "lift": 5.0
-       },
-       {
         "ingredient": "en:rice",
         "observed": 3,
-        "expected": 1.25,
-        "lift": 2.39
+        "expected": 2.13,
+        "lift": 1.41
        },
        {
         "ingredient": "en:cumin",
         "observed": 3,
-        "expected": 0.4,
-        "lift": 7.48
+        "expected": 0.5,
+        "lift": 6.01
        }
       ]
      },
      "other_hazard_only": {
-      "events": 51,
-      "ingredients": 28,
-      "followed": 110846,
-      "observed": 31,
+      "events": 58,
+      "ingredients": 30,
+      "followed": 123589,
+      "observed": 38,
       "followed_rate": 0.0,
-      "controls": 1400460,
-      "controls_recalled": 501,
+      "controls": 1608290,
+      "controls_recalled": 584,
       "controls_rate": 0.0,
-      "expected": 21.51,
-      "lift": 1.44,
+      "expected": 25.71,
+      "lift": 1.48,
       "lift_ci": [
-       0.89,
-       1.99
+       0.85,
+       2.04
       ],
       "top_ingredients": [
        {
@@ -4650,6 +4650,12 @@
         "observed": 13,
         "expected": 8.89,
         "lift": 1.46
+       },
+       {
+        "ingredient": "en:pepper",
+        "observed": 9,
+        "expected": 2.67,
+        "lift": 3.36
        },
        {
         "ingredient": "en:egg",
@@ -4660,14 +4666,8 @@
        {
         "ingredient": "en:rice",
         "observed": 3,
-        "expected": 1.25,
-        "lift": 2.41
-       },
-       {
-        "ingredient": "en:almond",
-        "observed": 2,
-        "expected": 0.36,
-        "lift": 5.6
+        "expected": 2.07,
+        "lift": 1.45
        },
        {
         "ingredient": "en:corn",
@@ -4678,25 +4678,25 @@
        {
         "ingredient": "en:ginger",
         "observed": 2,
-        "expected": 1.23,
-        "lift": 1.63
+        "expected": 1.19,
+        "lift": 1.68
        }
       ]
      },
      "as_of_off": {
-      "events": 51,
-      "ingredients": 28,
-      "followed": 95769,
-      "observed": 71,
+      "events": 58,
+      "ingredients": 30,
+      "followed": 107247,
+      "observed": 80,
       "followed_rate": 0.001,
-      "controls": 1181049,
-      "controls_recalled": 712,
+      "controls": 1364548,
+      "controls_recalled": 794,
       "controls_rate": 0.001,
-      "expected": 48.18,
-      "lift": 1.47,
+      "expected": 52.73,
+      "lift": 1.52,
       "lift_ci": [
-       1.12,
-       2.16
+       1.15,
+       2.13
       ],
       "top_ingredients": [
        {
@@ -4718,6 +4718,12 @@
         "lift": 0.92
        },
        {
+        "ingredient": "en:pepper",
+        "observed": 9,
+        "expected": 2.94,
+        "lift": 3.06
+       },
+       {
         "ingredient": "en:egg",
         "observed": 5,
         "expected": 1.61,
@@ -4726,14 +4732,8 @@
        {
         "ingredient": "en:rice",
         "observed": 3,
-        "expected": 1.07,
-        "lift": 2.79
-       },
-       {
-        "ingredient": "en:cumin",
-        "observed": 3,
-        "expected": 0.39,
-        "lift": 7.65
+        "expected": 1.97,
+        "lift": 1.52
        }
       ]
      }
@@ -5404,16 +5404,16 @@
      }
     },
     "observed_products_all_families": {
-     "followed_product_events": 292128,
-     "followed_already_in_off_on_day_d": 262896,
-     "observed": 348,
-     "observed_already_in_off_on_day_d": 343,
-     "distinct_notices_behind_observed": 249
+     "followed_product_events": 304871,
+     "followed_already_in_off_on_day_d": 274731,
+     "observed": 355,
+     "observed_already_in_off_on_day_d": 352,
+     "distinct_notices_behind_observed": 254
     }
    }
   },
   "original_edges": {}
  },
- "runtime_s": 34.9,
+ "runtime_s": 33.0,
  "published_copy_note": "Example rows (brand and group names quoted from official notices) are left out of this published copy; rerun the command to see them locally."
 }
