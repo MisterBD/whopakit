@@ -7,9 +7,9 @@ Since 9 December 2026, the graph holds official food recall notices from 24 Euro
 | | Notices |
 |---|---|
 | Read from the authorities (France and 25 other countries, plus the EU's RASFF Window) | 66,967: 19,479 French, 16,767 from other national authorities, 30,721 RASFF notifications |
-| In the graph (`Recall` nodes, each `ISSUED_IN` its country) | **11,503**: 8,227 French, 3,276 from 23 other countries (and 1 RASFF notification); 11,501 counted as recalls, 2 lifted |
+| In the graph (`Recall` nodes, each `ISSUED_IN` its country) | **11,502**: 8,226 French, 3,276 from 23 other countries (and 1 RASFF notification); 11,500 counted as recalls, 2 lifted |
 | Tied to a product (barcode) or a plant (health mark) | **6,320**: 5,627 French, 693 from other countries |
-| Naming a brand family only | 5,165 (no product and no plant is said to be concerned) |
+| Naming a brand family only | 5,164 (no product and no plant is said to be concerned) |
 | Lifting or closing a recall (no recall of their own) | 235: Italy 216, Slovenia 9, Denmark 5, the Netherlands 2, Norway 2, Finland 1; 18 tied to the recall they end (`status` `lifted` or `closed`), 10 recalls cancelled in place (9 `lifted`, 1 `closed`; in the title, the reason or the measure field of the notice), 207 left out of the graph, none found (`data/recall_status.json`); none in RappelConso, the RASFF Window or the other sources |
 | With an English title next to the original one | 2,408 notices (machine translation, `title_en`) |
 
@@ -35,7 +35,7 @@ The French notices come from RappelConso (Licence Ouverte 2.0). The other notice
 
 | Country | Authority | Terms of re-use (as published) | Read | In the graph | By barcode or mark |
 |---|---|---|---|---|---|
-| France | DGCCRF and DGAL, RappelConso | Licence Ouverte 2.0 (Etalab) | 19,479 | 8,227 | 5,627 |
+| France | DGCCRF and DGAL, RappelConso | Licence Ouverte 2.0 (Etalab) | 19,479 | 8,226 | 5,627 |
 | Italy | Ministero della Salute | CC BY 4.0 | 3,387 | 807 | 249 |
 | Germany | BVL, lebensmittelwarnung.de | copyright BVL: non-commercial, unchanged, with attribution | 2,148 | 418 | 12 |
 | United Kingdom | Food Standards Agency, Food Standards Scotland | Open Government Licence v3.0 | 1,454 | 397 | 0 |

@@ -195,7 +195,7 @@ def _brands():
 
 def test_elided_families_merge_on_the_straight_apostrophe_key():
     brands, families, in_family, has_brand, products = _brands()
-    merged = build.merge_elided_families(families, in_family, has_brand)
+    merged = build.merge_elided_families(families, in_family, has_brand, brands)
     assert merged == {"letal-du-boucher": "l-etal-du-boucher"}
     assert "letal-du-boucher" not in families and ("letal-du-boucher", "l-etal-du-boucher") in in_family
     assert "letal-du-boucher" in brands   # the brand stays: /api/brand/letal-du-boucher still resolves
@@ -203,7 +203,7 @@ def test_elided_families_merge_on_the_straight_apostrophe_key():
 
 def test_notice_brand_fields_find_one_family():
     brands, families, in_family, has_brand, products = _brands()
-    build.merge_elided_families(families, in_family, has_brand)
+    build.merge_elided_families(families, in_family, has_brand, brands)
     match = build.brand_matcher(build.brand_index(brands, families, in_family, has_brand, products))
     note = lambda b: {"title": "Steak haché", "product": "", "brand": b, "country": "FR"}
     assert [m[0] for m in match(note("l’étal du boucher"))] == ["l-etal-du-boucher"]

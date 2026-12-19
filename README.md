@@ -55,7 +55,7 @@ About 160,000 food products, 19,000 plants, 11,500 official recalls from 24 Euro
 | `--load` from an https URL | the 0.5 MB Morbier cut or the whole 130 MB graph, queried or served over MCP without cloning | [Try it](#try-it) |
 | Fixed path, 2 hops | ring 1: recall `AT_PLANT` plant `<-MADE_AT-` products, split by the dates of their own notices | [recall 17265](https://whopakit.org/#/recall/17265) |
 | Variable-length paths | ring 2 down the ingredient taxonomy (`IS_A*0..4`), ring 3 up and down the company tree (`PART_OF*0..8`) | [recall 4157](https://whopakit.org/#/recall/4157), `GET /api/recall/4157/rings` |
-| Explicit transaction, rolled back | "what if this plant were recalled tomorrow?": a fictitious recall written, its rings read, then ROLLBACK (248,986 nodes before and after) | `GET /api/whatif/plant/FR-72-331-001` |
+| Explicit transaction, rolled back | "what if this plant were recalled tomorrow?": a fictitious recall written, its rings read, then ROLLBACK (248,985 nodes before and after) | `GET /api/whatif/plant/FR-72-331-001` |
 | `shortestPath` on typed relationships | "Why this product?": the chain from a recall to any product, up to 8 hops | [why](https://whopakit.org/#/why/17265/3760074963249) |
 | `EXISTS { }` subqueries, full-text index | sister products filtered by date and country; product search (`db.index.fulltext.queryNodes`) | `GET /api/search?q=morbier` |
 | PROFILE, WebAssembly build, OPFS | the plan of each answer drawn under it; the graph opened in a Web Worker, kept in the browser's private file system | [In your browser](https://whopakit.org/static/play/index.html) |

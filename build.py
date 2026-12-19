@@ -178,10 +178,16 @@ def slug(s):
 
 
 # An elided article is written with a straight apostrophe ("L'Étal", Open Food Facts tag l-etal-du-boucher), a curly
-# one ("L’Étal", tag letal-du-boucher) or none ("Daucy" beside "D'aucy"): one name. name_key glues the article to its
-# word, so that the three give one key to compare names on (eighth review: L'Étal du Boucher and L'Étal du Volailler
-# were each split in two brand families, their notices shared between them).
+# one ("L’Étal", tag letal-du-boucher) or none ("Daucy" beside "D'aucy"). name_key glues the article to its word, so
+# that the three give one key (eighth review: L'Étal du Boucher and L'Étal du Volailler were each split in two brand
+# families). But a name without the apostrophe may be another name: "Loiseau" is a family name, not Auchan's
+# "L'Oiseau" (ninth review, notice 23567 of the Fromagerie Loiseau). Two names are compared on name_key only when both
+# texts write the elided article with its apostrophe, or when the data corroborates the pair (a product carrying both
+# names, a plant making products of both, one owner group).
 ELISION = re.compile(r"(?:^|(?<=-))(l|d|j|qu|dell|all|nell|sull|dall)-(?=[aeiouyh])")
+APOSTROPHE = re.compile(r"['’‘ʼ´`]|(?<=[^\W\d_])¿(?=[^\W\d_])")   # "Terre d¿Italia": the source broke the ’
+ELIDED_WRITTEN = re.compile(r"(?i)(?:^|[^\w])(?:l|d|j|qu|dell|all|nell|sull|dall)\s?(?:['’‘ʼ´`]|¿(?=[^\W\d_]))\s?"
+                            r"(?=[^\W\d_])")
 
 
 def name_key(s):
@@ -189,20 +195,82 @@ def name_key(s):
     return ELISION.sub(r"\1", slug(s))
 
 
-def merge_elided_families(families, in_family, has_brand):
-    """Families whose keys differ only by the apostrophe of an elided article become one (in place). The family kept
-    is the one written with the straight apostrophe (l-etal-du-boucher, the key of the static pages), then the one with
-    more products; the other key stays a brand of it, so that the API still resolves it. Returns {old: kept}."""
+def plain(s):
+    """slug of a name as written, every apostrophe a separator: plain("L’Étal") == plain("L'Étal") == "l-etal", but
+    plain("Letal") == "letal" (slug drops the curly apostrophe and glues the article: slug("L’Étal") == "letal")."""
+    return slug(APOSTROPHE.sub("'", s or ""))
+
+
+def elided_written(s):
+    """The text writes an elided article with its apostrophe: "L'Oiseau", "L’étal", "Grillon D’or", "Terre d¿Italia"."""
+    return bool(ELIDED_WRITTEN.search(s or ""))
+
+
+def brand_texts(b):
+    """The texts a brand is written with in Open Food Facts (load_off keeps them), or its name."""
+    return b.get("texts") or [b["name"] or ""]
+
+
+def owner_groups():
+    """family key -> owner groups (the root of the PART_OF chain) from the corporate files, links read in a register
+    only: a link matched by name would corroborate a name by itself. Empty when the files are absent."""
+    try:
+        import layer_groups
+        owned, part_of = layer_groups._read("owned_by.jsonl"), layer_groups._read("part_of.jsonl")
+    except (OSError, ImportError, ValueError):
+        return {}
+    parent = {r["company"]: r["parent"] for r in part_of}
+    out = collections.defaultdict(set)
+    for r in owned:
+        if layer_groups.NAME_MATCH.search(r.get("source") or ""):
+            continue
+        cur, seen = r["company"], [r["company"]]
+        while cur in parent and parent[cur] not in seen and len(seen) < 16:
+            cur = parent[cur]
+            seen.append(cur)
+        out[r["family"]].add(cur)
+    return out
+
+
+def merge_elided_families(families, in_family, has_brand, brands, made_at=(), groups=None, why=None):
+    """Families whose keys differ only by the elided article become one (in place), when the Open Food Facts texts of
+    both write the article with its apostrophe, or when the data corroborates the pair: a product carrying both
+    brands (barcode), a plant making products of both (approval number), one owner group (groups: family -> groups).
+    The family kept is one written with the apostrophe, the straight apostrophe key first (l-etal-du-boucher, the key of
+    the static pages), then the one with more products; the other key stays a brand of it, so that the API still
+    resolves it. Returns {old: kept}; why, when given, gets {old: "apostrophe" | "barcode" | "plant" | "group"}."""
     fam_of = dict(in_family)
-    size = collections.Counter(fam_of[b] for _, b in has_brand)
-    groups = collections.defaultdict(set)
+    prods = collections.defaultdict(set)
+    for c, b in has_brand:
+        prods[fam_of[b]].add(c)
+    written = {fam_of[bk] for bk, b in brands.items() if bk in fam_of and any(map(elided_written, brand_texts(b)))}
+    written |= {fk for fk, f in families.items() if elided_written(f.get("name"))}
+    plants_of = collections.defaultdict(set)
+    for c, k in made_at:
+        plants_of[c].add(k)
+
+    def corroborated(a, b):
+        if prods[a] & prods[b]:
+            return "barcode"
+        pa = set().union(*(plants_of[c] for c in prods[a])) if prods[a] else set()
+        if pa and pa & (set().union(*(plants_of[c] for c in prods[b])) if prods[b] else set()):
+            return "plant"
+        if groups and groups.get(a, set()) & groups.get(b, set()):
+            return "group"
+        return None
+    groups_by_key = collections.defaultdict(set)
     for fk in families:
-        groups[ELISION.sub(r"\1", fk)].add(fk)
+        groups_by_key[ELISION.sub(r"\1", fk)].add(fk)
     remap = {}
-    for fks in groups.values():
+    for fks in groups_by_key.values():
         if len(fks) > 1:
-            keep = max(fks, key=lambda k: (bool(ELISION.search(k)), size[k], k))
-            remap.update({k: keep for k in fks if k != keep})
+            keep = max(fks, key=lambda k: (k in written, bool(ELISION.search(k)), len(prods[k]), k))
+            for k in sorted(fks - {keep}):
+                how = "apostrophe" if k in written and keep in written else corroborated(k, keep)
+                if how:
+                    remap[k] = keep
+                    if why is not None:
+                        why[k] = how
     if remap:
         moved = {(b, remap.get(f, f)) for b, f in in_family}
         in_family.clear()
@@ -211,6 +279,9 @@ def merge_elided_families(families, in_family, has_brand):
             families.pop(k, None)
     return remap
 
+
+# the families merged by merge_elided_families in this build: {old key: {"into": kept key, "why": ...}} (build meta)
+MERGED_FAMILIES = {}
 
 FAMILIES = ["aldi", "lidl", "carrefour", "auchan", "leclerc", "intermarche", "casino", "monoprix",
             "systeme-u", "tesco", "sainsbury-s", "asda", "morrisons", "waitrose", "edeka", "rewe", "penny",
@@ -1412,7 +1483,7 @@ def load_links(folder=RECALLS_LINKS):
 def load_recalls(products, plants, countries, brand_data=None, alerts=None):
     """Recall nodes, RECALLS (barcode), AT_PLANT (health mark), ISSUED_IN and NAMES_BRAND edges from RappelConso and
     the European files. A notice enters the graph when it links to a product or a plant (the v8 rule) or, with
-    brand_data (brands, families, in_family, has_brand), when its brand names a brand family (link = 'brand_name').
+    brand_data (brands, families, in_family, has_brand[, made_at]), when its brand names a brand family (link = 'brand_name').
     alerts (v10 ingredient layer): {"candidates": ids}. A candidate notice that links to nothing else becomes an
     ingredient alert, NOT a Recall: alerts["nodes"][id] (Recall properties, link = 'ingredient') and
     alerts["issued_in"] (only towards countries already in the graph: an alert adds no Country node)."""
@@ -1437,7 +1508,8 @@ def load_recalls(products, plants, countries, brand_data=None, alerts=None):
     recalls, recalls_prod, recalls_plant, issued_in, details_eu = {}, set(), set(), set(), {}
     alert_nodes = {}   # v10 ingredient alerts (only when alerts is given)
     per = collections.defaultdict(collections.Counter)
-    bmatch = brand_matcher(brand_index(*brand_data, products)) if brand_data else None
+    bmatch = brand_matcher(brand_index(*brand_data[:4], products, made_at=brand_data[4] if len(brand_data) > 4
+                                       else ())) if brand_data else None
     names_brand, fams_named = [], collections.defaultdict(set)
     links, likely = load_links(), []
     # photo-link lines whose notice id is not in the collector files (re-keyed ids, excluded sources): dropped, counted
@@ -1486,7 +1558,7 @@ def load_recalls(products, plants, countries, brand_data=None, alerts=None):
                 if c and c not in gt and c not in pgt and c not in lik:
                     lik[c] = x
         # RASFF prints no brand by design: its titles describe a hazard and an origin, never read as a brand
-        named = bmatch(rec) if bmatch and rec.get("_food") and rec["source"] not in NO_BRAND_SOURCES else []
+        named = bmatch(rec, gt | pgt, pls + ppl) if bmatch and rec.get("_food") and rec["source"] not in NO_BRAND_SOURCES else []
         if named:
             per[cc]["names_brand_notices"] += 1
             per[cc]["names_brand_edges"] += len(named)
@@ -1655,14 +1727,34 @@ BRAND_PRECISION = ("hand check (9/12) on six fresh random samples drawn once the
                    "CZ 20/20, IS 9/10, RO 19/20); every error then fixed by a rule; score = rule strength")
 
 
-def brand_index(brands, families, in_family, has_brand, products):
+def brand_index(brands, families, in_family, has_brand, products, made_at=()):
     """Names of the graph's brand families, as normalised names (slug: lower case, no accents, no punctuation) of
     family keys and names, brand keys and names, family_of aliases and the logo aliases. Also the names that are
-    generic words: used in the product names of many products of OTHER families."""
+    generic words: used in the product names of many products of OTHER families. forms: each family's names as
+    written (slug), without the keys that only drop a curly apostrophe; written: the families written with an elided
+    article and its apostrophe (ninth review, see brand_matcher)."""
     fam_of = dict(in_family)
     fam_prods = collections.defaultdict(set)
+    prod_brands = collections.defaultdict(set)
     for c, b in has_brand:
         fam_prods[fam_of[b]].add(c)
+        prod_brands[c].add(b)
+    # ninth review: "loiseau" names no family written "L'oiseau"; a name is compared with the article glued only when
+    # both texts write it with its apostrophe (the notice side is checked in brand_matcher)
+    texts, keys = collections.defaultdict(list), collections.defaultdict(set)
+    for fk, f in families.items():
+        texts[fk].append(f["name"] or "")
+        keys[fk].add(fk)
+    for bk, b in brands.items():
+        texts[fam_of[bk]] += [b["name"] or ""] + list(brand_texts(b))
+        keys[fam_of[bk]].add(bk)
+    forms, written = collections.defaultdict(set), set()
+    for fk, ts in texts.items():
+        # slug drops a curly apostrophe: "L’étal" gives "letal", a form no text writes without the apostrophe
+        glued = {slug(t) for t in ts if elided_written(t) and slug(t) != plain(t)}
+        forms[fk] = ({slug(t) for t in ts if not elided_written(t) or slug(t) == plain(t)} | (keys[fk] - glued)) - {""}
+        if any(map(elided_written, ts)):
+            written.add(fk)
     names = collections.defaultdict(set)   # name_key -> family keys (eighth review: the elided article glued)
     for fk, f in families.items():
         names[name_key(fk)].add(fk); names[name_key(f["name"])].add(fk)
@@ -1671,6 +1763,7 @@ def brand_index(brands, families, in_family, has_brand, products):
     for a, fk in EXTRA_ALIAS.items():
         if fk in families:
             names[name_key(a)] = {fk}
+            forms[fk].add(a)
     try:
         logo_alias = json.load(open(os.path.join(HERE, "static", "assets", "logos", "logos.json"))).get("aliases", {})
     except (OSError, ValueError):
@@ -1680,7 +1773,12 @@ def brand_index(brands, families, in_family, has_brand, products):
         fk = fam_of.get(compact_brand.get(v[2:], ""), None) if v.startswith("b:") else (v if v in families else None)
         if fk:
             names[name_key(a)] = {fk}
+            forms[fk].add(slug(a))
     names.pop("", None)
+    plant_fams = collections.defaultdict(set)
+    for c, k in made_at:
+        for b in prod_brands.get(c, ()):
+            plant_fams[k].add(fam_of[b])
     # families whose brand is written with a final "+" ("Eco+"): the field "eco+" of a notice names them, though "eco"
     # alone is a common word (eighth review: eight Eco+ notices had no brand)
     plus = {fam_of[bk] for bk, b in brands.items() if re.search(r"[^\W_]\s*\+\s*$", b["name"] or "")}
@@ -1701,7 +1799,7 @@ def brand_index(brands, families, in_family, has_brand, products):
             for fk in names[g] & prod_fams[c]:
                 df_own[(g, fk)] += 1
     return {"names": names, "size": {k: len(v) for k, v in fam_prods.items()}, "df": df, "df_own": df_own,
-            "plus": plus}
+            "plus": plus, "forms": forms, "written": written, "prod_fams": prod_fams, "plant_fams": plant_fams}
 
 
 def brand_matcher(idx):
@@ -1709,6 +1807,7 @@ def brand_matcher(idx):
     a certification label or a name of 3 letters or less (except retailer own labels), never a name shared by several
     families; retailers only when named as the brand of the product (not as the seller)."""
     names, size, df, df_own, plus = idx["names"], idx["size"], idx["df"], idx["df_own"], idx.get("plus", set())
+    forms, written_fams = idx.get("forms"), idx.get("written", set())
     WORDS = _dictionary_words()  # read here, not at import: the app imports this module
 
     def generic(n, fk, limit):
@@ -1731,32 +1830,51 @@ def brand_matcher(idx):
             limit = min(limit, 3)  # a family of one or two products: its name must not be a phrase ("le traiteur")
         return not generic(n, fk, limit)
 
-    def resolve(n):
+    def resolve(n, sl=None, written=True, corr=frozenset()):
+        """n: a name, the elided article glued (name_key); sl: the same name as the notice writes it (slug). The one
+        family of that name, if the notice names it so: one of its names written the same (sl), or both writing the
+        elided article with its apostrophe (written), or the notice's own barcodes or plants in that family (corr).
+        Ninth review: "loiseau" (Fromagerie Loiseau) does not name Auchan's "L'oiseau"."""
         fks = names.get(ELISION.sub(r"\1", n))
-        return next(iter(fks)) if fks and len(fks) == 1 else None  # a name of several families is ambiguous
+        fk = next(iter(fks)) if fks and len(fks) == 1 else None  # a name of several families is ambiguous
+        if fk is None or forms is None or sl is None:
+            return fk
+        return fk if sl in forms.get(fk, ()) or (written and fk in written_fams) or fk in corr else None
 
-    def from_brand(part):
+    def slug_prefix(sl, c):
+        """The prefix of sl (slug) that is c once the elided articles are glued."""
+        toks = sl.split("-")
+        for j in range(1, len(toks) + 1):
+            if ELISION.sub(r"\1", "-".join(toks[:j])) == c:
+                return "-".join(toks[:j])
+        return c
+
+    def how(s, fk):
+        return "brand" if s == name_key(fk) or name_key(FAMILY_NAMES.get(fk, "")) == s else "brand_alias"
+
+    def from_brand(part, corr=frozenset()):
         s = name_key(part)
         if not s:
             return None
-        fk = resolve(s)
+        sl, w = slug(part), elided_written(part)
+        fk = resolve(s, sl, w, corr)
         if fk and fk in plus and re.search(r"[^\W_]\s*\+\s*$", part):
             # "eco+", "eco +": the brand written with its + sign, not the common word (eighth review)
-            return fk, ("brand" if s == name_key(fk) or name_key(FAMILY_NAMES.get(fk, "")) == s else "brand_alias"), s
+            return fk, how(s, fk), s
         if fk and ok_name(s, fk, 40):
-            return fk, ("brand" if s == name_key(fk) or name_key(FAMILY_NAMES.get(fk, "")) == s else "brand_alias"), s
+            return fk, how(s, fk), s
         fa = family_of(s)
         if fa != s and fa in size and ok_name(fa, fa, 40):
             return fa, "brand_alias", s
         s2 = COMPANY_TAIL.sub("", s)
         if s2 and s2 != s:
-            fk = resolve(s2) or (family_of(s2) if family_of(s2) in size else None)
+            fk = resolve(s2, COMPANY_TAIL.sub("", sl), w, corr) or (family_of(s2) if family_of(s2) in size else None)
             if fk and ok_name(s2, fk, 40, strict=True):
                 return fk, "brand_company", s2
         toks = s.split("-")
         for i in range(len(toks) - 1, 0, -1):
             c = "-".join(toks[:i])
-            fk = resolve(c)
+            fk = resolve(c, slug_prefix(sl, c), w, corr)
             if fk and name_key(fk) == c and len(c) >= 4 and size.get(fk, 0) >= 20 and ok_name(c, fk, 40, strict=True):
                 return fk, "brand_prefix", c
         return None
@@ -1789,11 +1907,14 @@ def brand_matcher(idx):
         return any(re.search(r"(?:^|-)" + re.escape(n) + r"(?:-|$)", t) for n in al if n in t)
 
     def title_words(text):
-        """Words of the product text, a hyphenated word kept whole ('Kinder-Porridge' is not the brand Kinder)."""
+        """Words of the product text, a hyphenated word kept whole ('Kinder-Porridge' is not the brand Kinder): (the
+        word as written (slug), the word, it writes an elided article with its apostrophe (ninth review))."""
         words = []
-        for w in re.split(r"[\s,;:/()\[\]\"'„“”«»|+.!?]+", text):
+        for m in re.finditer(r"[^\s,;:/()\[\]\"'„“”«»|+.!?]+", text):
+            w = m.group()
             if slug(w):
-                words.append((slug(w), w))
+                art = text[m.end():m.end() + 1] == "'" and re.fullmatch(r"(?i)l|d|j|qu|dell|all|nell|sull|dall", w)
+                words.append((slug(w), w, bool(art) or elided_written(w)))
         return words
 
     def brand_like(words, i, quoted):
@@ -1805,8 +1926,15 @@ def brand_matcher(idx):
                 or any(ch.isupper() for ch in w[1:]) and not all(ch.isupper() for ch in letters)
                 or (i > 0 and words[i - 1][0] in ("marke", "marque", "brand", "marca", "merk", "marki", "marka", "marchio")))
 
-    def match(rec):
+    def match(rec, prods=(), plants=()):
+        """prods, plants: the products and plants the notice links to by barcode or approval number; their families
+        corroborate a name written without the apostrophe of its elided article."""
         out = []
+        corr = set()
+        for c in prods:
+            corr |= idx["prod_fams"].get(c, set())
+        for k in plants:
+            corr |= idx["plant_fams"].get(k, set())
         text = product_text(rec)
         brand = IMPORTERS.sub(" ", rec["brand"] or "").strip(" ;,")
         if brand:
@@ -1814,11 +1942,11 @@ def brand_matcher(idx):
             parts = [p for p in re.split(r"\s*(?:[,;|¤]|\+(?=\s*[^\W\d_])|\s/\s|\bet\b|\band\b|\bund\b|\bog\b"
                                          r"|\by\b|\bés\b|\boraz\b)\s*", brand, flags=re.I) if p.strip()]
             if len(parts) > 1:  # the whole field first ("Marks and Spencer"), unless a retailer would hide in a list
-                m = from_brand(brand)
+                m = from_brand(brand, corr)
                 if m and m[0] not in RETAILERS:
                     parts.insert(0, brand)
             for p in parts:
-                m = from_brand(p)
+                m = from_brand(p, corr)
                 if not m:
                     continue
                 fk, how, n = m
@@ -1838,8 +1966,9 @@ def brand_matcher(idx):
                     for n_ in (4, 3, 2, 1):
                         if i + n_ > len(words):
                             continue
-                        g = ELISION.sub(r"\1", "-".join(w for w, _ in words[i:i + n_]))
-                        fk = resolve(g)
+                        sl = "-".join(x[0] for x in words[i:i + n_])
+                        g = ELISION.sub(r"\1", sl)
+                        fk = resolve(g, sl, any(x[2] for x in words[i:i + n_]), corr)
                         if n_ == 1 and fk and not brand_like(words, i, quoted):
                             continue  # "uno de los campos", "Spezialnahrung für Kinder": a word of the sentence
                         if fk and len(g) >= 5 and size.get(fk, 0) >= 3 and ok_name(g, fk, 3, strict=True):
@@ -1869,6 +1998,7 @@ def load_off(src):
     t0 = time.time()
     products, plants, brands, families, countries = {}, {}, {}, {}, {}
     made_at, has_brand, in_family, sold_in = set(), set(), set(), set()
+    brand_texts_seen = collections.defaultdict(set)
     with gzip.open(src, "rt", encoding="utf-8", errors="replace") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             code = (row.get("code") or "").strip()
@@ -1893,7 +2023,8 @@ def load_off(src):
                     cc = "FR" if k.startswith("EMB-") else k.split("-")[0]
                     plants[k] = {"code": k, "country": cc, "kind": kind}
                 made_at.add((code, k))
-            names = {slug(n): n.strip() for n in (row.get("brands") or "").split(",") if n.strip()}
+            raw = [n.strip() for n in (row.get("brands") or "").split(",") if n.strip()]
+            names = {slug(n): n for n in raw}
             for t in (row.get("brands_tags") or "").split(","):
                 t = t.strip()
                 if not t:
@@ -1910,14 +2041,26 @@ def load_off(src):
                         families[fk] = {"key": fk, "name": FAMILY_NAMES.get(fk) or brands[key]["name"]}
                     in_family.add((key, fk))
                 has_brand.add((code, key))
+                # the texts the brand is written with, apostrophe or not (ninth review: only a text that writes the
+                # elided article with its apostrophe is compared with the article glued, see name_key)
+                texts = brand_texts_seen[key]
+                if len(texts) < 8:
+                    nk = name_key(key)
+                    texts.update(n for n in raw if name_key(n) == nk)
             for t in (row.get("countries_tags") or "").split(","):
                 c = country_of(t.strip())
                 if c:
                     countries.setdefault(c[0], {"code": c[0], "name": c[1]})
                     sold_in.add((code, c[0]))
-    merged = merge_elided_families(families, in_family, has_brand)
+    for key, texts in brand_texts_seen.items():
+        brands[key]["texts"] = sorted(texts)
+    why = {}
+    merged = merge_elided_families(families, in_family, has_brand, brands, made_at, owner_groups(), why)
+    MERGED_FAMILIES.clear()
+    MERGED_FAMILIES.update({k: {"into": v, "why": why[k]} for k, v in merged.items()})
     print(f"parsed OFF in {time.time()-t0:.1f}s: {len(products)} products, {len(plants)} plants; "
-          f"{len(merged)} brand families merged into another (elided article written two ways)")
+          f"{len(merged)} brand families merged into another (elided article written two ways: "
+          f"{dict(collections.Counter(why.values()))})")
     return products, plants, brands, families, countries, made_at, has_brand, in_family, sold_in
 
 
@@ -1936,7 +2079,7 @@ def main():
     # ---- recalls (RappelConso + European sources, see load_recalls)
     recalls, recalls_prod, recalls_plant, issued_in, details_eu, rec_per_country, (names_brand, brand_stats, likely,
                                                                                    photo_stats, status_log) = load_recalls(
-        products, plants, countries, (brands, families, in_family, has_brand), alerts=alerts)
+        products, plants, countries, (brands, families, in_family, has_brand, made_at), alerts=alerts)
 
     # ---- precompute plant + recall stats (python, from the same edge lists)
     prod_brands = collections.defaultdict(set)
@@ -2024,7 +2167,8 @@ def main():
     load("UNWIND $rows AS r MERGE (n:Plant {code: r.code}) SET n.country = r.country, n.kind = r.kind, n.name = r.name, n.town = r.town, "
          "n.n_products = r.n_products, n.n_brands = r.n_brands, n.n_families = r.n_families, "
          "n.n_countries = r.n_countries, n.n_recalls = r.n_recalls", plants.values(), "Plant")
-    load("UNWIND $rows AS r MERGE (n:Brand {key: r.key}) SET n.name = r.name", brands.values(), "Brand")
+    load("UNWIND $rows AS r MERGE (n:Brand {key: r.key}) SET n.name = r.name",
+         [{"key": b["key"], "name": b["name"]} for b in brands.values()], "Brand")
     load("UNWIND $rows AS r MERGE (n:BrandFamily {key: r.key}) SET n.name = r.name", families.values(), "BrandFamily")
     load("UNWIND $rows AS r MERGE (n:Country {code: r.code}) SET n.name = r.name", countries.values(), "Country")
     load("UNWIND $rows AS r MERGE (n:Recall {id: r.id}) SET n.date = r.date, n.title = r.title, n.reason = r.reason, "
@@ -2153,6 +2297,12 @@ def main():
             # NAMES_BRAND is NOT a recall of a product: the notice's brand field or title names the brand family
             "names_brand": dict(brand_stats or {}, meaning="the notice names this brand family; no product of the "
                                 "graph is said to be recalled", precision_hand_check=BRAND_PRECISION)}
+    meta["brand_families_merged"] = {
+        "meaning": "brand families whose keys differ only by an elided article (l-etal-du-boucher, letal-du-boucher) "
+                   "became one: why = apostrophe (both written with it in Open Food Facts), barcode (a product carries "
+                   "both), plant (a plant makes products of both) or group (one owner group)",
+        "by_why": dict(collections.Counter(v["why"] for v in MERGED_FAMILIES.values())),
+        "families": dict(sorted(MERGED_FAMILIES.items()))}
     in_graph = set(recalls) | set((alerts or {}).get("nodes") or {})
     by_status = collections.Counter((x["source"], x["status"], x["outcome"]) for x in status_log)
     meta["notice_status"] = {

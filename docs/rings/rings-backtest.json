@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-19T06:18:53+00:00",
+ "generated": "2026-12-19T07:37:14+00:00",
  "store": {
   "file": "sameplant.rl",
   "bytes": 129605632,
-  "sha256": "dd6db617cc3ce8d735415adb337456aab1d63b3788fc92a29896d5ead69f4a19",
+  "sha256": "dd50eba3f1af37b18c887341abb080d60df0336c08f105eefd49b4f9f71e8a89",
   "opened": "read_only=True"
  },
  "off_created": {
@@ -901,9 +901,9 @@
      "only_recalled": 86,
      "families": 2003
     },
-    "query_s": 2.58
+    "query_s": 2.27
    },
-   "seconds": 8.3,
+   "seconds": 6.7,
    "module": "cascade_backtest.py",
    "module_sha256": "b5f83c1298e71fa51abd12ac6fdd11e1f3bc2cbf274dba3eef1dc1c778ec40c3"
   },
@@ -2693,18 +2693,18 @@
     "other_sites_with_a_notice_within_90_days": 7,
     "later": [
      {
-      "id": "19333",
+      "id": "19335",
       "date": "2025-08-12",
       "brand": "carrefour classic",
       "hazard": "listeria",
       "reason": "suspicion de contamination bactériologique¤",
       "lots": [
-       "c5143086",
-       "c5148105",
-       "c5148138",
-       "c5150123"
+       "c5144019",
+       "c5150019",
+       "c5151012",
+       "c5157028"
       ],
-      "url": "https://rappel.conso.gouv.fr/fiche-rappel/19333/interne",
+      "url": "https://rappel.conso.gouv.fr/fiche-rappel/19335/interne",
       "plant": "FR-35-239-001",
       "days_after": 18,
       "link": "barcode",
@@ -6376,5 +6376,5 @@
   },
   "original_edges": {}
  },
- "runtime_s": 39.3
+ "runtime_s": 36.2
 }
